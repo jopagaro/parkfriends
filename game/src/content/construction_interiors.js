@@ -6,7 +6,7 @@ import { P, hasProp, room, line, stage, LOOK } from './construction_kit.js';
 // ================================================================== orientation trailer
 function* orientation(g) {
   const S = 'Bernie (Safety)', L = 'Lumen Larry (on TV)';
-  yield g.say(S, ['Welcome, welcome! Bernadette Okafor, Site Safety. Call me Bernie. Everybody calls me Bernie. The signs call me B.O., but that\'s just space.',
+  yield g.say(S, ['Welcome, welcome! Bernadette Okafor, Site Safety. Call me Bernie. Everybody calls me Bernie. The signs say B.O. That\'s to save space. Please don\'t make it a thing. Dennis made it a thing.',
     'Please, take a seat. Any seat. Not that one. That one\'s Dennis\'s.']);
   yield g.say('Dennis', 'It\'s fine. I\'ve been here a while.');
   yield g.say(S, 'Lights!');
@@ -80,7 +80,7 @@ function* dennis(g) {
 
 function* mo(g) {
   const st = stage(g);
-  if (st <= 3) yield g.say('Mo (New Hire)', ['First day. Bernie says the video changes your life. Dennis says it changed his forty-one times.', 'I\'m sitting next to Dennis so I can learn from his mistakes. There\'s so many.']);
+  if (st <= 3) yield g.say('Mo (New Hire)', ['First day. Bernie says the video changes your life. Dennis says it changed his forty-one times.', 'I\'m sitting next to Dennis so I can learn from his experience. He has so much of it. All of it is this video.']);
   else yield g.say('Mo (New Hire)', 'My first week and there\'s been a talking floor, a duck, and a paid delay. Dennis says this is normal. Dennis has never seen anything else.');
 }
 
@@ -107,7 +107,7 @@ defineMap('construction_orientation', {
     P(m, ['plant'], 1, 9); P(m, ['plant'], 14, 9);
     P(m, ['bin', 'trashcan'], 14, 7);
     m.check(6, 2, function* (g) { yield g.say(null, 'A poster: LUMEN LARRY SAYS "SAFETY ISN\'T AN ACCIDENT!" Below, smaller: "ACCIDENTS ARE ACCIDENTS. LARRY WANTS TO BE CLEAR."'); });
-    m.check(10, 2, function* (g) { yield g.say(null, 'A framed certificate: "BERNADETTE OKAFOR — 22 YEARS — ZERO INCIDENTS." Under it, a much smaller frame: "ONE (1) INCIDENT. IT WAS A GOOSE. IT WAS NOT HER FAULT."'); });
+    m.check(10, 2, function* (g) { yield g.say(null, 'A framed certificate: "BERNADETTE OKAFOR — 22 YEARS — ZERO INCIDENTS." Under it, a much smaller frame: "ONE (1) INCIDENT. IT WAS A GOOSE. IT WAS NOT HER FAULT." Added in pen: "(THE GOOSE HAS SINCE BEEN CROWNED.)"'); });
     m.npc('bernie_in', 10, 4, { look: LOOK.bernie, dir: 'down', talk: bernieIn, when: s => !s.flag('ch6.hardhats') });
     m.npc('dennis', 5, 6, { look: LOOK.dennis, dir: 'up', talk: dennis });
     m.npc('mo', 5, 8, { look: { ...LOOK.dennis, skin: 'c', hair: '#1a1a1a', hatColor: '#f4f4f4', shirt: '#c86a3a' }, dir: 'up', talk: mo });
@@ -160,10 +160,10 @@ function* pam(g) {
     1: 'He\'s not taking visitors. He\'s not taking anything. He took a nap standing up an hour ago and it went badly for the filing cabinet.',
     2: ['Rex is on his third shift of overtime. Technically fourth.', 'I stopped counting at three, because counting is also overtime, and I\'m salaried.'],
     3: 'He\'s resting. First time in four days. I\'m guarding the door. Gently. With a stapler.',
-    4: 'I put "WILDLIFE DELAY" on the schedule in red marker. Then I put it on every day for the rest of the month. Nobody has stopped me. I\'m drunk on power.',
+    4: 'I put "WILDLIFE DELAY" on the schedule in red marker. Then I put it on every day for the rest of the month. Nobody has stopped me. I\'m mad with power. Mildly. With a marker.',
     5: 'Mr. Lumen didn\'t make an appointment. Everybody makes an appointment. I would have made one for him. I would have given him a good slot.',
     6: 'Garden schedule: water Tuesday, weed Thursday, sit in the sun whenever. I wrote "whenever." On a schedule. I\'ve grown so much.',
-    7: 'The parade went by on schedule. Exactly on schedule. I cried a little. It\'s a professional thing.',
+    7: 'The parade went by at ten o\'clock. Ten o\'clock exactly. I checked it off. I have never checked off anything so beautiful.',
   };
   yield g.say(S, lines[st || 1]);
 }
@@ -188,6 +188,15 @@ defineMap('construction_trailer', {
     m.check(10, 5, function* (g) {
       if (g.flag('ch6.done')) yield g.say(null, 'On the desk, a Lumen memo has been folded into a paper boat. It is sailing a coffee ring.');
       else yield g.say(null, ['Blueprints for BELLWETHER HEIGHTS. A tower where the park\'s south lawn should be. The Old Oak is drawn as a dotted line labeled "TBD."', 'Clipped to the corner, a work order: "SITE 1 — SURVEY SHAFT — DO NOT DISCLOSE TO PUBLIC." It is extremely disclosed.']);
+    });
+    m.check(11, 5, function* (g) {
+      yield g.say(null, 'A desk phone. The light is blinking: 41 messages from CORPORATE. 1 message from FLORIDA.');
+      const i = yield g.ask('Press FLORIDA?', ['Press it', 'Leave it']);
+      if (i !== 0) return;
+      yield g.say('Voicemail', ['"Hello, this is Shelly\'s mother. I\'m calling every number in Bellwether. This is number two hundred and six."',
+        '"If a very short turtle comes in, she\'s mine. Make her wear a hat. She won\'t want to. Make her."']);
+      yield g.say(null, 'On a sticky note next to the phone, in Rex\'s handwriting: "HAT??"');
+      yield g.say('Shelly', '...I am wearing the hat, Mother.');
     });
     P(m, ['chair'], 10, 6, { color: '#3a3a4a' });
     P(m, ['bed'], 2, 9, { color: '#6a7a5a', wood: '#5a5a6a' });
@@ -227,7 +236,7 @@ function* quackScene(g) {
   yield g.say('Quack', '...Good morning.');
   yield g.say('Shelly', 'Good morning, Quack.');
   yield g.say(null, 'It is two in the afternoon. Nobody mentions it.');
-  yield* line(g, 'hazel', 'I\'m not crying. I\'m allergic to warehouses. I\'m allergic to — everybody stop looking at me. Steven, stop looking at me.');
+  yield* line(g, 'hazel', ['Okay. Okay okay okay. Nobody make it weird.', '...I\'m going to hug her. I\'m making it weird. I don\'t care.']);
   yield* line(g, 'spike', 'So this is the famous Quack. Smaller than your legend. Most legends are. It\'s a compliment, the way I say it.');
   yield g.say('Quack', ['It was Tuesday night. I couldn\'t sleep. The pond was humming.', 'I followed the hum... all the way here. There was a drill. A big one. It went down and down and then it hit something, and the whole ground went —']);
   yield g.say('Quack', '...ow.');
@@ -271,12 +280,12 @@ function* quackScene(g) {
   yield g.say('Shelly', 'Then we will go and talk to him.');
   yield g.say('Foreman Rex', ['He doesn\'t see turtles without an appointment. He doesn\'t see anybody without an appointment.', 'Here. My site pass. Gets you in the lobby. The photo\'s of me. Hold it at an angle.']);
   if (!g.has('site_pass')) yield g.give('site_pass');
-  yield g.say('Foreman Rex', ['And I\'m calling a Wildlife Delay. The whole site. Paid.', 'Corporate is going to lose its mind. I\'ve never felt so rested and I haven\'t even sat down.']);
-  yield g.say('Quack', ['Shelly...', 'Can I come? I\'m scared of the city. I\'m scared of towers. I\'m scared of elevators and suits and most shovels.', 'But I\'m more scared of hiding behind a heron forever.']);
+  yield g.say('Foreman Rex', ['And I\'m calling a Wildlife Delay. The whole site. Paid.', 'Corporate is going to lose its mind. That\'s fine. They\'ve got spares.']);
+  yield g.say('Quack', ['Shelly...', 'Can I come? I\'m scared of the city. And towers. And most shovels.', 'But I\'m more scared of hiding behind a heron forever.']);
   yield g.say('Shelly', 'Come on, then. We\'ll be scared over there. Together.');
   yield g.join('quack', 17);
   g.set('ch6.quackFound');
-  yield g.say('Quack', 'I know some things. Bandages. Humming. I hum really well. Things feel better when I hum. That\'s not science. It\'s just true.');
+  yield g.say('Quack', ['I know some things. Bandages. Humming.', 'Things feel better when I hum. That\'s not science.']);
   yield* line(g, 'hazel', 'Welcome to the party. We have one rule. The rule is Steven. Don\'t eat Steven.');
   yield g.say('Quack', 'I would never eat a friend.');
   yield* line(g, 'hazel', '...I like her.');

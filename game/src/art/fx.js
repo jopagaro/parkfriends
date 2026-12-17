@@ -3,9 +3,10 @@
 // effect is a pure function of normalized time t (0..1), so it can be scrubbed.
 //
 //   import { FX, fxFor, drawFx, numberPop, shakeOffset } from '../art/fx.js';
-//   const name = fxFor(skill.anim, skill);          // -> FX key (falls back to 'hit')
-//   const dur  = FX[name].dur;                       // seconds (suggested)
-//   drawFx(g, name, elapsed / dur, x, y, { w, h });  // x,y = target centre (screen px)
+//   const spec = fxFor(skill.anim, skill);          // -> { name, dur } or null (unknown -> draw nothing)
+//   drawFx(g, spec.name, elapsed / spec.dur, x, y, { w, h });   // t normalized 0..1, x,y = target centre
+//   drawFx(g, spec.name, elapsed, x, y, { dur: spec.dur });     // ...or t in seconds when opts.dur is given
+//   fxName(anim, src) -> plain key string | null;  fxDur(name) -> seconds
 //
 // opts: { w, h (target box, default 48), color (tint), n (count), seed (variety),
 //         scale (bigger projectile), from:{x,y} (projectile origin), text (label),
@@ -1234,7 +1235,7 @@ export const FX = {
     }
   } },
   bossRoar: { dur: 1.3, draw(g, t, x, y, o) {
-    const W = g.canvas.width, H = g.canvas.height;
+    const W = o.W || g.canvas.width, H = o.H || g.canvas.height;
     if (t < 0.85 && (t > 0.12 || ((t * 30) | 0) % 2)) { g.fillStyle = dither(g, INK, t < 0.12 ? 0 : 1); g.fillRect(0, 0, W, H); }
     const maxR = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 20;
     const RC = [C.white, C.r2, C.y1];
@@ -1493,7 +1494,7 @@ export const FX_ALIAS = {
   dozing: 'sleep', weird: 'confuse', embarrassed: 'embarrass', distracted: 'distract', befriend: 'befriendHeart',
   friend: 'befriendHeart', calm: 'poof', pp: 'ppRestore', item: 'sparkle', coins: 'jackpot', roar: 'bossRoar',
   decree: 'royalDecree', ticket: 'citation', paper: 'paperStorm', water: 'splash', stinkbomb: 'stink',
-  bash: 'hit', attack: 'hit', crit: 'smash', heart: 'befriendHeart', status: 'chatter', defeat: 'poof',
+  bash: 'hit', attack: 'hit', damage: 'hit', counter: 'shield', crit: 'smash', heart: 'befriendHeart', status: 'chatter', defeat: 'poof',
 };
 // 'enemy_<kind>' keys (enemy moves have no anim field) when no move object is supplied
 const ENEMY_KIND_FX = { damage: 'hit', status: 'chatter', debuff: 'debuffDown', buff: 'buffUp', heal: 'heal',
@@ -1519,17 +1520,17 @@ const NAME_RULES = [
   [/decree|veto|lockdown/i, 'royalDecree'],
   [/citation|ticket|violation|fine print|write it up|reprimand|notar/i, 'citation'],
   [/audit|clipboard|assess|itemi[sz]ed|review|blueprint|compliance|grievance|sign here|take notes/i, 'audit'],
-  [/spew|pages|reply all|email|paper|memo/i, 'paperStorm'],
-  [/spray|mist|splash|water|pour|bucket|scoop/i, 'splash'],
+  [/spew|pages|reply all|email|paper|memo\b/i, 'paperStorm'],
+  [/spray|splash|water|pour|bucket|scoop/i, 'splash'],
   [/toner|smog|exhaust|achoo|stink/i, 'stink'],
-  [/gust|wind|flap|swoop|throttle|leaf/i, 'gust'],
+  [/gust|\bwind\b|flap|swoop|throttle|leaf/i, 'gust'],
   [/chant|sing|song|mixtape|hum\b/i, 'song'],
   [/dispense everything|chaos/i, 'chaos'],
   [/coin|exact change|value capture/i, 'ppDrain'],
   [/hug|squeeze|nudge|gentle|warm|fluff tackle/i, 'boop'],
   [/glow|biolumin|bright spot|flashlight/i, 'sparkle'],
-  [/roar|shake the ground/i, 'bossRoar'],
-  [/gavel|headbutt|tackle|ambush|tip over|wing of state|full throttle/i, 'bigHit'],
+  [/\broar/i, 'bossRoar'],
+  [/gavel|headbutt|tackle|ambush|tip over|wing of state|shake the ground/i, 'bigHit'],
 ];
 const KIND_FX = {
   heal: s => (s.target === 'allAllies' || s.target === 'allies' ? 'healAll' : 'heal'),
@@ -1541,41 +1542,56 @@ const KIND_FX = {
   status: s => STATUS_FX[s.status] || 'confuse',
 };
 
-// fxFor(anim, src?) → FX key. src may be a skill/item/enemy-move object (or an id string)
-// for a more specific pick; anything unknown falls back to 'hit'.
-export function fxFor(anim, src) {
+// fxName(anim, src?) → FX key string, or null if nothing fits (caller then draws nothing).
+// src may be a skill / item / enemy-move object (or an id string) for a more specific pick.
+export function fxName(anim, src) {
   if (src && typeof src === 'object') {
     if (src.fx && FX[src.fx]) return src.fx;
     if (src.id && FX_BY_ID[src.id]) return FX_BY_ID[src.id];
   } else if (typeof src === 'string' && FX_BY_ID[src]) return FX_BY_ID[src];
+  if (anim && typeof anim === 'object') return fxName(anim.anim, anim);
   if (anim && FX[anim]) return anim;
   if (anim && FX_ALIAS[anim]) return FX_ALIAS[anim];
   if (anim && STATUS_FX[anim]) return STATUS_FX[anim];
   if (anim && FX_BY_ID[anim]) return FX_BY_ID[anim];
   if (src && typeof src === 'object') {
+    if (src.kind === 'nothing') return 'shrug';
     if (src.name) for (const [re, fx] of NAME_RULES) if (re.test(src.name)) return fx;
     const hits = Array.isArray(src.hits) ? src.hits[1] : src.hits;
     if (hits > 1) return 'multiHit';
     const k = KIND_FX[src.kind];
     if (k) { const r = typeof k === 'function' ? k(src) : k; if (r && FX[r]) return r; }
-    if (src.kind === 'damage' && (src.power || 0) >= 1.6) return 'bigHit';
+    if (src.kind === 'damage') return (src.power || 0) >= 1.6 ? 'bigHit' : 'hit';
   }
-  if (typeof anim === 'string' && anim.startsWith('enemy_')) return ENEMY_KIND_FX[anim.slice(6)] || 'hit';
-  return 'hit';
+  if (typeof anim === 'string' && anim.startsWith('enemy_')) return ENEMY_KIND_FX[anim.slice(6)] || null;
+  return null;
+}
+// fxFor(anim, src?) → { name, dur } (dur = suggested seconds), or null for unknown names.
+export function fxFor(anim, src) {
+  const name = fxName(anim, src);
+  return name ? { name, dur: FX[name].dur } : null;
 }
 export const fxForStatus = status => STATUS_FX[status] || null;
-export const fxDur = name => (FX[name] || FX.hit).dur;
+export const fxDur = name => (FX[name] ? FX[name].dur : 0);
 export const FX_NAMES = Object.keys(FX);
 
 const warned = new Set();
-// Draw effect `name` at normalized time t (0..1) centred on x,y. Never throws.
+// Draw effect `name` centred on x,y. Never throws; unknown names draw nothing.
+// t is normalized 0..1 — UNLESS opts.dur > 0, in which case t is elapsed seconds and
+// is normalized as t / opts.dur (this is how battle.js calls it).
 export function drawFx(g, name, t, x, y, opts = {}) {
-  const fx = FX[name] || FX[fxFor(name)] || FX.hit;
+  opts = opts || {};
+  const key = FX[name] ? name : fxName(name);
+  const fx = key && FX[key];
+  if (!fx) return false;
+  let u = +t || 0;
+  if (opts.dur > 0) u /= opts.dur;
   g.save();
   g.imageSmoothingEnabled = false;
-  try { fx.draw(g, clamp01(+t || 0), Math.round(x), Math.round(y), opts || {}); }
+  try { fx.draw(g, clamp01(u), Math.round(x), Math.round(y), opts); }
   catch (e) { if (!warned.has(name)) { warned.add(name); console.warn('[fx] ' + name + ' failed:', e); } }
   finally { g.restore(); }
+  return true;
 }
 
 // ---------------------------------------------------------------- screen shake

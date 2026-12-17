@@ -255,8 +255,8 @@ defineMap('bonus_minigolf_back', {
     look(m, 22, 38, `A trash can with a little roof on it. Inside: four scorecards, a single flip-flop, and a sense that the summer of 2016 ended abruptly.`);
     P(m, 'umbrellatable', 31, 35, { color: '#e04a50' });
     look(m, 31, 35, `A patio table with a striped umbrella. Somebody left a half-finished game of tic-tac-toe in ketchup on it. X was winning. X will always be winning.`);
-    P(m, 'cart', 33, 36, { color: '#f2c43a' });
-    look(m, 33, 36, [`BACK NINE BEVERAGE CART. "COLD DRINKS · $2." Current stock: one (1) lemon.`, `The lemon has been here long enough to have opinions.`]);
+    P(m, 'cart', 30, 40, { color: '#f2c43a' });
+    look(m, 30, 40, [`BACK NINE BEVERAGE CART. "COLD DRINKS · $2." Current stock: one (1) lemon.`, `The lemon has been here long enough to have opinions.`]);
     P(m, 'noticeboard', 24, 34);
     m.check(24, 34, function* (g) {
       yield g.say(null, [
@@ -318,11 +318,12 @@ defineMap('bonus_minigolf_back', {
     // ---------------- HOLE 10: THE CLOWN'S MOUTH (south-west)
     for (let x = 3; x <= 13; x += 2) P(m, 'fence', x, 30, { w: 2, dx: -8, color: '#f6f0e2' });
     m.solid(3, 30, 12, 1);
-    P(m, 'float', 9, 36, { color: '#f2c43a' });
+    P(m, 'tent', 9, 36, { color: '#e04a50' });
+    P(m, 'balloons', 7, 35, { colors: ['#f2c43a', '#5a9ad0', '#50a060'] }); P(m, 'balloons', 11, 35, { colors: ['#e04a50', '#f4a2c2'] });
     m.check(8, 36, function* (g) {
       if (!g.flag('bonus.golf.clown')) {
         g.set('bonus.golf.clown');
-        yield g.say(null, [`HOLE 10: THE CLOWN'S MOUTH. A fiberglass clown head, nine feet across. You putt into its mouth and it laughs.`,
+        yield g.say(null, [`HOLE 10: THE CLOWN'S MOUTH. A little big-top tent with a clown face painted over the flap. The flap is the mouth. You putt into the mouth, and it laughs.`,
           `You walk up to the mouth. It laughs. "HA. HA. HA." It's been laughing since 1989. It sounds so tired.`]);
         yield* chime(g, 'quack', `...I don't like it. I don't like it at all. Can we be quick here.`);
         yield* chime(g, 'shelly', `It's doing its best.`);
@@ -350,8 +351,7 @@ defineMap('bonus_minigolf_back', {
     P(m, 'scaffold', 10, 27);
     P(m, 'slide', 7, 28, { solid: true });
     P(m, 'slide', 14, 28, { solid: true });
-    m.check(9, 28, loopScript, { w: 3 });
-    m.check(10, 27, loopScript);
+    m.check(9, 27, loopScript, { w: 3 });
     P(m, 'barrel', 4, 25, { color: '#8a5a3c' });
     m.check(4, 25, function* (g) {
       yield g.say(null, [`A barrel full of rusty putters. Each one is a slightly different length, and every one of them is wrong for you.`,
@@ -367,9 +367,10 @@ defineMap('bonus_minigolf_back', {
     // ---------------- HOLE 12: THE DINOSAUR (south-east) — Greg
     for (let x = 37; x <= 51; x += 2) if (x !== 37) P(m, 'fence', x, 33, { w: 2, dx: -8, color: '#f6f0e2' });
     m.solid(39, 33, 14, 1);
-    P(m, 'statue', 46, 38);
+    P(m, 'crane', 46, 38);
     m.check(45, 38, function* (g) {
-      yield g.say(null, [`A twelve-foot concrete brontosaurus. Sun-bleached. One eye has been repainted by somebody who was not, primarily, a painter.`,
+      yield g.say(null, [`A twelve-foot brontosaurus. If you squint, it's a decommissioned construction crane with a dinosaur face bolted to the end of the arm. If you don't squint, it's also that.`,
+        `You can tell it used to be a crane. It knows you can tell. One eye has been repainted by somebody who was not, primarily, a painter.`,
         `Its tail forms a bridge over the Hole 12 green. A plaque at its feet: "GERTRUDE. PLEASE DO NOT CLIMB GERTRUDE."`]);
       if (g.flag('bonus.golf.loop')) yield g.say(null, `There's a fresh scuff on Gertrude's flank, about the size of a party member. Gertrude has not mentioned it.`);
       yield* chime(g, 'pip', `Imagine her as a business. Gertrude's. Dinosaur-themed smoothies. Under her. In the shade. I'm writing it down.`);
@@ -414,7 +415,7 @@ defineMap('bonus_minigolf_back', {
     for (const [x, y] of [[42, 27], [44, 30], [47, 27], [49, 29], [41, 29], [46, 29]]) P(m, 'lilypad', x, y, { solid: false, seed: x + y });
     for (const [x, y] of [[38, 26], [39, 31], [51, 26], [52, 29], [50, 32], [40, 25]]) PA(m, ['cattails', 'reeds'], x, y, { solid: false, seed: x * y });
     sign(m, 36, 27, `HOLE 14: THE WATER HAZARD. PAR 3. This is the hole. The whole thing. The pond IS the hole. GOOD LUCK.`);
-    m.npc('bonus_golf_gordon', 39, 28, {
+    m.npc('bonus_golf_gordon', 38, 28, {
       critter: 'turtle_small', dir: 'right',
       talk: function* (g) {
         if (g.flag('bonus.golf.ball2')) {
@@ -477,20 +478,20 @@ defineMap('bonus_minigolf_back', {
     // ---------------- HOLE 13: CASTLE PUTTSWORTH (the moat + drawbridge)
     gate(m, 'fence', 27, 21, 2, s => !s.flag('bonus.golf.loop'));
     P(m, 'pallet', 27, 21, { dx: 8, solid: false, when: s => s.flag('bonus.golf.loop') });
-    m.check(27, 22, function* (g) {
+    m.check(27, 21, function* (g) {
       if (g.flag('bonus.golf.loop')) { yield g.say(null, `The drawbridge is down. It creaks pleasantly underfoot, like a porch.`); return; }
       yield g.say(null, [`The drawbridge of Castle Puttsworth is UP. Across the moat, just inside the gate, you can see the big red lever that lowers it.`,
         `There is no way to reach the lever from here. A small sign on this side: "LEVER OPERATED BY BALL (SEE HOLE 11)."`]);
       yield* chime(g, 'spike', `A moat. At a mini-golf course. Somebody in 1991 had a vision and no one stopped them.`);
     }, { w: 2 });
     sign(m, 25, 23, `HOLE 13: CASTLE PUTTSWORTH. PAR 4. DRAWBRIDGE OPERATED BY LEVER (INSIDE). THE LEVER IS INSIDE. YOU ARE OUTSIDE. THAT'S THE HOLE.`);
-    P(m, 'building', 23, 18, { color: '#b4b0c8', roof: '#8a8496', floors: 1, w: 4 });
-    P(m, 'building', 32, 18, { color: '#b4b0c8', roof: '#8a8496', floors: 1, w: 4 });
+    P(m, 'house', 23, 18, { w: 4, wall: '#b4b0c8', roof: '#8a5ab0', door: '#6a4030', shutter: '#8a5ab0' });
+    P(m, 'house', 32, 18, { w: 4, wall: '#b4b0c8', roof: '#8a5ab0', door: '#6a4030', shutter: '#8a5ab0' });
     m.solid(21, 16, 5, 3); m.solid(30, 16, 5, 3);
     P(m, 'flagpole', 22, 14, { colors: ['#8a5ab0', '#f2c43a'] });
     P(m, 'flagpole', 33, 14, { colors: ['#8a5ab0', '#f2c43a'] });
-    look(m, 23, 19, `A castle tower made of painted plywood and ambition. A tiny window at the top has a cardboard princess in it. She's been waiting for a hole-in-one since 1991.`, { w: 2 });
-    look(m, 32, 19, `The other castle tower. Its window has a cardboard dragon in it. The princess and the dragon have been looking at each other across the gate for thirty years. It's very romantic, if you think about it, which you shouldn't.`, { w: 2 });
+    look(m, 22, 18, `A castle tower made of painted plywood and ambition. A tiny window at the top has a cardboard princess in it. She's been waiting for a hole-in-one since 1991.`, { w: 2 });
+    look(m, 31, 18, `The other castle tower. Its window has a cardboard dragon in it. The princess and the dragon have been looking at each other across the gate for thirty years. It's very romantic, if you think about it, which you shouldn't.`, { w: 2 });
     // the lever, visible across the moat
     P(m, 'hydrant', 26, 18, { color: '#e04a50' });
     look(m, 26, 18, `The drawbridge lever. Big and red. Under it, a dent the exact shape of a ball. Or of a turtle. Or of a hedgehog.`);
@@ -509,9 +510,9 @@ defineMap('bonus_minigolf_back', {
 
     // ---------------- NORTH OF THE MOAT ----------------
     // bench + phone before the ship
-    m.bench(33, 14 + 0);
-    m.phone(22, 13);
-    P(m, 'lamp', 24, 15); P(m, 'lamp', 31, 15);
+    m.bench(33, 14);
+    m.phone(20, 14);
+    P(m, 'lamp', 19, 15); P(m, 'lamp', 36, 14);
 
     // ---------------- HOLE 15: MOUNT PAR-SUVIUS (north-west) — cup 1
     P(m, 'dirtpile', 9, 11);
@@ -525,9 +526,9 @@ defineMap('bonus_minigolf_back', {
     P(m, 'flagpole', 9, 14, { colors: ['#e8783a'] });
     m.check(9, 14, cupScript(1));
     sign(m, 4, 15, `HOLE 15: MOUNT PAR-SUVIUS. PAR 3. WARNING: VOLCANO. (DECORATIVE.) (MOSTLY.)`);
-    m.present(14, 5, 'sundae', 'bonus.golf.b3');
-    m.npc('bonus_golf_caddy', 15, 13, {
-      enemyArt: 'gnome', dir: 'left',
+    m.present(13, 5, 'sundae', 'bonus.golf.b3');
+    m.npc('bonus_golf_caddy', 13, 16, {
+      enemyArt: 'gnome', dir: 'up',
       talk: function* (g) {
         if (g.flag('bonus.golf.done')) { yield g.say('Gnome Caddy', `You finished the course. I carried nothing. I've never carried anything. Caddying is a state of mind. Good work out there.`); return; }
         yield g.say('Gnome Caddy', [`Gnome caddy. Non-union. Sympathetic to the strike, though. Very sympathetic. I wear a little pin about it, under my hat, where nobody can see it.`,
@@ -540,18 +541,18 @@ defineMap('bonus_minigolf_back', {
     m.enemy('bonus_golf_mole', 12, 14, { encounter: 'bonus_golf_paper', wander: 2 });
 
     // ---------------- THE FLAMINGO BOOK CLUB (north, between 15 and the ship)
-    P(m, 'picnicblanket', 18, 8, { solid: false });
-    P(m, 'papers', 18, 7, { solid: false });
+    P(m, 'picnicblanket', 17, 7, { solid: false });
+    P(m, 'papers', 17, 6, { solid: false });
     const FLAMINGOS = [
-      [17, 6, `Flamingo #1 (Linda, president): "We're on The Old Man and the Sea. We've been on it since 2016. Nobody wants to be the first to say they didn't finish it."`],
-      [19, 6, `Flamingo #2 (Pat): "I think the fish is a metaphor." Flamingo #2 has been saying this every meeting for nine years. Flamingo #2 is right, technically.`],
-      [16, 8, `Flamingo #3 (Deb): "I just come for the snacks." There are no snacks. There have never been snacks. Deb knows. Deb comes anyway.`],
-      [20, 8, `Flamingo #4 (Carol): "Next month I'd like us to try something lighter." Carol has proposed this every month. The vote is always 4 to 1.`],
-      [18, 10, `Flamingo #5 (Rhonda, new member, joined 2019): "Are we... are we ever going to start a new book?" The other flamingos do not look at Rhonda.`],
+      [16, 5, `Flamingo #1 (Linda, president): "We're on The Old Man and the Sea. We've been on it since 2016. Nobody wants to be the first to say they didn't finish it."`],
+      [18, 5, `Flamingo #2 (Pat): "I think the fish is a metaphor." Flamingo #2 has been saying this every meeting for nine years. Flamingo #2 is right, technically.`],
+      [15, 7, `Flamingo #3 (Deb): "I just come for the snacks." There are no snacks. There have never been snacks. Deb knows. Deb comes anyway.`],
+      [19, 7, `Flamingo #4 (Carol): "Next month I'd like us to try something lighter." Carol has proposed this every month. The vote is always 4 to 1.`],
+      [17, 9, `Flamingo #5 (Rhonda, new member, joined 2019): "Are we... are we ever going to start a new book?" The other flamingos do not look at Rhonda.`],
     ];
     for (const [x, y, t] of FLAMINGOS) { P(m, 'flamingo', x, y); look(m, x, y, t); }
-    sign(m, 21, 10, `FLAMINGO BOOK CLUB. MEETS: ALWAYS. CURRENT BOOK: "THE OLD MAN AND THE SEA." (STILL.) NEW MEMBERS WELCOME. (NOT REALLY.)`);
-    m.check(18, 7, function* (g) {
+    sign(m, 19, 10, `FLAMINGO BOOK CLUB. MEETS: ALWAYS. CURRENT BOOK: "THE OLD MAN AND THE SEA." (STILL.) NEW MEMBERS WELCOME. (NOT REALLY.)`);
+    m.check(17, 6, function* (g) {
       yield g.say(null, `A paperback of The Old Man and the Sea, bloated from nine years of dew, with a bookmark on page 6.`);
       yield* chime(g, 'quack', `...I read it. At the library, through the window. The fish doesn't make it. I'm not going to tell them.`);
     });
@@ -560,7 +561,7 @@ defineMap('bonus_minigolf_back', {
     // ---------------- HOLE 16: GRANDMA'S COTTAGE (north-east) — cup 2
     const cottage = P(m, 'house', 45, 8, { w: 5, wall: '#f4c4d0', roof: '#5a9ad0', door: '#f2c43a', shutter: '#f6f0e2' });
     if (!cottage) m.solid(43, 6, 5, 3);
-    m.check(45, 9, cupScript(2));
+    m.check(44, 8, cupScript(2), { w: 3 });
     P(m, 'flagpole', 47, 10, { colors: ['#f4a2c2'] });
     look(m, 47, 10, `The Hole 16 flag, by Grandma's front step. The cup is the front door. You putt through the door. Grandma doesn't know you're coming.`);
     sign(m, 40, 10, `HOLE 16: GRANDMA'S COTTAGE. PAR 3. PUTT THROUGH THE DOOR. WIPE YOUR FEET. SHE JUST VACUUMED. (1991.)`);
@@ -588,8 +589,8 @@ defineMap('bonus_minigolf_back', {
     look(m, 49, 14, `A crate labeled "SPARE GAUNTLET." There is no spare gauntlet. There's a juice box from 2004. Ohio, probably.`);
 
     // Kenneth the crow — ball 3
-    P(m, 'bin', 36, 17);
-    m.npc('bonus_golf_kenneth', 37, 16, {
+    P(m, 'bin', 35, 18);
+    m.npc('bonus_golf_kenneth', 36, 18, {
       critter: 'crow', dir: 'left',
       talk: function* (g) {
         if (g.flag('bonus.golf.ball3')) {
@@ -628,20 +629,20 @@ defineMap('bonus_minigolf_back', {
     m.warp(27, 9, 1, 1, 'bonus_minigolf_ship', 'entrance');
     m.spawn('fromShip', 27, 11, 'down');
     gate(m, 'chain', 27, 12, 1, s => !s.flag('bonus.golf.plank'));
-    m.check(27, 13, function* (g) {
+    m.check(27, 11, function* (g) {
       if (g.flag('bonus.golf.plank')) return;
       yield g.say(null, [`The pirate ship's gangplank is chained up. A wooden sign hangs from the chain:`,
         `"THE CAPTAIN WILL RECEIVE VISITORS WHEN HOLES 15, 16 AND 17 HAVE BEEN COMPLETED. THEM'S THE RULES. — MGMT (THE CAPTAIN)"`]);
       const done = [1, 2, 3].filter(i => g.flag('bonus.golf.cup' + i)).length;
       if (done) yield g.say(null, `(${done} of 3 cups complete.)`);
     });
-    // the dock + barrels around the lagoon
-    P(m, 'dock', 20, 10, { dx: -8, dy: -16, solid: false });
-    P(m, 'dock', 33, 10, { dx: -8, dy: -16, solid: false });
+    // two little piers (walkable) with barrels, either side of the gangplank
+    m.rect(T.WOOD, 20, 10, 3, 3); m.rect(T.WOOD, 33, 10, 3, 3);
     for (const [x, y, c] of [[21, 10, '#8a5a3c'], [22, 10, '#6a4030'], [34, 10, '#8a5a3c']]) P(m, 'barrel', x, y, { color: c });
     P(m, 'crate', 35, 10);
     look(m, 21, 10, `A barrel stenciled "GROG." Inside: root beer syrup that has become something else. Something powerful. Do not.`);
     look(m, 34, 10, `A barrel labeled "CANNONBALLS." It's full of golf balls. Old ones. Every single one has a tiny skull drawn on it in Sharpie. These are the Captain's. You leave them alone. Some things are sacred.`);
+    look(m, 26, 9, `The pirate ship. It is, structurally, a house with two flagpoles on it, sitting in a lagoon. The course ran out of money in 1991 at exactly this point, and everyone agreed to call it a ship.`, { w: 3 });
     sign(m, 25, 13, `HOLE 18: CAPTAIN MULLIGAN'S REVENGE. PAR 5. ALL BALLS BECOME PROPERTY OF THE CAPTAIN. SHOWS EVERY 15 MINUTES.`);
     for (const [x, y] of [[23, 7], [31, 8], [24, 4], [32, 5]]) P(m, 'lilypad', x, y, { solid: false, seed: x * 3 + y });
     m.npc('bonus_golf_firstmate', 29, 13, {
@@ -656,7 +657,9 @@ defineMap('bonus_minigolf_back', {
     m.npc('bonus_golf_gull', 35, 12, { critter: 'seagull', wander: 2, talk: function* (g) { yield g.say(null, `An actual seagull. It applied for the First Mate job. It did not get it. It has been here ever since, holding a grudge, which is what seagulls do instead of hobbies.`); } });
 
     // ---------------- ambient north
-    scatter(m, ['tuft', 'clover', 'flowers', 'daisies'], [[24, 16], [31, 17], [36, 13], [17, 15], [25, 18], [53, 8]]);
+    scatter(m, ['tuft', 'clover', 'flowers', 'daisies'], [[24, 16], [31, 17], [36, 13], [17, 15], [25, 18], [53, 8], [42, 18], [50, 13], [46, 13], [52, 12], [39, 17]]);
+    P(m, 'hose', 52, 18, { solid: false });
+    look(m, 52, 18, `A garden hose coiled into the shape of the number 17. Somebody cared, once, a lot.`);
     P(m, 'bush', 36, 3, { seed: 3 }); P(m, 'bush', 19, 3, { seed: 6 }); P(m, 'pine', 53, 18, { seed: 9 });
 
     // ---------------- random enemies (off the main walk)
@@ -763,7 +766,7 @@ defineMap('bonus_minigolf_ship', {
     m.start(9, 11, 'up');
     // the stage
     m.rect(T.CARPET, 6, 3, 8, 3);
-    PA(m, ['rug'], 6, 3, { w: 3, h: 2, color: '#b8383e', solid: false, dy: -16 });
+    PA(m, ['rug'], 7, 3, { w: 3, h: 2, color: '#b8383e', solid: false, dx: -8, dy: -16 });
     m.npc('bonus_golf_mulligan', 9, 4, {
       look: { skin: 'a', hair: '#3a2a20', hairStyle: 'wild', hat: 'beanie', hatColor: '#2a2030', shirt: '#c83a3a', pants: '#2a2030', shoes: '#4a2a1a', coat: true, accent: '#f2c43a', accentStyle: 'vest' },
       dir: 'down', talk: mulliganTalk,
@@ -776,7 +779,6 @@ defineMap('bonus_minigolf_ship', {
         yield g.say(null, `Up close, the parrot is a pigeon painted green. The paint is a lie. The pigeon knows. It whispers: "Took the job in 2011. For the exposure. Don't tell him."`);
       },
     });
-    m.light?.(9, 4, 50, '#fff0c0');
     // stage dressing
     P(m, 'stringlights', 5, 3, { w: 10, colors: ['#e04a50', '#f2c43a', '#5a9ad0'], solid: false, dy: -24 });
     P(m, 'barrel', 5, 5, { color: '#8a5a3c' }); P(m, 'barrel', 14, 5, { color: '#6a4030' });
@@ -794,7 +796,7 @@ defineMap('bonus_minigolf_ship', {
     look(m, 13, 9, `A table set for a pirate feast: plastic turkey leg, plastic grapes, one real fork. The fork is the most suspicious thing on this ship.`);
     P(m, 'shelf', 5, 9, { color: '#6a4030' });
     look(m, 5, 9, `A shelf of bottles labeled "RUM." They're all root beer. Even the bottles know they're root beer. Under them, a stack of comment cards. All blank. Mint condition.`);
-    for (const x of [4, 9, 15]) PA(m, ['window'], x, 2, { color: '#6a4030', solid: false });
+    for (const x of [4, 15]) PA(m, ['window'], x, 2, { color: '#6a4030', solid: false, dy: 1 });
     look(m, 4, 2, `A porthole. Through it: the lagoon, the castle, and Greg, still on Hole 12, lining it up.`);
     look(m, 15, 2, `A porthole with a tiny sign: "VIEW OF THE SEA." It's a view of the parking lot. You can see the windmill turning.`);
     P(m, 'flagpole', 16, 7, { colors: ['#2a2030', '#f6f0e2'] });

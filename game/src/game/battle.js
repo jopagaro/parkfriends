@@ -70,8 +70,9 @@ export async function startBattle(game, spec = {}) {
   const enc = spec.encounter ? ENCOUNTERS[spec.encounter] : null;
   const s = { canRun: true, ...(enc || {}), ...spec };
   if (enc && spec.canRun === undefined && enc.canRun !== undefined) s.canRun = enc.canRun;
-  s.enemies = (spec.enemies || enc?.enemies || ['pigeon']).filter(id => ENEMIES[id] || console.warn('battle: unknown enemy', id) || false);
-  if (!s.enemies.length) s.enemies = Object.keys(ENEMIES).slice(0, 1);
+  if (spec.encounter && !enc) console.error('battle: unknown encounter', spec.encounter, '(did data/enemies.js fail to load?)');
+  s.enemies = (spec.enemies || enc?.enemies || ['pigeon']).filter(id => ENEMIES[id] || console.error('battle: unknown enemy', id, '(did data/enemies.js fail to load?)') || false);
+  if (!s.enemies.length) s.enemies = ENEMIES.pigeon ? ['pigeon'] : Object.keys(ENEMIES).slice(0, 1);
   if (s.boss === undefined) s.boss = s.enemies.some(id => ENEMIES[id]?.boss);
   if (!s.bg) s.bg = s.enemies.map(id => ENEMIES[id]?.bg).find(Boolean) || 'park';
   if (s.boss && s.canRun === true && spec.canRun === undefined && enc?.canRun === undefined) s.canRun = false;
@@ -1251,6 +1252,8 @@ class BattleScene {
     let moves = (d.moves || []).filter(m => !m.pp || e.pp >= m.pp);
     // summons: at most 2 per caller, and never past 3 on the field
     if (moves.some(m => m.kind === 'call') && ((e.calls || 0) >= 2 || this.liveEnemies().length >= 3)) moves = moves.filter(m => m.kind !== 'call');
+    // don't call for backup while that backup is still standing
+    moves = moves.filter(m => m.kind !== 'call' || !this.liveEnemies().some(x => x !== e && x.id === m.call));
     if (!moves.length) moves = [{ w: 1, name: 'Attack', text: '{user} lunged at {target}!', kind: 'damage', power: 1, target: 'one' }];
     let tot = moves.reduce((a, m) => a + (m.w || 1), 0), r = Math.random() * tot, mv = moves[0];
     for (const m of moves) { r -= (m.w || 1); if (r <= 0) { mv = m; break; } }

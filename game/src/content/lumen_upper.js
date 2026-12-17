@@ -500,6 +500,15 @@ defineMap('lumen_exec', {
         "We've repurposed the survey drill. It's a well now. For watering the community garden. It's the best thing I've ever engineered and it's a hole."],
     ];
     for (const [id, x, y, dir, name, look, lines, p7, p8] of board) worker(m, id, x, y, { look, name, dir, lines, post7: p7, post8: p8 });
+    worker(m, 'lumen_carol', 7, 16, {
+      look: LOOK.worker2, name: 'Carol', dir: 'left',
+      lines: [['Carol. It\'s not my birthday. It\'s never been my birthday. I\'m a September.',
+        'There\'s a half-eaten sheet cake on 7 with my name on it. I\'ve never met any of the people eating it. I take the minutes. Nobody reads the minutes.'],
+        ['Minutes, item four: "Turtle entered boardroom. Turtle looked at each of us in turn. Everyone felt seen." I\'m underlining it twice.']],
+      post7: ['Minutes: "Founder exited via private elevator. Board did not know there was a private elevator. Board is upset mostly about the elevator."',
+        'Someone wrote HAPPY BIRTHDAY CAROL on the whiteboard. Still not my birthday. I left it up. It\'s nice to be thought about, even wrong.'],
+      post8: 'They put my real birthday in the company calendar. September ninth. It\'s a Thursday. Planting day. I have never looked forward to a Thursday before.',
+    });
     PA(m, ['tv'], 7, 13, {});
     m.solid(7, 13, 1, 1);
     m.check(7, 13, function* (g) {

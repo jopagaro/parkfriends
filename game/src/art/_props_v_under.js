@@ -19,7 +19,7 @@ export function install(BUILD) {
       else if (variant === 1) { shrooms = [[12, 9, 8, 6, 0, 4, 0], [4.5, 18, 2.6, 2, 1, 2, 2], [19.5, 18.5, 2.2, 1.8, 1, 2, 1]]; spores = [[7, 0], [12, 1], [17, 0]]; }
       else if (variant === 2) { shrooms = [[8.5, 11, 6.2, 4.8, 0, 3, 0], [16.5, 14.5, 4.6, 3.5, 1, 2, 1], [21.5, 18.5, 2.2, 1.8, 0, 2, 2]]; spores = [[6, 0], [12, 1], [17, 0]]; }
       else if (variant === 3) {
-        shrooms = [[4, 18.5, 2.4, 1.8, 0, 1, 0], [8.5, 16.5, 3, 2.3, 1, 2, 1], [13, 18.5, 2.6, 2, 0, 2, 2], [17.5, 16, 3.3, 2.5, 0, 2, 3], [21, 18.8, 2.2, 1.7, 1, 1, 1]];
+        shrooms = [[4, 16, 2.4, 1.9, 0, 1, 0], [10, 13.5, 3, 2.3, 1, 2, 1], [15.5, 16.5, 2.3, 1.8, 0, 1, 2], [20.5, 14.5, 2.6, 2, 0, 2, 3]];
         H = 24; spores = [[9, 2], [16, 3]];
       } else {
         // fairy ring: small caps on an ellipse, back ones first
@@ -42,6 +42,12 @@ export function install(BUILD) {
           pc.box(Math.round(x - Math.floor(sw / 2)), Math.round(y), sw, Math.max(1, sb - Math.round(y)), stem, { top: false });
           if (variant === 1 && rx > 6) { pc.hline(Math.round(x - 3), Math.round(x + 2), Math.round(y + 5), stem.l); pc.hline(Math.round(x - 3), Math.round(x + 2), Math.round(y + 6), stem.d); }
           const cc = mix(capC(ci), '#f4fff8', lv[(f + ph) % 4]), t = tone(cc, 0.3, 0.45);
+          if (rx < 3) { // tiny cap: a clean hand-placed 5x3 dome
+            const X = Math.round(x), Y = Math.round(y);
+            pc.hline(X - 1, X + 1, Y - 2, t.l); pc.hline(X - 2, X + 2, Y - 1, t.b); pc.hline(X - 2, X + 2, Y, t.d);
+            pc.set(X - 1, Y - 1, '#ffffff');
+            continue;
+          }
           pc.pgon([[x - rx, y + 1], [x - rx * 0.7, y - ry * 0.7], [x, y - ry], [x + rx * 0.7, y - ry * 0.7], [x + rx, y + 1]], t, { sd: [1, 1], rim: true });
           pc.hline(Math.round(x - rx + 1), Math.round(x + rx - 1), Math.round(y + 1), t.d);
           if (rx > 4) {
@@ -93,25 +99,26 @@ export function install(BUILD) {
       const W = 46, H = 24, base = 21, pc = new Pix(W, H);
       const paint = tone(o.color || '#c85a48', 0.3, 0.3), trim = tone('#f4ece0', 0.2, 0.2);
       const floor = tone('#8a5a3c', 0.25, 0.25), wood = tone('#d4a060', 0.3, 0.28);
-      // hull side (front face), bow rising to a point on the right
-      pc.pgon([[2, 9], [38, 9], [45, 5], [42, 12], [36, 19], [8, 19], [3, 16]], paint, { sd: [1, 2] });
-      pc.hline(4, 39, 13, paint.d); pc.hline(6, 37, 16, paint.d);
-      // interior seen from above: a long lens shape
-      pc.pgon([[4, 6], [36, 5], [43, 6], [37, 9], [4, 9]], floor, { flat: true });
-      pc.hline(5, 36, 6, floor.d);
+      // interior seen from above: a long lens, pointed at the bow (right)
+      pc.pgon([[3, 3], [32, 2], [44, 5], [32, 10], [3, 10]], floor, { flat: true });
+      // hull side (front face) under it, bow rising to a point
+      pc.pgon([[2, 10], [33, 10], [45, 5], [41, 13], [35, 19], [8, 19], [3, 16]], paint, { sd: [1, 2] });
+      pc.hline(4, 36, 14, paint.d); pc.hline(7, 35, 17, paint.d);
       // gunwale (rim) all the way round
-      pc.hline(3, 37, 9, trim.b); pc.line(37, 9, 44, 6, trim.b); pc.hline(4, 36, 5, trim.d); pc.line(36, 5, 43, 6, trim.d);
-      pc.vline(3, 5, 9, trim.b);
+      pc.hline(3, 32, 10, trim.b); pc.line(33, 10, 44, 5, trim.b);
+      pc.hline(3, 31, 2, trim.d); pc.line(32, 2, 44, 5, trim.d); pc.vline(2, 2, 10, trim.b);
+      pc.hline(4, 31, 3, floor.d);
+      // floor planks
+      pc.hline(5, 34, 6, floor.d);
       // seats (thwarts) across the boat
-      for (const x of [12, 26]) { pc.rect(x, 5, 3, 4, wood.b); pc.vline(x, 5, 8, wood.l); pc.vline(x + 2, 5, 8, wood.d); }
+      for (const x of [11, 24]) { pc.rect(x, 3, 4, 7, wood.b); pc.vline(x, 3, 9, wood.l); pc.vline(x + 3, 3, 9, wood.d); }
       // two oars stowed lengthwise, blades toward the stern
-      pc.hline(8, 33, 7, wood.d); pc.hline(8, 33, 8, wood.b);
-      pc.rect(5, 7, 4, 2, wood.l); pc.set(8, 8, wood.d);
-      // a lost rubber boot lying in the bow
+      for (const y of [5, 8]) { pc.hline(8, 35, y, wood.b); pc.set(35, y, wood.d); pc.rect(4, y - 1, 5, 2, wood.l); pc.set(8, y, wood.d); }
+      // a lost yellow rubber boot lying in the bow
       const boot = tone('#f2c43a', 0.28, 0.35);
-      pc.rect(30, 5, 5, 2, boot.b); pc.rect(33, 7, 2, 1, boot.b); pc.hline(30, 34, 5, boot.l); pc.set(34, 7, boot.d); pc.set(30, 6, boot.d);
-      // mooring rope coiled on the ground at the bow
-      pc.line(44, 6, 44, 15, '#c8b088');
+      pc.rect(28, 5, 3, 4, boot.b); pc.rect(31, 7, 3, 2, boot.b); pc.vline(28, 5, 8, boot.l); pc.hline(28, 33, 8, boot.d); pc.hline(28, 30, 4, '#5a4a3a');
+      // mooring rope trailing from the bow to a coil on the ground
+      pc.line(44, 6, 45, 12, '#c8b088'); pc.line(45, 12, 44, 19, '#c8b088');
       const c = done(pc, [23, base - 1, 21, 2]);
       return { frames: [o.flip ? flipC(c) : c], ax: 23, ay: base, col: [-20, -9, 40, 10] };
     },
@@ -142,41 +149,41 @@ function u_pileMixed(pc, base, heap) {
 }
 
 function u_pileUmbrellas(pc, base, heap, seed) {
-  // furled umbrellas leaning every which way, with J handles
-  const furled = [[4, 24, 12, 3, '#3a3850'], [13, 25, 20, 2, '#4a64c8'], [36, 24, 27, 4, '#50a060'], [27, 25, 35, 6, '#e8963a']];
-  for (const [x0, y0, x1, y1, c] of furled) {
-    const t = tone(c, 0.3, 0.3);
-    pc.thick(x0, y0, x1, y1, 1.3, t.b); pc.line(x0 + 1, y0, x1 + 1, y1, t.d);
-    pc.set(x1, y1 - 1, '#c8c4d0');
-    // J handle at the bottom end
-    pc.set(x0, y0 + 1, '#6a4030'); pc.set(x0 - 1, y0 + 2, '#6a4030'); pc.set(x0 - 2, y0 + 1, '#6a4030');
+  // one big striped umbrella standing open in the middle of the heap
+  const a = tone(seed & 1 ? '#e84a52' : '#d83a90', 0.3, 0.3), w = tone('#fffbe8', 0.2, 0.2);
+  const cx = 21, top = 2, rx = 13, ry = 8;
+  pc.ellipseFn(cx, top + ry, rx, ry, (x, y, nx, ny) => {
+    if (ny > 0) return null;
+    const seg = Math.floor((nx + 1) * 2.5) & 1, sh = nx > 0.35 || ny > -0.25;
+    return seg ? (sh ? w.d : w.b) : (sh ? a.d : a.b);
+  });
+  // scalloped hem
+  for (let x = cx - rx + 1; x < cx + rx; x++) { const k = ((x - (cx - rx)) % 5); if (k === 2) pc.set(x, top + ry, ((Math.floor((x - cx + rx) / 5)) & 1) ? w.d : a.d); }
+  pc.vline(cx, top - 2, top, '#5a4a3a');
+  pc.vline(cx, top + ry, top + ry + 6, '#5a4a3a');
+  // furled umbrellas stuck tip-down, J handles up
+  const furled = [[6, 9, '#3a3850'], [35, 8, '#4a64c8'], [29, 11, '#50a060']];
+  for (const [x, y, c] of furled) {
+    const t = tone(c, 0.3, 0.3), lean = x < cx ? 1 : -1;
+    pc.pgon([[x - 1.5, y], [x + 1.5, y], [x + 1 + lean * 3, y + 12], [x + lean * 3, y + 12]], t, { sd: [1, 0] });
+    pc.vline(x, y - 3, y - 1, '#6a4030'); pc.set(x - lean, y - 4, '#6a4030'); pc.set(x - 2 * lean, y - 3, '#6a4030');
+    pc.set(x, y + 2, t.l);
   }
-  heap([[1, base], [6, 22], [14, 20], [26, 19], [35, 21], [41, base]]);
-  // a big open umbrella upside down on top, catching... more umbrellas' worth of rain
-  const a = tone(seed & 1 ? '#e84a52' : '#d83a90', 0.3, 0.3), b = tone('#fffbe8', 0.2, 0.2);
-  pc.ellipseFn(21, 13, 11, 6, (x, y, nx, ny) => (ny < -0.05 ? null : (Math.floor((nx + 1) * 3) & 1 ? b.b : a.b)));
-  pc.ellipseFn(21, 13, 11, 6, (x, y, nx, ny) => (ny < -0.05 || ny < 0.6 ? null : (Math.floor((nx + 1) * 3) & 1 ? b.d : a.d)));
-  pc.hline(10, 32, 13, a.dd); // rim seen edge-on
-  for (const x of [10, 14, 18, 21, 25, 29, 32]) pc.set(x, 12, a.b);
-  // the handle sticks straight up out of the bowl
-  pc.vline(21, 3, 12, '#5a4a3a'); pc.set(22, 3, '#6a4030'); pc.set(23, 4, '#6a4030'); pc.set(23, 5, '#6a4030');
-  // little cocktail umbrella, because why not
-  pc.set(33, 18, '#f2d24a'); pc.hline(32, 34, 17, '#f2d24a'); pc.vline(33, 19, 20, '#8a5a3c');
+  heap([[1, base], [5, 22], [13, 19], [27, 19], [36, 21], [41, base]]);
+  // a cocktail umbrella, for scale, and a rain boot
+  pc.hline(9, 13, 22, '#f2d24a'); pc.hline(10, 12, 21, '#f2d24a'); pc.vline(11, 23, 25, '#8a5a3c');
+  const boot = tone('#f2c43a', 0.28, 0.35);
+  pc.rect(29, 20, 4, 5, boot.b); pc.rect(29, 24, 7, 2, boot.b); pc.vline(29, 20, 25, boot.l); pc.hline(29, 35, 25, boot.d);
 }
 
 function u_pileMittens(pc, base, seed) {
-  // the whole mound is mittens: rows of them, each a different colour
-  const cols = ['#d83a48', '#4a64c8', '#50a060', '#f2c43a', '#a678e8', '#e8963a', '#3ec8bc', '#f07aa8', '#fffbe8'];
-  const rnd = new RNG(seed * 31 + 5);
-  const spots = [
-    [2, 20], [8, 21], [14, 21], [20, 21], [26, 21], [32, 20],
-    [5, 15], [11, 14], [17, 14], [23, 14], [29, 15],
-    [9, 9], [15, 8], [21, 8], [26, 10],
-    [17, 3],
-  ];
-  spots.forEach(([x, y], i) => u_mitten(pc, x, y, cols[(i + rnd.int(0, 8)) % cols.length], (i + seed) & 1));
+  // a mound made entirely of single mittens, each a different colour
+  pc.pgon([[2, base], [6, 20], [14, 15], [26, 15], [35, 19], [40, base]], tone('#8a6a5a', 0.3, 0.25), { sd: [2, 2] });
+  const cols = ['#d83a48', '#4a64c8', '#50a060', '#f2c43a', '#a678e8', '#e8963a', '#3ec8bc', '#f07aa8'];
+  const spots = [[3, 19], [12, 19], [21, 19], [30, 19], [8, 13], [17, 12], [26, 13], [13, 6], [21, 6]];
+  spots.forEach(([x, y], i) => u_mitten(pc, x, y, cols[(i * 3 + seed) % cols.length], (i + seed) & 1));
   // one tiny lost-and-found tag on the top mitten
-  pc.rect(23, 2, 4, 3, '#fffbe8'); pc.set(22, 3, '#8a7a6a'); pc.set(24, 3, '#8a7a6a');
+  pc.rect(19, 1, 5, 3, '#fffbe8'); pc.hline(20, 22, 2, '#8a7a6a'); pc.set(18, 2, '#8a7a6a');
 }
 
 function u_pileFrisbees(pc, base, heap, seed) {

@@ -18,9 +18,8 @@ export function F() { return FLAVORS[UI.flavor] || FLAVORS.plain; }
 export function drawWindow(g, x, y, w, h, opts = {}) {
   const f = opts.flavor ? FLAVORS[opts.flavor] : F();
   x |= 0; y |= 0; w |= 0; h |= 0;
-  // shadow
-  g.fillStyle = 'rgba(20,10,40,0.35)';
-  g.fillRect(x + 2, y + 3, w, h);
+  // shadow (title tabs skip it: it would fall on the window's first text line)
+  if (opts.shadow !== false) { g.fillStyle = 'rgba(20,10,40,0.35)'; g.fillRect(x + 2, y + 3, w, h); }
   // border (rounded corners: 2px cut)
   g.fillStyle = f.border;
   g.fillRect(x + 2, y, w - 4, h); g.fillRect(x, y + 2, w, h - 4); g.fillRect(x + 1, y + 1, w - 2, h - 2);
@@ -35,7 +34,7 @@ export function drawWindow(g, x, y, w, h, opts = {}) {
   g.fillRect(x + 4, y + h - 5, w - 8, 1);
   if (opts.title) {
     const tw = textWidth(opts.title) + 10;
-    drawWindow(g, x + 6, y - 7, tw, 15, { flavor: opts.flavor, fill: opts.titleFill });
+    drawWindow(g, x + 6, y - 7, tw, 15, { flavor: opts.flavor, fill: opts.titleFill, shadow: false });
     drawText(g, opts.title, x + 11, y - 3, f.text);
   }
 }
@@ -91,7 +90,7 @@ export class Menu {
     let cw = this.colW;
     if (!cw) for (const it of this.items) cw = Math.max(cw, textWidth(it.label) + (it.right ? textWidth(it.right) + 12 : 0) + 16);
     const w = this.w || cw * this.cols + 12;
-    const h = Math.min(this.rows, this.maxRows) * this.rowH + 12;
+    const h = Math.min(this.rows, this.maxRows) * this.rowH + 12 + (this.title ? 6 : 0);  // title tab overlaps the top edge
     return { w, h, cw };
   }
   draw(g, active = true) {
@@ -102,13 +101,15 @@ export class Menu {
       const r = Math.floor(k / this.cols), c = k % this.cols;
       if (r < this.scroll || r >= this.scroll + this.maxRows) continue;
       const it = this.items[k];
-      const tx = this.x + 14 + c * cw, ty = this.y + 7 + (r - this.scroll) * this.rowH;
+      const tx = this.x + 14 + c * cw, ty = this.y + 7 + (this.title ? 6 : 0) + (r - this.scroll) * this.rowH;
       drawText(g, it.label, tx, ty, it.disabled ? f.dim : (it.color || f.text));
-      if (it.right) drawText(g, it.right, this.x + w - 9, ty, f.dim, { align: 'right' });
+      // right-aligned text sits at its COLUMN's right edge (multi-column menus), never past the window edge
+      const rx = this.cols === 1 ? this.x + w - 9 : Math.min(this.x + w - 9, this.x + (c + 1) * cw + 3);
+      if (it.right) drawText(g, it.right, rx, ty, f.dim, { align: 'right' });
       if (k === this.i && active) drawCursor(g, tx - 10, ty);
       else if (k === this.i) drawText(g, '▶', tx - 10, ty, f.dim);
     }
-    if (this.scroll > 0) drawText(g, '↑', this.x + w - 10, this.y + 3, f.dim);
+    if (this.scroll > 0) drawText(g, '↑', this.x + w - 10, this.y + 3 + (this.title ? 6 : 0), f.dim);
     if (this.scroll + this.maxRows < this.rows) drawText(g, '↓', this.x + w - 10, this.y + h - 12, f.dim);
   }
 }

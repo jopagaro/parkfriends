@@ -89,7 +89,7 @@ export class DialogueScene {
     const f = F();
     drawWindow(g, this.x, this.y, this.w, this.h, { title: this.speaker || undefined });
     let n = Math.floor(this.shown);
-    const tx = this.x + 11, ty = this.y + 7 + (this.speaker ? 2 : 0);
+    const tx = this.x + 11, ty = this.y + 7 + (this.speaker ? 3 : 0);   // clear of the nameplate tab
     this.page.forEach((line, i) => {
       if (n <= 0) return;
       const s = line.slice(0, n);

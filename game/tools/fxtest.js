@@ -6,7 +6,7 @@
 //   ?scale=2             CSS pixel scale
 //   ?live=1              animate: every effect loops in its own cell
 //   ?numbers=1           numberPop + shakeOffset test strip
-import { FX, FX_NAMES, drawFx, numberPop, shakeOffset, fxFor } from '../src/art/fx.js';
+import { FX, FX_NAMES, drawFx, numberPop, shakeOffset, fxFor, fxName } from '../src/art/fx.js';
 import { drawText } from '../src/core/font.js';
 
 const Q = new URLSearchParams(location.search);
@@ -103,4 +103,4 @@ function drawLive() {
 if (live) drawLive(); else drawStatic();
 window.fxReady = true;
 window.fxNames = FX_NAMES;
-window.fxFor = fxFor;
+window.fxFor = fxFor; window.fxName = fxName;

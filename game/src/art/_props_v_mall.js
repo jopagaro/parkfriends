@@ -161,7 +161,7 @@ export function install(BUILD) {
       const pc = new Pix(24, 28), ay = 26;
       const b = tone('#b07a44', 0.3, 0.28), bl = '#e8c890', ant = tone('#7a5236', 0.3, 0.25);
       // legs
-      for (const x of [7, 9, 16, 18]) { pc.rect(x, 18, 2, 7, b.b); pc.set(x + 1, 24, b.d); pc.set(x, 24, '#3a2830'); pc.set(x + 1, 24, '#3a2830'); }
+      for (const [x, sp] of [[7, -1], [11, 0], [15, 0], [19, 1]]) { pc.line(x, 18, x + sp, 24, x === 11 || x === 19 ? b.d : b.b); pc.set(x + sp, 24, '#3a2830'); }
       // body
       pc.pgon([[6, 12], [20, 11], [21, 14], [20, 19], [6, 19], [5, 15]], b, { sd: [0, 1], rim: true });
       pc.hline(8, 18, 18, bl); pc.hline(9, 17, 17, bl);
@@ -177,7 +177,7 @@ export function install(BUILD) {
       // collar with a bell
       pc.line(5, 10, 8, 9, '#d8404a'); pc.set(7, 11, '#f2c43a'); pc.set(7, 12, '#c89a28');
       // stake + brace behind
-      pc.rect(12, 19, 2, 7, '#8a6a4a'); pc.line(14, 20, 17, 25, '#7a5a3a');
+
       // plywood edge seen at the bottom of the body
       pc.hline(6, 19, 19, b.dd);
       let c = done(pc, [12, ay, 9, 1.5]);
@@ -214,7 +214,7 @@ export function install(BUILD) {
 
     // shop mannequin striking a pose: sunglasses, outfit in o.color, price tag
     mannequin(o) {
-      const pc = new Pix(16, 30), ay = 29, cx = 7;
+      const pc = new Pix(19, 30), ay = 29, cx = 9;
       const sk = tone('#e8dccc', 0.25, 0.3), sh = tone(typeof o.color === 'string' ? o.color : '#e04a50', 0.3, 0.3), pn = tone('#4a5a8a', 0.3, 0.3);
       // stand
       pc.rect(cx - 3, ay - 1, 7, 1, M.METAL.d); pc.hline(cx - 2, cx + 2, ay - 2, M.METAL.b);
@@ -227,13 +227,14 @@ export function install(BUILD) {
       pc.hline(cx - 1, cx + 1, 9, sk.b); // collar / neck
       // arms: left hand on hip, right arm up in a jaunty wave
       pc.rect(cx - 4, 10, 1, 4, sh.b); pc.set(cx - 4, 14, sk.b); pc.set(cx - 3, 15, sk.b);
-      pc.line(cx + 4, 10, cx + 6, 7, sh.d); pc.line(cx + 6, 7, cx + 7, 3, sk.b); pc.set(cx + 7, 2, sk.l);
+      pc.rect(cx + 4, 9, 2, 2, sh.b); pc.rect(cx + 5, 7, 2, 2, sh.d); // sleeve
+      pc.rect(cx + 6, 4, 2, 3, sk.b); pc.rect(cx + 6, 2, 3, 2, sk.b); pc.set(cx + 6, 2, sk.l); pc.set(cx + 8, 3, sk.d); // forearm + open hand
       // head: blank egg + sunglasses
       pc.rect(cx - 2, 3, 5, 6, sk.b); pc.hline(cx - 1, cx + 1, 2, sk.b); pc.vline(cx - 2, 4, 7, sk.l); pc.vline(cx + 2, 4, 8, sk.d);
       pc.hline(cx - 2, cx + 2, 5, INK); pc.set(cx - 1, 6, INK); pc.set(cx + 1, 6, INK);
       pc.rect(cx - 1, 8, 3, 1, sk.d); // neck
       // price tag dangling from the waving arm
-      pc.line(cx + 7, 4, cx + 9, 6, '#8a8aa0'); pc.rect(cx + 8, 6, 3, 4, '#fffbe8'); pc.set(cx + 9, 8, '#e04a50');
+      pc.set(cx - 4, 15, '#8a8aa0'); pc.set(cx - 5, 16, '#8a8aa0'); pc.rect(cx - 7, 17, 3, 4, '#fffbe8'); pc.set(cx - 6, 19, '#e04a50');
       return { frames: [done(pc, [cx, ay, 5, 1.5])], ax: cx, ay, col: [-4, -3, 8, 4] };
     },
 

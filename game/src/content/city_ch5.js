@@ -63,6 +63,17 @@ function row(m, names, x0, x1, y, o = {}, step = 1, solid = true) {
   if (solid) m.solid(x0, y, x1 - x0 + 1, 1);
 }
 
+// a low rooftop ledge along a horizontal edge (skip = x columns left open for planks)
+function ledge(m, x0, x1, y, skip = []) {
+  let x = x0;
+  while (x <= x1) {
+    if (skip.includes(x)) { x++; continue; }
+    let e = x; while (e < x1 && e - x < 5 && !skip.includes(e + 1)) e++;
+    P(m, 'fence', x, y, { w: e - x + 1, dx: -8, color: '#9a96aa', solid: false });
+    x = e + 1;
+  }
+}
+
 // story stage: 0 = before ch5, 1 = during, 2 = after
 const stage = g => (g.flag('ch5.done') ? 2 : g.flag('ch5.started') ? 1 : 0);
 const val = (g, t) => { const v = typeof t === 'function' ? t(g) : t; return Array.isArray(v) ? v.map(x => (typeof x === 'function' ? x(g) : x)) : v; };
@@ -915,7 +926,8 @@ function build2F(m) {
     m.check(44, 29, ex(['Behind the counter, more forms. Form 88: Permission to Feel Things in a Municipal Building.', 'Form 88-A: Permission to Feel Them Loudly.']), { w: 2 });
     // left nook: water cooler + printer
     P(m, 'watercooler', 33, 30);
-    P(m, 'printer', 34, 38);
+    P(m, 'printer', 34, 38); P(m, 'papers', 36, 39, { solid: false, seed: 7 }); P(m, 'plant', 37, 39);
+    m.check(36, 39, ex('A box marked TO BE FILED. Under it, a box marked TO BE FILED (OLDER). Under that, the floor, which has also been filed.'));
     m.check(34, 38, ex(['The photocopier blinks PC LOAD LETTER.', 'A sticky note on it reads: "It\'s been saying that since 1997. We think it\'s a cry for help."']));
     P(m, 'bookshelf', 33, 33, { seed: 13 }); P(m, 'bookshelf', 33, 35, { seed: 14 });
     m.check(33, 33, ex('RECORDS: A to M. The A section is very well organized. By M, someone clearly lost hope.'));
@@ -1019,6 +1031,10 @@ function build3F(m) {
       ['The plant is a councilmember. I asked. They said yes. I am going to be a plant when I grow up.'],
       ["Is that raccoon the mayor? He has a tie. Our principal has a tie. So he's probably a principal too."],
     ]) });
+    P(m, 'tv', 34, 18, { solid: true });
+    m.check(34, 18, ex('A TV camera on a stand: CHANNEL 4 BELLWETHER. The red light is on. The camera operator is asleep. Democracy is being recorded anyway.'));
+    m.npc('g_press1', 35, 18, { look: { skin: 'b', hair: '#2a1a10', hairStyle: 'bun', shirt: '#c83a4a', pants: '#2a2a3a', accent: '#f4f0e8', accentStyle: 'badge' }, dir: 'up', talk: tri('Channel 4', ["Channel 4. We cover every council meeting live. Our ratings are zero.", "Not low. Zero. We've checked. We think it's a technical problem."], ["A raccoon at the podium, LIVE. Our ratings are up to... four. FOUR.", "That's a three hundred... that's an infinite percent increase."], ["We ran the raccoon footage every night this week. Ratings: nine. We are now the most-watched thing in the building."]) });
+    m.npc('g_press2', 36, 19, { look: { skin: 'a', hair: '#5a3a2a', shirt: '#4a4a5a', pants: '#2a2a3a', hat: 'cap', hatColor: '#c83a4a' }, dir: 'up', talk: ex(['(The camera operator is asleep, standing up. A professional.)']) });
     m.npc('g_kid2', 43, 18, { look: LOOK.kid, dir: 'up', talk: ex(["Field Trip Kid: I'm counting how many times the clock says 2:15.", "So far: one. But it's a really long one."]) });
 
 }
@@ -1032,7 +1048,12 @@ function buildB1(m) {
     stacks(8, 6, 12); stacks(8, 16, 24);
     stacks(12, 4, 10); stacks(12, 14, 20); stacks(12, 24, 26);
     stacks(16, 6, 12); stacks(16, 16, 24);
-    P(m, 'streetlight', 14, 5); P(m, 'streetlight', 3, 14);
+    for (const [x, y] of [[14, 5], [3, 14], [22, 10], [10, 18], [24, 18]]) m.light(x, y, 40, '#ffe8b0');
+    P(m, 'bucket', 3, 9); P(m, 'papers', 5, 10, { solid: false, seed: 3 }); P(m, 'desk', 3, 15, { color: '#7a6a5a' }); m.solid(2, 15, 3, 1);
+    P(m, 'crate', 13, 8, { stack: 2 }); P(m, 'crate', 22, 12, { stack: 2 }); P(m, 'crate', 14, 16); P(m, 'papers', 15, 14, { solid: false, seed: 9 });
+    P(m, 'papers', 9, 6, { solid: false, seed: 5 }); P(m, 'crate', 26, 8);
+    m.check(3, 9, ex('A mop bucket. The water has been here so long it has achieved a kind of clarity. You can see 1997 in it.'));
+    m.check(3, 15, ex(['A dusty desk with a sign: ARCHIVIST (ASSISTANT).', 'A note: "Back in 5 min." The dust on the note says otherwise.']), { w: 2 });
     m.check(8, 8, ex(['Box: COMPLAINTS ABOUT A BENCH, BELLWETHER PARK, 1997. (1 item.)', 'Box: COMPLIMENTS ABOUT A BENCH, BELLWETHER PARK, PRESENT DAY. (1 item, very recent.)']), { w: 2 });
     m.check(18, 8, ex(['Box: FORM 27B/6 — REJECTED, 1981 TO PRESENT.', 'It is a very large box. Somebody has drawn a small sad face on it.']), { w: 2 });
     m.check(22, 8, ex(['Box: WEATHER COMPLAINTS. Subdivided into TOO HOT, TOO COLD, and "TOO WEATHERY."']), { w: 2 });
@@ -1119,7 +1140,8 @@ defineMap('city_police', {
     P(m, 'register', 6, 13, { solid: false }); P(m, 'register', 11, 13, { solid: false });
     m.check(18, 13, ex('A little swinging gate. A sign: STAFF ONLY. Under it, smaller: AND VERY POLITE VISITORS.'), { w: 2 });
     P(m, 'chainfence', 20, 13, { w: 8, dx: -8, solid: false }); m.solid(20, 13, 8, 1);
-    for (let y = 4; y <= 12; y++) { m.set(T.BRICK, 20, y); m.solid(20, y); }
+    for (let y = 4; y <= 12; y++) m.solid(20, y);
+    P(m, 'chainfenceV', 20, 12, { h: 9, solid: false });
     m.npc('pruitt', 11, 12, { look: LOOK.pruitt, dir: 'down', talk: pruitt });
     m.check(9, 13, pruitt, { w: 4 });
     m.check(4, 13, ex(['A bell on the counter. A note: RING FOR SERVICE.', 'Another note: PLEASE STOP RINGING.']));
@@ -1186,7 +1208,12 @@ defineMap('city_police', {
     chairs(m, 17, [3, 4, 6, 7, 21, 22, 24, 25], '#3a5aa8');
     m.bench(9, 21);
     m.phone(26, 20);
-    P(m, 'bin', 19, 21);
+    P(m, 'bin', 19, 21); P(m, 'crate', 26, 17, { stack: 2 }); P(m, 'papers', 3, 19, { solid: false, seed: 4 });
+    m.check(26, 17, ex('Crates labeled LOST & FOUND — OVERFLOW. One is just mittens. One is just left mittens. Someone has a system.'));
+    m.npc('pacer', 14, 17, { look: LOOK.cop1, wander: 3, talk: rot('Officer Tran', 'tran', [
+      ["I'm pacing. It helps me think. Right now I'm thinking about whether pacing helps me think."],
+      ["The goose case is still open. The goose isn't hiding. He's at the fountain. Wearing the crown. We just don't know what the charge is.", "'Being a goose, but more' isn't in the code."],
+    ]) });
     m.npc('hotdogguy', 5, 17, { look: LOOK.hotdogman, dir: 'down', talk: tri('Complainant', ["I'm reporting a stolen hot dog.", "The suspect was gray, about a foot tall, and said 'coo.' I'd know that coo anywhere."], ["Still reporting the hot dog. They asked me to describe the suspect.", "I said 'pigeon.' They said 'which one.' I didn't have a good answer. I've learned a lot about myself today."], ["They found my hot dog! Well. They found the pigeon. He apologized. We're friends now. It's complicated."]) });
     m.npc('gnomelady', 23, 17, { look: LOOK.gnomelady, dir: 'down', talk: tri('Mrs. Hubbard', ["My lawn gnome walked off my lawn. Walked. Off. I want to report a missing gnome.", 'They asked for a photo. I have forty. Would you like to see forty photos of a gnome?'], ["They said my gnome is 'on strike.' On STRIKE. From WHAT? Standing still?", 'He was very good at it. I want that on the record.'], ['My gnome came home! He has dental now. I don\'t know who\'s paying for it. I suspect it\'s me.']) });
     m.npc('lostkid', 17, 19, { look: LOOK.kid, wander: 1, talk: tri('Lost Kid', ["I'm not lost. My mom's lost. I'm waiting here for her to get found.", 'This is what you do. The officer said.'], ["Mom's still lost. I've been very patient. The officer gave me a sticker that says DEPUTY.", "I'm a deputy now. I've deputized the plant."], ["Mom got found! She was at City Hall. In the line. She says she'll explain later. She won't."]) });
@@ -1252,7 +1279,7 @@ defineMap('city_subway', {
     m.rect(T.CONCRETE, 10, 13, 2, 2);
     room(m, 2, 13, 46, 7, T.CONCRETE, 'brick', [10, 11]);
     m.rect(T.CROSSWALK, 2, 19, 46, 1);
-    m.rect(T.ROAD, 2, 20, 46, 3); m.solid(2, 20, 46, 3);
+    m.rect(T.ROAD, 2, 20, 46, 3); m.rect(T.WOOD, 2, 21, 46, 1); m.solid(2, 20, 46, 3);
     m.rect(T.BRICK, 2, 23, 46, 1); m.solid(2, 23, 46, 1);
     m.check(10, 20, ex(['The tracks. The rails shine like nobody has used them in a while.', "Somebody has left a single flower on the tie. Out of respect for the train, maybe. Or out of hope."]), { w: 30 });
     for (const x of [7, 19, 31, 43]) P(m, 'streetlight', x, 15);
@@ -1287,6 +1314,11 @@ defineMap('city_subway', {
       yield g.say('Tina', 'It closed in 2015.');
       yield g.say('Marco', "Then we'll have a lot to talk about on the way.");
     } });
+    m.npc('commuterD', 12, 17, { look: LOOK.commuterB, dir: 'down', talk: rot('Commuter', 'commD', [
+      ["I've read every ad on this platform eleven times. I now believe I need a mattress, a lawyer, and a better mattress."],
+      ['The board says SOON. My boss says NOW. My heart says LATER. The train says nothing. The train is wise.'],
+    ]) });
+    m.npc('commuterE', 38, 18, { look: LOOK.commuterC, dir: 'left', wander: 1, talk: tri('Commuter', ['Do you hear that hum? Under the tracks?', "I thought it was the train. It's been 'the train' for two weeks."], ['Do you hear that hum? Under the tracks?', "I thought it was the train. It's been 'the train' for two weeks."], ["The hum's softer lately. I miss it a little. It was like a cat purring. A really big, sad cat."]) });
     m.npc('mime2', 31, 18, { look: LOOK.mime, dir: 'down', talk: ex(['A mime is pretending to be trapped in an invisible subway car.', 'The car is not arriving either. He looks at his invisible watch. He shakes his invisible head.']) });
 
     // ---- maintenance door (48,16) and Earl
@@ -1306,6 +1338,12 @@ defineMap('city_subway', {
     P(m, 'streetlight', 57, 18); P(m, 'streetlight', 55, 35);
     P(m, 'barrier', 44, 26); P(m, 'cone', 49, 28); P(m, 'cone', 50, 26);
     P(m, 'dirtpile', 56, 25, { solid: false });
+    for (const [x, y] of [[50, 17], [56, 16], [56, 28], [52, 27], [46, 27], [56, 37], [50, 38]]) m.light(x, y, 36, '#ffd890');
+    P(m, 'crate', 42, 26, { stack: 2 }); P(m, 'crate', 57, 24); P(m, 'toolbox', 47, 26); P(m, 'conestack', 53, 28);
+    P(m, 'pallet', 57, 33); P(m, 'barrel', 55, 21); P(m, 'ladder', 49, 15, { solid: false });
+    m.check(47, 26, ex(["A toolbox. Inside: a wrench, a flashlight, and a note: 'EARL — DON'T LEND THE WRENCH TO THE RATS AGAIN.'"]));
+    m.check(57, 37, ex(['A stenciled sign: RAILS END HERE.', 'Someone has added below it: "the walking doesn\'t."']));
+    m.npc('tunnelrat2', 55, 35, { ...critter('rat', 'pigeon'), wander: 1, talk: ex(['Squeak.', '(A rat with a tiny hard hat. It is supervising a crumb. The crumb is ahead of schedule.)']) });
     m.check(53, 15, ex(['A sign stenciled on the tunnel wall: BELLWETHER AVE ↓ (CLOSED 1974).', 'Under it: "and yet."']));
     m.check(36, 27, ex(['Skater graffiti: "OLD BELLWETHER CREW — NO TRAINS, NO PAINS."', 'And, smaller: "please don\'t tell our moms we\'re down here. they think we\'re at the library."']));
     m.present(35, 28, 'tiny_skates', 'subway.p_skates');
@@ -1318,7 +1356,7 @@ defineMap('city_subway', {
 
     // ---- old Bellwether Avenue station (x18..43, y31..41)
     room(m, 18, 31, 26, 11, T.TILE, 'plain');
-    m.rect(T.ROAD, 18, 40, 26, 2); m.solid(18, 40, 26, 2);
+    m.rect(T.ROAD, 18, 40, 26, 2); m.rect(T.WOOD, 18, 40, 26, 1); m.solid(18, 40, 26, 2);
     m.rect(T.CROSSWALK, 18, 39, 26, 1);
     m.check(27, 32, ex(['Old tile lettering: BELLWETHER AVE.', 'Somebody, a long time ago, wrote under it in chalk: "and yet." The chalk has been redone, recently. Somebody keeps it up.']), { w: 3 });
     m.check(36, 32, ex(['A poster from 1974: "THE FUTURE IS UNDERGROUND!"', "It's mostly right, as it turns out. Just not how they meant it."]));
@@ -1327,15 +1365,15 @@ defineMap('city_subway', {
     m.light(30, 34, 70, '#a0fff0');
     P(m, 'bench', 23, 34, { solid: true }); P(m, 'bench', 40, 37, { solid: true });
     m.bench(36, 34);
-    P(m, 'lostpile', 19, 38, { solid: true });
-    P(m, 'dirtpile', 27, 38, { solid: true }); P(m, 'cone', 26, 37); P(m, 'cone', 29, 38);
+    P(m, 'lostpile', 20, 35, { solid: true });
+    P(m, 'dirtpile', 26, 35, { solid: true }); P(m, 'cone', 25, 36); P(m, 'cone', 28, 36); P(m, 'crate', 42, 38, { stack: 2 });
     P(m, 'barrier', 42, 35); P(m, 'newsbox', 22, 33); P(m, 'bin', 34, 33); P(m, 'pipes', 40, 33, { solid: true });
     P(m, 'stringlights', 24, 35, { solid: false });
     m.check(22, 33, ex(['A newspaper box from 1974. The last paper inside: "SUBWAY STATION TO CLOSE; COMMUTERS VOW TO WAIT ANYWAY."', 'Some of them did.']));
-    m.check(27, 37, ex('A pile of rubble with a hand-lettered sign stuck in it: "RUBBLE (HISTORIC)."'));
+    m.check(26, 34, ex('A pile of rubble with a hand-lettered sign stuck in it: "RUBBLE (HISTORIC)."'));
     m.npc('ratfam', 23, 37, { ...critter('rat', 'pigeon'), wander: 2, talk: ex(['Squeak.', '(A rat pushing a tiny shopping cart made from a matchbox. It is full of crumbs. It is a big day for this rat.)']) });
     m.npc('trainfan', 37, 38, { look: LOOK.newspaper, dir: 'left', talk: tri('Train Enthusiast', ["I photograph trains. This station hasn't had one since 1974.", "I have four thousand photos of the tracks. They're very consistent. That's what I like about them."], ["The vending machine here rhymes at me when I take its picture.", "'Click and flash and snap and shoot — I'm not a train, but I'm still cute.' I couldn't argue."]) });
-    m.check(19, 37, ex(['A pile of things people dropped onto the tracks over fifty years. Keys, mittens, a whole trombone.', 'They have been piled, carefully, by somebody. Maybe the rats. Maybe the station.']));
+    m.check(20, 34, ex(['A pile of things people dropped onto the tracks over fifty years. Keys, mittens, a whole trombone.', 'They have been piled, carefully, by somebody. Maybe the rats. Maybe the station.']));
     m.npc('notary', 30, 33, { ...(ENEMY_ART_IDS.includes('vending') ? { enemyArt: 'vending' } : { prop: 'vending', propOpts: { color: '#3a8a8a', eyes: true } }), dir: 'down', face: false, talk: notary });
     m.check(30, 34, notary);
     m.check(31, 32, ex(['A brass plaque, screwed into the wall above the machine: NOTARY PUBLIC.', 'It was not there in 1974. Nobody knows who put it there. The machine says it "earned it."']));
@@ -1374,6 +1412,11 @@ defineMap('city_rooftop', {
     m.phone(16, 31);
     P(m, 'streetlight', 17, 36);
     P(m, 'bin', 15, 39);
+    P(m, 'rug', 7, 35, { w: 2, h: 2, color: '#8ac8e8', dx: -8, solid: false }); m.check(7, 36, ex('A skylight. Below: the top floor of an apartment. A man is watching a cooking show and eating cereal. He waves. You wave back.'), { w: 2 });
+    P(m, 'birdhouse', 5, 31); P(m, 'barrel', 16, 34); P(m, 'crate', 3, 39);
+    P(m, 'picnicblanket', 10, 39, { color: '#4ac8a8', solid: false });
+    m.npc('sunbather', 10, 39, { look: { skin: 'c', hair: '#e8b040', hairStyle: 'long', shirt: '#f070a0', pants: '#4ac8e8' }, dir: 'down', talk: tri('Sunbather', ["Tar beach. Best beach in the city. No sand, no waves, no sharks.", 'Just pigeons. The pigeons are worse than sharks, honestly. Sharks don\'t unionize.'], ["The pigeons asked me to move my towel. 'Break zone.' I said I'm on break too.", "They gave me an honorary membership. I have a card now. It's a cracker with a stamp on it."]) });
+    ledge(m, 2, 17, 30, [9, 10]);
     m.npc('washer', 11, 37, { look: LOOK.washer, dir: 'left', talk: tri('Window Washer', ["I wash the windows on City Hall. Every window.", "By the time I finish the last one, the first one's dirty again. It's like painting a bridge. Or being alive."], ["The pigeons won't let me on the north roof during their break. Their break is all the time.", "I'm not mad. I'm learning to take breaks. I'm on one right now. It's going great."], ["Pigeons gave me a guest pass! Laminated! I've never been laminated before!"]) });
     m.npc('kitekid', 6, 33, { look: LOOK.kiteKid, wander: 1, talk: rot('Kid with String', 'kite', [
       ["I'm flying a kite! ...The kite is gone. I'm flying a string now.", "It's very relaxing. The string doesn't go anywhere."],
@@ -1397,7 +1440,9 @@ defineMap('city_rooftop', {
     m.npc('okafor', 26, 36, { look: LOOK.okafor, dir: 'down', talk: tri('Mrs. Okafor', ["My rooftop garden. Tomatoes, basil, and one stubborn pumpkin.", "The pigeons and I have an arrangement. They don't eat the tomatoes. I don't eat the pigeons. Ha! I'm kidding. I'm a vegetarian."], ["My tomatoes have been humming. Not the tomatoes themselves. The soil.", "The plants lean toward the west now. Toward that construction site. Like they're listening for something."], ["The tomatoes stopped leaning. They just sort of... relaxed. You did something, didn't you. Take a tomato. Take two."]) });
     m.present(23, 40, 'friendship_bracelet', 'roof.p_bracelet');
     P(m, 'picnic', 35, 38, { solid: true });
-    P(m, 'pipes', 24, 28, { solid: true }); P(m, 'bin', 36, 27); P(m, 'planter', 37, 31); P(m, 'cone', 33, 33);
+    P(m, 'pipes', 24, 28, { solid: true }); P(m, 'bin', 36, 27);
+    P(m, 'laundryline', 23, 32, { w: 4, solid: false }); P(m, 'barrel', 37, 40); P(m, 'flowerpot', 22, 41);
+    ledge(m, 22, 37, 26); ledge(m, 22, 37, 41, [23, 24, 25, 26, 27, 28]); P(m, 'planter', 37, 31); P(m, 'cone', 33, 33);
     P(m, 'stringlights', 33, 35, { solid: false }); P(m, 'streetlight', 22, 33);
     m.npc('roofpigeonB', 27, 31, { ...PLAIN_PIGEON(), wander: 2, talk: ex(['Coo.', '(A pigeon sunbathing with its wings spread. It looks like it is about to give a very important speech. It is not.)']) });
     m.npc('roofsquirrel', 36, 30, { ...critter('squirrel', 'pigeon'), wander: 2, talk: function* (g) {
@@ -1423,7 +1468,11 @@ defineMap('city_rooftop', {
     P(m, 'pipes', 44, 30, { solid: true }); P(m, 'pipes', 59, 39, { solid: true });
     P(m, 'dumpster', 47, 40, { solid: true }); P(m, 'bin', 60, 33);
     P(m, 'stringlights', 50, 29, { solid: false });
-    P(m, 'barrier', 42, 40); P(m, 'cone', 52, 31); P(m, 'planter', 61, 29); P(m, 'streetlight', 40, 34);
+    P(m, 'barrier', 42, 40); P(m, 'cone', 52, 31);
+    P(m, 'crate', 46, 30, { stack: 2 }); P(m, 'crate', 48, 30); P(m, 'cooler', 49, 30);
+    P(m, 'crate', 57, 38, { stack: 2 }); P(m, 'crate', 58, 38); P(m, 'gardenbed', 58, 35, { w: 2, dx: -8 });
+    m.check(46, 30, ex('Two crates stenciled LOCAL 212 — EMERGENCY CRUSTS. They are, on inspection, mostly empty. It was a long winter.'));
+    ledge(m, 40, 61, 28, [50, 51]); ledge(m, 40, 61, 41); P(m, 'planter', 61, 29); P(m, 'streetlight', 40, 34);
     m.npc('roofguyE', 45, 33, { look: { skin: 'b', hair: '#2a1a10', hairStyle: 'short', shirt: '#4a8a5a', pants: '#3a3a4a', accent: '#f2d24a', accentStyle: 'vest' }, wander: 2, talk: tri('Cable Guy', ["I'm here to fix the antenna. I've been here three days.", "The pigeons said I can't touch it during a break. There hasn't been a not-break."], ["I'm learning a lot about labor relations. I'm thinking of unionizing the cable company.", "Frankie's been very encouraging."]) });
     m.npc('frankie', 55, 33, { ...PIGEON(), dir: 'down', when: s => !s.flag('roof.frankie'), talk: frankie });
     m.npc('frankie_b1', 54, 34, { ...PIGEON(), dir: 'right', when: s => !s.flag('roof.frankie'), talk: ex(["Coo. (One of Frankie's boys. He's doing stretches for the grievance procedure.)"]) });
@@ -1456,6 +1505,7 @@ defineMap('city_rooftop', {
     m.check(45, 7, ex(['A little striped tent: LOCAL 212 STRIKE HQ (BACKUP).', 'Inside: a cot, a thermos, and a laminated copy of the break schedule. It is very cozy. You can see why nobody wants to leave.']), { w: 2 });
     P(m, 'picnic', 55, 20, { solid: true }); P(m, 'pipes', 60, 9, { solid: true }); P(m, 'bin', 40, 9);
     P(m, 'streetlight', 40, 17); P(m, 'streetlight', 61, 17);
+    ledge(m, 40, 61, 4); ledge(m, 40, 61, 22, [50, 51]);
     m.npc('picnicA', 54, 21, { ...PLAIN_PIGEON(), dir: 'right', talk: ex(['Coo. Coo coo.', '(Two pigeons sharing a bagel at the picnic table. They are not in the union. They are simply on a date.)']) });
     m.npc('picnicB', 57, 21, { ...PLAIN_PIGEON(), dir: 'left', talk: ex(['Coo...', '(This pigeon is gazing at the other pigeon over the bagel. Let them have this.)']) });
     P(m, 'stringlights', 51, 13, { solid: false });
@@ -1489,6 +1539,12 @@ defineMap('city_rooftop', {
     m.npc('lou', 10, 9, { ...PIGEON(), dir: 'down', when: s => !s.flag('roof.lou'), talk: lou });
     P(m, 'pipes', 15, 6, { solid: true }); P(m, 'planter', 5, 12); P(m, 'planter', 16, 20);
     P(m, 'barrier', 6, 6, { solid: true });
+    P(m, 'cooler', 6, 10, { color: '#c8ccd6' }); P(m, 'pipes', 15, 14, { solid: true });
+    P(m, 'barrel', 6, 18); P(m, 'barrel', 7, 18); P(m, 'barrel', 6, 19, { color: '#8a94a4' });
+    P(m, 'laundryline', 12, 11, { w: 4, solid: false }); P(m, 'flagpole', 17, 5, { colors: ['#c8ccd6', '#8a8aa0'] });
+    m.check(6, 18, ex('Rain barrels. One has a sign: "FOR THE TOMATOES. NOT FOR BATHS. (THIS MEANS YOU, LOU.)"'));
+    m.npc('roofpigeonC2', 12, 13, { ...PLAIN_PIGEON(), wander: 2, talk: ex(['Coo.', '(A pigeon inspecting the laundry line. It is looking for a sock that fits. It will not find one. It will keep looking.)']) });
+    ledge(m, 6, 17, 4); ledge(m, 4, 17, 22, [9, 10]);
     m.present(4, 4, 'pro_slingshot', 'roof.p_slingshot');
     m.check(5, 5, ex('Behind the barrier, someone has hidden a stash: bottle caps, a bent spoon, and something sturdy wrapped in a hankie.'));
     m.npc('birder', 14, 15, { look: LOOK.birder, dir: 'left', talk: tri('Birdwatcher', ["Shh. I'm observing the Rooftop Pigeon in its natural habitat. The break.", 'Fascinating creatures. Highly social. Strong collective bargaining instincts.'], ['Shh. The Pigeon is attempting to form a quorum. A rare event. I\'ve only read about it.', "Note: the male Lou displays 'sulking.' The female Dot displays 'break.' Remarkable."], ['I witnessed a full Local 212 negotiation. With friction. Article Nine.', "I've been birding forty years. I'll never top it. I'm retiring to the suburbs to watch gnomes."]) });

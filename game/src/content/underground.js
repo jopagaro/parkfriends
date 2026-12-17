@@ -382,7 +382,7 @@ defineMap('under_roots', {
     m.enemy('worm', 50, 24, { wander: 3 });
 
     // cave life in every chamber
-    critter(m, 'bat_roots', 6, 8, 'bat', 'Doris', ['Squeak. Doris. Bat. I hang here. The string-tangle roots are my bedroom. Please keep it down, I work nights.', 'Squeak. (If you\'re looking for the HUM, it\'s not in my bedroom. My bedroom just snores.)'], { wander: 0 });
+    critter(m, 'bat_roots', 9, 7, 'bat', 'Doris', ['Squeak. Doris. Bat. I hang here. The string-tangle roots are my bedroom. Please keep it down, I work nights.', 'Squeak. (If you\'re looking for the HUM, it\'s not in my bedroom. My bedroom just snores.)'], { wander: 0 });
     critter(m, 'worm_roots', 13, 22, 'worm', 'Wesley', (g) => g.flag('under.knotOpen') ? 'The big knot opened? Huh. I\'ve been trying to get through there since Tuesday. I just went around. Through the dirt. Like a worm.' : 'You\'re choosing a tunnel? I never choose. I just eat forward. Whatever\'s in front of me, that\'s my tunnel.', { wander: 2 });
     critter(m, 'mouse_roots', 7, 43, 'mouse', 'Pip-Squeak', ['Are you the Pip? THE Pip? From the news? I\'m your biggest fan. I\'m also your smallest fan. I\'m a mouse.'], { after: function* (g) { yield g.say(I, 'I have fans. Underground. This is the best day of my career.'); } });
     critter(m, 'snail_roots', 41, 38, 'snail', 'Sheldon', ['Snail. Sheldon. Been crossing this cave since 2009. Halfway now. Don\'t rush me.'], { after: function* (g) { yield g.say(S, '...Take your time.'); yield g.say('Sheldon', 'Finally. Somebody gets it.'); } });
@@ -537,7 +537,8 @@ defineMap('under_lostfound', {
 
     // heaps of lost stuff
     const heaps = [[12, 15], [14, 33], [20, 36], [40, 35], [47, 30], [48, 14], [44, 10], [11, 19], [26, 37], [37, 37]];
-    heaps.forEach(([x, y], k) => P(m, ['lostpile', 'mittenpile', 'bush'], x, y, { leaf: 'autumn', seed: k + 2, size: 0.9 }));
+    const HEAPK = [['lostpile', { size: 0.9 }], ['crate', { stack: 2 }], ['umbrellatable', {}], ['barrel', {}], ['balloons', { colors: ['#e84a52', '#f2d24a', '#4a7ae8', '#ffffff'] }], ['lostpile', { size: 0.7 }], ['cart', {}], ['crate', {}], ['bicycle', { color: '#4a7ae8' }], ['lostpile', { size: 1 }]];
+    heaps.forEach(([x, y], k) => { const [n, o] = HEAPK[k % HEAPK.length]; P(m, [n, 'lostpile'], x, y, { seed: k + 2, ...o }); });
     m.check(14, 33, function* (g) { yield g.say(null, 'A mountain of left mittens. Thousands of them. Every one is still warm, faintly, on the inside. Nobody can explain that.'); });
     m.check(40, 35, function* (g) { yield g.say(null, 'Frisbees, stacked like dinner plates for a party of giants. Several are on the roof of somewhere in spirit.'); });
     m.check(48, 14, function* (g) { yield g.say(null, 'A pile of single sunglasses lenses, a heap of umbrellas, and one complete rowboat. Nobody knows how the rowboat got down here. The rowboat isn\'t talking.'); });
@@ -727,7 +728,8 @@ defineMap('under_lostfound', {
     m.spawns([{ x: 3, y: 3, w: 8, h: 4 }, { x: 46, y: 37, w: 9, h: 4 }], [['mitten', 3], ['kite', 2], ['capsule', 1]], 4);
 
     // more heaps, everywhere, of everything
-    for (const [x, y, k] of [[16, 10, 1], [42, 9, 2], [13, 29, 3], [26, 34, 4], [49, 32, 5], [49, 17, 6], [34, 35, 7], [11, 16, 8]]) P(m, ['lostpile', 'rock'], x, y, { seed: k + 10, size: 0.8 });
+    const MORE = [['umbrellatable', {}], ['crate', { stack: 2 }], ['lostpile', { size: 0.8 }], ['bucket', {}], ['barrel', {}], ['papers', {}], ['lostpile', { size: 0.6 }], ['conestack', {}]];
+    for (const [x, y, k] of [[16, 10, 1], [42, 9, 2], [13, 29, 3], [26, 34, 4], [49, 32, 5], [49, 17, 6], [34, 35, 7], [11, 16, 8]]) { const [n, o] = MORE[k - 1]; P(m, [n, 'lostpile'], x, y, { seed: k + 10, ...o }); }
     m.check(16, 10, function* (g) { yield g.say(null, 'Umbrellas. Thousands. Every one of them was left on a bench the one day it didn\'t rain.'); });
     m.check(42, 9, function* (g) { yield g.say(null, 'Baseball gloves, all the way back to 1904. One still has the ball in it. Somebody caught it. Then forgot they caught it.'); });
     m.check(13, 29, function* (g) { yield g.say(null, 'Retainers? No, those are in the shoebox. This is a pile of single earrings. They are all hoping. That\'s what earrings do.'); });
@@ -782,7 +784,7 @@ defineMap('under_lostfound', {
     // the regulars gather in little crowds
     critter(m, 'mouse_lf', 33, 22, 'mouse', 'Archivist Mouse', ['Every lost thing gets a card. Every card gets a drawer. Every drawer gets a mouse. I\'m the drawer mouse.']);
     critter(m, 'bat_lf', 26, 25, 'bat', 'Bat', ['Squeak. (I sleep in the umbrella heap. Upside down, in an open umbrella. It\'s the most natural thing in the world.)'], { wander: 0 });
-    wallDecor(m, 22, 0.18, ['shroom', 'lost', 'crystal', 'item', 'root', 'item', 'pebble', 'puddle']);
+    wallDecor(m, 22, 0.16, ['shroom', 'lost', 'crystal', 'item', 'root', 'item', 'pebble', 'puddle']);
 
     m.onEnter(function* (g) {
       if (!g.flag('lf.intro')) {
@@ -980,7 +982,7 @@ defineMap('under_pond', {
     critter(m, 'bat_pond', 4, 20, 'bat', 'Bat', ['Squeak. (Team 2 left their marshmallows. We\'re not going to eat them. We\'re fruit bats. We\'re going to look at them.)']);
     critter(m, 'frog_pond2', 11, 25, 'frog', 'Tadpole Gang', ['Ribbit. We\'re the Tadpole Gang. We were tadpoles last month. We still have the jackets.'], { wander: 2 });
     // satellite Lost & Found desk near the glow puddle (last shop before the Cut)
-    m.npc('lf_satellite', 61, 32, {
+    m.npc('lf_satellite', 59, 33, {
       name: 'Mittens (Satellite Office)', ...art('mitten'), dir: 'up',
       talk: function* (g) {
         yield g.say('Mittens (Satellite Office)', 'Lost & Found, Satellite Office. Mitts sent me. He says you\'re going somewhere loud and you should bring snacks.');

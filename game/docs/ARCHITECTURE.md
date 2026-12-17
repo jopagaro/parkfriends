@@ -145,6 +145,10 @@ Overworld behaviour: followers keep a fixed 16px arc-length spacing (pal 14px); 
 terrain-coloured dust, hard floors make footsteps; standing NPCs breathe/blink out of sync; `M` opens
 `openWorldMap(game)` (src/game/worldmap.js); spawns that land inside a collider are nudged to the nearest free spot;
 maps over 16M px render ground as 128-tile chunks; props are bucketed for culling (`propsInView(map, cx, cy, W, H, fn)`).
+Terrain rendering: VOID next to any non-VOID tile draws a slate wall-top with a 2px light lip on the floor side;
+BRICK tiles covered by `m.solid()` with a walkable tile below draw a 1-tile wall face; on maps with `dark >= 0.3`
+WATER/DEEP render as dark cave water (or use `T.CAVEWATER`/`T.CAVEDEEP` anywhere); CROSSWALK stripes run along the
+strip's long axis (a tall 1-wide strip is a ladder, not a rail). `renderGround(grid, w, h, {dark, solid})`.
 
 ## World links (named spawn points — every region must provide these)
 | map id | spawn names it must define | links to |

@@ -82,7 +82,7 @@ export function dressConstruction(m) {
   P(m, ['pipes'], 40, 19, { color: '#a85a3a' });
   chk(m, 39, 18, 'Rebar, rusting in a polite stack. A tag reads: FOUNDATION — BELLWETHER HEIGHTS — PHASE 1 OF 9.', { w: 3 });
   P(m, ['sandbags'], 50, 13); P(m, ['sandbags'], 52, 13);
-  P(m, ['cart'], 54, 18);
+  P(m, ['barrel'], 54, 18, { color: '#f2a23a' }); P(m, ['crate'], 55, 18);
   P(m, ['crate'], 52, 9, { stack: 2 }); P(m, ['crate'], 53, 9); P(m, ['barrel'], 54, 9, { color: '#e84a3a' });
   P(m, ['puddle'], 53, 11, { size: 1.4 });
   P(m, ['sign'], 55, 11, { face: '#d0f0ff' });
@@ -105,7 +105,13 @@ export function dressConstruction(m) {
     : ['WET CEMENT. DO NOT WRITE YOUR NAME.', 'Somebody has written their name anyway. It is a paw print. It is extremely small.']);
   chk(m, 27, 31, g => garden(g) ? 'Raised beds, freshly turned. Hand-lettered tags: TOMATO. BEAN. BEAN (AGAIN). "STEVEN\'S COUSIN" (an acorn).'
     : 'The cement has a row of tiny paw prints across it. They walk to the middle, stop, turn around, and walk back. Somebody changed their mind.');
-  P(m, ['cart'], 26, 32, { when: preGarden });
+  // formwork lumber + tools on the slab
+  P(m, ['log'], 24, 28, { when: preGarden, solid: false }); P(m, ['log'], 31, 28, { when: preGarden, solid: false });
+  P(m, ['log'], 24, 33, { when: preGarden, solid: false }); P(m, ['log'], 31, 33, { when: preGarden, solid: false });
+  P(m, ['toolbox'], 26, 32, { when: preGarden, color: '#f2c230' }); P(m, ['bucket'], 30, 31, { when: preGarden });
+  P(m, ['pipes'], 29, 28, { when: preGarden, color: '#a85a3a', solid: false });
+  P(m, ['sandbags'], 25, 30, { when: preGarden });
+  chk(m, 29, 27, 'Rebar for the foundation of BELLWETHER HEIGHTS, TOWER A. Somebody has bent one piece into the shape of a heart. Then bent it back. Then bent it again.', { when: preGarden });
   P(m, ['hose'], 36, 30, { color: '#4ab84a' });
   P(m, ['bucket'], 35, 31); P(m, ['bucket'], 36, 32, { kind: 'mop' });
   for (const [gx, gy] of [[24, 28], [27, 28], [30, 28], [24, 31], [30, 31]]) P(m, ['gardenbed', 'flowers'], gx, gy, { when: garden, seed: gx * 3 + gy });
@@ -175,7 +181,7 @@ export function dressConstruction(m) {
   // ================================================================ SE: site office surroundings
   P(m, ['pipes'], 60, 40);
   P(m, ['pallets', 'pallet'], 70, 41);
-  P(m, ['cart'], 59, 45);
+  P(m, ['barrel'], 59, 45, { color: '#3a7ae0' }); P(m, ['barrel'], 60, 45, { color: '#3a7ae0' });
   P(m, ['conestack'], 70, 45);
   P(m, ['cooler'], 62, 46, { color: '#e84a3a' });
   P(m, ['papers'], 68, 43, { seed: 4 });

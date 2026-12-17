@@ -191,8 +191,9 @@ const BUSH_BATTLE = rim(bushB.filter(r => /[^.]/.test(r)), { G: 'g', L: 'G', g: 
 // Feral Frisbee: a tilted red disc with angry eyes, a toothy rim grin,
 // a bite out of its edge and speed lines trailing behind.
 const FRIS_C = {
-  L: '#f8b860', A: '#e8604a', B: '#b83c44',   // top face light / mid / shade
-  R: '#d84850', r: '#9c2c3c', q: '#6e1e34',   // rim
+  L: '#ffb468', A: '#f06844', B: '#c04440',   // top face: lip/ridge light, mid, ridge shade
+  R: '#d0444a', r: '#a02e3e', q: '#741e36',   // rim band, light -> shade
+  G: '#ffe2b0',                               // glint edge
   M: '#fbeec8',                               // speed lines
 };
 
@@ -220,31 +221,31 @@ const FRIS_OW_B = [
 ];
 
 const FRIS_BATTLE = pad([
-  '........................LLLLLLLLL.........',
-  '...................LLLLLAAAAAAAAALLL......',
-  '.................LLAAAAAAAAAAAAAAAAALL....',
-  '..............wwLAAAAAALLLLLLLLAAAAAAAq...',
-  '............wwLAAAAALLLBBBBBBBBLLLAAAq....',
-  '..........GwLAAAAALLBBBAAAAAAAooBBLAAq....',
-  '..........LLAAAAooBBAAAAAAAAoooAAABLAq....',
-  'MMMMM.....LAAAALBoooAAAAAAoowwwAAAABLAq...',
-  '.........LAAAALBAwwwooAAAAAkkwwAAAALBAAq..',
-  '........LAAAALBAAwwkkAAAAAAkkwAAAAALBAq...',
-  '........LAAAALBAAAwkkAAAAAAAAAAAAAALBAq...',
-  '........LAAAALBAAAAAAAAAAAAAAAAAAALBAAq...',
-  'MMMMM...LAAAABLAAAAAAAAAAAAAAAAALLBAAAAq..',
+  '........................LLLLLLLLB.........',
+  '...................LLLLLAAAAAAAABB........',
+  '.................LLAAAAAAAAAAAAAABBBB.....',
+  '..............wwLAAAAAALLLLLLLLAAAAAB.....',
+  '............wwLAAAAALLLBBBBBBBBLLLAABB..B.',
+  '..........GwLAAAAALLBBBAAAAAAAooBBLAABBBB.',
+  '..........LLAAAAooBBAAAAAAAAoooAAABLAAAAAB',
+  'MMMMM.....LAAAALBoooAAAAAAoowwwAAAABLAAAAB',
+  '.........LAAAALBAwwwooAAAAAkkwwAAAALBAAAAB',
+  '........LAAAALBAAwwkkAAAAAAkkwAAAAALBAAAAB',
+  '........LAAAALBAAAwkkAAAAAAAAAAAAAALBAAAAB',
+  '........LAAAALBAAAAAAAAAAAAAAAAAAALBAAAABq',
+  'MMMMM...LAAAABLAAAAAAAAAAAAAAAAALLBAAAABqq',
   '........LAAAAABLAAAAAAAAAAAAAALLBBAAAABBqq',
   '.........LAAAAABLLLAAAAAAAALLLBBAAAAABqqqq',
   '.........LAAAAAABBBLLLLLLLLBBBAAAAABBqqqqq',
-  '.........RLLAAAAAAABBBBBBBBAAAAAABBoqqqqqq',
-  '.MMMM....RRRLLAAAAAAAAAAAAAAAAABBrqoqqqqq.',
-  '.........RRRoRLLBAAAAAAAAABBBBBrrwoqqqqq..',
-  '.........RRRooRRRBBBBBBBBBrrrrroww#qqqq...',
-  '..........RRR#wwoRRRRrrrrrwwoww##rrqqq....',
-  '...........RRR#w#wwowwowwo#w##wrrrrq......',
-  '.............RRRR#w##w##w#rrrrrrrr........',
-  '...............RRRRRRrrrrrrrrrr...........',
-  '...................RRrrrrrr...............',
+  '.........RLLAAAAAAABBBBBBBBAAAAAABBorqqqqq',
+  '.MMMM....RRRLLAAAAAAAAAAAAAAAAABBrrorqqqq.',
+  '.........RRRRRLLBAAAAAAAAABBBBBrrowrrqqq..',
+  '.........RRRRRoRRBBBBBBBBBrrrrrww##rrrq...',
+  '..........RRRRoowRRRRRrrrrwowwo#wrrrrr....',
+  '...........RRRR##wowwowwoww##w#rrrrr......',
+  '.............RRRRw##w##w##rrrrrrrr........',
+  '...............RRRRRRRrrrrrrrrr...........',
+  '...................RRRrrrrr...............',
 ]);
 
 export const PARK_CRITTERS = {
