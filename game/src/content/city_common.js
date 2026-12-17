@@ -101,7 +101,6 @@ export function* rejoinPip(g, npcId) {
   yield g.join('pip');                // existing record is kept as-is (level, EXP, gear, skills)
   s.party = s.party.filter(p => p !== 'pip'); s.party.splice(Math.min(2, s.party.length), 0, 'pip');   // his usual 3rd slot
   g.game.overworld?.rebuildParty();
-  yield g.say(null, '(He kept his level. He kept his gear. He kept a Mystery Bag in his cheek the whole time.)');
 }
 
 // ---- interior room scaffold

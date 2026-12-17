@@ -364,7 +364,7 @@ function* geraldThrone(g) {
   yield g.say('Shelly', 'Honking is a start.');
   yield g.say('Grand Goose Gerald', ["...And my court. My court agrees with everything I say. EVERYTHING. I said 'the moon is bread' and they wrote it down.",
     "They have been eating from the crunchy bags. The free ones, by the benches. Since then they agree with whoever is loudest.", "I am the loudest."]);
-  yield* chime(g, 'pip', "Korvac Krisps! I lived in a vending machine full of those for two days. I licked ONE bag. I agreed with a mop for an hour.");
+  yield* chime(g, 'pip', "Korvac Krisps! Told you. One lick, one hour, one mop. I still think about that mop. It had some really good points.");
   yield g.say('Shelly', ['Somebody is leaving those out.', 'On purpose.']);
   yield* chime(g, 'hazel', "You could just... ask the ground what it wants?");
   yield g.say('Grand Goose Gerald', 'The ground does not TALK, squirrel.');

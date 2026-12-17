@@ -268,6 +268,7 @@ function* thorneScene(g) {
   yield g.fade('in', 0.4);
   yield g.say(null, 'At the bottom of the report, in shaky pen: "REVISED FINDINGS: Have not been to the park in eleven years. Should go and look."');
   yield g.say(Q, '...He\'ll like it. Everybody does, once they look.');
+  yield g.say(K, 'Everybody sit on that root bench by the west wall before we go one step further. That\'s not a suggestion. That\'s a hedgehog\'s orders.');
   yield g.objective('Follow the root that hums. East, into the tunnels.');
 }
 

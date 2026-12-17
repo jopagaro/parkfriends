@@ -698,6 +698,9 @@ defineMap('city', {
     m.spawns([{ x: 54, y: 21, w: 26, h: 4 }, { x: 86, y: 21, w: 12, h: 4 }], [['stern', 2], ['skater', 1], ['meter', 1]], 3);
     m.spawns([{ x: 55, y: 41, w: 26, h: 5 }, { x: 2, y: 47, w: 14, h: 3 }], [['skater', 2], ['stern', 2], ['rat', 1]], 3);
     m.spawns([{ x: 4, y: 64, w: 90, h: 4 }], [['skater', 3], ['unionpigeon', 1]], 3);
+    // Korvac sample reps: fixed foes (spawn tables can't be gated), gone after the Ch8 recall
+    for (const [x, y, enc] of [[78, 22, 'free_sample'], [62, 42, 'free_sample'], [70, 43, 'free_sample2'], [24, 38, 'free_sample']])
+      m.enemy('free_sample_rep', x, y, { wander: 3, encounter: enc, when: s => !s.flag('ch8.done') });
 
     // ===================== hooks from other files (Ch5 etc.) — always last
     // ===================== extra street life (art review pass)
@@ -795,12 +798,12 @@ defineMap('city', {
       yield g.say('Korvac Brand Ambassador', pick(g.state, {
         3: ['Free Korvac Krisps! "Just Go Along With It!" Try a bag!', '(She holds one out. The bag has a little smiling face on it. The face is smiling slightly too hard.)'],
         4: ['Free Korvac Krisps! Our downtown distribution center is right on 1st Street, east end! Trucks every night. Mostly to the park. The rangers LOVE us.'],
-        5: ['Sample numbers are UP! Everybody in town is so agreeable lately. Nobody complains about anything. It\'s wonderful for business.', "It's wonderful for... everything. That's what my supervisor says. Dale. Dale says that a lot."],
+        5: ['Sample numbers are UP! Everybody in town is so agreeable lately. Nobody complains about anything. It\'s wonderful for business.', "It's wonderful for... everything. That's what my supervisor says. He says it a lot. He says it like a man reading it off a card."],
         7: ['I\'ve been told to stop handing these out, pending a "review."', "...I've been eating them all day. I feel fine. I feel great. Sounds good."],
       }));
       if (s < 7) {
         const r = yield g.ask('Korvac Brand Ambassador', 'Free sample?', ['No thank you', 'Read the bag']);
-        if (r === 1) yield g.say(null, 'INGREDIENTS: potato, oil, salt, "compliance blend (proprietary)," natural flavor. A Lumen Company. (The last line is very, very small.)');
+        if (r === 1) yield g.say(null, 'INGREDIENTS: potato, oil, salt, "compliance blend (proprietary)," natural flavor. Korvac Foods is a proud member of a family of companies. (The last line is very, very small.)');
         else yield g.say('Shelly', ['No.', 'Thank you.']);
       }
       yield* chime(g, 'pip', s < 5 ? 'KORVAC. Shelly, those were the crates. At the handshake. Do not eat that. Do not even make eye contact with the bag.' : 'Still not eating one. I have principles. Also I saw where they ship them.');

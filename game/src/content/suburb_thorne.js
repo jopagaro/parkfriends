@@ -186,7 +186,7 @@ function* crateCheck(g) {
 }
 function* bagCheck(g) {
   yield g.say(null, 'A bag of Korvac Krisps. FREE SAMPLE. Under the logo, small: "Just Go Along With It."');
-  if (g.inParty('pip')) yield g.say('Pip', "Don't eat those. I ate one in the vending machine. I agreed with the vending machine for an hour. It wanted me to stay.");
+  if (g.inParty('pip')) yield g.say('Pip', "Don't eat those. I licked one in the vending machine. ONE lick. I agreed with a mop for an hour.");
   else yield* aside(g, 'hazel', "It smells like cheese powder and... agreeing. Is that a smell? It is now.");
 }
 

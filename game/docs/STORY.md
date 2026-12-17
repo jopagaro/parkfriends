@@ -187,7 +187,8 @@ He keeps the sash. The gate opens. The Rootphone at the Old Oak is very loud.
 The city is louder and stranger. Before the ranger station, **Pip** ran a Mystery Bag
 business outside the corner store, and he still owes the raccoons forty coins in trash
 taxes. The raccoons recognize him and drag him down the storm drain to **Drain Hall**
-(Pip leaves the party until Trashley is beaten, then rejoins with everything intact).
+(Pip leaves the party; at his hearing in Drain Hall he rejoins with everything intact,
+"Assess THEM? Then assess ME.", and fights Trashley with the party).
 Boss: **Mayor Trashley**. The raccoons hand over Quack's ID tag ("QUACK — IF FOUND, CALL
 POND"), and their hoard turns out to include Korvac crates with shipping slips addressed
 to the ranger station, ATTN: CHIEF THORNE.
