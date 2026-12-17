@@ -157,7 +157,7 @@ register(ENEMIES, {
     moves: [
       { w: 3, name: 'Picket Sign Bonk', text: '{user} waved a picket sign very close to {target}\'s face. It said "FAIR WAGES."', kind: 'damage', power: 1.1, target: 'one' },
       { w: 2, name: 'Chant', text: '{user} chanted "WHAT DO WE WANT." Nobody knew. Everyone lost focus.', kind: 'status', status: 'distracted', chance: 0.3, target: 'all' },
-      { w: 1, name: 'Solidarity', text: '{user} linked arms with the line. The line held firmer.', kind: 'buff', stat: 'def', amount: 1, target: 'allies' },
+      { w: 1, name: 'Solidarity', text: '{user} linked arms with the line. The line held firmer.', kind: 'buff', stat: 'def', amount: 1, max: 1, target: 'allies' },
       { w: 1, name: 'Hold Still', text: '{user} stood perfectly still. It is very, very good at that.', kind: 'nothing' },
     ],
     drops: [{ item: 'cookie', chance: 0.15 }, { item: 'popper', chance: 0.08 }],
@@ -230,14 +230,14 @@ register(ENEMIES, {
   },
   gnorman: {
     name: 'Gnorman', the: false, art: 'gnorman',
-    lv: 8, hp: 330, pp: 12, off: 23, def: 14, spd: 10, guts: 12, luck: 8,
+    lv: 8, hp: 290, pp: 12, off: 23, def: 14, spd: 10, guts: 12, luck: 8,
     exp: 627, coins: 140,
     moves: [
       { w: 3, name: 'Pointy Hat Headbutt', text: '{user} lowered his hat and bonked {target}. A gentle, firm bonk.', kind: 'damage', power: 1.4, target: 'one' },
-      { w: 2, name: 'Collective Bargaining', text: '{user} bargained collectively at everyone at once!', kind: 'damage', power: 0.7, target: 'all' },
+      { w: 2, name: 'Collective Bargaining', text: '{user} bargained collectively at everyone at once!', kind: 'damage', power: 0.6, target: 'all' },
       { w: 2, name: 'Grievance Filing', text: '{user} filed a formal grievance against {target}. In triplicate.', kind: 'status', status: 'embarrassed', chance: 0.6, target: 'one' },
       { w: 1, name: 'Call a Vote', text: '{user} called a vote. A gnome came over to vote.', kind: 'call', call: 'gnome' },
-      { w: 1, name: 'Solidarity Forever', text: '{user} led a verse of Solidarity Forever. The line stood firm.', kind: 'buff', stat: 'def', amount: 1, target: 'allies' },
+      { w: 1, name: 'Solidarity Forever', text: '{user} led a verse of Solidarity Forever. The line stood firm.', kind: 'buff', stat: 'def', amount: 1, max: 1, target: 'allies' },
     ],
     drops: [{ item: 'cardboard_armor', chance: 1.0 }, { item: 'pbj', chance: 0.3 }],
     flavor: 'Shop Steward, Gnome Local 9. Thirty-one years on the same lawn. Knows Robert\'s Rules by heart.',
@@ -828,7 +828,7 @@ register(ENCOUNTERS, {
   // ── bosses ──
   crewchief: { maxCalls: 1, enemies: ['pigeon', 'crewchief'], bg: 'park', music: 'boss', boss: true, canRun: false },
   gerald: { enemies: ['royalguard', 'gerald', 'royalguard'], bg: 'park', music: 'boss', boss: true, canRun: false },
-  gnorman: { enemies: ['gnome', 'gnorman'], bg: 'suburb', music: 'boss', boss: true, canRun: false },
+  gnorman: { maxCalls: 1, enemies: ['gnome', 'gnorman'], bg: 'suburb', music: 'boss', boss: true, canRun: false },
   trashley: { enemies: ['raccoon', 'trashley'], bg: 'city', music: 'boss', boss: true, canRun: false },
   bigsal: { maxCalls: 1, enemies: ['unionpigeon', 'bigsal'], bg: 'city', music: 'boss', boss: true, canRun: false },
   vending: { enemies: ['vending'], bg: 'city', music: 'boss', boss: true, canRun: false },

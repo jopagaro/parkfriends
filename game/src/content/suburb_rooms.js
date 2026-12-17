@@ -434,7 +434,14 @@ function* guardTalk(g) {
   yield g.say('HOA Sprinkler', 'A POND IS A LAWN THAT HAS GIVEN UP. VIOLATION 22-F.');
   const r = yield g.ask('The sprinklers spray a warning arc across the doorway.', ['Stand your ground', 'Back away']);
   if (r !== 0) { yield g.say('HOA Sprinkler', 'COMPLIANCE NOTED. HSSST.'); return; }
-  const res = yield g.battle('suburb_valve');
+  const res = yield g.battle('suburb_valve', { canLose: true });
+  if (res === 'lose') {
+    g.heal();
+    yield g.say(null, 'The party woke up damp, on the clubhouse carpet. Someone had folded a towel over Shelly. It had a ticket stapled to it.');
+    yield g.say('HOA Sprinkler', 'VIOLATION 22-F STANDS. YOU MAY APPEAL. APPEALS ARE HEARD... NOW. IF YOU WANT.');
+    yield* aside(g, 'hazel', "We're appealing! We are SO appealing! ...Okay, let's catch our breath first.");
+    return;
+  }
   if (res !== 'win') return;
   g.set('suburb.valveBeaten');
   yield g.say(null, 'The sprinklers dripped thoughtfully. Then they shuffled off to stand in a corner and reflect on their bylaws.');
@@ -842,7 +849,13 @@ function* gnormanTalk(g) {
     if (r !== 0) { yield g.say('Gnorman', 'Take your time. We have nothing but time. And a thermos.'); return; }
     yield g.say('Gnorman', 'LOCAL 9! Point of order: we are about to disagree. Strenuously. All in favor?');
     yield g.say('Gnomes', 'AYE.');
-    const res = yield g.battle('gnorman');
+    const res = yield g.battle('gnorman', { canLose: true });
+    if (res === 'lose') {
+      g.heal();
+      yield g.say(null, 'The party sat down on the clubroom floor. A gnome brought everyone a cup of thermos coffee. It was lukewarm. It was union coffee.');
+      yield g.say('Gnorman', ["Solidarity means you can try again. After lunch.", "...We already had lunch. Okay. Whenever you're ready. Talk to me. I'll be here. I'm always here. I'm ceramic."]);
+      return;
+    }
     if (res !== 'win') return;
     g.set('ch2.gnormanBeaten');
     yield g.wait(0.3);

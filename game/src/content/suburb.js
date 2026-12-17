@@ -96,7 +96,11 @@ function* ambush(g) {
   yield g.say('HOA Sprinkler', ['HSSSSSST.', 'RESIDENT ID, PLEASE.']);
   yield g.say('Shelly', 'I live in a pond.');
   yield g.say('HOA Sprinkler', ['VIOLATION 14-C: UNREGISTERED TURTLE.', 'VIOLATION 3-A: SQUIRREL, GENERAL.', 'PREPARE TO BE MOISTENED.']);
-  yield g.battle('suburb_ambush');
+  const res = yield g.battle('suburb_ambush', { canLose: true });
+  if (res === 'lose') {
+    g.heal();
+    yield g.say(null, 'The party was thoroughly moistened. The sprinkler, satisfied, issued a receipt and sank back into the lawn.');
+  }
   g.set('suburb.ambush');
   g.npc('ambush_spr').hide();
   yield g.say('Hazel', "Since when do SPRINKLERS write TICKETS? Since when do they TALK? Is everything talking now? Shelly, is the grass going to talk?");
