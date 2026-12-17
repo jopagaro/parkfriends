@@ -1263,7 +1263,9 @@ class BattleScene {
     const d = e.def;
     let moves = (d.moves || []).filter(m => !m.pp || e.pp >= m.pp);
     // summons: at most 2 per caller, and never past 3 on the field
-    if (moves.some(m => m.kind === 'call') && ((e.calls || 0) >= 2 || this.liveEnemies().length >= 3)) moves = moves.filter(m => m.kind !== 'call');
+    // (an encounter may also cap total summons for the whole battle with maxCalls)
+    if (moves.some(m => m.kind === 'call') && ((e.calls || 0) >= 2 || this.liveEnemies().length >= 3 ||
+      (this.spec.maxCalls != null && (this.totalCalls || 0) >= this.spec.maxCalls))) moves = moves.filter(m => m.kind !== 'call');
     // heals: at most 2 per enemy per battle, and only when someone on its side is actually hurt
     moves = moves.filter(m => m.kind !== 'heal' || ((e.heals || 0) < 2 &&
       (m.target === 'allies' ? this.liveEnemies().some(x => x.hp < x.maxhp * 0.7) : e.hp < e.maxhp * 0.7)));
@@ -1355,6 +1357,7 @@ class BattleScene {
       case 'call': {
         if (ENEMIES[mv.call] && this.liveEnemies().length < 4) {
           e.calls = (e.calls || 0) + 1;
+          this.totalCalls = (this.totalCalls || 0) + 1;
           const ne = this.addEnemy(mv.call, true);
           if (this.state.friendsSeen) this.state.friendsSeen[ne.id] = true;
           this.layoutEnemies(false);

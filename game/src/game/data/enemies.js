@@ -751,7 +751,7 @@ register(ENEMIES, {
   // Townsfolk mind-controlled by Dale's broadcast. Cartoon censor bars, nothing sexual. Battles CALM them.
   synced: {
     name: 'Synced Citizen', art: 'synced', artFallback: 'intern',
-    lv: 28, hp: 210, pp: 0, off: 52, def: 38, spd: 34, guts: 10, luck: 6,
+    lv: 28, hp: 380, pp: 0, off: 54, def: 44, spd: 34, guts: 10, luck: 6,
     exp: 520, coins: 34,
     moves: [
       { w: 2, name: 'Circle Back', text: '{user} circled back. Then circled back again. Then kept circling.', kind: 'nothing' },
@@ -765,7 +765,7 @@ register(ENEMIES, {
   },
   synced_big: {
     name: 'Synced Middle Manager', art: 'synced_big', artFallback: 'manager',
-    lv: 29, hp: 300, pp: 10, off: 56, def: 42, spd: 30, guts: 12, luck: 6,
+    lv: 29, hp: 540, pp: 10, off: 58, def: 48, spd: 30, guts: 12, luck: 6,
     exp: 700, coins: 46,
     moves: [
       { w: 3, name: 'Per My Last Email', text: '{user} said "per my last email" to everyone. Wearing only a tie, somehow it hit harder.', kind: 'damage', power: 0.6, target: 'all' },
@@ -780,13 +780,13 @@ register(ENEMIES, {
   },
   aligned_dale: {
     name: 'Dale, Fully Aligned', the: false, art: 'aligned_dale', artFallback: 'dale',
-    lv: 31, hp: 2100, pp: 40, off: 58, def: 50, spd: 38, guts: 18, luck: 10,
+    lv: 31, hp: 3700, pp: 40, off: 67, def: 52, spd: 38, guts: 18, luck: 10,
     exp: 6200, coins: 600,
     moves: [
       { w: 3, name: 'Break The Silos', text: '{user} broke the silos. {target} was standing in one.', kind: 'damage', power: 1.2, target: 'one' },
-      { w: 2, name: 'Reply All', text: '{user} replied all. Everyone got it. Everyone.', kind: 'damage', power: 0.6, target: 'all' },
+      { w: 2, name: 'Reply All', text: '{user} replied all. Everyone got it. Everyone.', kind: 'damage', power: 0.78, target: 'all' },
       { w: 2, name: 'Mandatory Fun Run', text: '{user} announced a mandatory fun run. Everyone got winded just hearing about it.', kind: 'debuff', stat: 'spd', amount: 1, target: 'all' },
-      { w: 2, name: 'Signal Boost', text: '{user} cranked the antenna. The Synergy Signal hummed louder. His side felt re-aligned!', kind: 'heal', power: 0.15, target: 'allies' },
+      { w: 2, name: 'Signal Boost', text: '{user} cranked the antenna. The Synergy Signal hummed louder. Everyone on his side felt extremely aligned!', kind: 'buff', stat: 'off', amount: 1, target: 'allies' },
       { w: 1, name: 'Onboard a Citizen', text: '{user} onboarded a passing citizen. Welcome to the team!', kind: 'call', call: 'synced' },
     ],
     drops: [{ item: 'feast', chance: 1.0 }, { item: 'momsoup', chance: 0.5 }],
@@ -830,7 +830,7 @@ register(ENCOUNTERS, {
   gerald: { enemies: ['royalguard', 'gerald', 'royalguard'], bg: 'park', music: 'boss', boss: true, canRun: false },
   gnorman: { enemies: ['gnome', 'gnorman'], bg: 'suburb', music: 'boss', boss: true, canRun: false },
   trashley: { enemies: ['raccoon', 'trashley'], bg: 'city', music: 'boss', boss: true, canRun: false },
-  bigsal: { enemies: ['unionpigeon', 'bigsal'], bg: 'city', music: 'boss', boss: true, canRun: false },
+  bigsal: { maxCalls: 1, enemies: ['unionpigeon', 'bigsal'], bg: 'city', music: 'boss', boss: true, canRun: false },
   vending: { enemies: ['vending'], bg: 'city', music: 'boss', boss: true, canRun: false },
   grumble: { enemies: ['grumble'], bg: 'city', music: 'boss', boss: true, canRun: false },
   rex: { enemies: ['rex'], bg: 'construction', music: 'boss', boss: true, canRun: false },

@@ -77,7 +77,10 @@ function analyse(m) {
   const npcTiles = [];
   for (const n of m.npcs) {
     const tx = Math.floor(n.x / TS), ty = Math.floor(n.y / TS);
-    if (tx >= 0 && ty >= 0 && tx < W && ty < H) { taken[idx(tx, ty)] = 1; if (ty > 0) taken[idx(tx, ty - 1)] = 1; if (n.solid !== false) blocked[idx(tx, ty)] = 1; npcTiles.push([tx, ty]); }
+    if (tx >= 0 && ty >= 0 && tx < W && ty < H) {
+      for (let j = -2; j <= 1; j++) for (let k = -1; k <= 1; k++) { const xx = tx + k, yy = ty + j; if (xx >= 0 && yy >= 0 && xx < W && yy < H) taken[idx(xx, yy)] = 1; }
+      if (n.solid !== false) blocked[idx(tx, ty)] = 1; npcTiles.push([tx, ty]);
+    }
   }
   for (const c of m.checks) markPx(taken, c.x, c.y, c.w, c.h, 0.01);
   for (const t of m.triggers) markPx(taken, t.x, t.y, t.w, t.h, 0.01);
@@ -108,10 +111,25 @@ function resolvePref(m, p) {
   }
   return null;
 }
+// Story set-pieces other agents script on maps we decorate: keep side content out entirely.
+const STORY_ZONES = {
+  park: [
+    [53, 12, 27, 24],   // fountain court: Hazel's briefing, Ch3 velvet ropes, Honk Guards, Gerald's throne
+    [57, 46, 19, 17],   // Pigeon Crew turf by the trash cans (Ch1)
+    [43, 44, 14, 11],   // picnic family + siege geese (Ch3)
+    [31, 60, 18, 12],   // south gate geese + Ranger Bev (Ch3)
+    [3, 42, 15, 12],    // the Old Oak scene
+    [41, 11, 10, 7],    // Ranger Bev's tutorial + noticeboard
+    [21, 8, 16, 16],    // the reeds (feather), the dock, Quack's spot
+    [13, 33, 5, 4],     // Shelly's mailbox
+  ],
+};
+const inZones = (zones, x, y) => zones && zones.some(([zx, zy, zw, zh]) => x >= zx && x < zx + zw && y >= zy && y < zy + zh);
 // find a free open reachable tile. o: {up: rows of headroom, r: search radius, spread: min tiles from other npcs, solid}
 function spot(m, prefs, o = {}) {
   const A = analyse(m), { W, H, blocked, taken, reach, idx } = A;
   const up = o.up ?? 2, R = o.r ?? 10, spread = o.spread ?? 0, avoid = o.avoid ? new Set(o.avoid) : null;
+  const zones = o.ignoreZones ? null : STORY_ZONES[m.def?.id];
   const ok = (x, y) => {
     if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2) return false;
     const i = idx(x, y);
@@ -119,6 +137,7 @@ function spot(m, prefs, o = {}) {
     for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) if (blocked[idx(x + k, y + j)] || !reach[idx(x + k, y + j)]) return false;
     for (let j = 1; j < up; j++) if (taken[idx(x, y - j)]) return false;
     if (spread) for (const [nx, ny] of A.npcTiles) if (Math.abs(nx - x) + Math.abs(ny - y) < spread) return false;
+    if (inZones(zones, x, y)) return false;
     if (o.notIn) for (const [rx, ry, rw, rh] of o.notIn) if (x >= rx && x < rx + rw && y >= ry && y < ry + rh) return false;
     return true;
   };
@@ -1132,7 +1151,6 @@ const C = (id) => (CRITTER_IDS.includes(id) ? { critter: id } : ENEMY_ART_IDS.in
 const N = null;
 const AMBIENT = {
   park: [
-    ['jogger', A({ skin: 'b', hair: '#2a1a1a', hairStyle: 'short', shirt: '#4ac8c8', pants: '#2a2a3a' }), 'Jogger', { 0: 'I run this loop forty times a day. I\'m training for something. I don\'t know what. Probably this loop.', 3: 'I ran past a goose in a sash yesterday. He saluted. I saluted. I\'m in the Navy now, I think.', 8: 'Parade route is my loop! I\'m going to run it backwards. Nobody can stop me. I\'m very fast. Backwards.' }],
     ['duck', C('duck'), N, { 0: '(A duck. It looks at you like it wants to say something. Then it looks at the pond, where Quack used to be. Then it doesn\'t.)', 6: '(The duck sees Quack and quacks twice, which in duck is "good morning." Quack quacks twice back. The duck does a small, private lap of the pond.)' }],
     ['birdwatcher', A({ skin: 'a', hair: '#8a8a8a', hairStyle: 'short', shirt: '#7a8a4a', pants: '#5a4a3a', hat: 'ranger', hatColor: '#7a6a4a' }), 'Birdwatcher', { 0: 'Pigeon. Pigeon. Pigeon. Pigeon. Goose. GOOSE? No. Pigeon.', 1: 'The pigeons are wearing little hats now. I\'ve updated my guidebook. In pen. It\'s a commitment.', 3: 'A goose winked at me. Forty years of birding. No bird has ever winked at me. I don\'t know what it means and I\'m afraid to find out.' }],
     ['squirrel', C('squirrel'), N, { 0: '(The squirrel is burying something. It stops. It looks at you. It buries it faster.)', 1: '(The squirrel holds up an acorn, very seriously. You get the feeling it has a name, and that the name is private.)' }],
@@ -1244,13 +1262,13 @@ function dougTour(m, id, prefs, line) {
 
 // --- park
 onMap('park', m => {
-  const pell = addNpc(m, 'sq_pell', [{ near: 'fountain', dx: -4, dy: 3 }, { near: 'bench', dx: 0, dy: 1 }, { frac: [0.5, 0.5] }],
+  const pell = addNpc(m, 'sq_pell', [{ near: 'fountain', dx: -15, dy: 2 }, { near: 'fountain', dx: 0, dy: 13 }, { frac: [0.45, 0.4] }],
     { look: PELL_LOOK, dir: 'down', talk: pellTalk, when: s => !!s.flag('prologue.done') || done(s, 1) });
   const nearPell = pell ? [[Math.floor(pell.x / TS) + 1, Math.floor(pell.y / TS)]] : [];
   addNpc(m, 'sq_doug', [...nearPell, { near: 'fountain', dx: -2, dy: 3 }], { ...critter('pigeon'), talk: dougTalk, place: { up: 1, r: 4 } });
-  addNpc(m, 'sq_walt', [{ near: 'trashcan', dx: 1, dy: 1 }, { near: 'fountain', dx: 5, dy: 2 }], { ...critter('pigeon'), talk: waltTalk, wander: 1 });
-  addNpc(m, 'sq_lou', [{ near: ['dock', 'reeds', 'lilypad'], dx: 2, dy: 2 }, { frac: [0.7, 0.4] }], { look: L.lou, talk: louTalk });
-  addNpc(m, 'sq_murl', [{ near: ['dock', 'reeds', 'lilypad'], dx: -3, dy: 2, nth: 1 }, { near: 'reeds', dx: 2, dy: 1 }, { frac: [0.75, 0.3] }], { look: L.murl, talk: murlTalk });
+  addNpc(m, 'sq_walt', [{ near: 'fountain', dx: -14, dy: -3 }, { near: 'fountain', dx: -16, dy: 6 }], { ...critter('pigeon'), talk: waltTalk, wander: 1 });
+  addNpc(m, 'sq_lou', [{ near: 'dock', dx: 4, dy: 12 }, { frac: [0.3, 0.38] }], { look: L.lou, talk: louTalk });
+  addNpc(m, 'sq_murl', [{ near: 'dock', dx: -2, dy: 12 }, { frac: [0.22, 0.4] }], { look: L.murl, talk: murlTalk });
   addNpc(m, 'sq_marjorie', [{ near: ['flowers', 'oak'], dx: 3, dy: 2 }, { frac: [0.4, 0.6] }], { ...(CRITTER_IDS.includes('snail') ? { critter: 'snail' } : { canvas: snail() }), talk: marjorieTalk, place: { up: 1 } });
   // dandelion patch (Mom's recipe)
   const fl = addProp(m, 'flowers', [{ near: 'oak', dx: -4, dy: 3 }, { near: 'flowers', dx: 3, dy: 0 }, { frac: [0.35, 0.35] }], { solid: false, place: { solid: false } }, 1);
@@ -1264,8 +1282,8 @@ onMap('park', m => {
   const oak = propTiles(m, 'oak')[0];
   if (oak) m.trigger(oak[0] - 3, oak[1] + 1, 7, 3, function* (g) { if (g.has('sq_ficus')) yield* plantCarl(g, 'oak'); }, { when: s => s.has('sq_ficus') });
   const pc = addNpc(m, 'sq_carl_oak', oak ? [[oak[0] + 2, oak[1] + 2], [oak[0] - 2, oak[1] + 2]] : [{ frac: [0.5, 0.4] }],
-    { ...CARL(), when: s => s.flag('sq.ficus.at') === 'oak', talk: function* (g) { yield g.say('Carl', g.random(['I\'ve been photosynthesizing for nine hours straight. I feel incredible. I feel like a TREE.', 'The Old Oak tells me stories. Very slow stories. I\'m on chapter one. It\'s about a seed.'])); }, place: { up: 1, r: 5 } });
-  board(m, 'park', [{ near: 'fountain', dx: 4, dy: 4 }, { near: 'sign', dx: 2, dy: 0 }]);
+    { ...CARL(), when: s => s.flag('sq.ficus.at') === 'oak', talk: function* (g) { yield g.say('Carl', g.random(['I\'ve been photosynthesizing for nine hours straight. I feel incredible. I feel like a TREE.', 'The Old Oak tells me stories. Very slow stories. I\'m on chapter one. It\'s about a seed.'])); }, place: { up: 1, r: 8, ignoreZones: true, strict: true } });   // only after ch7; the oak scene is ch3
+  board(m, 'park', [{ near: 'fountain', dx: -15, dy: -1 }, { frac: [0.45, 0.3] }]);
 });
 
 // --- suburb
