@@ -126,6 +126,26 @@ const DEC = {
     pc.box(16, 12, 9, 2, tone('#7a4e30', 0.3, 0.3));
     pc.box(27, 7, 5, 6, tone('#f4f0e8', 0.2, 0.2)); pc.set(32, 9, '#f4f0e8'); pc.set(32, 10, '#f4f0e8'); pc.hline(28, 30, 9, '#e8484e');
   } },
+  naturetable: { w: 30, h: 12, paint(pc) {
+    // bird's nest with two eggs
+    pc.ellipse(6, 8, 4.5, 2.4, '#8a5a3c'); pc.hline(2, 10, 7, '#b07a48'); pc.set(3, 9, '#6a4a34'); pc.set(9, 9, '#6a4a34');
+    pc.ellipse(5, 6.5, 1.3, 1.6, '#9ad0f0'); pc.ellipse(7.5, 6.5, 1.3, 1.6, '#9ad0f0'); pc.set(5, 6, '#ffffff');
+    // pinecone
+    pc.pgon([[13, 4], [15.5, 7], [13, 11], [10.5, 7]], tone('#9a6038', 0.3, 0.3));
+    for (const [x, y] of [[12, 6], [14, 7], [12, 8], [14, 9]]) pc.set(x, y, '#6a3a20');
+    // magnifying glass
+    pc.ellipse(19, 6, 2.6, 2.6, '#9a9aa8'); pc.ellipse(19, 6, 1.6, 1.6, '#cfe8f8'); pc.set(18, 5, '#ffffff'); pc.line(21, 8, 23, 10, '#7a4e30');
+    // ROCK (DMITRI), with its label
+    pc.blob(26, 7, 3, 2.4, tone('#9a9aa8', 0.3, 0.3)); pc.rect(24, 9, 4, 2, '#fffbe8'); pc.hline(25, 26, 10, '#e8484e');
+  } },
+  confisc: { w: 20, h: 22, shadow: [10, 20, 9, 1.5], paint(pc) {
+    const c = tone('#c89860', 0.3, 0.3);
+    pc.box(2, 8, 16, 12, c); pc.hline(3, 16, 12, c.d); pc.hline(3, 16, 16, c.d);
+    pc.rect(6, 13, 9, 3, '#fffbe8'); pc.hline(7, 13, 14, '#e8484e');            // CONFISCATED
+    for (let y = 5; y < 18; y++) { const k = (y >> 1) & 1 ? '#e8484e' : '#fffbe8'; pc.set(3, y, k); pc.set(4, y, k); } // a scarf
+    pc.ellipse(10, 6.5, 3.5, 1.6, '#3a3a5a'); pc.set(10, 4, '#3a3a5a');                 // a beret
+    pc.ellipse(15.5, 5.5, 1.8, 1.8, '#f2d24a'); pc.set(15, 5, '#cfe8f8'); pc.set(16, 6, '#cfe8f8'); pc.line(17, 7, 18, 9, '#f2d24a'); // the monocle
+  } },
   hqsign: { w: 14, h: 10, paint(pc) {
     pc.pgon([[1, 8], [3, 1], [11, 1], [13, 8]], tone('#fffbe8', 0.15, 0.1));
     pc.hline(4, 6, 3, '#e8484e'); pc.hline(8, 10, 3, '#4a8ae8'); pc.hline(4, 10, 5, '#3e8e48'); pc.set(5, 6, '#f2a040');
@@ -187,6 +207,17 @@ const DEC = {
   cups: { w: 14, h: 7, paint(pc) {
     pc.ellipse(4, 4, 3, 1.6, '#5cb04c'); pc.set(4, 3, '#8ad468');
     pc.ellipse(10.5, 4.5, 1.8, 1, '#5cb04c');
+  } },
+
+  basket: { w: 18, h: 15, shadow: [9, 13, 8, 1.5], paint(pc) {
+    pc.blob(6, 6, 4, 3, tone('#6ac060', 0.3, 0.3)); pc.set(5, 4, '#a8e088');                  // lettuce (FOR LATER)
+    for (const [x, y] of [[10, 5], [13, 6], [11, 7]]) { pc.rect(x, y, 2, 2, '#e8484e'); pc.set(x, y - 1, '#5cb04c'); pc.set(x + 1, y + 1, '#f2d24a'); }
+    pc.set(15, 4, '#f2d24a'); pc.set(14, 5, '#f2d24a'); pc.set(16, 5, '#f2d24a'); pc.vline(15, 5, 7, '#5cb04c'); // a dandelion
+    const b = tone('#c8964a', 0.3, 0.3);
+    pc.pgon([[1, 7], [17, 7], [15, 13], [3, 13]], b);
+    for (let x = 3; x < 16; x += 3) pc.vline(x, 8, 12, b.d);
+    pc.hline(2, 16, 10, b.l); pc.hline(1, 17, 7, b.l);
+    pc.rect(3, 8, 5, 2, '#fffbe8'); pc.hline(4, 6, 9, '#3a3a5a');                            // label
   } },
 
   // ---------------- the Great Oak's root hollow
@@ -288,6 +319,14 @@ const DEC = {
     const w = tone('#a8683c', 0.3, 0.28);
     pc.pgon([[1, 2], [20, 2], [18, 11], [3, 11]], w); pc.hline(2, 19, 2, w.l); pc.hline(3, 18, 6, w.d);
   } },
+  radiobucket: { w: 18, h: 24, shadow: [9, 22, 7, 1.5], paint(pc) {
+    const b = tone('#a8acc0', 0.28, 0.35);
+    pc.pgon([[4, 12], [14, 12], [15, 22], [3, 22]], b); pc.hline(4, 14, 13, b.d); pc.hline(3, 15, 17, b.d);
+    pc.line(12, 1, 15, 5, '#9a9aa8');                                              // antenna
+    pc.box(2, 5, 14, 7, tone('#c8703a', 0.3, 0.3));
+    pc.rect(4, 7, 5, 3, '#3a2a2a'); for (let x = 4; x < 9; x += 2) pc.vline(x, 7, 9, '#6a4a3a');
+    pc.rect(10, 7, 4, 2, '#f2d24a'); pc.hline(10, 13, 8, '#fffbe8'); pc.set(11, 10, '#e8e0d0'); pc.set(13, 10, '#e8e0d0'); // taped dial
+  } },
   timeout: { w: 16, h: 18, paint(pc) {
     pc.vline(8, 8, 16, '#8a5a3c'); pc.rect(1, 1, 14, 7, '#fffbe8');
     pc.hline(3, 6, 3, '#e8484e'); pc.hline(9, 12, 3, '#e8484e'); pc.hline(3, 12, 5, '#e8484e');
@@ -298,6 +337,27 @@ const DEC = {
     pc.tube(7, 7, 12, 3, 2, r); pc.tube(17, 9, 22, 4, 2.2, r); pc.tube(26, 8, 29, 12, 1.6, r);
   } },
 };
+
+// soft, irregular pools of glowing moss (flat, unoutlined, spores twinkle)
+const hsh = (x, y, s) => { const n = Math.sin(x * 12.9898 + y * 78.233 + s * 37.719) * 43758.5453; return n - Math.floor(n); };
+function mossDecal(w, h, seed) {
+  return { w, h, flat: true, ink: false, frames: 3, fps: 2, paint(pc, f) {
+    const cx = w / 2, cy = h / 2, rx = w / 2 - 0.5, ry = h / 2 - 0.5;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry;
+      const d = nx * nx + ny * ny + (hsh(x >> 2, y >> 2, seed) - 0.5) * 0.55 + (hsh(x, y, seed + 3) - 0.5) * 0.12;
+      if (d > 1 || (d > 0.8 && ((x + y) & 1))) continue;          // ragged, dithered rim
+      pc.set(x, y, d > 0.55 ? '#2e4c64' : hsh(x >> 1, y >> 1, seed + 7) > 0.5 ? '#3e6680' : '#365a74');
+    }
+    for (let i = 0, n = Math.round(w * h / 36); i < n; i++) {
+      const x = Math.floor(hsh(i, 1, seed) * w), y = Math.floor(hsh(i, 2, seed) * h);
+      if (!pc.opaque(x, y)) continue;
+      const k = (i + f) % 3;
+      if (k === 0) pc.set(x, y, '#c8fff4'); else if (k === 1) pc.set(x, y, '#8af0d8');
+    }
+  } };
+}
+Object.assign(DEC, { mossTop: mossDecal(70, 17, 3), mossL: mossDecal(54, 30, 7), mossR: mossDecal(44, 30, 11) });
 
 const DCACHE = new Map();
 function decal(m, id, x, y, o = {}) {
@@ -337,14 +397,17 @@ const BEV_LINES = {
   ],
   1: [
     ["Heading up to Green Shire? Their HOA fined a cloud last week. For loitering.", "Bring a permit for your shell. Bring two. They'll want one for the shine."],
+    ["Update on my ticket about the hum. The city called back.", "They asked if I'd tried turning the park off and on again."],
     ["The pond's gone quiet. I don't like a quiet pond.", "It's like a quiet kid. Somewhere, something is being drawn on a wall."],
   ],
   3: [
     ["Gerald came by. Apologized. Then he asked me if the sash 'reads as royal or as pageant.'", "I said pageant. He seemed relieved."],
+    ["The city closed my hum ticket. Resolution: 'Ground is behaving within normal parameters for ground.'", "I opened a new one. It just says IT IS NOT. In capitals. They hate capitals."],
     ["South Gate's open. Watch yourselves in the city.", "Nobody stops for turtles out there. In here I made them a sign. TURTLE CROSSING. ALL OF IT."],
   ],
   4: [
     ["You need a permit? I love a permit. I've got a whole drawer of them.", "None of them are for anything. That's how you know they're real."],
+    ["My hum ticket got transferred to City Hall. Turns out, to report the ground, you need Form 27B/6.", "Same form you're after. Grab me a copy. I'll frame it next to the frisbee."],
     ["Officer Grumble used to walk this park on Sundays.", "Always looked like a man who'd lost an argument with a sandwich. Be gentle with him. The sandwich won."],
   ],
   5: function* (g) {
@@ -356,20 +419,23 @@ const BEV_LINES = {
     } else {
       yield g.say('Ranger Bev', cycle('bev5', [
         ["Groundbreaking's tomorrow. Lumen sent me an invitation. It's printed on a little shovel.", "I hate how much I like the little shovel."],
+        ["The city finally sent somebody about my hum ticket. A Lumen surveyor.", "He listened to the ground for one second and said, 'Yep. That'll be gone soon.'", "I haven't said a word to him since. I've said several words ABOUT him."],
         ["Still no duck. I've got the pond on my rounds every hour.", "The pond's started waiting for me. It's that kind of week."],
       ]));
     }
   },
   6: [
     ["Lumen. ...There's a tube of old plans in the supply closet. Thirty years old. A fountain on every page.", "Fella used to sit under the oak and draw for hours. Never finished a single one."],
+    ["Lumen called about my hum ticket. Said they'd 'take it from here.'", "Every time a man in a nice suit says 'from here,' he means 'from you.'"],
     ["If you're going into that tower, go in like a ranger.", "Polite. Prepared. Carrying a snack you're willing to give away."],
   ],
   7: [
     ["Under the park. I've had a key to the maintenance tunnels for nineteen years. Never used it.", "Didn't want to know. ...Bring me back a mitten. I lost one in 1998. Left hand. Green."],
+    ["I cancelled my hum ticket this morning.", "Some things you don't call the city about. You send a turtle."],
     ["Whatever's down there has been hurting a long time. Hurt things bite.", "Be the kind of thing it doesn't need to bite."],
   ],
   8: [
-    ["Park's quiet. Not a bad quiet. A 'just finished eating' quiet.", "I put in a ticket to say thanks. It came back approved."],
+    ["Park's quiet. Not a bad quiet. A 'just finished eating' quiet.", "I put in one last ticket. Just to say thanks. It came back approved. First one in twenty-two years."],
     ["Somebody left my mitten on the desk this morning. Left hand. Green. 1998.", "No note. Just a little dirt on it. ...I'm not going to cry in front of a turtle."],
   ],
 };
@@ -378,7 +444,7 @@ function* bevShop(g) {
   const r = yield g.ask('Ranger Bev', "Gift counter's open. Need anything?", ['Browse', 'Just visiting']);
   if (r === 0) {
     if (SHOPS.park_rangershop) yield g.shop('park_rangershop');
-    else yield g.say('Ranger Bev', "Register's jammed. Kevin's been 'fixing' it. Come back later.");
+    else yield g.say('Ranger Bev', "Register's jammed. Kevin 'fixed' it. Now it only opens for Kevin. Come back later.");
   } else {
     yield g.say('Ranger Bev', g.random([
       "Stay hydrated. Stay out of the fountain. Those are the two rules. There used to be three. A goose ate the third one.",
@@ -403,20 +469,24 @@ const DMITRI_LINES = {
   },
   1: [
     ["Bev let me answer the radio. A man asked if the park was open.", "I said, 'Sir, the park is always open. It has no doors.' Bev said that was good but also not true."],
+    ["I made the squirrel a jar-lid badge. She buried it.", "Bev says squirrels bury the things they love most. I'm going to stand very still around squirrels from now on."],
     "Is the squirrel a ranger? She looks like a ranger. She's very alert. She's looking at my granola bar right now.",
   ],
   2: [
     ["Bev's at the South Gate. The goose king sealed it. I made him a sign that says PLEASE.", "He ate it. I'm making a bigger one."],
+    ["I made the goose king a badge. It's a jar lid. It says KING (PLEASE STOP).", "He's wearing it. I don't think he read it. I don't think geese read. I think they just KNOW things."],
     "I'm running the whole station by myself. I've had three juice boxes. That's the budget.",
     ["If you see the king, can you tell him I'm not scared of him?", "And also can you not tell him where I live?"],
   ],
   3: [
     ["You beat a KING? Can I put that in my notes?", "'Turtle beat king. King kept sash.' That's the whole note. It's my best note."],
+    ["Gerald mailed back his jar lid. He scratched out KING and wrote FORMER.", "Then he scratched out PLEASE STOP and wrote 'okay.' It's my best lid. It's on the fridge."],
     "Bev came back from the gate and said 'well' and sat down for an hour. I brought her a juice box. I'm a good ranger.",
   ],
   4: function* (g) {
     yield g.say('Dmitri', cycle('dm4', g.inParty('pip') ? [
       ["A hamster? In a ranger station?", "...I'm going to allow it. I'm writing down that I allowed it."],
+      ["I gave the hamster a jar-lid badge. He sold it back to me for two coins.", "I paid. I don't know why I paid. He's very good."],
       ["I'm learning about permits. You need a permit to have a permit.", "Bev says that's called 'the system.' I drew the system. It's a circle."],
     ] : [
       ["I'm learning about permits. You need a permit to have a permit.", "Bev says that's called 'the system.' I drew the system. It's a circle."],
@@ -431,6 +501,7 @@ const DMITRI_LINES = {
   },
   6: [
     ["A whole TOWER? Is it a ranger tower?", "...No? Then I don't respect it."],
+    ["We're out of jar lids. I've been eating pickles to make more.", "Bev says I can stop. I can't stop. It's a badge emergency."],
     "Bev went quiet when she heard the name Lumen. Then she went in the supply closet for a while. I don't think she was getting supplies.",
   ],
   7: [
@@ -439,26 +510,53 @@ const DMITRI_LINES = {
   ],
   8: [
     ["Bev says I'm a FULL Junior Ranger now. I asked her what I was before.", "She said, 'A kid in the station.' I was always in the station, though. I think this is better."],
+    ["Bev gave me a real badge. Metal. With a pin on the back.", "I glued it to a jar lid. So it'd feel official."],
     ["I'm marching in the parade. Ranger section. It's me and Bev.", "I made us sashes. Hers says RANGER. Mine says BOSS OF RANGER."],
   ],
 };
 
 const KEVIN_LINES = {
   0: [
-    ["Evening. Kevin. Volunteer.", "I sort the lost and found into two piles: 'mine' and 'also mine.'"],
-    ["Bev and me go way back. We signed the Accords. I got Tuesdays. She got every other day.", "It's a good deal. For Tuesdays."],
+    ["Evening. Kevin. Volunteer. — Yeah, I know it's morning. I'm on raccoon time.", "I sort the lost and found into two piles: 'mine' and 'also mine.'"],
+    ["Bev and me go way back. We signed the Trash Can Accords. I got Tuesdays. She got every other day.", "It's a good deal. For Tuesdays."],
   ],
-  1: [["The hum's getting into my teeth. Raccoons have very sensitive teeth.", "And opinions. Mostly opinions."]],
-  2: [["Gerald sealed the gate? Ha.", "I've never used a gate in my life. Gates are for animals without hands."]],
-  3: [["You're going to the city? My cousin's the mayor down there. Trashley.", "Tell him Kevin says hi. Actually, don't. He'll tax it."]],
-  4: [["You need the raccoon stamp? Pfft. We stamp anything.", "We stamped a pizza once. It's in the archives. The archives are also the pizza."]],
+  1: [
+    ["The hum's getting into my teeth. Raccoons have very sensitive teeth.", "I bit a bagel this morning and it hummed back."],
+    ["I'm reopening the Accords. I want Wednesday afternoons.", "Bev says I haven't earned Wednesday. I said, 'Name one thing anybody's ever earned on a Wednesday.' She's still thinking."],
+  ],
+  2: [
+    ["Gerald sealed the gate? Ha.", "I've never used a gate in my life. Gates are for animals without hands."],
+    ["Bev's at the gate all day. Under the Accords, Section Four, 'If Bev Is Elsewhere,' every day is Tuesday.", "I wrote Section Four. Bev didn't read Section Four. That's on Bev."],
+  ],
+  3: [
+    ["You're going to the city? My cousin's the mayor down there. Trashley.", "Tell him Kevin says hi. Actually, don't. He'll tax it."],
+    ["Bev read Section Four.", "We've agreed to a cooling-off period. I'm cooling off in the lost and found. Which is where I'd be anyway, so I'm winning."],
+  ],
+  4: [
+    ["You need the raccoon stamp? Pfft. We stamp anything.", "We stamped a pizza once. It's in the archives. The archives are also the pizza."],
+    ["My cousin Trashley wants to tax my Tuesdays. Says they're 'municipal infrastructure.'", "I told him Tuesdays are sovereign under the Accords. He sent me an invoice for saying 'sovereign.'"],
+  ],
   5: function* (g) {
-    if (quackFound(g)) yield g.say('Kevin', ["Quack. Hey. While you were gone I put a rubber duck in the lost and found.", "So there'd be something duck-shaped in here. ...I'm taking it out now. You're found."]);
-    else yield g.say('Kevin', ["I put a rubber duck in the lost and found. It's not him.", "I just wanted something duck-shaped in here. Don't tell Bev. She already knows."]);
+    yield g.say('Kevin', cycle('kev5' + (quackFound(g) ? 'q' : ''), quackFound(g) ? [
+      ["Quack. Hey. While you were gone I put a rubber duck in the lost and found.", "So there'd be something duck-shaped in here. ...I'm taking it out now. You're found."],
+      ["Bev gave me a free Tuesday this morning. No conditions. Said it was 'for the duck.'", "Ten years of negotiating and the winning move was a duck. I'm rethinking everything."],
+    ] : [
+      ["I put a rubber duck in the lost and found. It's not her.", "I just wanted something duck-shaped in here. Don't tell Bev. She already knows."],
+      ["I gave Bev a Tuesday. Free. No conditions.", "She didn't ask why. She knew why. Big week for everybody."],
+    ]));
   },
-  6: [["Lumen Corp's got 'synergy.' We've got a raccoon who sorts mittens.", "I know which one I'd invest in."]],
-  7: [["Stuff keeps disappearing out of the lost and found. Not stolen. I'd know. I'm the one who steals it.", "It's just... going home."]],
-  8: [["Ground stopped humming. I kind of miss it. It was like a fridge in another room.", "Now it's just a room. A nice room."]],
+  6: [
+    ["Lumen Corp offered to 'streamline' the lost and found. Said they'd 'right-size the mitten inventory.'", "Buddy. Every mitten in here is the right size. For somebody."],
+    ["Lumen wanted to see the Accords. Called them a 'legacy agreement.'", "I said, 'It's a napkin.' They said, 'Exactly.' Then they asked for a copy. Of the napkin."],
+  ],
+  7: [
+    ["Stuff keeps disappearing out of the lost and found. Not stolen. I'd know. I'm the one who steals it.", "It's just... going home."],
+    ["Bev hasn't asked for a single Tuesday back all week.", "That's how I know she's scared. ...Go do the thing. I'll hold the station. Any day of the week."],
+  ],
+  8: [
+    ["Ground stopped humming. Took me a whole day to notice the quiet.", "Turns out I'd been humming along. For weeks. In a key I didn't know I had."],
+    ["New Accords. Bev signed this morning. I get Tuesdays, plus Wednesdays from ten to ten-fifteen.", "Fifteen minutes. I'm going to do so much with them. I'm going to sit in her chair."],
+  ],
 };
 
 const LOST_FOUND = {
@@ -469,7 +567,7 @@ const LOST_FOUND = {
   4: ["LOST & FOUND. A rubber stamp that only says NO, a pamphlet titled KNOW YOUR RIGHTS (TO BREAD), and a parking ticket made out to a bench."],
   5: function* (g) {
     if (quackFound(g)) yield g.say(null, "LOST & FOUND. A child-size hard hat, a Lumen Development tote bag, and a rubber duck with a sticky note on it: 'FOUND (THE REAL ONE IS).'");
-    else yield g.say(null, "LOST & FOUND. A child-size hard hat, a Lumen Development tote bag, and a rubber duck. Someone has written 'NOT HIM' on the duck, very gently.");
+    else yield g.say(null, "LOST & FOUND. A child-size hard hat, a Lumen Development tote bag, and a rubber duck. Someone has written 'NOT HER' on the duck, very gently.");
   },
   6: ["LOST & FOUND. A Lumen Corp lanyard that says HELLO MY NAME IS [SYNERGY], and a stress ball shaped like a tree. Somebody squeezed it a lot."],
   7: ["LOST & FOUND. It's almost empty. Bev says things have been 'going back to where they were lost.' Then she refuses to elaborate."],
@@ -478,7 +576,7 @@ const LOST_FOUND = {
 
 const RADIO = {
   0: "The radio crackles: '...unit two, there is a goose in the gazebo... wearing... repeat, the goose is wearing...' Static.",
-  1: "The radio: '...Green Shire HOA reports a lawn gnome has been seen carrying a sign. The sign says ON STRIKE. Over.'",
+  1: ["The radio: '...Green Shire HOA reports a lawn gnome carrying a picket sign. Residents are reminded that all signs require a permit. Over.'", "A pause. '...The gnome has a permit. Nobody knows how he got a permit. Over.'"],
   2: "The radio: '...this is His Majesty, the Grand Goose Gerald. HONK. Over.' Somebody with a beak is on the ranger channel.",
   3: "The radio: '...raccoon spotted downtown carrying a tiny briefcase. Do not engage. He is the mayor.'",
   4: "The radio: '...pigeons on the City Hall roof have formed a picket line. They aren't picketing anything. They just like the line.'",
@@ -567,6 +665,7 @@ defineMap('park_ranger', {
       0: "Inside the fridge: a yogurt labeled BEV, a yogurt labeled DMITRI, and a yogurt labeled BEV (DMITRI, DON'T). Also one pickle, in a jar big enough for forty.",
       2: "There's a fourth yogurt in the fridge, labeled GERALD. Nobody knows how it got in here. Nobody is touching it.",
       3: "The GERALD yogurt is gone. In its place, a thank-you card signed with a single webbed footprint.",
+      6: "The forty-pickle jar is empty and has no lid. A note on the shelf below it, in crayon: 'FOR THE BADGES. — D.'",
       8: "A cake! The icing says GOOD JOB PARK. One slice is missing. Kevin has frosting on his face and an extremely calm expression.",
     }));
     P(m, 'desk', 11, 3, { dx: 10, color: '#a8703e' });
@@ -574,7 +673,7 @@ defineMap('park_ranger', {
     decal(m, 'note', 11, 3, { dy: 2, lift: 13, dx: 6, when: s => !bevHere(s) });
     m.check(11, 3, function* (g) {
       const s = g.state;
-      if (ch3Active(s)) { yield g.say(null, "A note on Bev's desk: 'AT THE SOUTH GATE, NEGOTIATING WITH A GOOSE. IF YOU ARE THE GOOSE: NO. — BEV'"); return; }
+      if (ch3Active(s)) { yield g.say(null, "A note on Bev's desk: 'AT THE SOUTH GATE, NEGOTIATING WITH A GOOSE. IF YOU ARE THE GOOSE: NO. IF YOU ARE THE CITY, CALLING BACK ABOUT MY HUM TICKET: FINALLY. LEAVE A MESSAGE WITH DMITRI. — BEV'"); return; }
       if (!bevHere(s)) { yield g.say(null, "A note on Bev's desk: 'OUT POSTING NOTICES. IF THIS IS AN EMERGENCY, IT CAN PROBABLY WAIT. — BEV'"); return; }
       yield g.say(null, "Bev's desk. Three trays: IN, OUT, and GEESE. The GEESE tray is the fullest. The computer is from 1994 and runs one program, Solitaire, which Bev has never lost.");
       if (stage(s) >= 4 && stage(s) < 8) yield g.say(null, "On top of the GEESE tray: a blank copy of Form 27B/6. Bev has stamped it NICE TRY.");
@@ -615,15 +714,17 @@ defineMap('park_ranger', {
       3: ["A saggy waiting-room sofa. A sticky note on the cushion: THIS SOFA IS FOR WAITING ONLY. NO RELAXING.", "Shelly waits on it for a moment. It's extremely good for waiting."],
     }), { w: 2 });
     P(m, 'plant', 6, 9);
-    m.check(6, 9, look({ 0: "A fern. Bev talks to it every morning. It's the only thing in the station that has never once needed a permit." }));
+    m.check(6, 9, look({ 0: "A fern. Bev talks to it every morning. It's the only coworker she has never once had to write up." }));
     P(m, 'plant', 11, 9, { pot: '#5a7aa8' });
     m.check(11, 9, look({
-      0: "A rubber plant. All its leaves are turned toward the Old Oak, as if it's listening for something.",
+      0: "A rubber plant. Every leaf is turned toward the Old Oak, like a dog that heard its name from another room.",
       8: "A rubber plant. Its leaves point every which way now, like it finally put its shoulders down.",
     }));
 
-    // ---- gift counter
-    const gc = P(m, 'counter', 13, 6, { w: 3, dx: -8, top: '#f0e4c8', color: '#7a9a52' });
+    // ---- gift counter (its own collider pokes 2px into row 5; use a tile-exact one so Bev
+    // can stand right behind it — she's still talkable across it via the counter check)
+    const gc = P(m, 'counter', 13, 6, { w: 3, dx: -8, top: '#f0e4c8', color: '#7a9a52', solid: false });
+    m.solid(13, 6, 3, 1);
     if (gc) decal(m, 'souvenirs', 13, 6, { dy: 1, lift: 19, dx: 14 });
     P(m, 'register', 15, 6, { dy: 2 });
     m.check(13, 6, function* (g) {
@@ -632,10 +733,34 @@ defineMap('park_ranger', {
       if (ch3Active(g.state)) yield g.say(null, "A second sign, newer: GIFT COUNTER CLOSED BY ORDER OF NOBODY. (NOT THE GOOSE.)");
     }, { w: 3 });
 
+    // ---- under the gift counter: Dmitri's nature table, and Bev's crate of confiscated goose wear
+    if (P(m, 'table', 13, 8, { dx: -8, color: '#a87a4a', cloth: '#6a9a4a', mug: false })) decal(m, 'naturetable', 13, 8, { dx: -8, dy: 1, lift: 12 });
+    else m.solid(12, 8, 2, 1);
+    m.check(12, 8, function* (g) {
+      yield* look({
+        0: ["A NATURE TABLE. PLEASE TOUCH GENTLY. A bird's nest (vacated, amicably), a pinecone, a magnifying glass, and a gray rock labeled ROCK (DMITRI).", "A card under the rock, in crayon: 'DO NOT TOUCH THE ROCK. it is not a special rock. i just like it.'"],
+        1: ["The nature table. New exhibit: a pigeon feather in a sandwich bag labeled EVIDENCE (STEVEN CASE). CLOSED.", "ROCK (DMITRI) is still there. Still not special. Still liked."],
+        2: "The nature table. New exhibit: one goose feather, labeled ROYAL (DO NOT BOW). A note beside it: 'I bowed by accident twice. — D.'",
+        3: "The nature table. The royal feather has been relabeled REGULAR FEATHER. Beside it: a bottle-cap medal, labeled DONATED BY THE FORMER KING (AND ME).",
+        5: "The nature table. New exhibit: a chip of orange plastic fencing labeled LUMEN. DO NOT TOUCH. (NOT BECAUSE IT'S FRAGILE.)",
+        8: "The nature table. ROCK (DMITRI) has been moved aside for a photo of the new sprout by the Old Oak. The rock's label now says ROCK (RETIRED). It seems fine about it.",
+      })(g);
+      yield* chime(g, 'hazel', "No acorns. A whole NATURE table and not one acorn. Who curated this?");
+    }, { w: 2 });
+    decal(m, 'confisc', 15, 9);
+    m.solid(15, 9);
+    m.check(15, 9, look({
+      0: ["A crate labeled CONFISCATED. Inside: three scarves, a beret, a bow tie, and a monocle. All goose-sized.", "The monocle is the one that bothers Bev. A scarf, fine. Geese get cold. A monocle is a choice."],
+      2: ["The CONFISCATED crate is empty. A royal decree is taped inside: 'ALL GARMENTS RETURNED TO THEIR RIGHTFUL GEESE. — THE CROWN.'", "Somewhere out there, a goose is wearing a monocle with total impunity."],
+      3: "The CONFISCATED crate is full again: the scarves, the beret, the monocle, and a sash with SOVEREIGN crossed out. Gerald dropped them off himself. He kept the good sash.",
+      8: "The crate has been relabeled BORROWED. Bev is lending the scarves back out for the parade, 'one day only,' with a sign-out clipboard. The monocle is signed out to GERALD.",
+    }));
+
     // ---- people
-    m.npc('bev', 14, 5, { look: LOOK.bev, name: 'Ranger Bev', dir: 'down', when: bevHere, talk: bevTalk });
+    const bev = m.npc('bev', 14, 5, { look: LOOK.bev, name: 'Ranger Bev', dir: 'down', when: bevHere, talk: bevTalk });
+    bev.y -= 6;   // stand tall behind the souvenirs (feet stay clear of the counter's collider)
     m.npc('dmitri', 4, 6, { look: LOOK.dmitri, name: 'Dmitri', dir: 'left', wander: 1, talk: chat('Dmitri', 'dm', DMITRI_LINES) });
-    m.npc('kevin', 15, 4, { enemyArt: ART('raccoon'), name: 'Kevin', dir: 'left', talk: chat('Kevin', 'kev', KEVIN_LINES) });
+    m.npc('kevin', 16, 4, { enemyArt: ART('raccoon'), name: 'Kevin', dir: 'up', talk: chat('Kevin', 'kev', KEVIN_LINES) });
     phone(m, 16, 9, 'park_ranger_phone');
   },
 });
@@ -655,9 +780,14 @@ const FOUNTAINS = [
 
 const RADIO_HOME = {
   0: "Shelly's radio. It gets one station: Pond Talk Radio. Today's topic: 'Is It Cold, or Is It Just Us?' Most callers are frogs. All of them say 'us.'",
-  2: "Pond Talk Radio is interrupted by a royal decree: 'HONK. This frequency is now property of the crown. HONK.' Then the weather.",
+  1: "Pond Talk Radio. Today's topic: 'Gnomes on Strike: Should Garden Ornaments Get Dental?' A heron calls in to say no. Every frog in the pond boos him at once.",
+  2: "Pond Talk Radio has been seized by the crown. The new format is all honking, all the time. It's the highest-rated show the pond has ever had.",
   3: "Pond Talk Radio. Today's guest: a former king, here to talk about 'moving on.' He's very good. He cries a little at the end.",
-  5: "Pond Talk Radio is running a missing-duck bulletin every half hour. The host keeps saying 'Come home, buddy' in a voice that isn't strictly professional.",
+  4: "Pond Talk Radio is doing a call-in about paperwork. A beaver says he's been waiting on a dam permit since 1987. He's built three dams while he waits.",
+  5: function* (g) {
+    if (quackFound(g)) yield g.say(null, "Pond Talk Radio interrupts its missing-duck bulletin for breaking news: FOUND. The host has to step away from the microphone for a minute. The frogs cover for him.");
+    else yield g.say(null, "Pond Talk Radio is running a missing-duck bulletin every half hour. The host keeps saying 'Come home, buddy' in a voice that isn't strictly professional.");
+  },
   8: "Pond Talk Radio. Today's caller is Quack. She's just saying good morning. She's been on for twenty minutes. Nobody's hung up.",
 };
 
@@ -742,7 +872,7 @@ defineMap('park_shelly_home', {
 
     // ---- breakfast nook: Shelly's rock, the stump table, Quack's chair
     P(m, 'rock', 9, 5, { size: 0.75 });
-    m.check(9, 5, look({ 0: "Shelly's chair. It's a rock. She's had it since before rocks were in style." }));
+    m.check(9, 5, look({ 0: "Shelly's chair. It's a rock. Over forty years it has worn into the exact shape of Shelly, which, for a rock, is a huge concession." }));
     P(m, 'stump', 10, 5);
     m.check(10, 5, function* (g) {
       if (quackFound(g)) yield g.say(null, 'A stump table set for two: a big leaf plate and a very small leaf plate. Both of them have crumbs on them. Good crumbs.');
@@ -759,7 +889,7 @@ defineMap('park_shelly_home', {
       }
       if (s >= 4) { yield g.say(null, ["Quack's chair. You set her ID tag on the seat for a moment: QUACK — IF FOUND, CALL POND.", "Shelly is the pond. She's been waiting by the chair."]); return; }
       yield g.say(null, ["A tiny chair, exactly duck-sized. Quack sits in it every morning for breakfast.", "She hasn't sat in it for a while now. Shelly has dusted it every day anyway."]);
-      yield* chime(g, 'hazel', "...We're going to find him, Shelly. I found Steven. I'm very good at finding.");
+      yield* chime(g, 'hazel', "...We're going to find her, Shelly. I found Steven. I'm very good at finding.");
     });
 
     // ---- left: presents and the pebble collection
@@ -776,6 +906,24 @@ defineMap('park_shelly_home', {
     P(m, 'reeds', 11, 6);
     m.check(11, 6, look({ 0: "Cattails in a jar of pond water. Shelly brought them in so they'd have somewhere warm to be." }));
     m.present(11, 7, 'cookie', 'park.int.p_home1');
+
+    // ---- the guest bed (never used), the pantry, and leaves tracked in from outside
+    P(m, 'leafpile', 3, 7, { color: '#c8963a', seed: 3 });
+    m.solid(3, 7);
+    m.check(3, 7, function* (g) {
+      if (stage(g.state) >= 8) { yield g.say(null, ["The guest leaves are squashed into four shapes: a squirrel, a hedgehog, a hamster, and a duck.", "Everybody stayed over last night. Nobody slept. Everybody says they slept great."]); return; }
+      yield g.say(null, ["A pile of spare leaves: the guest bed. Shelly keeps it fluffed in case anybody ever stays over.", "Nobody has ever stayed over. The leaves remain optimistic."]);
+      yield* chime(g, 'spike', "I'm not saying I'd stay over. I'm saying the leaves have very good structure.");
+    });
+    decal(m, 'basket', 9, 7);
+    m.solid(9, 7);
+    m.check(9, 7, function* (g) {
+      if (stage(g.state) >= 8) { yield g.say(null, "Shelly's pantry. The FOR LATER lettuce is finally gone. Shelly says today felt like later."); return; }
+      yield g.say(null, ["Shelly's pantry: a basket of strawberries, three dandelions, and one leaf of lettuce labeled FOR LATER, dated 2019.", "'Later' is a flexible concept for a turtle."]);
+      yield* chime(g, 'hazel', "You keep food in a BASKET? Out in the OPEN? Shelly, anybody could just... LOOK at it.");
+      yield* chime(g, 'pip', "I could move that lettuce for you. Vintage. 2019. People pay for that.");
+    });
+    P(m, 'leaves', 10, 4, { seed: 5, color: '#c87a3a', solid: false });
   },
 });
 
@@ -820,14 +968,18 @@ const OWL = {
   1: function* (g) { yield g.say('Owl', "...no, I SAID I'd be up at night... this IS night... it's the night of the day..."); yield g.say(null, 'The owl is still asleep. It sounds like it\'s losing an argument.'); },
   2: function* (g) { yield g.say(null, 'The owl opens one eye.'); yield g.say('Owl', 'Is that goose still king?'); yield g.say(null, 'It closes the eye.'); yield g.say('Owl', 'Wake me when he\'s a duke.'); },
   3: function* (g) { yield g.say('Owl', "...Gerald's not king anymore? Pity. I liked having someone to resent."); yield g.say(null, 'Asleep again. Instantly. Impressive, really.'); },
-  4: function* (g) { yield g.say('Owl', 'Who.'); yield g.say(null, 'Shelly starts to answer. The owl is asleep.'); },
+  4: function* (g) { yield g.say('Owl', 'Who.'); yield g.say(null, 'Shelly opens her mouth to answer.'); yield g.say('Owl', '...needs a permit to sleep in a public tree? Not me. Grandfathered in. 1974.'); yield g.say(null, 'The owl is asleep. Legally.'); },
   5: function* (g) {
     if (quackFound(g)) { yield g.say('Owl', "...is the duck back? Good. She's very loud in the mornings. I missed it. Don't tell her."); yield* chime(g, 'quack', "I heard that!"); yield g.say(null, 'The owl is extremely asleep.'); }
     else { yield g.say('Owl', '...no duck... too quiet... can\'t sleep when it\'s this quiet...'); yield g.say(null, 'It is sleeping fine.'); }
   },
-  6: function* (g) { yield g.say(null, 'The owl is asleep wearing a Lumen Corp lanyard: HELLO MY NAME IS. It has not filled in its name. You decide not to ask.'); },
+  6: function* (g) {
+    yield g.say(null, 'The owl is asleep wearing a Lumen Corp lanyard: HELLO MY NAME IS ___. Someone has filled in the blank, in pencil: WHO.');
+    yield g.say('Owl', "...clipboard fella said 'Who' isn't a name, it's a question... I said, 'So are you, pal'...");
+    yield g.say(null, 'Asleep again. It sounds extremely pleased with itself.');
+  },
   7: function* (g) { yield g.say(null, 'The owl opens both eyes. This has never happened.'); yield g.say('Owl', "It's down there. Under everything. Be polite to it."); yield g.say(null, "Then it's asleep again, immediately, like nothing happened."); },
-  8: function* (g) { yield g.say(null, "The owl is snoring. It's a happy snore. You can tell."); },
+  8: function* (g) { yield g.say(null, "The owl is snoring. It's a happy snore. You can tell."); yield g.say('Owl', "...who's a good park... you are... yes you are..."); yield g.say(null, "It's talking to the ground in its sleep. The ground seems to like it."); },
 };
 
 defineMap('park_oak_hollow', {
@@ -840,9 +992,10 @@ defineMap('park_oak_hollow', {
     m.rect(T.SOIL, 2, 8, 10, 1);
     m.rect(T.SOIL, 4, 9, 6, 1);
     m.rect(T.SOIL, 6, 10, 2, 1);
-    m.rect(T.GLOW, 5, 3, 4, 1);
-    m.ellipse(T.GLOW, 2.6, 6.9, 1.6, 1.2);
-    m.ellipse(T.GLOW, 11.2, 4.6, 1.3, 1.1);
+    // glowing moss pools (organic decals instead of square GLOW terrain)
+    decal(m, 'mossTop', 5, 3, { dx: -3, dy: -1 });
+    decal(m, 'mossL', 1, 6, { dx: 1, dy: 0 });
+    decal(m, 'mossR', 10, 4, { dx: 2, dy: 0 });
     m.warp(6, 10, 2, 1, 'park', 'fromOak');
     m.spawn('entrance', 6, 9, 'up');
     m.start(6, 9, 'up');
@@ -907,6 +1060,16 @@ defineMap('park_oak_hollow', {
     });
     m.check(1, 7, shroom); m.check(12, 4, shroom); m.check(9, 8, shroom);
 
+    // ---- a fairy ring in the middle of the floor (walk-over)
+    if (P(m, 'glowshroom', 6, 5, { variant: 4, seed: 2, dx: 8, dy: 8, colors: ['#3ec8bc', '#a678e8'] })) m.light(7, 6, 34, '#8af0d8');
+    m.check(6, 6, function* (g) {
+      yield g.say(null, 'A fairy ring: a perfect circle of glowing mushrooms, right in the middle of the floor.');
+      yield* chime(g, 'hazel', ["Gran says if you stand in the middle you get one wish.", "She used hers on 'more acorns.' It worked. That's why there's a vault."]);
+      if (stage(g.state) >= 8) yield g.say(null, "Shelly stands in the middle and thinks for a long time. She can't come up with a single thing she needs. She wishes the ring a nice day instead. It glows a little brighter.");
+      else if (quackFound(g)) yield g.say(null, "Shelly stands in the middle. For the first time in weeks she can't think of anything to wish for. She stays a minute anyway. It's nice in the middle.");
+      else yield g.say(null, "Shelly stands in the middle of the ring and makes a wish. She doesn't say what it is. (It's about a duck.)");
+    }, { w: 2 });
+
     // ---- the owl, sleeping on the job
     m.npc('owl', 11, 5, { critter: 'owl', name: 'Owl', dir: 'left', talk: talk(null, OWL) });
     m.present(12, 6, 'friendship_bracelet', 'park.int.p_oak1');
@@ -928,12 +1091,16 @@ defineMap('park_oak_hollow', {
     }), { w: 2 });
     if (P(m, 'lostpile', 10, 8, { dx: 4 })) {
       m.check(10, 8, look({
-        0: ['A little pile of lost things the roots have pulled down from the park above: a mitten, a kite, a single sneaker.', "They're lined up neatly. Like they're waiting their turn for something."],
-        8: "The little pile of lost things is mostly gone. Returned, you'd guess. The roots kept one mitten. They seem attached to it.",
+        0: ['A little pile of lost things the roots have pulled down from the park above: a kite, a single sneaker, and a green mitten (left hand, very old).', "They're lined up neatly. Like they're waiting their turn for something."],
+        8: "The little pile of lost things is mostly gone. Returned, you'd guess. The green mitten's gone too. The roots kept the kite. Maybe they always wanted to fly something.",
       }), { w: 2 });
     }
     P(m, 'rock', 12, 7, { size: 0.7 });
     P(m, 'rock', 2, 8, { size: 0.6 });
+    // roots surfacing through the floor, and a scatter of pebbles (walk-over)
+    decal(m, 'rootcrack', 3, 4, { dy: 4 });
+    decal(m, 'rootcrack', 8, 5, { dx: 4, dy: 2 });
+    P(m, 'pebbles', 4, 7, { seed: 3, solid: false });
   },
 });
 
@@ -950,14 +1117,16 @@ const HECTOR_LINES = {
   ],
   2: [
     ["Geese took my mower. Didn't steal it. 'Requisitioned it for the crown.'", "They left a receipt. The receipt's a feather. I filed it under F."],
+    ["Hedge broke out of time-out again. Found it at the fountain, standing in formation with the royal guard.", "It's not a goose. It knows it's not a goose. It just wanted to be part of something. ...Brought it home. Now it leans."],
     "Every flower in the fountain beds turned to face the castle. The fountain. They're calling it a castle now. I'm not.",
   ],
   3: [
     ["Path by the oak cracked clean down the middle this morning. Like the ground took a deep breath.", "I put a cone on it. Cone fell in. Not far. Just far enough to make a point."],
+    ["Hedge has been real quiet since the king stepped down. Embarrassed, I think.", "I told it everybody joined something strange this month. I joined a bowling league. We don't talk about it either."],
     "Got my mower back. Gerald returned it himself. Said, 'The crown regrets.' There's a little crown sticker on the handle now. I'm leaving it.",
   ],
   4: [
-    ["Flowerbeds by the south gate all turned to face the city. Every one.", "Like they're watching something they don't like."],
+    ["Bus driver called. Hedge was at the stop again. This time it had exact change.", "I don't know where a hedge gets exact change. I've never once had exact change."],
     "Pigeons on my shed roof have a union now. Filed a grievance about my radio. It's fair. It's mostly polka.",
   ],
   5: [
@@ -966,9 +1135,13 @@ const HECTOR_LINES = {
   ],
   6: [
     ["Lumen fella came by with a clipboard. Asked how long it'd take to 'clear the old oak.'", "I said, 'Longer than you.' He wrote that down."],
+    ["Same fella measured the hedge in the tub. It didn't lean. Didn't wander. Didn't so much as rustle.", "First time all month it's stayed put. ...I've never been prouder of a shrub."],
     ["Thirty years back, a young fella with a sketchbook used to follow me around asking the name of every plant in here.", "Wrote 'em all down. Wonder whatever happened to him."],
   ],
-  7: [["Ground's gone still. Plants are holding their breath.", "Thirty-one years, I know a held breath when I see one. Whatever you're doing down there, go gentle."]],
+  7: [
+    ["Ground's gone still. Plants are holding their breath. Even the hedge.", "Thirty-one years, I know a held breath when I see one. Whatever you're doing down there, go gentle."],
+    ["Hedge hasn't twitched since last night. Just faces the oak.", "If a hedge can pray, that's what it's doing. I took my cap off. Felt right."],
+  ],
   8: [
     ["Hedge came back on its own this morning. Planted itself right where it used to be. Little bit to the left.", "I let it have the left."],
     ["There's a sprout by the old oak. I put a little fence around it.", "Not to keep it in. To keep it company."],
@@ -1058,6 +1231,18 @@ defineMap('park_toolshed', {
     }), { w: 2, when: s => stage(s) >= 5 });
 
     rug(m, 4, 6, 2, 1, '#6a8a4a');
+    P(m, 'hose', 5, 5, { solid: false });
+
+    // ---- the polka radio, on an upturned bucket
+    decal(m, 'radiobucket', 3, 5);
+    m.solid(3, 5);
+    m.check(3, 5, look({
+      0: "Hector's radio, on an upturned bucket. The dial is taped to the polka station. The tape is load-bearing.",
+      2: "Hector's radio. The polka station has been interrupted by royal decree. The decree is also, somehow, a polka.",
+      4: "Hector's radio. A union grievance is taped to it: 'RE: POLKA. — ROOFTOP FLOCK LOCAL 212.' Hector has written NOTED on it and turned the volume up one notch.",
+      6: "Hector's radio. The polka station got bought by Lumen Corp and now plays 'productivity jazz.' Hector has re-taped the dial to static. He says static is at least honest.",
+      8: "Hector's radio is playing a polka version of the Bellwether Day anthem. Hector says he called in to request it. Nobody believes him. Everybody believes him.",
+    }));
     m.present(8, 6, 'slingshot', 'park.int.p_shed1');
     m.npc('hector', 6, 4, { look: HECTOR, name: 'Hector', dir: 'down', talk: chat('Hector', 'hec', HECTOR_LINES) });
   },

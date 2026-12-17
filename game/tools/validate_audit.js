@@ -30,7 +30,9 @@ function literals(t) {
 const short = (s, n = 70) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
 export async function runAudit(X) {
-  const { BUILT, ITEMS, ENEMIES, PALS, SHOPS, ENCOUNTERS, MUSIC, USES, SRCTEXT, AUD, REACH, SCRIPTWARPS, STATIC_WARPS, mapFile, itemSrc, regFile, ownerOf, L, GameState, MEMBERS } = X;
+  const { BUILT, ITEMS, ENEMIES, PALS, SHOPS, ENCOUNTERS, MUSIC, USES, SRCTEXT, AUD, REACH, SCRIPTWARPS, STATIC_WARPS, mapFile, itemSrc, regFile, ownerOf, L, GameState, MEMBERS, lateState } = X;
+  // does a `when` stay true once the story is over (all flags set)? then the thing is permanently available
+  const lateOn = fn => { if (typeof fn !== 'function') return true; try { return !!fn(lateState); } catch { return false; } };
   const OWN = {}; // owner -> [lines]
   const route = (file, line) => { const o = ownerOf(file || 'unknown'); (OWN[o] ||= []).push(line); };
   const sec = {};
@@ -58,7 +60,8 @@ export async function runAudit(X) {
   for (const [mid, m] of Object.entries(BUILT)) {
     for (const e of m.enemies) {
       const ids = e.encounter && ENCOUNTERS[e.encounter] ? ENCOUNTERS[e.encounter].enemies : [e.id];
-      for (const id of uniq(ids)) addE(id, { how: `visible foe${e.encounter ? ` (encounter ${e.encounter})` : ''}${e.once ? ' one-time' : ''}${e.when ? ' conditional' : ''}`, map: mid, at: tile(e), file: itemSrc(e, mid), ok: mapOk(mid) !== 'no' });
+      const stays = !e.once && lateOn(e.when);
+      for (const id of uniq(ids)) addE(id, { how: `visible foe${e.encounter ? ` (encounter ${e.encounter})` : ''}${e.once ? ' one-time' : ''}${e.when ? (stays ? ' gated (stays after the story)' : ' conditional') : ''}`, map: mid, at: tile(e), file: itemSrc(e, mid), ok: mapOk(mid) !== 'no', firm: stays });
     }
     for (const z of m.spawnZones) for (const row of z.table || []) { const id = Array.isArray(row) ? row[0] : row; addE(id, { how: 'roaming spawn', map: mid, file: itemSrc(z, mid), ok: mapOk(mid) !== 'no' }); }
   }
@@ -92,7 +95,7 @@ export async function runAudit(X) {
       const good = locs.filter(x => x.ok);
       if (!good.length) { why.push(`enemy '${eid}' only appears where the player can't get (${uniq(locs.map(x => x.map)).join(', ')})`); continue; }
       ok = true;
-      if (good.some(x => x.how.startsWith('roaming') || (x.how.startsWith('visible foe') && !/one-time|conditional/.test(x.how)))) firm = true;
+      if (good.some(x => x.how.startsWith('roaming') || x.firm)) firm = true;
       const byHow = {}; for (const x of good) (byHow[x.how] ||= new Set()).add(x.map + (x.at && x.how.startsWith('visible') ? ' ' + x.at : ''));
       how.push(`befriend '${eid}' (rate ${e.befriend ?? 0.3}) — ${Object.entries(byHow).map(([h, s]) => `${h}: ${[...s].slice(0, 6).join(', ')}${s.size > 6 ? ` +${s.size - 6}` : ''}`).join('; ')}`);
     }
@@ -185,6 +188,12 @@ export async function runAudit(X) {
     }
     return out;
   };
+  // confirmed by the owning agent or by reading the code (smoke runs can't reach these paths)
+  const SRC_OK = { sq_kite: 'swap() trade chain (sidequests.js:507)', sq_mitten: 'swap() trade chain (sidequests.js:525)', sq_snowglobe: 'swap() trade chain (sidequests.js:544)',
+    sq_cap_crown: 'CAP_REWARDS, 12 bottle caps (sidequests.js:628)', sq_racing_stripe: 'RACE_TIERS[2] prize, third race win (sidequests.js:850)' };
+  const USE_OK = { stamp_notary: 'turned in to Doris for the permit (city_ch5.js:346)', stamp_raccoon: 'turned in to Doris for the permit (city_ch5.js:346)',
+    cityhall_ticket: 'turned in to Doris for the permit (city_ch5.js:346)', feather: 'keepsake: the Ch1 clue (park_story.js:200)' };
+  for (const [id, why] of Object.entries(SRC_OK)) if (ITEMS[id]) add(id, why + ' [confirmed]');
   const useStatic = {}; for (const u of USES) if (u.kind === 'item' && u.verb !== 'give') (useStatic[u.id] ||= []).push(`${u.verb} ${u.file}:${u.line}`);
   // fields battle.js / menus.js / state.js actually read (anything else on an item does nothing)
   const KNOWN = new Set(['name', 'kind', 'price', 'desc', 'heal', 'pp', 'cure', 'revive', 'target', 'dmg', 'status', 'chance', 'stat', 'amount', 'loves', 'snackPower', 'stats', 'who', 'battleOnly', 'useText', 'dropText', 'anim', 'icon', 'art', 'id', 'color', 'disabled', 'label', 'right']);
@@ -198,7 +207,7 @@ export async function runAudit(X) {
     const k = it.kind;
     const unknown = Object.keys(it).filter(f => !KNOWN.has(f));
     let use = null, useWhy = '', useMaybe = false, keep = false;
-    const traced = uniq([...(AUD.itemUse.get(id) || []), ...(useStatic[id] || [])]);
+    const traced = uniq([...(AUD.itemUse.get(id) || []), ...(useStatic[id] || []), ...(USE_OK[id] ? [USE_OK[id] + ' [confirmed]'] : [])]);
     if (k === 'gear' || k === 'charm') {
       const stats = it.stats && Object.values(it.stats).some(v => v);
       use = stats || EFFECT.some(f => it[f] != null) ? `equip${it.who ? ' (' + it.who.join('/') + ')' : ''}` : null;

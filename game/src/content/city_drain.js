@@ -323,7 +323,7 @@ defineMap('city_drain', {
     }, { dir: 'down' });
     npc(m, 'd_rat_a', 25, 6, RAT(), 'Commuter Rat', {
       2: ['Line 4 is delayed again. Line 4 is a current. You can\'t really delay a current, but it finds a way.', '(He nods at the rat next to him.) Barry says it\'s the leaves. It\'s always the leaves with Barry.'],
-      4: ['The raccoons waived the commuter toll for a week. Celebrating something. Barry thinks it\'s a trick. Barry thinks everything is a trick.'],
+      4: ['The raccoons waived the commuter toll for a week. Celebrating something. Barry thinks it\'s a trick.', 'Barry thought his own birthday party was a trick. In fairness, it was a surprise party. It was a little bit a trick.'],
       6: ['Line 4 was on time today. Barry cried. Don\'t tell Barry I told you.'],
     }, { dir: 'right', wander: 1 });
     npc(m, 'd_rat_b', 27, 6, RAT(), 'Barry (Rat)', {
@@ -501,7 +501,7 @@ defineMap('city_drain', {
     npc(m, 'd_sorter1', 38, 21, RAC(), 'Sorter (Shiny)', {
       2: ['This one is shiny. (Holds up a bottle cap.) This one is VERY shiny. (Holds up the same bottle cap, but closer.)'],
       4: ['The Mayor wants a shiny thing for the turtle. As thanks. We have narrowed it down to six thousand bottle caps.'],
-      6: ['Still narrowing. Five thousand nine hundred. It\'s hard. They\'re all so good.'],
+      6: ['Still narrowing. Five thousand, nine hundred and ninety-nine. We eliminated one. There was a vote. There was crying. It was a very shiny bottle cap.'],
       8: ['We decided on all of them. You can pick them up whenever. Bring a truck. Not a Lumen truck.'],
     }, { dir: 'right' });
     npc(m, 'd_sorter2', 40, 21, RAC(), 'Sorter (Very Shiny)', {
@@ -557,7 +557,7 @@ defineMap('city_drain', {
     // the Hall door guards (ceremonial)
     npc(m, 'd_guard1', 22, 31, RAC(), 'Hall Guard', {
       2: g => g.flag('ch4.pipJoined')
-        ? ['The council is in session. You may enter. You may not leave until you have been recognized. Joking. You may leave. Probably.']
+        ? ['The council is in session. You\'re on the agenda. Nobody has ever been on the agenda AND in the room before.', 'They\'re very nervous. They\'ve been practicing their faces.']
         : ['The council is in session. Public seating is in the back. Please be very quiet. The Mayor is speaking to himself and it is going well.'],
       4: ['Go on in. Anyone who recognized the Mayor has clearance for every room in the building.', 'There is one room in the building. But you have clearance for it. That\'s not nothing.'],
       6: ['The Mayor gave a speech about you this morning. It was mostly about him. But you were in it.'],
@@ -707,7 +707,7 @@ defineMap('city_drainhall', {
       8: ['Parade order: Mayor, council, clerk, gallery, everyone else. I\'m reading it out loud at the ladder. It\'s my biggest agenda yet.'],
     }, { dir: 'down' });
     npc(m, 'h_bailiff', 18, 7, RAC(), 'Bailiff', {
-      2: ['ALL RISE. ...Sorry. Habit. You can sit. Actually there\'s nowhere to sit near me. Stand. Stand is fine.'],
+      2: ['ALL RISE. ...Sorry. Habit. I say it at home, too. My family stands up every time I walk in.', 'It\'s nice. It\'s very tiring for them.'],
       4: ['I said "all rise" so loud during the session I lost my voice. Doctor said rest it. I said ALL RISE. Doctor rose.'],
       8: ['I\'m starting the parade. I just have to say "all rise" at the bottom of the ladder and everybody goes up. It\'s the most literal my job has ever been.'],
     }, { dir: 'down' });

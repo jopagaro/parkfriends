@@ -257,6 +257,9 @@ class BattleScene {
     return e;
   }
   liveEnemies() { return this.enemies.filter(e => !e.gone && e.hp > 0 && !e.befriended); }
+  // could this enemy become a NEW Friend Book entry? (pal-able, not a boss, not already a friend)
+  newFriend(e) { const d = e.def; return !!(d.pal && !d.boss && e.fear == null && !e.befriended && !this.state.pals?.[d.pal]); }
+  tuckered(e) { return this.newFriend(e) && e.hp > 0 && e.hp < e.maxhp * 0.5; }
   liveParty() { return this.party.filter(f => !f.out); }
 
   layoutEnemies(snap) {
@@ -452,6 +455,7 @@ class BattleScene {
     }
     if (this.spec.boss) { const c = this.enemyCenter(first); this.bigFx('bossRoar', c.x, c.y, { side: 'enemy', ...this.boxOf(first), text: '' }); }
     await this.say(intro, this.spec.boss ? { hold: 0.9 } : {});
+    if (!this.spec.boss && this.enemies.some(e => this.newFriend(e))) await this.say('(♥ Could be a new friend!)', { append: true, hold: 0.4 });
     // first strike (overworld touched the enemy from behind / got ambushed)
     if (this.spec.firstStrike === 'party') {
       this.freeRound = true;
@@ -473,6 +477,7 @@ class BattleScene {
   }
 
   async round() {
+    this.roundNo = (this.roundNo || 0) + 1;
     this.box.visible = false;
     if (this.allOut()) return 'lose';
     const choice = await this.chooseCommands();
@@ -499,7 +504,7 @@ class BattleScene {
       if (this.allOut()) break;
       const f = a.actor;
       if (f.side === 'party' && f.out) continue;
-      if (f.side === 'enemy' && (f.gone || f.hp <= 0 || f.befriended)) continue;
+      if (f.side === 'enemy' && (f.gone || f.hp <= 0 || f.befriended || f.lingering)) continue;
       if (f.side === 'party') {
         f.raiseT = 1;
         await this.partyAct(a);
@@ -644,7 +649,13 @@ class BattleScene {
         const d = t.def;
         await this.say(`${nameOf(t, true)}  Lv${d.lv}  OFF ${Math.round(this.stat(t, 'off'))}  DEF ${Math.round(this.stat(t, 'def'))}`, { hold: 0.1 });
         await this.say(d.flavor || 'It looks like it has a lot going on.', { append: true, waitA: true });
-        if (d.pal && !d.boss) await this.say(this.state.pals[d.pal] ? 'It\'s already in your Friend Book.' : 'It might make a good friend, if it calmed down a bit. (Try a snack.)', { waitA: true });
+        if (d.pal && !d.boss) {
+          const hp = t.hp / t.maxhp;
+          await this.say(this.state.pals[d.pal] ? 'It\'s already in your Friend Book.'
+            : hp >= 0.7 ? '♥ It could be a friend. Right now it\'s full of beans. (Tire it out, then try a snack.)'
+            : hp >= 0.4 ? '♥ It could be a friend. It\'s getting tired. (A snack might work.)'
+            : '♥ It could be a friend. It\'s worn out. Snack time!', { waitA: true });
+        }
         this.box.visible = false;
         continue;
       }
@@ -663,10 +674,11 @@ class BattleScene {
     });
     const W = screen.W;
     const colW = Math.floor((W - 30) / 2);
-    const sm = new ColMenu(items, { cols: 2, x: 8, y: 50, colW, w: colW * 2 + 14, maxRows: 4 });
+    // the list takes the command menu's place up top, so the enemies stay visible while browsing
+    const sm = new ColMenu(items, { cols: 2, x: 8, y: 8, colW, w: colW * 2 + 14, maxRows: screen.H < 200 ? 3 : 4 });
     sm.onMove = () => {};
     for (;;) {
-      this.windows = [cm, sm, { draw: g => this.drawHelp(g, `${SKILLS[ids[sm.i]]?.desc || ''}  (${f.name}: ${f.m.pp} PP)`, sm) }];
+      this.windows = [sm, { draw: g => this.drawHelp(g, `${SKILLS[ids[sm.i]]?.desc || ''}  (${f.name}: ${f.m.pp} PP)`, sm) }];
       const c = await this.menu(sm);
       if (c?.abort) return c;
       if (c === -1) return null;
@@ -687,9 +699,9 @@ class BattleScene {
     const items = entries.map(b => ({ label: ITEMS[b.id].name, right: 'x' + b.n }));
     const W = screen.W;
     const colW = Math.floor((W - 30) / 2);
-    const im = new ColMenu(items, { cols: 2, x: 8, y: 50, colW, w: colW * 2 + 14, maxRows: 4 });
+    const im = new ColMenu(items, { cols: 2, x: 8, y: 8, colW, w: colW * 2 + 14, maxRows: screen.H < 200 ? 3 : 4 });
     for (;;) {
-      this.windows = [cm, im, { draw: g => this.drawHelp(g, ITEMS[entries[im.i]?.id]?.desc, im) }];
+      this.windows = [im, { draw: g => this.drawHelp(g, ITEMS[entries[im.i]?.id]?.desc, im) }];
       const c = await this.menu(im);
       if (c?.abort) return c;
       if (c === -1) return null;
@@ -776,10 +788,17 @@ class BattleScene {
     return false;
   }
 
-  retarget(t, side = 'enemy') {
+  // an enemy that just started lingering (new-friend linger) is left alone for the rest of that round
+  resting(e) { return !!(e && e.lingering && e.lingerRound === this.roundNo); }
+  retarget(t, side = 'enemy', allowResting = false) {
     if (side === 'enemy') {
-      if (t && t.side === 'enemy' && !t.gone && t.hp > 0 && !t.befriended) return t;
-      return pick(this.liveEnemies()) || null;
+      const others = () => this.liveEnemies().filter(e => !this.resting(e));
+      if (t && t.side === 'enemy' && !t.gone && t.hp > 0 && !t.befriended) {
+        if (!allowResting && this.resting(t)) { const o = others(); if (o.length) return pick(o); }
+        return t;
+      }
+      const o = allowResting ? this.liveEnemies() : others();
+      return pick(o.length ? o : this.liveEnemies()) || null;
     }
     if (t && t.side === 'party' && !t.out) return t;
     return pick(this.liveParty()) || null;
@@ -788,6 +807,7 @@ class BattleScene {
   async doBash(f, target) {
     let t = this.retarget(target);
     if (!t) return;
+    if (this.resting(t)) { await this.say(`${f.name} let ${nameOf(t)} catch its breath.`, { hold: 0.3 }); return; }
     const verb = (f.side === 'party' && { shelly: 'bonked', hazel: 'swatted at', spike: 'booped', pip: 'nibbled', quack: 'flapped at' }[f.id]) || 'went after';
     if (f.st.weird && Math.random() < 0.4) {
       t = pick(this.liveParty()) || t;
@@ -830,7 +850,15 @@ class BattleScene {
   async dealToEnemy(t, dmg, opts = {}) {
     if (t.fear != null) { await this.cantHitFeeling(t); return 0; }
     if (t.gone || t.befriended) return 0;
-    t.hp = Math.max(0, t.hp - dmg);
+    if (this.resting(t)) return 0; // already lingering this round: the rest of the turn's damage doesn't land
+    // new-friend linger: a not-yet-collected critter (outside boss fights) that would be calmed stays
+    // at 1 HP instead, once per battle, so there's a beat to offer it a snack. Auto just finishes it.
+    let linger = false;
+    if (dmg >= t.hp && !this.spec.boss && !this.lingerUsed && this.newFriend(t)) {
+      linger = true; this.lingerUsed = true;
+      t.lingering = true; t.lingerRound = this.roundNo; t.tiredSaid = true;
+    }
+    t.hp = linger ? 1 : Math.max(0, t.hp - dmg);
     t.flashT = 0.18; t.shake = 0.3;
     t.hitT = 0.001; t.hitAmt = opts.anim === 'smash' ? 6 : 3;
     const c = this.enemyCenter(t);
@@ -840,6 +868,11 @@ class BattleScene {
     if (t.st.dozing && Math.random() < 0.5) delete t.st.dozing;
     if (this.liveEnemies().length === 0) this.frozen = true;
     if (!opts.quiet) await this.say(`${nameOf(t, true)} took ${dmg} damage!`, { append: true, hold: 0.35 });
+    if (linger) await this.say(`${nameOf(t, true)} is tuckered out... and is eyeing your snacks.`, { append: true, hold: 0.6 });
+    else if (!t.tiredSaid && this.tuckered(t)) {
+      t.tiredSaid = true;
+      await this.say(`${nameOf(t, true)} looks tuckered out. (A snack might work now!)`, { append: true, hold: 0.5 });
+    }
     // prickle counter on party members doesn't apply here; enemies with counter:
     return dmg;
   }
@@ -862,7 +895,7 @@ class BattleScene {
     this.shake(opts.smash ? 4 : 1.5, opts.smash ? 0.4 : 0.18);
     if (f.st.dozing && Math.random() < 0.5) delete f.st.dozing;
     if (!opts.quiet) {
-      if (f.m.hp === 0 && f.hpD > 0) await this.say(`${f.name} took a LOT of damage! HANG IN THERE! (${dmg})`, { append: true, hold: 0.45 });
+      if (f.m.hp === 0 && f.hpD > 0) await this.say(dmg >= f.m.maxhp * 0.25 ? `${f.name} took a LOT of damage! HANG IN THERE! (${dmg})` : `${f.name} took ${dmg} damage! HANG IN THERE!`, { append: true, hold: 0.45 });
       else await this.say(`${f.name} took ${dmg} damage!`, { append: true, hold: 0.35 });
     }
     // Prickle Guard counterattack
@@ -926,6 +959,11 @@ class BattleScene {
     if (sk.pp) sfx.psi?.();
     let tt = target;
     if (sk.target === 'enemy') tt = this.retarget(target);
+    if (sk.target === 'enemy' && sk.kind === 'damage' && this.resting(tt)) {
+      f.m.pp += sk.pp;
+      await this.say(`${f.name} let ${nameOf(tt)} catch its breath.`, { hold: 0.3 });
+      return;
+    }
     // weird: single-target offense may land on a friend
     if (f.st.weird && sk.target === 'enemy' && sk.kind === 'damage' && Math.random() < 0.35) {
       const ally = pick(this.liveParty());
@@ -1195,7 +1233,7 @@ class BattleScene {
   }
 
   async offerSnack(f, it, target) {
-    const t = this.retarget(target);
+    const t = this.retarget(target, 'enemy', true);
     if (!t) return;
     await this.say(`${f.name} offered ${nameOf(t)} some ${it.name}.`, { hold: 0.3 });
     { const c = this.enemyCenter(t); if (this.bigFx(it.id, c.x, c.y, { kind: 'snack', src: it, from: this.cardCenter(f), side: 'enemy', ...this.boxOf(t) })) await this.wait(0.3); }
@@ -1208,7 +1246,11 @@ class BattleScene {
       return;
     }
     const missing = 1 - t.hp / t.maxhp;
-    const ch = clamp((d.befriend ?? 0.3) * (it.snackPower || 1) * (0.2 + 0.8 * missing) + this.state.stat(f.m, 'luck') / 400, 0.03, 0.95);
+    // worn-down critters are much more willing; each failed snack makes the next one likelier;
+    // and the very first friend of the game is a sure thing once it's worn down (teaches the loop)
+    let ch = clamp((d.befriend ?? 0.3) * (it.snackPower || 1) * (0.4 + 1.2 * missing) + this.state.stat(f.m, 'luck') / 400
+      + 0.15 * (t.snackTries || 0), 0.03, 0.95);
+    if (!Object.keys(this.state.pals || {}).length && missing >= 0.4) ch = 1;
     await this.wait(0.3);
     if (Math.random() < ch) {
       t.befriended = true; t.friend = 0.001;
@@ -1229,6 +1271,7 @@ class BattleScene {
       } else await this.say(`(You're already friends with a ${pal?.name || d.name}. It wandered home happy.)`);
     } else {
       sfx.miss?.();
+      t.snackTries = (t.snackTries || 0) + 1;
       await this.say(missing < 0.4
         ? `${nameOf(t, true)} took the snack and is still too worked up to be friends. (Tire it out first.)`
         : `${nameOf(t, true)} sniffed it... and isn't sure yet.`, { append: true });
@@ -1731,6 +1774,10 @@ class BattleScene {
       // status tags
       const tags = Object.keys(e.st).filter(k => STATUS[k]);
       tags.forEach((k, i) => this.drawTag(g, Math.round(x + w - 8 - i * 9), Math.round(y - 2), k));
+      if (!e.gone && !(e.dying > 0) && this.tuckered(e)) {
+        // top-left corner: status tags use the top-right, the target arrow the top-center
+        drawText(g, '♥', Math.round(x + 2), Math.round(y - 4 + Math.sin(this.t * 4 + e.phase) * 1.5), '#ec7aa8', { outline: '#0e0c1c' });
+      }
       if (e.fear != null && !e.gone) {
         for (let i = 0; i < (e.def.fear || 4); i++) drawText(g, '♥', Math.round(x + w / 2 - 18 + i * 10), Math.round(y - 12), i < e.fear ? '#e8484e' : '#5c5a78', { outline: '#0e0c1c' });
       }
@@ -1742,7 +1789,7 @@ class BattleScene {
         const c = this.enemyCenter(e);
         const yy = Math.round(e.y - 12 + Math.sin(this.t * 8) * 2);
         drawText(g, '▼', Math.round(c.x - 2), yy, '#f2d24a', { outline: '#2b1d3a' });
-        const nm = nameOf(e, true);
+        const nm = nameOf(e, true) + (this.newFriend(e) ? (this.tuckered(e) ? '  ♥ worn out!' : '  ♥') : '');
         const tw = textWidth(nm) + 16;
         const bx = Math.round((screen.W - tw) / 2);
         drawWindow(g, bx, 8, tw, 19);
@@ -1894,7 +1941,8 @@ class BattleScene {
     const W = screen.W;
     const { h } = m.size();
     const lines = wrapText(text, W - 16 - 18).slice(0, 2);
-    const y = m.y + h + 4;
+    // sits just above the party cards (clear of a raised card), not under the list over the enemies
+    const y = Math.max(m.y + h + 2, screen.H - 64 - (lines.length * LINE_H + 12) - 2);
     drawWindow(g, 8, y, W - 16, lines.length * LINE_H + 12);
     lines.forEach((l, i) => drawText(g, l, 17, y + 6 + i * LINE_H, F().text));
   }

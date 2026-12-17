@@ -913,7 +913,7 @@ class PauseScene {
   }
   async pick(labels, x, y) {
     const m = new Menu(labels);
-    const p = new MenuPanel(m, { place: mm => { const { w, h } = mm.size(); mm.x = clamp(x, 4, screen.W - w - 4); mm.y = clamp(y, 4, screen.H - h - 4); } });
+    const p = new MenuPanel(m, { place: mm => { const { w, h } = mm.size(); mm.x = clamp(x, 4, screen.W - w - 4); mm.y = clamp(y, 4, this.L().bottom - h); } });
     const r = await this.host.wait(p); this.host.remove(p); return r;
   }
   async target(prompt, filter) {
@@ -941,7 +941,7 @@ class PauseScene {
   async goods() {
     const st = this.state, host = this.host;
     if (!st.bag.length) { await this.msg('The bag is empty. Not even a crumb.'); return; }
-    const menu = new Menu([], {});
+    const menu = new Menu([], { window: false }); // window + "Goods n/24" tab drawn in `under`
     const listW = () => clamp(Math.floor(screen.W * 0.46), 136, 190);
     const syncItems = () => {
       menu.items = st.bag.map(b => {
@@ -953,9 +953,14 @@ class PauseScene {
     const panel = new MenuPanel(menu, {
       place: m => {
         const L = this.L();
-        m.x = 8; m.y = L.top; m.w = listW();
-        m.maxRows = Math.max(2, Math.floor((L.bottom - L.top - 12) / m.rowH));
+        m.x = 8; m.y = L.top + 10; m.w = listW();
+        m.maxRows = Math.max(2, Math.floor((L.bottom - m.y - 12) / m.rowH));
         m.scroll = clamp(m.scroll, 0, Math.max(0, m.rows - m.maxRows));
+      },
+      under: (g, active, m) => {
+        const { w, h } = m.size(), full = st.bag.length >= BAG_MAX;
+        drawWindow(g, m.x, m.y - 6, w, h + 6, { title: `Goods ${st.bag.length}/${BAG_MAX}` });
+        if (full) drawText(g, `${st.bag.length}/${BAG_MAX}`, m.x + 12 + textWidth('Goods '), m.y - 9, DOWN);
       },
       over: (g, active, m) => {
         const b = st.bag[m.i]; if (!b) return;
@@ -968,8 +973,9 @@ class PauseScene {
         const who = (it?.kind === 'gear' || it?.kind === 'charm') && it.who ? 'For: ' + it.who.map(memberName).join(', ') : '';
         const extra = who ? wrapText(who, w - 20) : [];
         const wh = Math.min(h, (lines.length + extra.length) * LINE_H + 14);
-        drawWindow(g, x, L.top, w, Math.max(wh, 25));
-        lines.concat(extra).forEach((l, i) => { if (7 + i * LINE_H < wh - 8) drawText(g, l, x + 10, L.top + 7 + i * LINE_H, i >= lines.length ? f.dim : f.text); });
+        const top = m.y - 6;
+        drawWindow(g, x, top, w, Math.max(wh, 25));
+        lines.concat(extra).forEach((l, i) => { if (7 + i * LINE_H < wh - 8) drawText(g, l, x + 10, top + 7 + i * LINE_H, i >= lines.length ? f.dim : f.text); });
       },
     });
     syncItems();
@@ -1254,7 +1260,7 @@ class FriendsPanel {
   }
   get st() { return this.scene.state; }
   rect() {
-    const x = 8, y = 14, w = screen.W - 16, h = screen.H - 22;
+    const x = 8, y = 8, w = screen.W - 16, h = screen.H - 16;
     const lw = clamp(Math.floor(w * 0.4), 112, 150);
     const rows = Math.max(3, Math.floor((h - 32) / LINE_H));
     return { x, y, w, h, lw, rows };
@@ -1285,7 +1291,7 @@ class FriendsPanel {
     if (ms?.ready) {
       head += /friend book/i.test(ms.who || '') ? ' · complete! Prize soon' : ` · ${ms.count} reached! ${ms.who ? 'See ' + ms.who : 'Prize ready'}`;
       hcol = f.hi;
-    } else if (ms?.next) head += ` · next prize at ${ms.count}`;
+    } else if (ms?.next) head += ` · next prize at ${ms.count}${ms.who && !/friend book/i.test(ms.who) ? ' (' + ms.who + ')' : ''}`;
     else if (ms?.all) { head += typeof st.flags?.['friends.title'] === 'string' ? ` · ${st.flags['friends.title']}` : ' · all prizes won!'; hcol = f.hi; }
     drawText(g, ellipsize(head, w - 100), x + w - 10, y + 5, hcol, { align: 'right' });
     if (!this.ids.length) { drawText(g, 'No friends to list yet.', x + 14, y + 22, f.dim); return; }
@@ -1501,10 +1507,13 @@ class ShopScene {
       // Yes/No lives inside the talk window, so it never covers the item info
       const cy = L.ty + 11 + Math.min(4, L.lines.length) * LINE_H;
       let cx = 30;
+      const q = this.choice.qty;
       this.choice.options.forEach((o, k) => {
-        drawText(g, o, cx, cy, f.text);
+        const label = q && k === 0 ? `${o} < x${q.n} > ${q.n * q.price}¢` : o;
+        drawText(g, label, cx, cy, f.text);
+        if (q && k === 0 && q.n * q.price > st.coins) drawText(g, `${q.n * q.price}¢`, cx + textWidth(label) - textWidth(`${q.n * q.price}¢`), cy, DOWN);
         if (k === this.choice.i) drawCursor(g, cx - 10, cy);
-        cx += textWidth(o) + 22;
+        cx += textWidth(label) + 22;
       });
     }
     const waiting = this.host.top()?.waitArrow && this.talkShown >= this.talkText.length;
@@ -1513,18 +1522,27 @@ class ShopScene {
     const mx = screen.W - 8 - L.mw;
     drawWindow(g, mx, L.ty, L.mw, L.th);
     drawText(g, `${st.coins}¢`, mx + L.mw - 10, L.ty + 9, f.text, { align: 'right' });
-    drawText(g, `Bag ${st.bag.length}/${BAG_MAX}`, mx + L.mw - 10, L.ty + 20, f.dim, { align: 'right' });
+    drawText(g, `Bag ${st.bag.length}/${BAG_MAX}`, mx + L.mw - 10, L.ty + 20, st.bag.length >= BAG_MAX ? DOWN : f.dim, { align: 'right' });
     this.boxSel = null; this.boxMark = null;
     this.host.draw(g);
     drawPartyBoxes(g, st, { sel: this.boxSel, mark: this.boxMark });
   }
-  async ask(options = ['Yes', 'No']) {
-    const ch = this.choice = { options, i: 0 };
+  // qty (optional) = {n, max, price}: option 0 becomes "Buy < x3 > 18¢"; Left/Right set the count, Up/Down pick.
+  async ask(options = ['Yes', 'No'], qty = null) {
+    const ch = this.choice = { options, i: 0, qty };
     const p = {
       update: () => {
         const n = options.length, prev = ch.i;
-        if (repeat('left') || repeat('up')) ch.i = (ch.i + n - 1) % n;
-        if (repeat('right') || repeat('down')) ch.i = (ch.i + 1) % n;
+        if (qty && ch.i === 0 && (repeat('left') || repeat('right'))) {
+          const before = qty.n;
+          qty.n = clamp(qty.n + (repeat('right') ? 1 : -1), 1, qty.max);
+          sfx[qty.n !== before ? 'cursor' : 'buzz']();
+        } else if (qty) {
+          if (repeat('up') || repeat('down') || repeat('left') || repeat('right')) ch.i = (ch.i + 1) % n;
+        } else {
+          if (repeat('left') || repeat('up')) ch.i = (ch.i + n - 1) % n;
+          if (repeat('right') || repeat('down')) ch.i = (ch.i + 1) % n;
+        }
         if (ch.i !== prev) sfx.cursor();
         if (pressed('a')) { if (this.talkShown < this.talkText.length) { this.talkShown = this.talkText.length; return; } sfx.confirm(); done(p, ch.i); }
         else if (pressed('b')) { sfx.cancel(); done(p, -1); }
@@ -1599,6 +1617,7 @@ class ShopScene {
         for (const m of users) lines.push(equipDelta(st, m, it.kind, ids[i]));
       }
       lines.push([`Have: ${st.count(ids[i])}`, f().dim, true]);
+      if (!st.has(ids[i]) && st.bag.length >= BAG_MAX) lines.splice(1, 0, ['Bag full: sell or use something first.', DOWN]);
       return { lines, mark: (it.kind === 'gear' || it.kind === 'charm') ? (m => canUse(it, m)) : null };
     });
     this.say(this.shop.buyText || 'Take a look! Everything is fresh, or at least nearby.');
@@ -1606,13 +1625,24 @@ class ShopScene {
       const r = await host.wait(panel);
       if (r == null || r < 0) break;
       const id = ids[r], it = ITEMS[id], price = it.price || 0;
-      this.say(`The ${it.name}? That'll be ${price}¢. Deal?`);
-      const a = await this.ask(['Yes', 'No']);
+      const single = it.kind === 'gear' || it.kind === 'charm' || it.kind === 'key';
+      let a, qty = 1;
+      if (single) {
+        this.say(`The ${it.name}? That'll be ${price}¢. Deal?`);
+        a = await this.ask(['Yes', 'No']);
+      } else {
+        const max = clamp(price ? Math.floor(st.coins / price) : 9, 1, 9);
+        this.say(`${it.name}, ${price}¢ each. How many? (Left/Right)`);
+        const q = { n: 1, max, price };
+        a = await this.ask(['Buy', 'No'], q);
+        qty = q.n;
+      }
       if (a !== 0) { this.say('No worries. Browsing is free. For now.'); continue; }
-      if (st.coins < price) { sfx.buzz(); this.say("Ooh. You're a little short. I'd spot you, but I'm also a little short."); continue; }
-      if (!st.give(id, 1)) { sfx.buzz(); this.say("Your bag's stuffed. Have you considered owning less?"); continue; }
-      st.coins -= price; sfx.coin();
-      this.say(THANKS[Math.floor(Math.random() * THANKS.length)]);
+      const cost = price * qty;
+      if (st.coins < cost) { sfx.buzz(); this.say("Ooh. You're a little short. I'd spot you, but I'm also a little short."); continue; }
+      if (!st.give(id, qty)) { sfx.buzz(); this.say("Your bag's stuffed. Have you considered owning less?"); continue; }
+      st.coins -= cost; sfx.coin();
+      this.say(qty > 1 ? `${it.name} x${qty}! ${THANKS[Math.floor(Math.random() * THANKS.length)]}` : THANKS[Math.floor(Math.random() * THANKS.length)]);
       if ((it.kind === 'gear' || it.kind === 'charm') && st.party.some(pid => canUse(it, st.members[pid]))) {
         this.say(`${THANKS[0]} Want to wear it out of the store?`);
         const w = await this.ask(['Yes', 'No']);

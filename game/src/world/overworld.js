@@ -392,7 +392,8 @@ export class Overworld {
       "Sweetheart! Your father says hi. He's a rock. I mean that literally, I've been talking to a rock.",
       "Shelly, honey, are you eating your lettuce? Don't lie to your mother. I can hear lettuce.",
     ];
-    await api.say('Mom', api.random(lines));
+    // skip the generic hello if Mom ALREADY spoke in the box just before (a region's own call script or a phone hook)
+    if (!(game.time - (game._momSpokeAt ?? -99) < 1.5)) await api.say('Mom', api.random(lines));
     if (Object.values(st.members).some(m => m.status?.homesick)) {
       for (const m of Object.values(st.members)) delete m.status.homesick;
       await api.say('Mom', "You sound homesick. Here, listen to the ocean for a second. ... ... Feel better? Good.");
@@ -404,12 +405,9 @@ export class Overworld {
       if (st.save()) { sfx.save?.(); await api.say('Mom', `Okay! It's all in the book. Page ${Object.keys(st.flags).length + 12}. Call your mother.`); }
       else await api.say('Mom', 'Oh no. My pen ran out. (Saving failed.)');
     }
-    const exp = st.partyMembers().reduce((a, m) => a + st.expToNext(m), 0);
-    if (exp > 0) {
-      const m = st.leader();
-      await api.say('Mom', `By the way, ${m.name} needs ${st.expToNext(m)} more EXP to grow up a little. I'm so proud.`);
-    }
-    await api.say('Mom', 'Love you! Wear a scarf! Bye-bye!');
+    // EXP report + goodbye in ONE box (saving is the most-repeated action; keep it short)
+    const m = st.leader(), need = m ? st.expToNext(m) : 0;
+    await api.say('Mom', (need > 0 ? `By the way, ${m.name} needs ${need} more EXP to grow up a little. I'm so proud. ` : '') + 'Love you! Wear a scarf! Bye-bye!');
   }
 
   // ------------------------------------------------------------ update

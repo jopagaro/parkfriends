@@ -59,7 +59,7 @@ function say(speaker, text, opts = {}) {
   return new Promise(res => {
     game.push(new DialogueScene(text, {
       speaker, voice: opts.voice ?? voiceFor(speaker), textSpeed: game.state.settings.textSpeed,
-      top: opts.top, onDone: () => res(),
+      top: opts.top, onDone: () => { if (speaker === 'Mom') game._momSpokeAt = game.time; res(); },
     }));
   });
 }

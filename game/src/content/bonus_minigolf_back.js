@@ -158,7 +158,7 @@ function* loopScript(g) {
   // after a miss, nudge toward the records board
   const tries = g.state.flags['bonus.golf.loopTries'] || 0;
   if (tries === 2) yield* chime(g, 'hazel', `Wait. Wait wait. The records board by the bench. It had a quote on it for this hole. Somebody named Brenda. Brenda knew something.`);
-  else if (tries >= 3) yield g.say(null, `(The COURSE RECORDS board by the bench has something to say about Hole 11.)`);
+  else if (tries >= 3) yield g.say(null, `(The COURSE RECORDS board by the bench has one name on it for Hole 11. It has been bragging about her since 1997.)`);
 }
 
 // ===================================================================== puzzle B — the three cups
@@ -697,6 +697,16 @@ defineMap('bonus_minigolf_back', {
 
     // ---------------- ambient north
     scatter(m, ['tuft', 'clover', 'flowers', 'daisies'], [[24, 16], [31, 17], [36, 13], [17, 15], [25, 18], [53, 8], [42, 18], [50, 13], [46, 13], [52, 12], [39, 17]]);
+    // ---- polish: east verge (x53-54), dead-end grass only
+    scatter(m, ['flowers', 'tuft', 'daisies', 'clover'], [[53, 4], [54, 9], [53, 14], [54, 24], [52, 30], [54, 33], [53, 39]]);
+    PS(m, ['portapotty', 'house'], 54, 27, {});
+    look(m, 54, 27, ['A portable toilet. The Back Nine\'s only restroom. A laminated sign: "OUT OF ORDER BY POPULAR REQUEST."', 'Inside, faintly, a recorded voice says "Yarr." Nobody knows how it got wired in here. Nobody is going to check.']);
+    PS(m, ['conestack', 'crate'], 54, 37, {});
+    look(m, 54, 37, 'A pyramid of traffic cones, slowly losing its shape. Eight years ago it was a pyramid. Now it is more of a suggestion. Soon it will be a pile, and then a memory.');
+    look(m, 54, 24, 'Wildflowers, growing in the shape of a golf ball someone lost here in 2015. Nature is healing. Nature is also keeping score.');
+    scatter(m, ['tuft', 'daisies'], [[53, 35], [50, 41], [54, 40]]);
+    PS(m, ['sunflower', 'flowers'], 54, 6, {});
+    look(m, 54, 6, 'A sunflower that seeded itself in 2017 and has come back every year since. The only thing on the course with a perfect attendance record.');
     P(m, 'hose', 52, 18, { solid: false });
     look(m, 52, 18, `A garden hose coiled into the shape of the number 17. Somebody cared, once, a lot.`);
     P(m, 'bush', 36, 3, { seed: 3 }); P(m, 'bush', 19, 3, { seed: 6 }); P(m, 'pine', 53, 18, { seed: 9 });
@@ -710,7 +720,7 @@ defineMap('bonus_minigolf_back', {
         g.set('bonus.golf.backSeen');
         yield g.say(null, [`THE BACK NINE. A moat. A castle. A volcano. A pirate ship sitting in a lagoon at the far end, flying a flag that's mostly holes.`,
           `Somewhere out on the water, a recorded voice says "Yarr" and then, after a pause, "Yarr" again.`]);
-        yield* chime(g, 'spike', `Nine holes of this. Wonderful. I've always wanted to die of whimsy.`);
+        yield* chime(g, 'spike', `Nine more holes. I spent my whole career avoiding themed restaurants and now I'm inside one that has a volcano.`);
       }
     });
   },

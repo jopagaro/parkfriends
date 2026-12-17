@@ -860,7 +860,7 @@ PHASE = 'audit';
 const logBefore = LOG.length;
 try {
   const { runAudit } = await import('./validate_audit.js');
-  AUDIT = await runAudit({ BUILT, ITEMS, ENEMIES, PALS, SHOPS, ENCOUNTERS, MEMBERS, MUSIC, USES, SRCTEXT, AUD, REACH, SCRIPTWARPS, STATIC_WARPS, mapFile, itemSrc, regFile, ownerOf, L, GameState });
+  AUDIT = await runAudit({ BUILT, ITEMS, ENEMIES, PALS, SHOPS, ENCOUNTERS, MEMBERS, MUSIC, USES, SRCTEXT, AUD, REACH, SCRIPTWARPS, STATIC_WARPS, mapFile, itemSrc, regFile, ownerOf, L, GameState, lateState: STATE_B });
 } catch (e) { AUDIT = { summary: `== AUDIT SUMMARY ==\naudit crashed: ${e.message} (${L.srcFromStack(e.stack) || ''})\n`, full: '', own: {} }; }
 await new Promise(r => setTimeout(r, 30));
 const auditLog = LOG.slice(logBefore).filter(l => l.lvl !== 'warn').map(l => `console ${l.lvl} during audit: ${l.text.split('\n')[0].slice(0, 160)}`);

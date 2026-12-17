@@ -30,10 +30,6 @@ register(ITEMS, {
     name: 'Blue Slushie', kind: 'food', price: 12, pp: 10, target: 'ally',
     desc: 'Flavor: "Blue." Restores 10 PP and turns the tongue a color that does not occur in nature.',
   },
-  bonus_golf_tickets: {
-    name: 'Prize Tickets', kind: 'key', price: 0,
-    desc: 'A long ribbon of red prize tickets. Redeemable at the prize counter for things nobody needs, with joy.',
-  },
 });
 
 register(SHOPS, {
@@ -205,6 +201,7 @@ function occupancy(m) {
   for (const sp of Object.values(m.spawnPoints)) mark(sp.x - 8, sp.y - 14, 16, 16, 2);
   return bad;
 }
+let GOLF_AT = null;   // where the gate landed on suburb (for the hint NPC)
 function findGolfSpot(m) {
   const bad = occupancy(m);
   const pref = [[0.93, 0.88], [0.88, 0.9], [0.92, 0.8], [0.8, 0.9], [0.9, 0.65]];
@@ -248,6 +245,7 @@ extendMap('suburb', m => {
   const spot = findGolfSpot(m);
   if (!spot) { console.warn('bonus_minigolf: no free spot for the golf gate on suburb'); return; }
   const [x, y] = spot;
+  GOLF_AT = spot;
   // the gate: two flag posts, a taped chain-link panel, string lights sagging between
   PA(m, ['flagpole'], x - 2, y, { colors: ['#e84a52', '#f2d24a', '#4ac87a'] });
   PA(m, ['flagpole'], x + 2, y, { colors: ['#4a7ae8', '#f2d24a', '#e84a52'] });
@@ -264,6 +262,54 @@ extendMap('suburb', m => {
   P(m, 'flamingo', x + 4, y - 1, {});
   m.check(x + 4, y - 1, function* (g) { yield g.say(null, 'A plastic lawn flamingo has escaped the course and made it eleven feet. It is not going back. It is also not going any further.'); });
   m.spawn('fromGolf', x, y + 2, 'down');
+});
+
+// ===================================================================== discoverability: a neighbour by the park gate
+// Placed after the gate hook (same file, registered later), near where the player enters Green Shire from the park.
+function golfDir(fx, fy) {
+  if (!GOLF_AT) return 'somewhere in the neighborhood';
+  const dx = GOLF_AT[0] - fx, dy = GOLF_AT[1] - fy;
+  const ew = dx > 6 ? 'east' : dx < -6 ? 'west' : '';
+  const ns = dy > 6 ? 'south' : dy < -6 ? 'north' : '';
+  return ns || ew ? `${ns ? ns + (ew ? '-' : '') : ''}${ew} of here, at the end of the lawns` : 'right around here';
+}
+extendMap('suburb', m => {
+  const bad = occupancy(m);
+  const sp = m.spawnPoints.fromPark;
+  const ox = sp ? Math.floor(sp.x / TS) : Math.floor(m.w / 2), oy = sp ? Math.floor(sp.y / TS) : m.h - 6;
+  const walk = t => !isSolidTerrain(t) && t !== T.VOID && t !== T.ROAD;
+  let best = null, bs = Infinity;
+  for (let y = 2; y < m.h - 2; y++) for (let x = 2; x < m.w - 2; x++) {
+    const d = Math.hypot(x - ox, y - oy);
+    if (d < 4 || d > 18 || d >= bs) continue;
+    let ok = walk(m.get(x, y)) && walk(m.get(x, y + 1));
+    // the NPC tile and a ring around it must be clear so nothing gets boxed in
+    for (let j = -1; j <= 1 && ok; j++) for (let i = -1; i <= 1 && ok; i++) if (bad[(y + j) * m.w + x + i]) ok = false;
+    if (ok) { bs = d; best = [x, y]; }
+  }
+  if (!best) { console.warn('bonus_minigolf: no spot for the golf hint NPC'); return; }
+  const [hx, hy] = best, where = golfDir(hx, hy);
+  m.npc('bonus_golf_hintdad', hx, hy, {
+    look: { skin: 'c', hair: '#6a4a2a', hairStyle: 'short', shirt: '#e8e0c8', pants: '#4a6a8a', hat: 'visor', hatColor: '#e84a52', beard: 'stache', accent: '#3a8a5a', accentStyle: 'vest' },
+    dir: 'down', wander: 1,
+    talk: function* (g) {
+      if (g.flag('bonus.golf.done')) {
+        yield g.say('Neighbor With Putter', ['You went to Putt-Putt Purgatory? And the pirate finished the SHOW?',
+          'I waited twenty-two years for that ending. I\'m going to go stand on my lawn and feel it.']);
+        return;
+      }
+      if (!g.flag('ch2.done')) {
+        yield g.say('Neighbor With Putter', [`See this putter? Putt-Putt Purgatory. The old mini golf, ${where}. Closed since 2016.`,
+          'The gnomes are on strike. Nobody knows what they want. The gnomes don\'t know what they want. That\'s what makes it a real strike.']);
+        return;
+      }
+      yield g.say('Neighbor With Putter', g.random([
+        [`Heard the gnome strike ended. Putt-Putt Purgatory, ${where}. Gate\'s unlocked. Nobody\'s inside except a girl named Dakota, a windmill, and my dignity, from 1998.`],
+        [`You kids should try Putt-Putt Purgatory, ${where}. There\'s a pirate ship on Hole 18. I never got past the windmill. I got as far as the windmill eleven times.`],
+      ]));
+      yield* chime(g, 'pip', 'A windmill that beat a grown man eleven times. I need to see this. For science. Mostly for joy.');
+    },
+  });
 });
 
 // ===================================================================== MAP — THE FRONT NINE
@@ -293,7 +339,7 @@ function* bunnyTalk(g) {
     ['The windmill hasn\'t turned since the fuse went missing. It\'s in the box in back. Well. It\'s supposed to be in the box in back.',
       'Dakota says Derek has it. Derek is a boy who lives somewhere and is always here. I don\'t ask.'],
     ['Earl used to say mini golf is real golf with the courage removed. He said it lovingly. I think.'],
-    ['The back nine is past the windmill. You can\'t get through a windmill that isn\'t turning. That\'s the whole design. Earl was very proud of the design.'],
+    ['Earl built the windmill so you can only get through on the gap. He said it taught children patience. It taught them to cry, then patience. In that order. Every time.'],
   ]));
 }
 
@@ -331,7 +377,7 @@ function* prizeCounter(g) {
   yield g.say('Dakota', `You have ${tix(g)} tickets. The prizes are behind the glass. The glass is also a prize. Kidding. It\'s load-bearing.`);
   const opts = PRIZES.map(p => (p.flag && g.flag(p.flag) && p.item !== null) ? `${p.name} (gone)` : `${p.name} — ${p.cost}`);
   opts.push('Never mind');
-  const r = yield g.ask('Dakota', 'Pick a prize.', opts);
+  const r = yield g.ask('Dakota', 'Pick a prize. Choose carefully. People have built entire personalities around the spider ring.', opts);
   const p = PRIZES[r];
   if (!p) return;
   if (p.flag && g.flag(p.flag) && p.item !== null) { yield g.say('Dakota', 'That one\'s gone. There was one. There\'s always been one. Now there\'s none. Business.'); return; }
@@ -455,7 +501,8 @@ function* windmillBlocked(g) {
     }
     i++;
   }
-  yield g.say(null, 'The party watched the windmill go around for a while. It was nice, honestly. Very soothing.');
+  yield g.say(null, 'The party watched the windmill go around for a while without committing to anything.');
+  yield* chime(g, 'spike', 'Reminds me of every show judge I ever stood in front of. Big. Slow. Goes around and around. Never lets you through when you\'re ready.');
 }
 
 defineMap('bonus_minigolf_front', {
@@ -531,7 +578,7 @@ defineMap('bonus_minigolf_front', {
     P(m, 'planter', 11, 37); P(m, 'planter', 17, 37);
     P(m, 'cooler', 19, 41);
     m.check(19, 41, function* (g) { yield g.say(null, 'A cooler. Inside: one (1) juice box from 2016 and a note that says "DAKOTA\'S — DO NOT." You do not.'); });
-    m.npc('bonus_golf_bunny_out', 13, 40, { look: { skin: 'a', hair: '#f0e8f0', hairStyle: 'bun', shirt: '#f28ab0', pants: '#6a5aa0', accent: '#f2d24a', accentStyle: 'badge' }, dir: 'down', talk: bunnyTalk });
+    m.npc('bonus_golf_bunny_out', 13, 40, { look: { skin: 'a', hair: '#f0e8f0', hairStyle: 'bun', shirt: '#f28ab0', pants: '#6a5aa0', accent: '#f2d24a', accentStyle: 'badge' }, dir: 'down', talk: bunnyTalk, when: s => !POWER(s) });   // one Bunny: patio until the windmill turns, then inside
     m.npc('bonus_golf_cat', 21, 40, { critter: 'cat_orange', wander: 2, talk: function* (g) { yield g.say(null, 'An orange cat. It has been the clubhouse cat since 2009. Its name tag says "BOGEY." It has never once been on time for anything.'); } });
 
     // ------------------------------------------------ holes 1-6 (west)
@@ -574,7 +621,7 @@ defineMap('bonus_minigolf_front', {
     // hole 6: the lighthouse (narrow tall house prop)
     P(m, 'house', 22, 15, { w: 2, wall: '#f6f0e2', roof: '#e84a52', door: '#3a3850' });
     m.check(22, 15, function* (g) {
-      yield g.say(null, 'A mini-golf lighthouse, four feet tall. The light has been out since 1994.');
+      yield g.say(null, 'A mini-golf lighthouse, four feet tall. The light went out in 1994. Not one ship has hit the course since, so technically it\'s still doing its job.');
       yield* chime(g, 'shelly', '...Uncle Morris did it better.');
     }, { w: 2 });
     P(m, 'rock', 20, 13, { size: 0.8 }); P(m, 'rock', 26, 15, { size: 0.7 });
@@ -583,7 +630,7 @@ defineMap('bonus_minigolf_front', {
     // ------------------------------------------------ holes 7-9 + 9½ (east)
     hole(m, 7, 'The Haunted Outhouse', 3, 34, 16, 39, 13, 'Putt through the outhouse. The outhouse is not haunted. The outhouse is an outhouse. That\'s scarier.');
     hole(m, 8, 'The Ramp Of Regret', 4, 44, 16, 48, 13, 'Putt up the ramp. Watch the ball roll back. Think about your choices. Repeat.');
-    hole(m, 9, 'The Mole Hole', 3, 34, 23, 40, 19, 'Hole 9 has a resident. Please knock.', moleTalk);
+    hole(m, 9, 'The Mole Hole', 3, 34, 23, 40, 19, 'Hole 9 has a resident. Please knock. He will not answer, but he will hear you, and he will tell the other moles.', moleTalk);
     m.check(44, 23, function* (g) { yield g.say(null, ['HOLE 9½ — REMOVED AFTER THE INCIDENT.', 'There is no further information about the incident. There is a lot of caution tape. The caution tape has its own caution tape.']); });
     P(m, 'sign', 44, 23, { color: '#f2d24a' });
     // outhouse
@@ -717,6 +764,29 @@ defineMap('bonus_minigolf_front', {
     m.present(52, 16, 'bonus_golf_nachos', 'bonus.golf.p2');
     m.present(49, 28, 'sweatband', 'bonus.golf.p3');
     m.present(24, 2 + 1, 'energy', 'bonus.golf.p4');
+    // ---- polish: east verge (x53) and south fence line (rows 42-43), off every route
+    scatter(m, ['flowers', 'tuft', 'clover', 'daisies'], [[53, 12], [53, 18], [53, 24], [53, 31], [7, 42], [11, 43], [14, 42], [18, 43], [34, 43], [40, 42], [44, 42], [48, 42]]);
+    PS(m, ['birdhouse', 'flowerpot'], 53, 15, {});
+    look(m, 53, 15, 'A birdhouse painted like the clubhouse, down to the OUT OF ORDER sign on the tiny restroom. The birds respect it.');
+    PS(m, ['gnome', 'flowerpot'], 53, 21, { seed: 4 });
+    look(m, 53, 21, 'A garden gnome facing the fence, nose almost touching it. Either he is in trouble or he is counting to a hundred. Nobody has come to find him.');
+    PS(m, ['flowerpot', 'planter'], 53, 28, {});
+    PS(m, ['leafpile', 'bush'], 8, 43, { seed: 2 });
+    PS(m, ['bucket', 'cooler'], 16, 43, {});
+    look(m, 16, 43, 'A bucket of range balls, all orange. The label says DRIVING RANGE (COMING SOON). It said that in 1999 too. Optimism is a kind of storage.');
+    PS(m, ['cattails', 'reeds'], 45, 43, {});
+    look(m, 12, 42, 'A golf ball has rolled all the way to the fence and stopped one inch short of freedom. It could go under. It has decided this is close enough.');
+    look(m, 53, 28, 'A flowerpot with a scorecard planted in it like a seed packet. Whoever did it was hoping for a better round next spring.');
+    PS(m, ['birdbath', 'flowerpot'], 53, 33, {});
+    look(m, 53, 33, 'A birdbath. A ladybug is doing laps in it. Stroke count unknown. Morale high.');
+    PS(m, ['planter', 'flowerpot'], 53, 40, { seed: 5 });
+    look(m, 53, 40, 'A planter of marigolds. A tag stuck in the dirt says "LIL\' SPLASH MEMORIAL GARDEN." LIL\' SPLASH is fine. It is right over there. It is sitting in mud.');
+    look(m, 45, 43, 'Cattails, growing where the bumper boat pool leaks. The pool has been drained for years. The cattails did not get the memo, and they are not going to read it.');
+    look(m, 35, 43, 'A sign on the fence: "PLEASE DO NOT FEED THE GNOMES." Under it, in marker: "THEY ARE ON STRIKE. FEED THEM." Under that: "THAT IS NOT HOW STRIKES WORK."');
+    PS(m, ['sign'], 35, 43, {});
+    PS(m, ['bush'], 20, 43, { seed: 8 });
+    m.npc('bonus_golf_squirrel_ne', 52, 6, { critter: 'squirrel', wander: 1, solid: false, talk: function* (g) { yield g.say(null, 'A squirrel, burying a golf ball by the groundskeeping shed. It will forget where. Next spring, a golf ball will not grow there. Hope will.'); } });
+    m.npc('bonus_golf_mole2', 31, 43, { critter: 'mole', wander: 1, solid: false, talk: function* (g) { yield g.say(null, ['A second mole, peeking out near the exit. It is not the Hole 9 mole. It is his brother-in-law.', 'It does not have a visor. It has been told it would get a visor. It is waiting on the visor.']); } });
     m.check(18, 15, function* (g) { yield g.say(null, 'Between the greens, a single golf club. A real one. A 7-iron. Someone brought a 7-iron to mini golf. It was clearly a cry for help.'); });
 
     // ------------------------------------------------ enemies
@@ -834,7 +904,12 @@ defineMap('bonus_minigolf_clubhouse', {
     m.check(1, 12, function* (g) { yield g.say(null, 'Trophies. "BEST FAMILY FUN 1993." "BEST FAMILY FUN 1994." "HONORABLE MENTION — WINDMILL." The last one is from 2015. It just says "STILL HERE."'); });
     PA(m, ['plant'], 12, 12, {}); m.solid(12, 12, 1, 1);
     PA(m, ['window'], 4, 1, { color: '#9ad0f4', solid: false }); PA(m, ['window'], 17, 1, { color: '#9ad0f4', solid: false });
-    m.npc('bonus_golf_bunny', 5, 11, { look: { skin: 'a', hair: '#f0e8f0', hairStyle: 'bun', shirt: '#f28ab0', pants: '#6a5aa0', accent: '#f2d24a', accentStyle: 'badge' }, dir: 'right', talk: bunnyTalk, when: s => s.flag('bonus.golf.metBunny') });
+    m.npc('bonus_golf_bunny', 5, 11, { look: { skin: 'a', hair: '#f0e8f0', hairStyle: 'bun', shirt: '#f28ab0', pants: '#6a5aa0', accent: '#f2d24a', accentStyle: 'badge' }, dir: 'right', talk: bunnyTalk, when: POWER });
+    // ---- polish: arcade corner
+    PS(m, ['plant', 'flowerpot'], 13, 12, {});
+    look(m, 13, 12, 'A plastic fern. Dakota waters it every shift. She knows. It is about the routine.');
+    PS(m, ['plant', 'flowerpot'], 20, 12, { seed: 3 });
+    P(m, 'rug', 16, 9, { solid: false, w: 3 });
     m.npc('bonus_golf_mouse', 16, 8, { critter: 'mouse', wander: 2, solid: false, talk: function* (g) { yield g.say(null, 'A mouse. It is sitting on the skee-ball ramp, waiting for a ball. It has been waiting a long time. It looks ready.'); } });
     m.present(20, 11, 'bonus_golf_slushie', 'bonus.golf.p5');
   },
