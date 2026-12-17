@@ -18,9 +18,11 @@ import { PixelCanvas, flipCanvas } from '../core/gfx.js';
 import { P } from './palette.js';
 import { GROUND } from './critters/ground.js';
 import { SKY_WATER } from './critters/sky_water.js';
+import { OBJECTS_SOFT } from './critters/objects_soft.js';
+import { OBJECTS_HARD } from './critters/objects_hard.js';
 
 const BASE = { o: P.ink, k: P.ink, w: '#ffffff', '#': '#1a1224' };
-const DEFS = Object.assign({}, GROUND, SKY_WATER);
+const DEFS = Object.assign({}, GROUND, SKY_WATER, OBJECTS_SOFT, OBJECTS_HARD);
 export const CRITTER_IDS = Object.keys(DEFS);
 
 // "?" fallback for unknown ids (small gray blob)

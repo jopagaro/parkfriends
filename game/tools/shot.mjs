@@ -65,7 +65,13 @@ async function main() {
   await S('Runtime.enable'); await S('Page.enable');
   await S('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
   await S('Page.navigate', { url });
-  await sleep(1200);
+  // auto-ready: wait (max 20s) until the game has booted into a real scene (or a non-game page has loaded)
+  const ready = await S('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `new Promise(r => { let n = 0; const t = setInterval(() => {
+    const g = window.game, top = g && g.top && g.top();
+    const ok = g ? (top && top.name !== 'transition' && (g.overworld ? !!g.overworld.map : true) && n > 3) : (document.readyState === 'complete' && !/index\.html/.test(location.pathname) && n > 5);
+    if (ok || ++n > 200) { clearInterval(t); r(n); } }, 100); })` });
+  if ((ready.result?.value ?? 0) > 200) console.error('driver: game did not become ready within 20s');
+  await sleep(150);
   const key = async (type, code) => {
     const keyName = code.startsWith('Key') ? code.slice(3).toLowerCase() : code;
     await S('Runtime.evaluate', { expression: `window.dispatchEvent(new KeyboardEvent('${type}', {code:'${code}', key:'${keyName}'}))` });

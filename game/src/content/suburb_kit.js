@@ -78,7 +78,7 @@ export function room(m, w, h, floor, { wall = 'plain', color, exitX = null, exit
 }
 // exit at the bottom of an interior: a mat, a warp out, and the arrival spawn just above it
 export function exitDoor(m, x, h, to, spawn, inSpawn = 'door', w = 1) {
-  P(m, ['doormat', 'rug'], x, h - 2, { w, h: 1, dx: w > 1 ? -8 : 0, solid: false, color: '#b8584a' });
+  P(m, ['doormat', 'rug'], x, h - 2, { w, h: 1, dx: -8, dy: -16, solid: false, color: '#b8584a' });
   m.warp(x, h - 1, w, 1, to, spawn);
   m.spawn(inSpawn, x, h - 2, 'up');
 }
@@ -86,7 +86,7 @@ export function exitDoor(m, x, h, to, spawn, inSpawn = 'door', w = 1) {
 export function* restScript(g, text) {
   yield g.say(null, text);
   g.heal();
-  yield g.say(null, 'The party feels rested. (HP and PP restored.)');
+  yield g.say(null, "It isn't a bench. It doesn't remember you. But it's willing to learn. (HP and PP restored.)");
 }
 
 // ------------------------------------------------------------------ story stage
@@ -170,7 +170,7 @@ function shop(id, def, list) {
 }
 shop('suburb_lemonade', {
   name: "Bix's Lemonade Stand",
-  greeting: "Welcome to Bix's Lemonade! Lemonade is a business. I'm a businessman. I'm nine.",
+  greeting: "Welcome to Bix's Lemonade! Lemonade is a business. I'm a businessman. My bedtime is eight.",
 }, ['suburb_lemonade', 'suburb_pinklemonade', 'cookie', 'pbj', 'juice', 'crackers', 'birdseed']);
 shop('suburb_garagesale', {
   name: "Pam's Garage Sale",

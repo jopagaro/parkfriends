@@ -276,6 +276,9 @@ function* pellTalk(g) {
       'Doug and I have a lot to catch up on. Thirty years of small talk. We\'re starting with the weather.',
       'He calls me Bread. I\'ve decided that\'s fine. I\'ve been called worse by people with hands.',
       'Doug, this is Shelly. Shelly, Doug. ...He knows. I just like saying it.',
+      prog(g.state) >= 5
+        ? 'They served me. At City Hall. Doug didn\'t believe it. He looked at me like I was bread that talked.'
+        : 'Mornings, Doug. Then I go downtown and stand in a line. Since 1997. ...It\'s mostly standing.',
     ]));
     return;
   }
@@ -376,6 +379,7 @@ function* dorisTalk(g) {
       'Remember: a pigeon alone is a bird. A pigeon in a union is a lot of birds.',
       'Big Sal says hi. Big Sal says it with his whole chest.',
       'If anyone asks, you\'re management-adjacent. It\'s a compliment. Sort of.',
+      'Doris at Window One? No relation. We\'re both in records. It\'s a Doris thing.',
     ]));
     return;
   }
@@ -1103,9 +1107,9 @@ const N = null;
 const AMBIENT = {
   park: [
     ['jogger', A({ skin: 'b', hair: '#2a1a1a', hairStyle: 'short', shirt: '#4ac8c8', pants: '#2a2a3a' }), 'Jogger', { 0: 'I run this loop forty times a day. I\'m training for something. I don\'t know what. Probably this loop.', 3: 'I ran past a goose in a sash yesterday. He saluted. I saluted. I\'m in the Navy now, I think.', 8: 'Parade route is my loop! I\'m going to run it backwards. Nobody can stop me. I\'m very fast. Backwards.' }],
-    ['duck', C('duck'), N, { 0: '(A duck. It looks at you like it wants to say something. Then it looks at the pond, where Quack used to be. Then it doesn\'t.)', 6: '(The duck quacks twice, which in duck is "good morning." It\'s been nine days since anyone said it. It says it again just to be sure.)' }],
+    ['duck', C('duck'), N, { 0: '(A duck. It looks at you like it wants to say something. Then it looks at the pond, where Quack used to be. Then it doesn\'t.)', 6: '(The duck sees Quack and quacks twice, which in duck is "good morning." Quack quacks twice back. The duck does a small, private lap of the pond.)' }],
     ['birdwatcher', A({ skin: 'a', hair: '#8a8a8a', hairStyle: 'short', shirt: '#7a8a4a', pants: '#5a4a3a', hat: 'ranger', hatColor: '#7a6a4a' }), 'Birdwatcher', { 0: 'Pigeon. Pigeon. Pigeon. Pigeon. Goose. GOOSE? No. Pigeon.', 1: 'The pigeons are wearing little hats now. I\'ve updated my guidebook. In pen. It\'s a commitment.', 3: 'A goose winked at me. Forty years of birding. No bird has ever winked at me. I don\'t know what it means and I\'m afraid to find out.' }],
-    ['squirrel', C('squirrel'), N, { 0: '(The squirrel is burying something. It stops. It looks at you. It buries it faster.)', 1: '(The squirrel holds up an acorn, very seriously. You get the feeling this one is named Gary and you should not tell Hazel.)' }],
+    ['squirrel', C('squirrel'), N, { 0: '(The squirrel is burying something. It stops. It looks at you. It buries it faster.)', 1: '(The squirrel holds up an acorn, very seriously. You get the feeling it has a name, and that the name is private.)' }],
     ['picnicker', A({ skin: 'c', hair: '#5a2a1a', hairStyle: 'long', shirt: '#e88aa8', pants: '#5a5a8a' }), 'Picnicker', { 0: 'I brought a sandwich for me and a sandwich for the ants. It\'s about diplomacy.', 2: 'The ants returned my sandwich. Untouched. With a note: "We\'re fine. Are YOU fine?" I am not fine.', 6: 'Is the ground humming? I thought it was my sandwich. I\'ve been talking to my sandwich.' }],
     ['duckling', C('duckling'), N, { 0: '(A duckling is following you. It has decided you are its mother. You are a turtle. It does not care.)' }],
     ['kid', A({ skin: 'd', hair: '#e8c85a', hairStyle: 'wild', shirt: '#f2d24a', pants: '#3a6aaa', kid: true }), 'Kid', { 0: 'Are you a turtle? A REAL turtle? Can you do a flip? You can\'t do a flip. That\'s okay. I can\'t either.', 4: 'My class hamster ran away. Mrs. Okafor says he "went to live on a farm." There\'s no farm in the city. I\'m onto her.', 8: 'I\'m in the parade! I\'m a tree! I have one line! It\'s "rustle"!' },
@@ -1115,14 +1119,15 @@ const AMBIENT = {
     ['dog', C('dog_small'), 'Small Dog', { 0: 'Arf! (Translation: "Have you seen a ball. Any ball. I\'ll take a theoretical ball.")', 3: 'Arf arf! (Translation: "The goose is nice now. I still don\'t trust him. I don\'t trust anyone taller than a bench.")' }],
     ['frog', C('frog'), N, { 0: '(A frog sits on a rock and ribbits once, slowly, like it\'s closing a meeting.)' }],
     ['butterfly', C('butterfly_big'), N, { 0: '(A butterfly lands on your shell, rests, and leaves. You feel briefly chosen.)' }],
-    ['sparrow', C('sparrow'), N, { 0: '(A sparrow is eating a crumb bigger than its head. It is winning. Barely.)' }],
+    ['sparrow', C('sparrow'), N, { 0: '(A sparrow is eating a crumb bigger than its head. It has cleared its whole afternoon for this.)' }],
     ['chipmunk', C('chipmunk'), 'Chipmunk', { 0: '(Cheeks full. It tries to say hello. It comes out "mmf." It nods, satisfied with the conversation.)' }],
   ],
   suburb: [
     ['mower', A({ skin: 'a', hair: '#a87a4a', hairStyle: 'short', shirt: '#e8e8e8', pants: '#5a6a4a', hat: 'cap', hatColor: '#4a8a4a' }), 'Neighbor', { 0: 'Lawn\'s exactly 2.75 inches. Bylaw says 2.75. I measured with a ruler. Then a second ruler. To check the first ruler.', 2: 'The sprinklers stopped enforcing. I still mow at 6 AM. Old habits. The neighbors hate it. I hate it. The lawn loves it.' }],
     ['cat', C('cat'), N, { 0: '(The cat stares at you. Slowly, deliberately, it knocks a pinecone off the curb. It holds eye contact the whole time.)', 4: '(The cat is wearing a tiny HOA badge. Nobody knows who gave it that. Nobody dares ask.)' }],
     ['kid2', A({ skin: 'b', hair: '#2a1a1a', hairStyle: 'short', shirt: '#e8484e', pants: '#3a3a6a', kid: true }), 'Kid', { 0: 'I\'m selling lemonade. It\'s a dollar. It\'s mostly water. That\'s the business model.', 2: 'A gnome bought my lemonade. He paid in a tiny shovel. I accepted. I\'m very flexible.' }],
-    ['poodle', C('poodle'), 'Poodle', { 0: '(The poodle has a nicer haircut than anyone on this street and knows it.)', 2: 'Rrf. (The poodle won Best In Show in 2019. It recognizes Spike. They nod at each other, professionally.)' }],
+    ['poodle', C('poodle'), 'Poodle', { 0: '(The poodle has a nicer haircut than anyone on this street and knows it.)', 2: 'Rrf. (The poodle won Best In Show in 2019. It recognizes Spike. They nod at each other, professionally.)' },
+      function* (g) { if (prog(g.state) >= 2 && g.inParty('spike')) yield g.say('Spike', ['2019. A soft year.', '...She earned it. Do not repeat that.']); }],
     ['retiree', A({ skin: 'c', hair: '#e8e8e8', hairStyle: 'bun', shirt: '#c8a8e8', pants: '#5a4a6a' }), 'Retiree', { 0: 'Sixty years on this street. I\'ve seen it all. Except the gnomes walking. I hadn\'t seen THAT.', 2: 'The gnomes got dental. I don\'t have dental. I\'m thinking of becoming a gnome.' }],
     ['orange', C('cat_orange'), N, { 0: '(An orange cat is asleep in a flowerbed, in direct violation of Bylaw 12(c). Nobody is going to say anything.)' }],
     ['mailcarrier', A({ skin: 'd', hair: '#5a3a2a', hairStyle: 'short', shirt: '#6a8aca', pants: '#3a4a7a', hat: 'cap', hatColor: '#3a4a7a' }), 'Mail Carrier', { 0: 'Neither rain nor sleet nor bylaw-enforcing sprinklers. Okay. The sprinklers slowed me down.', 5: 'I delivered a letter to a gnome today. It was from another gnome. On the same lawn. They\'re pen pals.' }],
@@ -1196,14 +1201,19 @@ function addAmbient(m, mapId, region) {
 }
 
 // ============================================================================ placements
-const GARY = { look: { skin: 'a', hair: '#7a6a5a', hairStyle: 'short', shirt: '#9a9a7a', pants: '#4a4a5a' }, talk: function* (g) {
-  yield g.say('Gary', staged(g.state, { 0: 'I\'m Gary. Why is everyone looking at me like that? What did I do? What did I DO?', 8: 'I\'m Gary. People keep apologizing to me now. I still don\'t know what I did. I\'m in the parade.' }));
-  if (g.inParty('hazel')) yield g.say(null, '(Hazel glares at Gary out of loyalty to a completely different Gary.)');
+// Gary (the city's one Gary) is never seen. Morty is waiting for him.
+const MORTY = { look: { skin: 'a', hair: '#7a6a5a', hairStyle: 'short', shirt: '#9a9a7a', pants: '#4a4a5a' }, talk: function* (g) {
+  yield g.say('Morty', staged(g.state, {
+    0: ['Has anyone seen Gary? He said meet him by the café.', 'He said it in 2016. I\'m a very loyal guy. I\'m a very loyal guy with a lot of free time.'],
+    5: 'Still no Gary. Somebody said Gary works at Lumen now. Somebody else said Gary works at the mall. Somebody said Gary IS the mall. I don\'t think that\'s right.',
+    8: 'Gary sent a postcard! It just says "sorry." I don\'t know what for. Nobody knows what for. I\'m framing it.',
+  }));
+  if (prog(g.state) >= 8 && g.inParty('hazel')) yield g.say(null, '(At the name "Gary," Hazel goes quiet for a second, out of loyalty to a completely different Gary.)');
 } };
 // after "Bread": Doug the pigeon keeps turning up around town
-function dougTour(m, id, prefs) {
+function dougTour(m, id, prefs, line) {
   addNpc(m, id, prefs, { ...critter('pigeon'), when: s => !!s.flag('sq.pell.done'), wander: 1, place: { up: 1, r: 5 },
-    talk: function* (g) { yield g.say('Doug', 'Coo. (It\'s Doug. One white toe. He\'s visiting. He has a little piece of bread for later.)'); } });
+    talk: function* (g) { yield g.say('Doug', ['Coo.', line || '(It\'s Doug. One white toe. He\'s visiting. He has a little piece of bread for later.)']); } });
 }
 
 // --- park
@@ -1239,7 +1249,7 @@ onMap('suburb', m => {
   addNpc(m, 'sq_pruitt', [{ near: ['picnic', 'house'], dx: 2, dy: 2, nth: 1 }, { frac: [0.3, 0.6] }], { look: L.pruitt, talk: pruittTalk });
   addNpc(m, 'sq_pam', [{ near: 'hedge', dx: 0, dy: 1, nth: 1 }, { near: 'bush', dx: 1, dy: 1 }, { frac: [0.7, 0.7] }], { look: L.pam, talk: pamTalk });
   const bev = addNpc(m, 'sq_beverly', [{ near: ['lamp', 'mailbox'], dx: 1, dy: 1, nth: 2 }, { frac: [0.25, 0.3] }], { ...critter('pigeon'), talk: beverlyTalk, wander: 1 });
-  if (bev) dougTour(m, 'sq_doug_suburb', [[Math.floor(bev.x / TS) + 2, Math.floor(bev.y / TS)]]);
+  if (bev) dougTour(m, 'sq_doug_suburb', [[Math.floor(bev.x / TS) + 2, Math.floor(bev.y / TS)]], '(It\'s Doug, next to Beverly. They\'re watching a channel only feet can get.)');
   // Clement Bellwether
   const st = addProp(m, 'statue', [{ near: 'fountain', dx: 4, dy: 0 }, { near: 'flowers', dx: 3, dy: 3, nth: 1 }, { frac: [0.5, 0.45] }], {}, 4);
   if (st) { m.check(st.x, st.y, statueTalk); m.check(st.x - 1, st.y, statueTalk); m.check(st.x + 1, st.y, statueTalk); }
@@ -1277,8 +1287,8 @@ onMap('city', m => {
     if (r === 0) yield* plantCarl(g, 'city');
   }, { when: s => s.has('sq_ficus') });
   if (pl) addNpc(m, 'sq_carl_city', [[pl[0] + 1, pl[1] + 1]], { ...critter('plant', 'bush'), when: s => s.flag('sq.ficus.at') === 'city', talk: function* (g) { yield g.say('Carl', 'Pigeons sit on me now. I\'m part of the union. I didn\'t apply. They just decided.'); }, place: { up: 1, r: 3 } });
-  dougTour(m, 'sq_doug_city', pl ? [[pl[0] - 1, pl[1] + 1]] : [{ near: 'bench', dx: 1, dy: 1 }]);
-  addNpc(m, 'sq_gary', [{ near: ['cafetable', 'busstop', 'bench'], dx: 3, dy: 2, nth: 2 }, { frac: [0.55, 0.6] }], { ...GARY, wander: 1 });
+  dougTour(m, 'sq_doug_city', pl ? [[pl[0] - 1, pl[1] + 1]] : [{ near: 'bench', dx: 1, dy: 1 }], pl ? '(It\'s Doug, sitting on the planter. If Carl is in it, Carl says it\'s fine. Carl says it\'s the union.)' : null);
+  addNpc(m, 'sq_morty', [{ near: ['cafetable', 'busstop', 'bench'], dx: 3, dy: 2, nth: 2 }, { frac: [0.55, 0.6] }], { ...MORTY, wander: 1 });
   board(m, 'city', [{ near: ['busstop', 'newsbox'], dx: -2, dy: 1 }, { frac: [0.45, 0.45] }]);
 });
 
@@ -1287,7 +1297,7 @@ onMap('construction', m => {
   addNpc(m, 'sq_lorraine', [{ near: 'crane', dx: 3, dy: 2 }, { near: 'trailer', dx: -3, dy: 2 }, { frac: [0.5, 0.5] }], { look: L.lorraine, talk: lorraineTalk });
   addNpc(m, 'sq_hal', [{ near: 'trailer', dx: 2, dy: 2 }, { near: 'cone', dx: 2, dy: 1 }, { frac: [0.7, 0.5] }], { look: L.hal, talk: halTalk });
   const hank = addNpc(m, 'sq_hank', [{ near: ['pipes', 'cone', 'barrier'], dx: 1, dy: 1, nth: 1 }, { frac: [0.3, 0.4] }], { ...critter('pigeon'), talk: hankTalk, wander: 1 });
-  if (hank) dougTour(m, 'sq_doug_site', [[Math.floor(hank.x / TS) + 2, Math.floor(hank.y / TS)]]);
+  if (hank) dougTour(m, 'sq_doug_site', [[Math.floor(hank.x / TS) + 2, Math.floor(hank.y / TS)]], '(It\'s Doug. He\'s wearing Hank\'s spare hard hat. It covers his entire body. He refuses help.)');
 });
 
 // --- lumen: Carl lives on the first office-ish floor
@@ -1321,15 +1331,15 @@ onMap('parade', m => {
     ['pell', s => s.flag('sq.pell.done'), { look: PELL_LOOK }, say('Mr. Pell', 'Doug\'s marching on my head. He says it\'s a union float. I said "Doug, you\'re a pigeon." He said "Bread, you\'re a float." He has a point.')],
     ['fernsby', s => s.flag('sq.gnome.done'), critter('gnome'), say('Fernsby', 'Every float needs an ocean. I brought mine. (He holds up the seashell.) It\'s saying "ohhh." Everyone\'s saying "ohhh." It\'s a parade.')],
     ['marjorie', s => (s.flag('sq.snail.won') || 0) >= 1, CRITTER_IDS.includes('snail') ? { critter: 'snail' } : { canvas: snail() }, say('Marjorie', 'I\'m leading the parade. I started at dawn. I\'m nearly at the first flag. Tell the others to slow down. For me.')],
-    ['frankie', s => s.flag('sq.hotdog.done'), { look: L.frankie }, function* (g) { const r = yield g.ask('Frankie', 'Parade special! Same prices, more mustard. ALL the mustard.', ['Shop', 'Bye']); if (r === 0) yield g.shop('sq_frankie'); }],
+    ['frankie', s => s.flag('sq.hotdog.done'), { look: L.frankie }, function* (g) { const r = yield g.ask('Frankie', 'Parade special! I bought all the mustard. Turns out that\'s a lot of mustard. Everything comes with mustard now. Don\'t fight it.', ['Shop', 'Bye']); if (r === 0) yield g.shop('sq_frankie'); }],
     ['marcel', s => s.flag('sq.mime.done'), { look: L.marcel }, say(null, '(Marcel is pulling an invisible float. It is enormous. The crowd parts for it. Nobody knows why. Everybody is right to.)')],
-    ['glimm', s => s.flag('sq.friend.met'), { look: L.glimm }, say('Prof. Glimm', 'I\'m conducting a census of friendships. Preliminary result: everyone has more than they thought. Margin of error: also friends.')],
+    ['glimm', s => s.flag('sq.friend.met'), { look: L.glimm }, say('Prof. Glimm', 'I\'m conducting a census of friendships. Preliminary result: everyone has more friends than they thought. Margin of error: Gerald. He counts himself twice. He says a king is two people.')],
     ['murl', s => s.flag('sq.cap.met'), { look: L.murl }, say("Cap'n Murl", 'Throwing bottle caps instead of candy. The kids hate it. The crows have never been happier.')],
     ['hal', s => s.flag('sq.hal.done'), { look: L.hal }, say('Hal', 'First parade in forty-one years I\'m not working it. Don\'t know what to do with my hands. Waving, I guess. That\'s it? That\'s the whole job? Great job.')],
     ['lou', s => s.flag('sq.trade.1'), { look: L.lou }, say('Lost & Found Lou', 'I set up the lost & found booth. Nobody\'s lost anything today. Everybody\'s here. I\'m just sitting next to an empty box, feeling great.')],
     ['carl', s => s.flag('sq.ficus.done'), critter('plant', 'bush'), say('Carl', 'They put me on a float! In the SUN! In front of a crowd! This is the best quarterly review of my life.')],
-    ['doris', s => s.flag('sq.union.done'), critter('unionpigeon'), say('Delegate Doris', 'Local 212, marching in formation! The formation is "everybody near the snacks." It\'s a very strong formation.')],
-    ['gary', () => true, { look: GARY.look }, say('Gary', 'I\'m in the parade! I\'m on the "Gary" float. It\'s just me. Everyone keeps cheering "it\'s not your fault." I still don\'t know what I did!')],
+    ['doris', s => s.flag('sq.union.done'), critter('unionpigeon'), say('Delegate Doris', 'Local 212, marching! We negotiated the route. One snack break every forty feet. We are on break nine.')],
+    ['morty', () => true, { look: MORTY.look }, say('Morty', 'I\'m on the Gary float. Gary\'s not on it. Nobody\'s seen Gary. People keep putting things on the float for him. A jackhammer. An IT ticket. A yard sale sign. ...I think the whole town owes Gary stuff back.')],
   ];
   cast.forEach(([id, when, spr, talk], i) => {
     const x = 0.1 + 0.8 * (i / (cast.length - 1)), y = i % 2 ? 0.2 : 0.8;

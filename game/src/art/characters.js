@@ -496,6 +496,303 @@ const HATS = {
   },
 };
 
+// ------------------------------------------------------------------ more heads
+// Same 8-row head grid. Eyes stay at x4/x9 (down) and x10 (side) so glasses
+// and beards line up on every style. j = hair tie / ribbon.
+Object.assign(HEADS, {
+  ponytail: {
+    down: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhsssssshh..', '..hsEssssEshH.',
+      '..SskssssksshH', '...ssssssss.H.', '....SSSSSS....'],
+    up: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhhh..', '..hhhhjjhhhh..',
+      '..ShhhhhHhhs..', '...hhhhhHhh...', '....SShHSS....'],
+    side: ['.....hhhhh....', '....hhhhhhh...', '..jhhhhhhhhh..', '.hhhhhhsssss..', 'hhHhhhssssEs..',
+      'hH.hhsssssks..', 'h...sssssssss.', '.....SSSSS....'],
+  },
+  afro: {
+    down: ['...hhhhhhhh...', '.hhhhhhhhhhhh.', 'hhhhhhhhhhhhhH', 'hhhhsssssshhhH', 'hhhsEssssEshHH',
+      '.hHskssssksHH.', '...ssssssss...', '....SSSSSS....'],
+    up: ['...hhhhhhhh...', '.hhhhhhhhhhhh.', 'hhhhhhhhhhhhhH', 'hhhhhhhhhhhhhH', 'hhhhhhhhhhhhHH',
+      '.hhhhhhhhhhHH.', '..HHhhhhhhHH..', '....SSSSSS....'],
+    side: ['...hhhhhhh....', '.hhhhhhhhhhh..', 'hhhhhhhhhhhhh.', 'hhhhhhhhssssh.', 'hhhhhhhsssEs..',
+      '.hhhhhssssks..', '..HHHsssssssss', '.....SSSSS....'],
+  },
+  mohawk: {
+    down: ['......hh......', '....shhhhs....', '...sshhhhss...', '..ssssssssss..', '..ssEssssEss..',
+      '..Ssksssskss..', '...ssssssss...', '....SSSSSS....'],
+    up: ['......hh......', '....shhhhs....', '...sshhhhss...', '..ssshhhhsss..', '..ssshhhhsss..',
+      '..SssshhssSs..', '...ssssssss...', '....SSSSSS....'],
+    side: ['..hhhhhh......', '.hHhhhhhhh....', '...hhhhhhhh...', '...Ssssssssss.', '...SsssssssEs.',
+      '...SSsssssks..', '....sssssssss.', '.....SSSSS....'],
+  },
+  mullet: {
+    down: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhsssssshh..', '..hsEssssEsh..',
+      '.hSsksssskssh.', '.hhssssssssHh.', '.hHhSSSSSShHh.'],
+    up: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhhh..', '..hhhhhhhhhh..',
+      '.hhhhhhhhhhhh.', '.hhhhhhhhhhHh.', '.hHHhhhhhhHHh.'],
+    side: ['.....hhhhh....', '....hhhhhhh...', '...hhhhhhhhh..', '...hhhhsssss..', '..hhhhssssEs..',
+      '.hhhhsssssks..', '.hhhhssssssss.', '.hHH.SSSSS....'],
+  },
+  pigtails: {
+    down: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '.jhhsssssshhj.', 'hhhsEssssEshhh',
+      'hHSsksssskssHh', '.H.ssssssss.H.', '....SSSSSS....'],
+    up: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '.jhhhhhhhhhhj.', 'hhhhhhhhhhhhhh',
+      'hHShhhhhhhhsHh', '.H.hhhhhhhh.H.', '....SSSSSS....'],
+    side: ['.....hhhhh....', '....hhhhhhh...', '...hhhhhhhhh..', '..jhhhhsssss..', '.hhhhhssssEs..',
+      '.hHhhsssssks..', '..H.sssssssss.', '.....SSSSS....'],
+  },
+  curly: {
+    down: ['...hh.hh.hh...', '..hhhhhhhhhhh.', '.hhHhhHhhHhhh.', '.hhhsssssshhh.', '.hhsEssssEshh.',
+      '..Ssksssskss..', '...ssssssss...', '....SSSSSS....'],
+    up: ['...hh.hh.hh...', '..hhhhhhhhhhh.', '.hhHhhHhhHhhh.', '.hhhhhhhhhhhh.', '.hHhhHhhHhhHh.',
+      '..hhhhhhhhhh..', '...hhhhhhhh...', '....SSSSSS....'],
+    side: ['....hh.hh.....', '...hhhhhhhhh..', '..hHhhHhhhhh..', '..hhhhhsssss..', '..hHhhssssEs..',
+      '..hhhsssssks..', '...h.sssssssss', '.....SSSSS....'],
+  },
+  buzz: {
+    down: ['..............', '....hhhhhh....', '...hhhhhhhh...', '..hhsssssshh..', '..hsEssssEsh..',
+      '..Ssksssskss..', '...ssssssss...', '....SSSSSS....'],
+    up: ['..............', '....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhhh..',
+      '..ShhhhhhhhS..', '...ssssssss...', '....SSSSSS....'],
+    side: ['..............', '.....hhhhh....', '....hhhhhhh...', '...hhhhsssss..', '...hhsssssEs..',
+      '...hssssssks..', '....sssssssss.', '.....SSSSS....'],
+  },
+  swoop: {
+    down: ['....hhhhhh....', '...hhhhhhhhh..', '..hhhhhhhhhhh.', '..hhhhhhhsshh.', '..hhEssssEsh..',
+      '..Ssksssskss..', '...ssssssss...', '....SSSSSS....'],
+    up: HEADS.short.up,
+    side: ['.....hhhhh....', '....hhhhhhhh..', '...hhhhhhhhhhh', '...hhhhhhhhhs.', '...hhhssssEs..',
+      '...hhsssssks..', '....sssssssss.', '.....SSSSS....'],
+  },
+});
+
+// ------------------------------------------------------------------ more hats
+// Hat rows overlay the head from the top. Optional:
+//   above: n  -> the first n rows sit ABOVE the head (sprite grows n px taller)
+//   keep: true -> '.' never erases hair (bands, headphones, crowns)
+// B = hat band, l = leaf green, j = pink
+Object.assign(HATS, {
+  beret: {
+    down: ['.......c......', '..ccccccccc...', '.ccccccccccc..', '..CCCCCCCCC...'],
+    up: ['.......c......', '..ccccccccc...', '.ccccccccccc..', '..CCCCCCCCC...'],
+    side: ['.......c......', '....cccccccc..', '...cccccccccc.', '...CCCCCCCC...'],
+  },
+  cowboy: {
+    down: ['....ccCCcc....', '....cccccc....', 'b..BBBBBBBB..b', 'bbbbbbbbbbbbbb'],
+    up: ['....ccCCcc....', '....cccccc....', 'b..BBBBBBBB..b', 'bbbbbbbbbbbbbb'],
+    side: ['.....ccCcc....', '.....ccccc....', 'b...BBBBBBB..b', 'bbbbbbbbbbbbbb'],
+  },
+  sunhat: {
+    down: ['.....cccc.....', '....cccccc....', '..jjjjjjjjjj..', 'bbbbbbbbbbbbbb', 'b............b'],
+    up: ['.....cccc.....', '....cccccc....', '..jjjjjjjjjj..', 'bbbbbbbbbbbbbb', 'b............b'],
+    side: ['.....cccc.....', '....cccccc....', '...jjjjjjjj...', 'bbbbbbbbbbbbbb', 'b............b'],
+  },
+  bikehelmet: {
+    down: ['....cCccCc....', '...cCccccCcc..', '..cccccccccc..', '..CCCCCCCCCC..', '..C........C..', '..C........C..'],
+    up: ['....cCccCc....', '...cCccccCcc..', '..cCccccccCc..', '..CCCCCCCCCC..'],
+    side: ['.....ccCcc....', '....cCccCccc..', '...cccccccccbb', '...CCCCCCCC...', '...C..........', '....C.........'],
+  },
+  tophat: {
+    above: 2,
+    down: ['....cccccc....', '....cccccc....', '....cccccc....', '....BBBBBB....', '..bbbbbbbbbb..'],
+    up: ['....cccccc....', '....cccccc....', '....cccccc....', '....BBBBBB....', '..bbbbbbbbbb..'],
+    side: ['.....cccccc...', '.....cccccc...', '.....cccccc...', '.....BBBBBB...', '...bbbbbbbbbb.'],
+  },
+  bandana: {
+    down: ['....cccccc....', '...ccwccwcc...', '..ccccccccccc.', '..CCCCCCCCCCcC', '............C.'],
+    up: ['....cccccc....', '...ccwccwcc...', '..cwccccccwc..', '..CCCCCCCCCC..', '......cC......', '.....cC.Cc....'],
+    side: ['.....ccccc....', '....ccwccwc...', '..cccccccccc..', 'cCCCCCCCCCC...', '.C............'],
+  },
+  visor: {
+    keep: true,
+    down: ['..............', '..............', '..cccccccccc..', '..bbbbbbbbbb..'],
+    up: ['..............', '..............', '..cccccccccc..', '..............'],
+    side: ['..............', '..............', '...cccccccc...', '........bbbbbb'],
+  },
+  headphones: {
+    keep: true,
+    down: ['....cccccc....', '...c......c...', '..c........c..', '.CC........CC.', '.CC........CC.', '.CC........CC.'],
+    up: ['....cccccc....', '...c......c...', '..c........c..', '.CC........CC.', '.CC........CC.', '.CC........CC.'],
+    side: ['.....ccccc....', '.....c........', '.....c........', '....CCC.......', '....CCC.......', '....CCC.......'],
+  },
+  flowercrown: {
+    keep: true,
+    down: ['..............', '...j..Y..w....', '..jYlwjlYjlw..'],
+    up: ['..............', '...w..j..Y....', '..lYjlwYljYj..'],
+    side: ['..............', '....j..Y......', '...jlYwlj.....'],
+  },
+  santa: {
+    down: ['....ccccccC...', '...ccccccccCC.', '..cccccccccc.w', '..wwwwwwwwww.w'],
+    up: ['...Cccccccc...', '.CCccccccccc..', 'w.cccccccccc..', 'w.wwwwwwwwww..'],
+    side: ['.....ccccc....', '.CCcccccccc...', 'ww.cccccccccc.', 'ww.wwwwwwwwww.'],
+  },
+});
+// default colors for the new hats (older hats default to red as before)
+const HAT_COLORS = {
+  beret: '#3a3a5a', cowboy: '#9a6a3a', sunhat: '#ecc485', bikehelmet: '#4a9ae8', tophat: '#3a3448',
+  bandana: '#d84850', visor: '#f4f4f8', headphones: '#4a4a5e', flowercrown: '#58a84a', santa: '#d84850',
+};
+
+// ------------------------------------------------------------------ face / body overlays
+// Sparse overlays: { rowIndex: 'row string' }, '.' = leave as is.
+// q = glasses lens, G = glasses frame, K = shades
+const GLASSES = {
+  true: {
+    down: { 4: '...qEqGGqEq...', 5: '...qkq..qkq...' },
+    side: { 4: '......GGqEq...', 5: '.........qkq..' },
+    up: { 4: '..G........G..' },
+  },
+  sun: {
+    down: { 4: '...KwKKKKKK...', 5: '...KKK..KKK...' },
+    side: { 4: '......GGKwK...', 5: '.........KKK..' },
+    up: { 4: '..G........G..' },
+  },
+};
+const BEARDS = {
+  full: {
+    down: { 5: '..hh......hh..', 6: '...hhhHHhhh...', 7: '....hhhhhh....' },
+    side: { 5: '.....hh.......', 6: '.....hhhhhHHs.', 7: '.....hhhhhh...' },
+    up: { 5: '..h........h..' },
+    bodyDown: { 0: '.....hhhh.....' }, bodySide: { 0: '.......hhh....' },
+  },
+  stache: {
+    down: { 6: '.....hhhh.....' },
+    side: { 6: '..........hhh.' },
+  },
+  goatee: {
+    down: { 6: '......hh......', 7: '.....hhhh.....' },
+    side: { 7: '........hh....' },
+  },
+};
+
+// Full-body costumes (head+body, 17 rows, then normal feet). Own colors;
+// the wearer's skin shows through the face hole.
+const COSTUMES = {
+  hotdog: {
+    colors: { R: '#d0583c', r: '#e8805a', Q: '#9c3a2c', u: '#f2c878', U: '#c4904a', Y: '#f2d24a' },
+    down: [
+      '....RRRRRR....',
+      '...RrrRRRRR...',
+      '.uuRrRRRRRRuu.',
+      'uuuRssssssRuuU',
+      'uuuRsEssEsRuuU',
+      'uuuRskssksRuuU',
+      'uuuRRssssRRuuU',
+      'uuuRRRRRRRRuuU',
+      'uuuRRYYRRRRuuU',
+      'uuuRRRRYYRRuuU',
+      'uuuRRYYRRRRuuU',
+      'uuuRRRRYYRRuuU',
+      'uuuRRRRRRRQuuU',
+      '.uuURRRRRRQUU.',
+      '..UUUQQQQUUU..',
+      '...UUUUUUUU...',
+      '...ppp..ppP...',
+    ],
+    up: [
+      '....RRRRRR....',
+      '...RrrRRRRR...',
+      '.uuRrRRRRRRuu.',
+      'uuuRRRRRRRRuuU',
+      'uuuRRRRRRRRuuU',
+      'uuuRRRRRRRRuuU',
+      'uuuRRRRRRRRuuU',
+      'uuuRRRRRRRRuuU',
+      'uuuRRRRRRRRuuU',
+      'uuuRRRRRRRRuuU',
+      'uuuRRRRRRRRuuU',
+      'uuuRRRRRRRRuuU',
+      'uuuRRRRRRRQuuU',
+      '.uuURRRRRRQUU.',
+      '..UUUQQQQUUU..',
+      '...UUUUUUUU...',
+      '...ppp..ppP...',
+    ],
+    side: [
+      '.....RRRRR....',
+      '....RrrRRRR...',
+      '...uuRRRRRRR..',
+      '..uuuuuuRsss..',
+      '..uuuuuuRsEs..',
+      '..uuuuuuRsks..',
+      '..uuuuuuRRss..',
+      '..uuuuuuuRRR..',
+      '..uuuuuuuRYR..',
+      '..uuuuuuuRRY..',
+      '..uuuuuuuRYR..',
+      '..uuuuuuuRRY..',
+      '..UuuuuuuRRR..',
+      '...UuuuuuRQ...',
+      '....UUUUUU....',
+      '.....pppp.....',
+      '.....ppPp.....',
+    ],
+    kidDrop: [9, 10, 15],
+  },
+  mascot: {
+    // big-headed park bear: F fur (costumeColor), f shade, M muzzle
+    colors: { M: '#f6dcae', m: '#d8b47e' },
+    down: [
+      '.ff..FFFF..ff.',
+      'fMfFFFFFFFFfMf',
+      '.fFFFFFFFFFFf.',
+      'FFFwwFFFFwwFFf',
+      'FFFwkFFFFwkFFf',
+      'FFFFFMMMMFFFff',
+      '.FFFMMkkMMFff.',
+      '.fFFMoMMoMffF.',
+      '..ffMMooMMff..',
+      '...tttttttt...',
+      '.FTttwwwwttTF.',
+      '.FTtttwwtttTF.',
+      '.ff.tttwtttTff',
+      '...tttttttt...',
+      '...FFFFFFFF...',
+      '...FFF..FFf...',
+      '...FFF..FFf...',
+    ],
+    up: [
+      '.ff..FFFF..ff.',
+      'fFfFFFFFFFFfFf',
+      '.fFFFFFFFFFFf.',
+      'FFFFFFFFFFFFFf',
+      'FFFFFFFFFFFFFf',
+      'FFFFFFFFFFFFff',
+      '.FFFFFFFFFFff.',
+      '.fFFFFFFFFffF.',
+      '..ffffffffff..',
+      '...tttttttt...',
+      '.FTttwwwwttTF.',
+      '.FTtttwwtttTF.',
+      '.ff.tttwtttTff',
+      '...tttttttt...',
+      '...FFFFFFFF...',
+      '...FFF..FFf...',
+      '...FFF..FFf...',
+    ],
+    side: [
+      '....ff.FFF....',
+      '...fMfFFFFF...',
+      '..FFFFFFFFFF..',
+      '.FFFFFFFFwwF..',
+      'FFFFFFFFFwkF..',
+      'FFFFFFFFFFMMM.',
+      'fFFFFFFFFMMMk.',
+      '.ffFFFFFFMoMM.',
+      '..fffffffMMM..',
+      '....tttttt....',
+      '....tTTttt....',
+      '....tTFFtt....',
+      '....ttFftt....',
+      '....tttttt....',
+      '.....FFFF.....',
+      '.....FFFf.....',
+      '.....FFfF.....',
+    ],
+    feetLetter: 'F',
+    kidDrop: [10, 13, 15],
+  },
+};
+
 // ------------------------------------------------------------------ build
 function buildFrames(body, feet, colors, blinkColor) {
   const W = 14 + 2;
@@ -541,39 +838,117 @@ export function partySprite(id) {
   return dirs;
 }
 
-// look: {skin, hair, hairStyle, shirt, pants, shoes, hat, hatColor, kid, coat, accent, accentStyle}
+// look: {skin, hair, hairStyle, shirt, pants, shoes, hat, hatColor, kid, coat, accent, accentStyle,
+//        glasses, beard, old, dress, apron, backpack, scarf, stripes, costume, costumeColor}
+//   hairStyle: short|long|bun|bald|wild|ponytail|afro|mohawk|mullet|pigtails|curly|buzz|swoop
+//   hat: cap|ranger|hardhat|police|beanie|crown|chef|beret|cowboy|sunhat|bikehelmet|tophat|bandana|
+//        visor|headphones|flowercrown|santa
+//   glasses: true|'sun'   beard: 'full'|'stache'|'goatee'   old: true (gray hair default, stoop, cane)
+//   dress: true (shirt color) | '#hex' (skirt color)   apron/backpack: true|'#hex'   scarf/stripes: '#hex'
+//   costume: 'hotdog'|'mascot'|'mime'   (costumeColor: mascot fur)
 export const SKINS = {
   a: [P.skin1, P.skin0], b: [P.skinB1, P.skinB0], c: [P.skinC1, P.skinC0], d: ['#f8d0b0', '#d8a07c'],
 };
+const FACEPAINT = ['#fbfaf6', '#d8d6e4'];
+const DRESS_FEET = {
+  down: { idle: ['....ss..sS....', '...eee..eee...'], a: ['....ss..sS....', '........eee...'], b: ['....ss..sS....', '...eee........'] },
+  side: { idle: ['......sS......', '.....eeee.....'], a: ['....ss..sS....', '...ee....ee...'], b: ['......Ss......', '.....eeee.....'] },
+};
+DRESS_FEET.up = DRESS_FEET.down;
+
+const toGrid = rows => rows.map(r => r.padEnd(14, '.').slice(0, 14).split(''));
+const fromGrid = g => g.map(a => a.join(''));
+function overlay(g, over) {
+  if (!over) return;
+  for (const k in over) {
+    const row = g[+k]; if (!row) continue;
+    const str = over[k];
+    for (let x = 0; x < str.length && x < row.length; x++) if (str[x] !== '.') row[x] = str[x];
+  }
+}
+const shiftRight = g => g.map(a => ['.'].concat(a.slice(0, a.length - 1)));
+
 export function humanSprite(look) {
   const key = 'h:' + JSON.stringify(look);
   if (cache.has(key)) return cache.get(key);
-  const [s, S] = SKINS[look.skin || 'a'];
+  look = look || {};
+  if (look.costume === 'mime') {
+    look = { hairStyle: 'buzz', hair: '#2a2a3a', hat: 'beret', hatColor: '#2a2a3a', pants: '#2a2a3a',
+      shoes: '#1a1a24', ...look, shirt: '#f4f4f8', stripes: '#2a2a3a', _paint: true };
+  }
+  const [s, S] = look._paint ? FACEPAINT : SKINS[look.skin || 'a'];
+  const hair = look.hair || (look.old ? '#d0d0dc' : '#5a3a2a');
   const shirt = look.shirt || P.blue1, pants = look.pants || '#4a4a6a';
+  const hatColor = look.hatColor || (look.hat && HAT_COLORS[look.hat]) || P.red1;
+  const col = v => (typeof v === 'string' ? v : null);
+  const dressC = col(look.dress) || shirt;
+  const apronC = col(look.apron) || '#f4f2ea';
+  const packC = col(look.backpack) || '#3f9a5a';
+  const scarfC = col(look.scarf) || P.red1;
+  const stripeC = col(look.stripes) || '#2a2a3a';
   const colors = {
     s, S, E: P.ink, k: P.ink,
-    h: look.hair || '#5a3a2a', H: darken(look.hair || '#5a3a2a', 0.3),
+    h: hair, H: darken(hair, 0.3),
     t: shirt, T: darken(shirt, 0.22), p: pants, P: darken(pants, 0.25), e: look.shoes || '#3a2a3a',
-    c: look.hatColor || P.red1, C: darken(look.hatColor || P.red1, 0.25), b: darken(look.hatColor || P.red1, 0.12),
+    c: hatColor, C: darken(hatColor, 0.25), b: darken(hatColor, 0.12), B: darken(hatColor, 0.45),
     Y: P.yellow1, w: '#ffffff', o: P.ink,
     x: look.accent || P.yellow1, X: darken(look.accent || P.yellow1, 0.25),
+    j: P.pink1, l: '#58a84a', r: '#d84850',
+    q: '#eaf6ff', G: '#3a3050', K: '#221a30',
+    d: dressC, D: darken(dressC, 0.22), a: apronC, A: darken(apronC, 0.18),
+    v: packC, V: darken(packC, 0.3), f: scarfC, F: darken(scarfC, 0.28), z: stripeC, Z: darken(stripeC, 0.2),
+    n: '#8a5a32',
   };
-  const head = HEADS[look.hairStyle || 'short'];
+  if (look.hat === 'tophat' && !look.hatColor) colors.B = '#a83a48';
+
+  // ---- full-body costumes (hotdog, mascot)
+  const costume = COSTUMES[look.costume];
+  if (costume) {
+    const cc = { ...colors, ...costume.colors };
+    if (look.costume === 'mascot') {
+      const fur = look.costumeColor || '#c8884a';
+      Object.assign(cc, { F: fur, f: darken(fur, 0.25), p: fur, P: darken(fur, 0.25), e: darken(fur, 0.4) });
+    }
+    const dirSprite = (dir) => {
+      let rows = costume[dir].slice();
+      if (look.kid && costume.kidDrop) rows = rows.filter((_, i) => !costume.kidDrop.includes(i));
+      return buildFrames(rows, HUMAN_FEET[dir], cc, cc.s);
+    };
+    const dirs = finalize({ down: dirSprite('down'), up: dirSprite('up'), right: dirSprite('side') });
+    cache.set(key, dirs);
+    return dirs;
+  }
+
+  const head = HEADS[look.hairStyle || 'short'] || HEADS.short;
   const hat = look.hat ? HATS[look.hat] : null;
   const dirSprite = (dir) => {
     let headRows = head[dir].slice();
+    const bodyKey = dir === 'side' ? 'bodySide' : 'bodyDown';
+    // face: beard, glasses, face paint lips
+    let hg = toGrid(headRows);
+    const beard = look.beard && BEARDS[look.beard];
+    if (beard) overlay(hg, beard[dir]);
+    const gl = look.glasses && GLASSES[look.glasses === 'sun' ? 'sun' : 'true'];
+    if (gl) overlay(hg, gl[dir]);
+    if (look._paint) overlay(hg, dir === 'down' ? { 6: '......rr......' } : dir === 'side' ? { 6: '..........rr..' } : null);
+    if (look.scarf) overlay(hg, dir === 'side' ? { 7: '....ffffff....' } : { 7: '...ffffffff...' });
+    headRows = fromGrid(hg);
     if (hat) {
+      const above = hat.above || 0;
+      if (above) headRows = Array(above).fill('..............').concat(headRows);
       headRows = headRows.map((r, i) => {
         if (i >= hat[dir].length) return r;
         const hr = hat[dir][i];
         let out = '';
-        for (let x = 0; x < 14; x++) out += (hr[x] && hr[x] !== '.') ? hr[x] : (i < 2 ? '.' : r[x]);
+        for (let x = 0; x < 14; x++) out += (hr[x] && hr[x] !== '.') ? hr[x] : ((i < above + 2 && !hat.keep) ? '.' : r[x]);
         return out;
       });
     }
+    if (look.old && dir === 'side') headRows = fromGrid(shiftRight(toGrid(headRows)));
     let body = HUMAN_BODY[dir].slice();
-    const feet = HUMAN_FEET[dir];
+    let feet = HUMAN_FEET[dir];
     if (look.coat) body = body.map((r, i) => i >= 6 && i <= 8 ? r.replace(/p/g, 't').replace(/P/g, 'T') : r);
+    if (look.stripes) body = body.map((r, i) => (i === 1 || i === 3 || i === 5 || (look.coat && i === 7)) ? r.replace(/t/g, 'z').replace(/T/g, 'Z') : r);
     if (look.accent && dir !== 'up') {
       body = body.map((r, i) => {
         if (i < 1 || i > 5) return r;
@@ -585,6 +960,38 @@ export function humanSprite(look) {
         } else if (look.accentStyle === 'vest') a[6] = 'x';
         return a.join('');
       });
+    }
+    const bg = toGrid(body);
+    if (look.dress) {
+      const L = look.dress === true ? 't' : 'd', D = look.dress === true ? 'T' : 'D';
+      const sk = dir === 'side'
+        ? { 6: `....${D}${D}${D}${D}${D}.....`, 7: `...${L}${L}${L}${L}${L}${D}....`, 8: `...${L}${L}${L}${L}${D}${D}....`, 9: '......sS......' }
+        : { 6: `...${D.repeat(8)}...`, 7: `..${L.repeat(8)}${D}${D}..`, 8: `..${L.repeat(9)}${D}..`, 9: '....ss..sS....' };
+      for (const k in sk) bg[k] = sk[k].split('');
+      feet = DRESS_FEET[dir];
+    }
+    if (look.apron) {
+      overlay(bg, dir === 'down' ? { 0: '.....a..a.....', 1: '.....aaaa.....', 2: '.....aaaa.....', 3: '.....aaaa.....', 4: '....aaaaaa....', 5: '....aaaaaA....', 6: '....aaaaaA....', 7: '....aaaaAA....' }
+        : dir === 'side' ? { 2: '.........a....', 3: '.........a....', 4: '....a....a....', 5: '...a.....a....', 6: '.........aa...', 7: '.........aA...' }
+          : { 4: '......aa......', 5: '.....a..a.....' });
+    }
+    if (look.backpack) {
+      overlay(bg, dir === 'up' ? { 0: '....vvvvvv....', 1: '...vvvvvvvv...', 2: '...vVVVVVVv...', 3: '...vvvvvvvv...', 4: '...vvvvvvvv...', 5: '...VVVVVVVV...' }
+        : dir === 'side' ? { 0: '..vvv.........', 1: '.vvvvV........', 2: '.vVvvV........', 3: '.vvvvV........', 4: '.vvvv.........', 5: '..VVV.........' }
+          : { 0: '....V....V....', 1: '....V....V....', 2: '....V....V....', 3: '....V....V....' });
+    }
+    if (look.scarf) overlay(bg, dir === 'down' ? { 0: '........f.....', 1: '........fF....', 2: '........fF....' } : dir === 'side' ? { 0: '..fff.........', 1: '...fF.........' } : { 0: '......F.......' });
+    if (beard && beard[bodyKey] && dir !== 'up') overlay(bg, beard[bodyKey]);
+    body = fromGrid(bg);
+    if (look.old) {
+      // a cane in the free hand
+      if (dir === 'side') { overlay(bg, { 4: '..........nn..', 5: '..........sn..', 6: '...........n..', 7: '...........n..', 8: '...........n..' }); body = fromGrid(bg); }
+      else if (dir === 'down') { overlay(bg, { 6: '.............n', 7: '.............n', 8: '.............n' }); body = fromGrid(bg); }
+      const cx = dir === 'side' ? 11 : dir === 'down' ? 13 : -1;
+      if (cx >= 0) {
+        const addCane = r => { const a = r.split(''); a[cx] = 'n'; return a.join(''); };
+        feet = { idle: feet.idle.map(addCane), a: feet.a.map(addCane), b: feet.b.map(addCane) };
+      }
     }
     if (look.kid) body = body.filter((_, i) => i !== 2 && i !== 7 && i !== 8);
     const rows = headRows.concat(body.slice(0, body.length - 1));
@@ -612,8 +1019,44 @@ export function asciiSprite(key, frames, colors) {
 
 export const PARTY_IDS = Object.keys(PARTY);
 
-// Workbench sample looks (view=cast): [label, look]
+// Workbench sample looks (view=cast): [label, look]. Also a handy menu of
+// ready-made park-goers for region content.
 export const CAST_SAMPLES = [
-  ['plain', { hairStyle: 'short', shirt: P.blue1 }],
+  ['short', { hairStyle: 'short', shirt: P.blue1 }],
+  ['ponytail', { hairStyle: 'ponytail', hair: '#e8b048', shirt: P.pink1, pants: P.blue1, skin: 'd' }],
+  ['afro', { hairStyle: 'afro', hair: '#2a1a1a', shirt: P.yellow1, pants: '#3a3a5a', skin: 'b' }],
+  ['mohawk', { hairStyle: 'mohawk', hair: '#e84878', shirt: '#2a2a3a', pants: '#3a4a8a', skin: 'a' }],
+  ['mullet', { hairStyle: 'mullet', hair: '#a8683a', shirt: '#5a8a4a', pants: '#4a5a8a', beard: 'stache' }],
+  ['pigtails', { hairStyle: 'pigtails', hair: '#c84a2a', shirt: P.teal1, kid: true, dress: P.purple1 }],
+  ['curly', { hairStyle: 'curly', hair: '#5a3a2a', shirt: P.orange1, pants: '#4a4a6a', skin: 'c' }],
+  ['buzz', { hairStyle: 'buzz', hair: '#3a2a1a', shirt: '#6a7a4a', pants: '#4a4a3a', skin: 'b' }],
+  ['swoop', { hairStyle: 'swoop', hair: '#2a2a3a', shirt: '#2a2a3a', pants: '#2a2a3a', skin: 'd' }],
+  ['glasses', { hairStyle: 'short', hair: '#e8b048', shirt: '#f4f4f8', glasses: true, accent: P.red1, accentStyle: 'tie' }],
+  ['shades', { hairStyle: 'swoop', hair: '#8a4a2a', shirt: P.red1, pants: '#3a3a5a', glasses: 'sun' }],
+  ['full beard', { hairStyle: 'short', hair: '#7a4a2a', beard: 'full', shirt: '#b8483a', pants: '#3a3a5a', hat: 'beanie', hatColor: '#3a6a4a' }],
+  ['goatee', { hairStyle: 'bald', hair: '#3a2a1a', beard: 'goatee', shirt: '#4a4a6a', skin: 'b' }],
+  ['old', { hairStyle: 'bald', old: true, shirt: '#8a7aa8', pants: '#5a5a6a', glasses: true, beard: 'stache' }],
+  ['old lady', { hairStyle: 'bun', old: true, dress: '#7a5a9a', shirt: '#f4e8d0', scarf: P.pink1 }],
+  ['dress', { hairStyle: 'long', hair: '#3a2a1a', dress: true, shirt: P.red1, skin: 'c' }],
+  ['apron', { hairStyle: 'bun', hair: '#e8b048', apron: true, shirt: P.teal1, pants: '#4a4a6a' }],
+  ['chef', { hairStyle: 'short', hat: 'chef', apron: true, shirt: '#f4f4f8', pants: '#3a3a4a', beard: 'stache' }],
+  ['backpack', { hairStyle: 'short', hair: '#e85a3a', kid: true, backpack: P.orange1, shirt: P.blue1, hat: 'cap', hatColor: P.green1 || '#58a84a' }],
+  ['hiker', { hairStyle: 'ponytail', hair: '#5a3a2a', backpack: true, hat: 'sunhat', shirt: '#8aa84a', pants: '#8a6a4a' }],
+  ['scarf', { hairStyle: 'curly', hair: '#c84a2a', scarf: '#4a8ae8', shirt: '#e8e0c8', coat: true }],
+  ['stripes', { hairStyle: 'short', hair: '#5a3a2a', stripes: P.red1, shirt: '#f4f4f8', pants: P.blue0 }],
+  ['beret', { hairStyle: 'long', hair: '#2a2a3a', hat: 'beret', hatColor: P.red1, shirt: '#2a2a3a', pants: '#2a2a3a' }],
+  ['cowboy', { hairStyle: 'short', hat: 'cowboy', shirt: '#c85a3a', pants: '#3a5a9a', beard: 'stache', accent: '#e8e0c8', accentStyle: 'vest' }],
+  ['sunhat', { hairStyle: 'long', hair: '#e8b048', hat: 'sunhat', dress: '#f4a0b0', shirt: '#fff4e0', glasses: 'sun' }],
+  ['bike', { hairStyle: 'short', hat: 'bikehelmet', shirt: P.yellow1, pants: '#2a2a3a', glasses: 'sun', skin: 'c' }],
+  ['tophat', { hairStyle: 'short', hair: '#2a2a3a', hat: 'tophat', shirt: '#2a2a3a', pants: '#2a2a3a', accent: '#f4f4f8', beard: 'stache' }],
+  ['bandana', { hairStyle: 'long', hair: '#5a3a2a', hat: 'bandana', shirt: '#3a3a4a', pants: '#3a4a7a', beard: 'full' }],
+  ['visor', { hairStyle: 'ponytail', hair: '#2a1a1a', hat: 'visor', shirt: '#f4f4f8', pants: P.teal0, skin: 'b' }],
+  ['headphones', { hairStyle: 'afro', hair: '#3a2a1a', hat: 'headphones', hatColor: P.red1, shirt: P.purple1, skin: 'b' }],
+  ['flowers', { hairStyle: 'long', hair: '#c84a2a', hat: 'flowercrown', dress: '#f6e2a0', shirt: '#fff4e0' }],
+  ['santa', { hairStyle: 'short', hair: '#f4f4f8', hat: 'santa', beard: 'full', shirt: P.red1, pants: P.red1, shoes: '#2a2a3a', accent: '#2a2a3a', accentStyle: 'vest', old: true }],
+  ['hotdog', { costume: 'hotdog', pants: '#4a4a6a' }],
+  ['mascot', { costume: 'mascot', shirt: '#3f9a5a' }],
+  ['mime', { costume: 'mime' }],
+  ['kid hotdog', { costume: 'hotdog', kid: true, skin: 'b' }],
 ];
 export const WALK_SEQ = ['a', 'pass', 'b', 'pass'];

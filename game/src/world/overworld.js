@@ -147,6 +147,7 @@ export class Overworld {
     this.camLock = null;
     this.rebuildParty(true);
     this.npcs = map.npcs.map(n => this.makeNpc(n));
+    this.artPending = null;
     // visible enemies
     this.foes = [];
     for (const e of map.enemies) {
@@ -205,6 +206,7 @@ export class Overworld {
     const f = new Actor({ id, x, y, homeX: x, homeY: y, foe: true, enc: o.encounter || id, once: o.once, wander: o.wander ?? 4, chase: o.chase !== false, zone: o.zone, wanderT: Math.random() * 2, phase: Math.random() * 2, stun: 0, artId: art, dir: Math.random() < 0.5 ? 'left' : 'right' });
     f.sprite = enemyArt ? { kind: 'critter', art: enemyArt.overworldSprite(art) } : { kind: 'pending', art };
     this.foes.push(f);
+    this.artPending = null;
   }
   rebuildParty(fromState = false) {
     const st = game.state;
@@ -222,6 +224,7 @@ export class Overworld {
       this.party.push(a);
     }
     this.palId = st.pal;
+    this.artPending = null;
     this.seedTrail(lx, ly, ld);
     this.placeFollowers(true);
   }
@@ -304,6 +307,7 @@ export class Overworld {
     const n = { id, x: tx * TS + TS / 2, y: ty * TS + TS - 2, dir: o.dir || 'down', ...o };
     const ac = this.makeNpc(n);
     this.npcs.push(ac);
+    this.artPending = null;
     return this.npcHandle(id);
   }
   removeNpc(id) { if (this.npcs.some(n => n.id === id)) this.npcs = this.npcs.filter(n => n.id !== id); }
@@ -429,13 +433,21 @@ export class Overworld {
       this.updateHint(dt);
     } else { this.hint = null; this.hintT = 0; }
   }
+  // enemies.js / critters.js load async; sprites made before they land are 'pending'. Resolved from
+  // update() AND draw() (an onEnter dialogue on top stops update() but the world is still drawn).
   resolvePendingArt() {
-    if (enemyArt) {
-      for (const a of this.npcs) if (a.sprite?.kind === 'pending') a.sprite = { kind: 'critter', art: enemyArt.overworldSprite(a.sprite.art) };
-      for (const a of this.foes) if (a.sprite?.kind === 'pending') a.sprite = { kind: 'critter', art: enemyArt.overworldSprite(a.sprite.art) };
-      for (const a of this.party) if (a.sprite?.kind === 'pending') a.sprite = { kind: 'critter', art: enemyArt.overworldSprite(a.sprite.art) };
-    }
-    if (critterArt) for (const a of this.npcs) if (a.sprite?.kind === 'pendingCritter') a.sprite = { kind: 'critter', art: critterArt.critterSprite(a.sprite.art) };
+    if (!enemyArt && !critterArt) return;
+    let left = 0;
+    const fix = (a) => {
+      const k = a.sprite?.kind;
+      if (k === 'pending') { if (enemyArt) a.sprite = { kind: 'critter', art: enemyArt.overworldSprite(a.sprite.art) }; else left++; }
+      else if (k === 'pendingCritter') { if (critterArt) a.sprite = { kind: 'critter', art: critterArt.critterSprite(a.sprite.art) }; else left++; }
+    };
+    if (this.artPending === false) return;
+    for (const a of this.npcs) fix(a);
+    for (const a of this.foes) fix(a);
+    for (const a of this.party) fix(a);
+    this.artPending = left > 0 || !(enemyArt && critterArt) ? null : false;
   }
   terrainAt(x, y) {
     const m = this.map, tx = Math.floor(x / TS), ty = Math.floor(y / TS);
@@ -793,6 +805,7 @@ export class Overworld {
 
   draw(g) {
     const map = this.map; if (!map) return;
+    this.resolvePendingArt();
     let cx = Math.round(this.cam.x), cy = Math.round(this.cam.y);
     if (this.shakeT > 0) { cx += Math.round((Math.random() * 2 - 1) * this.shakeAmt); cy += Math.round((Math.random() * 2 - 1) * this.shakeAmt); }
     const W = screen.W, H = screen.H;
@@ -980,7 +993,11 @@ function weighted(table) {
 
 function* benchScript(g) {
   const lead = g.state.leader();
-  yield g.say(null, `${lead.name} sat down on the bench for a minute.`);
+  const sits = g.state.flags._benchSits = (g.state.flags._benchSits || 0) + 1;
+  yield g.say(null, sits === 1
+    ? `${lead.name} sat down on the bench for a minute. The party rested.`
+    : g.random([`${lead.name} sat down. The bench remembers you.`, `${lead.name} sat down. The bench remembers you. It doesn't say how.`,
+      `${lead.name} sat down for a minute. Somewhere, a pigeon nodded.`, `${lead.name} took a load off. The bench remembers you.`]));
   g.heal();
   yield g.say(null, 'The party feels refreshed! (HP and PP restored.)');
 }

@@ -7,6 +7,7 @@ import { T } from '../art/terrain.js';
 import { ENEMY_ART_IDS } from '../art/enemies.js';
 import { P, hasProp, hfence, vfence, big, doorTo, line, stage, LOOK, SITE_TABLE } from './construction_kit.js';
 import './construction_interiors.js';
+import { dressConstruction } from './construction_dress.js';
 
 const W = 80, H = 56;
 
@@ -39,6 +40,13 @@ function signCheck(m, id, x, y) {
   });
 }
 
+// a bench made of pallets (heals like a bench)
+function palletBench(m, x, y) {
+  if (!P(m, ['pallets'], x, y, { n: 3 })) return m.bench(x, y);
+  m.check(x, y, null, { w: 1 });
+  m.checks[m.checks.length - 1].kind = 'bench';
+}
+
 // ------------------------------------------------------------------ story: arrival
 function* arrival(g) {
   if (g.flag('ch5.done') && !g.flag('ch6.started')) {
@@ -47,9 +55,9 @@ function* arrival(g) {
     yield g.say(null, ['Lumen Site 1.', 'It smells like diesel, wet concrete and somebody\'s microwaved fish.',
       'Somewhere under all the noise, very faintly, the ground is humming.']);
     yield* line(g, 'hazel', 'That hum. It\'s louder here. It\'s like the park is standing behind a door yelling "ow" and we\'re finally in the right hallway.');
-    yield* line(g, 'spike', 'Charming. A dirt lot with a fence around it. I was Best In Show three times and I have never felt less fancy.');
+    yield* line(g, 'spike', 'Charming. They\'ve put a fence around some dirt. Presumably so no one steals it.');
     yield* line(g, 'pip', 'Business idea: hard hats for hamsters. Little ones. Okay it\'s just a thimble. It\'s a thimble business.');
-    yield g.say('Shelly', 'Quack is close. I can feel it in my shell.');
+    yield g.say('Shelly', ['Quack is close.', 'It\'s a nervous kind of quiet here. That\'s Quack\'s kind.']);
     yield g.objective('Show the permit at the site gate booth.');
   }
   if (g.flag('ch7.done') && !g.flag('construction.ch8intro')) {
@@ -90,7 +98,7 @@ function* marisol(g) {
   if (st === 1) { yield g.say(S, g.flag('ch6.oriented') ? 'Hats. Bernie\'s got the hats.' : 'Trailer. Video. Lizard. In that order.'); return; }
   const lines = {
     2: ['Hats on. Have a safe day. Statistically, you will.', 'If you\'re looking for the foreman, Rex is in the site office, southeast corner. Thirty-one hours on shift. Approach him like a bear that has been awake for thirty-one hours.'],
-    3: 'You beat Rex? In a fight? He beat a pickup truck in a staring contest once. The truck blinked first. Trucks don\'t have eyes.',
+    3: 'You got Rex to sit down? Rex doesn\'t sit. He out-stared a pickup truck once. The truck blinked first. I was there. I still don\'t know how.',
     4: ['Wildlife Delay. Whole site, paid. I\'m still in the booth. Nobody told the booth.', 'Good luck downtown. Lumen HQ is the tall one that looks like it\'s judging the other buildings.'],
     5: 'A black car came through without stopping. I waved my clipboard at it. It did not care about the clipboard. Nobody has ever not cared about the clipboard.',
     6: 'They\'re turning the lot into a garden. I keep the booth. Now I check in tomatoes. Name, company, reason for visit. "Tomato." "Tomato." "To be delicious." Approved.',
@@ -112,7 +120,7 @@ function* phil(g) {
     2: ['SLOW.', 'Go on through. Slowly. Like the sign says.', '...You were already doing that. You might be the first person who ever did what the sign says.'],
     3: 'SLOW. Heard you put Rex down for a nap. Respect. Slowly.',
     4: 'Wildlife Delay. Both sides of the sign say SLOW now. I took a marker to the STOP side. Felt good. Felt like a crime.',
-    5: 'Guy in a suit walked right past the sign. I showed him STOP. He didn\'t stop. In nineteen years nobody\'s ever not stopped. I need to sit down.',
+    5: 'Guy in a suit walked right past the sign. I showed him STOP. He looked at it like it was a suggestion. ...Is it? Has it always been? I need to sit down.',
     6: 'I\'m the flagger for the garden now. Mostly I hold up SLOW for bees. Bees are great at it.',
     7: 'I held SLOW for the whole parade. Every float went slow. I\'ve never felt so listened to.',
   };
@@ -125,7 +133,8 @@ function* bernieOut(g) {
   if (!g.flag('construction.vest') && n >= all) {
     yield g.say(S, ['You... you read them. All of them.', 'Even the one by the hole. Even the one by the porta-potties, which nobody reads, because of where it is.']);
     yield g.say(S, 'Twenty-two years in site safety, and nobody has ever read all the signs. I put them up anyway. Every morning. For no one.');
-    yield* line(g, 'hazel', 'Oh no. Oh, that\'s sad. That\'s so sad. Somebody give her an acorn. Not Steven.');
+    yield* line(g, 'spike', 'Madam. I once groomed for six hours for a judge who looked straight past me at a schnauzer.');
+    yield* line(g, 'spike', '...We read every one. Some of us twice.');
     yield g.say(S, 'Here. The Hi-Vis Vest. It\'s my old one. It\'s seen things. Mostly signs.');
     yield g.give('construction_safetyvest');
     g.set('construction.vest');
@@ -190,7 +199,7 @@ function* gary(g) {
       } else yield g.say(S, 'Come back with a hat. Then maybe you can help me get started. Not today. But maybe.');
       return;
     }
-    yield g.say(S, st === 3 ? 'I watched you beat Rex. It was inspiring. I almost started.' : 'Still about to start. You lit a fire in me. A small one. A pilot light.');
+    yield g.say(S, st === 3 ? 'I watched you talk Rex down. It was inspiring. I almost started.' : 'Still about to start. You lit a fire in me. A small one. A pilot light.');
     return;
   }
   const lines = {
@@ -237,7 +246,7 @@ function* brayden(g) {
   const lines = {
     1: ['Hi! Brayden. Lumen Development. Associate Synergy Intern.', 'I\'m doing a vibe audit of the site. The vibe is... mm. "Construction." I\'ll put "construction."'],
     2: ['Hi! Brayden. Lumen Development. Associate Synergy Intern.', 'I\'m doing a vibe audit of the site. The vibe is... mm. "Construction." I\'ll put "construction."'],
-    3: 'Did a turtle just win a fight against the foreman? Can I... can I not put that in the audit? I don\'t know how to describe it in a way that keeps my job.',
+    3: 'Did a turtle just out-stubborn the foreman? Is there a box for that? There\'s no box for "turtle." ...I\'m putting "construction."',
     4: ['I emailed corporate that the ground said "please."', 'They replied "Love this energy." Just that. I\'ve been staring at it for an hour.'],
     5: 'Mr. Lumen walked right past me. He said "good work, Brendan." That\'s not my name. But he said good work!! ...To Brendan.',
     6: 'I quit Lumen. I\'m a garden intern now. Unpaid. So: same as before, but now there are tomatoes.',
@@ -266,7 +275,7 @@ function* hector(g) {
     return;
   }
   const lines = {
-    4: 'There was a duck in Warehouse B this whole time? I thought the crane was quacking. I thought I was losing it. I\'m so relieved I\'m not losing it I could cry. I\'m crying a little.',
+    4: 'There was a duck in Warehouse B this whole time? I thought the crane was quacking. I booked a whole appointment about it. ...I\'m keeping the appointment. It\'s been a long week.',
     5: 'Big shake an hour ago. Knocked my sandwich right off the bucket. Five second rule doesn\'t apply when the ground does it. That\'s just the ground taking it back.',
     6: 'I\'m in charge of mulch now. I\'m a mulch guy. My dad would be proud. My dad was a mulch guy.',
     7: 'Mulch float in the parade. Just a truck full of mulch. People cheered. People cheer for mulch if you let them.',
@@ -285,6 +294,7 @@ function* kev(g) {
 function* walt(g) {
   const st = stage(g), S = 'Walt (Site Supply)';
   if (st >= 6) yield g.say(S, 'Site Supply is Garden Supply now. Same boots. Now they\'re "gardening boots." Price went up. That\'s marketing.');
+  else if (st >= 3) yield g.say(S, ['Gnome Local 9 got dental. Gnomes. They\'re ceramic. They don\'t have TEETH.', 'I\'ve been asking for dental since \'04.']);
   else yield g.say(S, ['Site Supply. Everything in this container is Lumen property.', 'Everything in this container is also for sale.', 'Those two facts live together in peace. Don\'t poke them.']);
   yield g.shop('construction_supply');
 }
@@ -312,7 +322,7 @@ defineMap('construction', {
     m.rect(T.CROSSWALK, 76, 20, 4, 6);
     // mud, gravel and haul roads inside
     m.ellipse(T.MUD, 12, 11, 6, 3.5); m.ellipse(T.MUD, 24, 38, 3.5, 2); m.ellipse(T.MUD, 50, 29, 3, 1.8);
-    m.ellipse(T.MUD, 5, 46, 2.5, 3); m.ellipse(T.MUD, 66, 49, 3, 1.5);
+    m.ellipse(T.SAND, 5, 47, 2.2, 1.6); m.ellipse(T.MUD, 66, 49, 3, 1.5);
     m.path(T.PATH, [[56, 23], [6, 23]], 3);
     m.path(T.PATH, [[32, 23], [32, 13]], 3);
     m.path(T.PATH, [[44, 23], [44, 45]], 3);
@@ -321,7 +331,7 @@ defineMap('construction', {
     m.path(T.PATH, [[50, 34], [58, 42], [63, 44]], 2);
     // concrete pads
     m.ellipse(T.CONCRETE, 32, 8.5, 6.5, 4.2);
-    m.ellipse(T.VOID, 32, 8, 2.6, 1.7);               // the drill shaft
+    m.ellipse(T.MUD, 32, 8.5, 3.2, 2.2);              // churned mud around the drill shaft
     m.rect(T.CONCRETE, 35, 43, 18, 3);                // warehouse forecourt
     m.rect(T.CONCRETE, 58, 39, 13, 8);                // site office pad
     m.rect(T.CONCRETE, 59, 4, 12, 7);                 // crane base
@@ -378,7 +388,7 @@ defineMap('construction', {
     big(m, ['booth', 'building'], 69, 19, 3, 2, { w: 3, floors: 1, color: '#e8e4ee', roof: '#3a3a5a', sign: 'GATE', ac: false });
     m.npc('marisol', 69, 20, { look: LOOK.marisol, dir: 'down', talk: marisol, face: true });
     // orientation trailer
-    const ot = big(m, ['trailer'], 63, 16, 5, 3, { sign: 'SAFETY ORIENTATION', color: '#f4f2f8' });
+    const ot = big(m, ['trailer'], 63, 16, 5, 3, { sign: 'ORIENTATION', color: '#f4f2f8' });
     doorTo(m, ot, 63, 17, 'construction_orientation', 'entrance');
     m.spawn('fromOrientation', 63, 18, 'down');
     // Bernie's sign forest + phone + pallet bench
@@ -389,19 +399,18 @@ defineMap('construction', {
     P(m, ['sign'], 59, 32, { face: '#d0f0ff' });
     m.check(59, 32, function* (g) { yield g.say(null, 'IN CASE OF EMERGENCY, READ THIS SIGN. (You are reading it. Good. Now find an adult. Or a tall turtle.)'); });
     m.phone(70, 30);
-    const pal = m.bench(68, 31);
-    if (hasProp('pallets') && pal) { pal.hidden = true; m.prop('pallets', 68, 31); }
-    m.check(67, 32, function* (g) { yield g.say(null, 'A stack of pallets, arranged into something that is legally a bench. Somebody put a cushion on it. Somebody loves this bench.'); });
+    palletBench(m, 68, 31);
+    m.check(67, 32, function* (g) { yield g.say(null, ['A stack of pallets, arranged into something that is legally a bench. Somebody put a cushion on it. Somebody loves this bench.', 'It has only been a bench since Tuesday. It remembers you anyway.']); });
     P(m, ['cone'], 59, 19); P(m, ['cone'], 61, 19); P(m, ['cone'], 66, 19);
     P(m, ['bin', 'trashcan'], 70, 27);
-    P(m, ['dumpster'], 60, 14);
-    m.check(60, 14, function* (g) { yield g.say(null, 'A dumpster full of orientation pamphlets. Unread. Every single one is still folded.'); });
+    P(m, ['dumpster'], 58, 14);
+    m.check(58, 14, function* (g) { yield g.say(null, 'A dumpster full of orientation pamphlets. Unread. Every single one is still folded.'); });
     // Bernie after orientation, out in the yard with her signs
     m.npc('bernie', 63, 31, { look: LOOK.bernie, dir: 'down', talk: bernieOut, when: s => s.flag('ch6.hardhats') });
     // flagger Phil + the boom gate in the divider gap (x=57, y=22..24)
     m.npc('phil', 59, 21, { look: LOOK.phil, dir: 'left', talk: phil });
-    P(m, ['barrier'], 57, 22, { when: s => !s.flag('ch6.hardhats') });
-    P(m, ['barrier'], 57, 24, { when: s => !s.flag('ch6.hardhats') });
+    P(m, ['barrier'], 56, 22, { when: s => !s.flag('ch6.hardhats') });
+    P(m, ['barrier'], 56, 24, { when: s => !s.flag('ch6.hardhats') });
     m.trigger(56, 21, 2, 4, function* (g) {
       yield g.say('Phil (Flagger)', g.flag('ch6.oriented') ? 'STOP. No hat, no site. Bernie\'s got hats. It\'s the sign, kid, not me.' : 'STOP. Orientation, then a hard hat. White trailer. The sign\'s very firm about it.');
       yield g.walk('player', [[59, 23]]);
@@ -438,7 +447,8 @@ defineMap('construction', {
       const st = stage(g);
       if (st >= 4) {
         yield g.say(null, 'The lift cage is chained shut. Rex has hung four cones and a strongly worded sign off it: NOBODY DOWN THE HOLE. NOT EVEN ME. — REX');
-        yield* line(g, 'quack', 'Not yet. Not until we know what Victor wants. The heart is down there and it\'s scared, and scared things bite. I would know. I bit a crane.');
+        yield* line(g, 'quack', 'Not yet. Not until we know what Victor wants. The heart is down there and it\'s scared, and scared things bite. I would know. I bit the heron.');
+        yield* line(g, 'pip', 'Crane.');
       } else {
         yield g.say(null, ['A lift cage at the lip of the shaft. It goes straight down into the dark.', 'Something down there hums. It sounds like it is trying very hard not to cry.']);
         yield g.say('Shelly', 'Not yet.');
@@ -486,7 +496,13 @@ defineMap('construction', {
     // porta-potties
     P(m, ['portapotty', 'vending'], 54, 31, { color: '#3a7ae0' });
     P(m, ['portapotty', 'vending'], 56, 31, { color: '#3a7ae0' });
-    m.check(54, 31, function* (g) { yield g.say(null, ['Occupied.', 'A voice from inside: "Occupied."', 'It sounds like it has been a long week in there.']); });
+    m.check(54, 31, function* (g) {
+      const st = stage(g);
+      if (st >= 7) yield g.say(null, ['Vacant.', 'A note on the seat: "Gone to the parade. — The Voice."']);
+      else if (st === 5) yield g.say(null, ['A voice from inside: "Occupied. I felt that shake. I\'m safer in here."', '"This is the most inspected room on site. B.O. said so."']);
+      else if (st >= 4) yield g.say(null, ['A voice from inside: "Occupied."', '"...Is it still the Wildlife Delay? Then I\'m staying."']);
+      else yield g.say(null, ['Occupied.', 'A voice from inside: "Occupied."', 'It sounds like it has been a long week in there.']);
+    });
     m.check(56, 31, function* (g) {
       if (!g.flag('construction.portaSign')) { yield g.say(null, 'Taped to the door, a sign: "PLEASE WASH YOUR HANDS. YOUR HANDS WORK SO HARD FOR YOU." — B.O.'); g.set('construction.portaSign'); }
       else yield g.say(null, 'Vacant. You decide you\'re good, actually.');
@@ -506,8 +522,7 @@ defineMap('construction', {
     signCheck(m, 's7', 26, 47);
     big(m, ['foodtruck', 'pickup'], 31, 44, 4, 2, { color: '#e84a52' });
     m.npc('kev', 31, 46, { look: LOOK.kev, dir: 'down', talk: kev });
-    const fb = m.bench(35, 48);
-    if (hasProp('pallets') && fb) { fb.hidden = true; m.prop('pallets', 35, 48); }
+    palletBench(m, 35, 48);
     m.phone(37, 48);
 
     // ---------------- warehouse B
@@ -532,12 +547,8 @@ defineMap('construction', {
     P(m, ['cone'], 60, 47); P(m, ['cone'], 61, 49);
     m.present(70, 50, 'sports_socks', 'construction.present.office');
 
-    // ---------------- post-story garden
-    for (const [gx, gy] of [[24, 30], [28, 30], [32, 30], [24, 33], [28, 33], [32, 33]]) {
-      P(m, ['flowers'], gx, gy, { when: garden, seed: gx + gy });
-    }
-    P(m, ['tree'], 12, 17, { when: garden, size: 0.6 });
-    m.check(28, 31, function* (g) { yield g.say(null, 'Garden beds, freshly turned. Little hand-lettered tags: TOMATO. BEAN. "STEVEN\'S COUSIN" (an acorn).'); }, { when: garden });
+    // ---------------- crowds, critters, clutter
+    dressConstruction(m);
 
     // ---------------- enemies (Lv 15-19)
     m.spawns([{ x: 4, y: 14, w: 24, h: 5 }, { x: 36, y: 16, w: 16, h: 6 }, { x: 4, y: 33, w: 14, h: 4 }, { x: 22, y: 25, w: 12, h: 8 },

@@ -23,7 +23,8 @@ defineMap('parade', {
     m.rect(T.SIDEWALK, 0, 0, 128, 2);
     m.rect(T.SIDEWALK, 0, 18, 128, 2);
     m.rect(T.PLAZA, 116, 4, 12, 12);                 // bandstand plaza
-    m.rect(T.CROSSWALK, 56, 2, 1, 16); m.rect(T.CROSSWALK, 70, 2, 1, 16);
+    m.rect(T.ROAD, 0, 7, 113, 6);                    // the route itself (asphalt), confetti-pink edges
+    m.rect(T.CROSSWALK, 55, 7, 3, 6); m.rect(T.CROSSWALK, 69, 7, 3, 6);
     // edges: the route is roped off
     m.solid(0, 0, 128, 1); m.solid(0, 19, 128, 1); m.solid(0, 0, 1, 20); m.solid(127, 0, 1, 20);
 
@@ -46,7 +47,7 @@ defineMap('parade', {
     // the rainbow arch at the halfway point
     P(m, ['rainbow_arch'], 63, 12);
     P(m, ['flagpole'], 59, 4, { colors: RAINBOW }); P(m, ['flagpole'], 67, 4, { colors: RAINBOW });
-    for (let k = 0; k < 4; k++) P(m, ['stringlights'], 59, 2 + k, { w: 8, sag: 5 - k, solid: false, colors: [RAINBOW[k], RAINBOW[k + 1], RAINBOW[k + 2]] });
+    for (let k = 0; k < 4; k++) P(m, ['stringlights'], 59, 2 + k, { w: 7, sag: 5 - k, solid: false, dx: 9, colors: [RAINBOW[k], RAINBOW[k + 1], RAINBOW[k + 2]] });
     P(m, ['balloons'], 58, 5); P(m, ['balloons'], 68, 5, { colors: ['#f4a6c4', '#5ac8f0', '#ffffff', '#f2d24a'] });
     m.check(63, 3, function* (g) {
       yield g.say(null, 'A banner over the arch: HAPPY BELLWETHER DAY — EVERYBODY WELCOME (GEESE TOO) (ESPECIALLY GEESE, BY ROYAL REQUEST).');
@@ -66,6 +67,32 @@ defineMap('parade', {
     P(m, ['float', 'parade_float', 'picnic'], 77, 10, { color: '#4ac87a' });   // Gnome Local 9
     P(m, ['float', 'parade_float', 'picnic'], 99, 10, { color: '#6aa84a' });   // Bellwether Heights Community Garden
     P(m, ['excavator'], 113, 11, { color: '#f4a6c4' });                          // the Excavator, rehabilitated
+    // float riders + deck dressing (each float gets its own crew so they don't all read as "the goose one")
+    const deck = { solid: false, dy: -14 };  // riders below stand on the deck (inside the float's collision, on purpose)
+    P(m, ['balloons'], 25, 10, { ...deck, colors: ['#f2d24a', '#f2c43a', '#ffffff', '#e8b830'] }); P(m, ['balloons'], 30, 10, { ...deck, colors: ['#f2d24a', '#e84a52', '#ffffff', '#f2c43a'] });
+    m.npc('p_fl_goose1', 25, 9, { ...art('goose'), dir: 'right', text: 'HONK. (Float duty. Royal Wave Division. Wave, wave, honk.)' });
+    m.npc('p_fl_goose2', 29, 9, { ...art('goose'), dir: 'left', text: 'HONK. (I am the official Crown Bearer. There is no crown. Gerald is wearing it. I bear the idea of it.)' });
+    P(m, ['trashcan'], 45, 10, deck); P(m, ['trash'], 49, 10, { ...deck, seed: 4 });
+    m.npc('p_fl_raccoon1', 46, 9, { ...art('raccoon'), name: 'Councilmember Lids', dir: 'right', text: 'Waving from the municipal float! The goose is temporary. The trash can is permanent. That\'s our platform.' });
+    m.npc('p_fl_raccoon2', 50, 9, { ...art('raccoon'), name: 'Raccoon', dir: 'left', text: 'I\'m throwing candy. Well. I\'m throwing candy WRAPPERS. The candy is for the council. It\'s a budget thing.' });
+    for (const [x, c] of [[75, '#e84a52'], [76, '#4a7ae8'], [79, '#f2d24a'], [80, '#4ac87a']]) P(m, ['gnome'], x, 10, { ...deck, color: c });
+    P(m, ['flamingo'], 74, 10, { ...deck, color: '#f27aa8' });
+    m.check(74, 9, function* (g) { yield g.say(null, 'A plastic lawn flamingo, riding the Gnome Local 9 float as an "honorary member, pending dues." It is wearing a tiny hard hat.'); });
+    for (const x of [97, 98, 101, 102]) P(m, ['sunflower'], x, 10, deck);
+    P(m, ['planter'], 100, 10, { ...deck, flowers: '#f2d24a' });
+    m.npc('p_fl_snail', 96, 9, { critter: 'snail', dir: 'right', text: '(A snail is riding the Community Garden float. It has been promised its own lettuce plot. It is the happiest snail in Bellwether.)' });
+    m.npc('p_fl_rabbit', 103, 9, { critter: 'rabbit', dir: 'left', text: '(A rabbit is riding the Garden float "as a consultant." It keeps eyeing the lettuce. Victor keeps saying "later.")' });
+    // chalk drawings on the route (Room 4B got here early)
+    for (const [x, y, s] of [[9, 8, 1], [19, 11, 2], [37, 8, 3], [52, 11, 4], [64, 9, 5], [87, 8, 6], [92, 11, 7], [108, 9, 8]]) P(m, ['chalk'], x, y, { seed: s, solid: false });
+    m.check(37, 8, function* (g) { yield g.say(null, 'A chalk drawing of a turtle with a sun on its shell, a squirrel holding an acorn, a hedgehog, a hamster, and a duck. Underneath, in Room 4B handwriting: "THEY LISSENED."'); });
+    P(m, ['hopscotch'], 15, 9, { solid: false });
+    // picnic spots on the pink verges
+    P(m, ['picnicblanket'], 52, 4, { color: '#4a7ae8' }); P(m, ['cooler'], 53, 4, { color: '#e84a52' });
+    P(m, ['picnicblanket'], 36, 4, { color: '#f2d24a' });
+    P(m, ['umbrellatable'], 92, 3, { color: '#e84a8a' });
+    P(m, ['picnicblanket'], 110, 15, { color: '#4ac87a' });
+    // the Lost & Found came up too: mittens everywhere around their corner
+    for (const [x, y, c, f] of [[60, 12, '#d83a50', 0], [62, 15, '#4a7ae8', 1], [64, 12, '#d83a50', 1], [67, 14, '#4ac87a', 0], [58, 14, '#f2d24a', 1]]) P(m, ['mitten'], x, y, { color: c, flip: !!f, solid: false });
     m.check(27, 9, function* (g) {
       yield g.say(null, 'THE CROWN\'S FLOAT. A giant papier-mache goose in a party hat. A sign: "HIS MAJESTY THANKS YOU FOR YOUR PATIENCE DURING THE RECENT MONARCHY."');
     }, { w: 3 });
@@ -87,12 +114,50 @@ defineMap('parade', {
 
     // planters + benches along the sidewalks
     for (const x of [6, 30, 54, 86, 118]) P(m, ['planter', 'bush'], x, 18, { flowers: '#f4a6c4' });
-    m.bench(22, 18); m.bench(62, 18); m.bench(92, 18);
+    m.bench(22, 18); m.bench(62, 18); m.bench(94, 18);
     m.phone(34, 2);
 
+    // ---------------------------------------------------------------- food carts (one every ~20 tiles)
+    const cartVendor = (id, x, name, look, pitch) => {
+      P(m, ['cart'], x, 2);
+      m.npc(id, x + 1, 2, {
+        name, look, dir: 'left',
+        talk: function* (g) {
+          const i = yield g.ask(name, pitch, ['Buy', 'No thanks']);
+          if (i === 0) yield g.shop('parade_snacks');
+          else yield g.say(name, 'Suit yourself. I\'ll be here. Carts don\'t go anywhere fast. Like turtles. No offense.');
+        },
+      });
+    };
+    cartVendor('p_cart_lemon', 26, 'Lemonade Vendor', { ...LOOK.vendor, hat: 'cap', hatColor: '#f2d24a', shirt: '#f2d24a' }, 'Lemonade! Squeezed by hand! Well, by a raccoon\'s hand. He\'s on the payroll now. It\'s all very official.');
+    cartVendor('p_cart_corn', 46, 'Popcorn Vendor', { ...LOOK.vendor, skin: 'a', shirt: '#e84a52' }, 'Popcorn! The pigeons are not allowed to have any. That\'s in the new union contract. Their side, not mine.');
+    cartVendor('p_cart_pretzel', 82, 'Pretzel Vendor', { ...LOOK.vendor, skin: 'c', hat: 'beanie', hatColor: '#4a7ae8' }, 'Pretzels! Shaped like a knot of roots, in honor of the occasion. Same pretzel as last year. We just say that now.');
+    cartVendor('p_cart_snow', 98, 'Snow Cone Vendor', { ...LOOK.vendor, skin: 'd', shirt: '#5ac8f0' }, 'Snow cones! Flavors: cherry, blue, and "Heartroot," which is root beer. It was always root beer. Now it\'s meaningful.');
+
+    // ---------------------------------------------------------------- spectators lining the curbs
+    const fan = (id, x, y, who, name, line) => m.npc(id, x, y, { ...who, name, dir: y < 5 ? 'down' : 'up', talk: function* (g) { yield g.say(name, line); } });
+    fan('p_fan1', 6, 1, { critter: 'squirrel' }, 'Doreen', 'Hazel! HAZEL! It\'s Doreen, from the oak! We heard about Steven! The whole tree is so proud we can\'t stop chittering!');
+    fan('p_fan2', 10, 1, { look: { ...LOOK.oldman, hat: 'cap', hatColor: '#6a6a7a' } }, 'Fountain Inspector (Ret.)', 'I inspected all four fountains. Every one cracked. Forty years I filed the same report: "The ground is moving." Today somebody finally read it. It was a turtle.');
+    fan('p_fan3', 22, 1, { critter: 'crow' }, 'Crow', 'CAW. (I came because I heard there would be shiny confetti. There is shiny confetti. This is the best day of my life.)');
+    fan('p_fan4', 30, 1, { look: LOOK.couple2 }, 'Dad', 'My kid\'s first parade. She slept through the geese. She slept through the excavator. She\'s going to be unstoppable.');
+    fan('p_fan5', 42, 1, { critter: 'dog_small' }, 'Dog', 'BARK! (Is that the frisbee?! From UNDERGROUND?! It came BACK?! I KNEW it would come back!)');
+    fan('p_fan6', 50, 1, { look: { ...LOOK.jogger, shirt: '#5ac8f0' } }, 'Lawn Owner', 'A sprinkler gave me a citation last week. Today the same sprinkler misted me. On purpose. Gently. I think we\'re friends now.');
+    fan('p_fan7', 74, 1, { critter: 'duck' }, 'Pond Duck', 'Quack! (Quack is back! Everybody at the pond has been saying good morning to the empty log all week. Just in case.)');
+    fan('p_fan8', 78, 1, { look: LOOK.kidB }, 'Kid', 'I can see EVERYTHING from the curb! A goose in a crown! A vending machine in a party hat! A turtle! A REGULAR turtle! The best one!');
+    fan('p_fan9', 90, 1, { look: { ...LOOK.hoa, shirt: '#b8e0a0' } }, 'Gnome Owner', 'My gnome came back to the lawn with a little dental card in his pocket. I don\'t know what to do with it. I put it on the fridge.');
+    fan('p_fan10', 102, 1, { critter: 'cat_orange' }, 'Cat', 'Mrrp. (I am not watching the parade. I am watching one specific pigeon. Do not make this weird.)');
+    fan('p_fan11', 10, 18, { look: LOOK.oldlady }, 'Grandma', 'I brought soup for the whole parade. Nobody asked. A tortoise from Florida called and told me to. I don\'t know how she got my number.');
+    fan('p_fan12', 38, 18, { critter: 'rabbit' }, 'Rabbit', '(The rabbit is quietly eating a parade program. Specifically the page about the rabbits.)');
+    fan('p_fan13', 46, 18, { look: LOOK.kidC }, 'Kid With Sign', 'My sign says "I LISTENED TO THE GROUND TODAY." It said "hm." I wrote it down. That\'s science.');
+    fan('p_fan14', 58, 18, { look: { ...LOOK.couple1, shirt: '#4a7ae8', accent: '#f2d24a', accentStyle: 'badge' } }, 'Channel 4 Reporter', 'Nine days we covered "the humming." Today\'s headline: "Humming Stops, Everyone Hugs." My editor says that\'s not news. My editor is wrong.');
+    fan('p_fan15', 70, 18, { critter: 'possum' }, 'Possum', '(The possum is pretending to be asleep so nobody asks it to march. It is very good at this.)');
+    fan('p_fan16', 82, 18, { look: { ...LOOK.mayor, skin: 'a', hair: '#8a5a3a' } }, 'City Councilmember', 'We tried to match the raccoons\' trash tax rebate. We can\'t. They\'re too organized. We\'re taking their seminar.');
+    fan('p_fan17', 106, 18, { critter: 'snail' }, 'Snail', '(This snail started walking the parade route at 6 AM. It has gone eleven inches. It is having the time of its life.)');
+    fan('p_fan18', 114, 18, { look: LOOK.kidD }, 'Kid', 'When I grow up I\'m gonna be a landscape architect. One who asks first.');
+
     // ---------------------------------------------------------------- Mom (special call)
-    P(m, ['phone'], 16, 1);
-    m.check(16, 1, function* (g) {
+    P(m, ['phone'], 14, 1);
+    m.check(14, 1, function* (g) {
       yield g.say(null, 'A pay phone with a sign taped to it: "FREE CALLS TODAY. HAPPY BELLWETHER DAY. CALL YOUR MOTHER."');
       yield g.say('Mom', [
         'Shelly! I\'m watching the parade on the television. I bought a television. For today. I\'m returning it tomorrow. They showed a turtle for one second. I said, "That\'s my daughter."',
@@ -448,7 +513,7 @@ defineMap('parade', {
     m.npc('p_kid5', 45, 15, { look: LOOK.kidD, dir: 'right', wander: 1, talk: function* (g) { yield g.say('Kid', 'I\'m gonna be a landscape architect when I grow up. Or a duck. I haven\'t decided. The duck has better hours.'); } });
 
     // --- Mr. Pell and Doug, on a bench (sidequest "Bread")
-    m.npc('p_pell', 75, 17, {
+    m.npc('p_pell', 73, 18, {
       look: { skin: 'b', hair: '#d8d8d8', hairStyle: 'bald', hat: 'cap', hatColor: '#7a5a3a', shirt: '#8a7a5a', pants: '#4a4038', coat: true }, dir: 'up',
       talk: function* (g) {
         yield g.say('Mr. Pell', 'Thirty years. Same bench, same bread, same pigeon. Today I\'m trying peas. The Professor insisted.');
@@ -456,13 +521,13 @@ defineMap('parade', {
         yield g.say(null, '(The pigeon looks at the peas. Then at Mr. Pell. Then he eats the peas. For Mr. Pell.)');
       },
     });
-    m.npc('p_doug', 76, 17, {
+    m.npc('p_doug', 74, 18, {
       ...art('pigeon'), dir: 'left',
       talk: function* (g) { yield g.say(g.flag('sq.pell.done') ? 'Doug' : 'Pigeon', 'Coo. (He is sitting very close to Mr. Pell. Closer than last year.)'); },
     });
     m.bench(75, 18);
     // --- Uncle Morris
-    m.npc('p_morris', 31, 16, {
+    m.npc('p_morris', 31, 15, {
       ...(ENEMY_ART_IDS.includes('tortoise') ? { enemyArt: 'tortoise' } : { party: 'shelly' }), dir: 'right',
       talk: function* (g) {
         if (!g.flag('parade.morris')) {

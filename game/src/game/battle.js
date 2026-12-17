@@ -23,6 +23,9 @@ import { SKILLS, ITEMS, ENEMIES, PALS, ENCOUNTERS } from './data/registry.js';
 let ART = null, MUSIC = {};
 const artReady = import('../art/enemies.js').then(m => { ART = m; }).catch(() => {});
 const musReady = import('../core/music.js').then(m => { MUSIC = m.MUSIC || {}; }).catch(() => {});
+// Optional battle FX library: drawFx(g, name, t, x, y, opts), fxFor(anim) -> name | {name, dur}
+let FX = null;
+const fxReady = import('../art/fx.js').then(m => { FX = m; }).catch(() => {});
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -49,10 +52,12 @@ function nameOf(f, cap) {
   if (f.def && f.def.the === false) return f.name;
   return (cap ? 'The ' : 'the ') + f.name;
 }
+const SELF = { shelly: 'herself', hazel: 'herself', quack: 'herself', spike: 'himself', pip: 'himself' };
 function fill(text, map) {
   return String(text).replace(/\{(\w+)\}/g, (m, k, off, s) => {
     const v = map[k];
     if (v == null) return m;
+    if (k === 'target' && v === map.user && v.side === 'party') return SELF[v.id] || 'themself';
     const before = s.slice(0, off);
     const cap = off === 0 || /[.!?]["')]?\s+$/.test(before) || /^["(]$/.test(before);
     return nameOf(v, cap);
@@ -61,7 +66,7 @@ function fill(text, map) {
 
 // ------------------------------------------------------------------ public entry
 export async function startBattle(game, spec = {}) {
-  await Promise.race([Promise.all([artReady, musReady]), new Promise(r => setTimeout(r, 1500))]);
+  await Promise.race([Promise.all([artReady, musReady, fxReady]), new Promise(r => setTimeout(r, 1500))]);
   const enc = spec.encounter ? ENCOUNTERS[spec.encounter] : null;
   const s = { canRun: true, ...(enc || {}), ...spec };
   if (enc && spec.canRun === undefined && enc.canRun !== undefined) s.canRun = enc.canRun;
@@ -266,6 +271,9 @@ class BattleScene {
       e.sc = sc;
       e.tx = x;
       e.ty = Math.round(midY - (e.spr.h * sc) / 2 + (list.length > 2 && list.indexOf(e) % 2 ? 6 : 0));
+      // never let feet disappear behind the party cards (tall bosses grow upward instead)
+      const floor = screen.H - 58;
+      if (e.ty + e.spr.h * sc > floor) e.ty = Math.round(floor - e.spr.h * sc);
       if (snap || !e.x) { e.x = e.tx; e.y = e.ty; }
       x += e.spr.w * sc + 10;
     }
@@ -398,6 +406,18 @@ class BattleScene {
         break;
     }
   }
+  // Library effect (src/art/fx.js) if available. Returns true if one was started.
+  bigFx(anim, x, y, opts = {}) {
+    if (!FX?.drawFx || !anim) return false;
+    let spec = null;
+    try { spec = FX.fxFor ? FX.fxFor(anim) : anim; } catch { spec = null; }
+    if (!spec) return false;
+    const name = typeof spec === 'string' ? spec : spec.name;
+    const dur = (typeof spec === 'object' && spec.dur) || opts.dur || 0.6;
+    if (!name) return false;
+    (this.fxList || (this.fxList = [])).push({ name, t: 0, dur, x, y, opts });
+    return true;
+  }
   pop(x, y, text, col = '#fffdf4') { this.pops.push({ x, y, text: String(text), col, t: 0 }); }
   shake(amt = 2, t = 0.25) { this.shakeAmt = Math.max(this.shakeAmt, amt); this.shakeT = Math.max(this.shakeT, t); }
   posOf(f) {
@@ -415,7 +435,7 @@ class BattleScene {
 
   async run() {
     await this.wait(0.35);
-    const first = this.enemies[0];
+    const first = this.enemies.find(e => e.def.boss) || this.enemies[0];
     let intro = first.def.intro;
     if (!intro) {
       const others = this.enemies.length - 1;
@@ -767,6 +787,7 @@ class BattleScene {
     const smash = Math.random() < this.smashChance(f);
     const dmg = this.calcDamage(f, t, 1, { smash });
     if (smash) await this.doSmash(t);
+    { const c = this.enemyCenter(t); this.bigFx(smash ? 'smash' : 'bash', c.x, c.y, { from: this.cardCenter(f), side: 'enemy' }); }
     await this.dealToEnemy(t, dmg, { anim: smash ? 'smash' : 'hit' });
   }
 
@@ -891,6 +912,12 @@ class BattleScene {
     }
     await this.say(fill(sk.text, { user: f, target: tt }), { hold: 0.25 });
     f.raise = 8;
+    {
+      const tgts = sk.target === 'allEnemies' || sk.target === 'randomEnemies' ? this.liveEnemies() : sk.target === 'allAllies' ? this.liveParty() : sk.target === 'self' ? [f] : [tt].filter(x => x && x.side);
+      let any = false;
+      for (const x of tgts) { const c = this.posOf(x); any = this.bigFx(sk.anim || sk.kind, c.x, c.y, { kind: sk.kind, from: this.cardCenter(f), side: x.side }) || any; }
+      if (any) await this.wait(0.35);
+    }
     const ts = sk.target === 'randomEnemies' ? null : this.targetsFor(f, sk.kind, tt);
     switch (sk.kind) {
       case 'damage': {
@@ -913,7 +940,7 @@ class BattleScene {
           const amt = sk.pct ? t.m.maxhp * sk.power : sk.power;
           const got = this.healParty(t, amt * rand(0.95, 1.05));
           sfx.heal?.();
-          await this.say(`${t.name} recovered ${got} HP!`, { append: true, hold: 0.3 });
+          await this.say(got > 0 ? `${t.name} recovered ${got} HP!` : `${t.name}'s HP is already full.`, { append: true, hold: 0.3 });
         }
         break;
       }
@@ -1102,13 +1129,13 @@ class BattleScene {
           const mult = it.loves?.[t.id];
           if (mult) { amt *= mult; await this.say(`${t.name} LOVES ${it.name.toLowerCase()}!`, { append: true, hold: 0.2 }); }
           const got = this.healParty(t, amt);
-          await this.say(`${t.name} recovered ${got} HP!`, { append: true, hold: 0.3 });
+          await this.say(got > 0 ? `${t.name} recovered ${got} HP!` : `${t.name}'s HP is already full.`, { append: true, hold: 0.3 });
           healed = true;
         }
         if (it.pp) {
-          const before = t.m.pp; t.m.pp = Math.min(t.m.maxpp, t.m.pp + it.pp);
+          const before = t.m.pp; t.m.pp = Math.max(before, Math.min(t.m.maxpp, t.m.pp + it.pp));
           sfx.pp?.();
-          await this.say(`${t.name} recovered ${t.m.pp - before} PP!`, { append: true, hold: 0.3 });
+          await this.say(t.m.pp > before ? `${t.name} recovered ${t.m.pp - before} PP!` : `${t.name}'s PP is already full.`, { append: true, hold: 0.3 });
           healed = true;
         }
         if (it.cure) {
@@ -1126,6 +1153,9 @@ class BattleScene {
     if (it.kind === 'battle') {
       await this.say(`${f.name} used the ${it.name}!`, { hold: 0.2 });
       const ts = it.target === 'allEnemies' ? this.liveEnemies() : [this.retarget(target)].filter(Boolean);
+      let any = false;
+      for (const x of ts) { const c = this.enemyCenter(x); any = this.bigFx(it.anim || it.id, c.x, c.y, { kind: 'item', from: this.cardCenter(f), side: 'enemy' }) || any; }
+      if (any) await this.wait(0.3);
       for (const t of ts) {
         if (t.fear != null) { await this.cantHitFeeling(t); continue; }
         if (it.dmg) await this.dealToEnemy(t, Math.round(it.dmg * rand(0.85, 1.15) * (1 + (f.m.lv - 1) * 0.03)), { anim: 'chaos' });
@@ -1200,7 +1230,7 @@ class BattleScene {
     for (const t of ts) {
       switch (as.kind) {
         case 'damage': await this.dealToEnemy(t, Math.round(as.power * lvScale * rand(0.85, 1.15)), { anim: 'hit' }); break;
-        case 'heal': { const got = this.healParty(t, as.power * lvScale); sfx.heal?.(); await this.say(`${t.name} recovered ${got} HP!`, { append: true, hold: 0.25 }); break; }
+        case 'heal': { const got = this.healParty(t, as.power * lvScale); sfx.heal?.(); await this.say(got > 0 ? `${t.name} recovered ${got} HP!` : `${t.name}'s HP is already full.`, { append: true, hold: 0.25 }); break; }
         case 'pp': { const b = t.m.pp; t.m.pp = Math.min(t.m.maxpp, t.m.pp + Math.round(as.power * (1 + (this.avgPartyLv() - 1) * 0.1))); sfx.pp?.(); await this.say(`${t.name} recovered ${t.m.pp - b} PP!`, { append: true, hold: 0.25 }); break; }
         case 'status':
           if (this.applyStatus(t, as.status, as.chance ?? 0.6)) await this.say(fill(STATUS[as.status].on, { target: t }), { append: true, hold: 0.3 });
@@ -1241,6 +1271,9 @@ class BattleScene {
       return;
     }
     await this.say(fill(mv.text, { user: e, target: tg === 'all' ? 'everyone' : t }), { hold: 0.25 });
+    if (['damage', 'status', 'debuff', 'ppdrain'].includes(mv.kind)) {
+      for (const p of (tg === 'all' ? live : [t])) { const c = this.cardCenter(p); this.bigFx(mv.anim || 'enemy_' + mv.kind, c.x, c.y, { kind: mv.kind, from: this.enemyCenter(e), side: 'party' }); }
+    }
     await this.wait(0.1);
     switch (mv.kind) {
       case 'damage': {
@@ -1499,6 +1532,7 @@ class BattleScene {
       if (p.ring) { p.r += p.vr * dt; continue; }
       p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
     }
+    if (this.fxList) for (let i = this.fxList.length - 1; i >= 0; i--) { const f = this.fxList[i]; f.t += dt; if (f.t > f.dur) this.fxList.splice(i, 1); }
     for (let i = this.pops.length - 1; i >= 0; i--) { this.pops[i].t += dt; if (this.pops[i].t > 0.9) this.pops.splice(i, 1); }
     if (this.banner) { this.banner.t += dt; if (this.banner.t > this.banner.dur) this.banner = null; }
     if (this.shakeT > 0) { this.shakeT -= dt; if (this.shakeT <= 0) this.shakeAmt = 0; }
@@ -1562,6 +1596,8 @@ class BattleScene {
     g.save();
     if (this.shakeT > 0) g.translate(Math.round(rand(-1, 1) * this.shakeAmt), Math.round(rand(-1, 1) * this.shakeAmt * 0.6));
     this.bg.draw(g, 0, 0, W, H);
+    // slight dim so sprites read clearly against busy patterns
+    g.fillStyle = 'rgba(14,12,28,0.14)'; g.fillRect(0, 0, W, H);
     this.drawEnemies(g);
     this.drawPal(g);
     this.drawParticles(g);
@@ -1639,6 +1675,9 @@ class BattleScene {
   }
 
   drawParticles(g) {
+    if (this.fxList && FX?.drawFx) for (const f of this.fxList) {
+      try { FX.drawFx(g, f.name, f.t, Math.round(f.x), Math.round(f.y), { ...f.opts, dur: f.dur, W: screen.W, H: screen.H }); } catch (e) { console.warn('fx', f.name, e); f.t = f.dur; }
+    }
     for (const p of this.particles) {
       const a = clamp(p.life / p.max, 0, 1);
       g.globalAlpha = a;

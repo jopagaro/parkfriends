@@ -46,7 +46,7 @@ const SAMPLES = [
 ];
 
 // Section files under development (merged into props.js when finished)
-const SECTIONS = []; // all sections are merged into props.js
+const SECTIONS = ['_props_v_under', '_props_v_mall']; // dev files, merged into props.js when done (404 = ignored)
 
 export async function renderProps(c, params) {
   for (const s of SECTIONS) {
@@ -60,14 +60,16 @@ export async function renderProps(c, params) {
   const list = [];
   let section = '';
   const seen = new Set();
-  for (const s of SAMPLES) {
+  // &samples=[["glowshroom",{"variant":1}],...] overrides the built-in sample list
+  const custom = params.get('samples') ? JSON.parse(params.get('samples')) : null;
+  for (const s of custom || SAMPLES) {
     if (typeof s === 'string') { section = s.slice(1); continue; }
     seen.add(s[0]);
     if (only && !only.includes(s[0])) continue;
     if (sec && sec !== section) continue;
     list.push({ name: s[0], opts: s[1], section });
   }
-  for (const n of PROP_NAMES) if (!seen.has(n) && (!only || only.includes(n)) && !sec) list.push({ name: n, opts: {}, section: 'other' });
+  if (!custom) for (const n of PROP_NAMES) if (!seen.has(n) && (!only || only.includes(n)) && !sec) list.push({ name: n, opts: {}, section: 'other' });
 
   // layout: flow rows, items aligned on a shared ground line per row
   const items = [];

@@ -46,7 +46,7 @@ function* labCutscene(g) {
   yield g.emote('hazel', '!');
   yield* aside(g, 'hazel', "THAT'S THE SMELL! The feather by the reeds! Engine oil and THAT! I KNEW it! I knew it in my nose!");
   yield g.say('Professor Plumb', [
-    "Nine days. I've been in here nine days. I've gone through eleven tubes.",
+    "I haven't left the house since Tuesday. I've gone through eleven tubes.",
     "It helps me think. ...It does not help me think. I just like it.",
   ]);
   yield g.say(SH, 'You stopped coming. To the pond.');
@@ -89,7 +89,7 @@ function* labCutscene(g) {
   ]);
   yield g.say('Professor Plumb', [
     "Take the Rootphone. Hold it near anything old and big and rooted, and listen.",
-    "I'm slow now, Shelly. And you have -- forgive me -- a shell. That's protective. That's what this needs.",
+    "I'm slow now, Shelly. ...Yes. I heard it. I said it to a turtle. But you have a shell, and this needs a shell.",
   ]);
   const ok = yield g.give('rootphone');
   g.set('ch2.rootphone');
@@ -140,6 +140,7 @@ function* plumbTalk(g) {
       "The South Gate. Quack went south. Whatever's in your way, be polite to it first. Then be a turtle about it.",
       "If the Rootphone says anything besides \"ow,\" write it down. Or remember it. Turtles have wonderful memories. I read that. I hope it's true.",
       "I'm going to sleep for fourteen hours now. On the cot. It's labeled COT, so I'll find it.",
+      "There's a man at the fountain who feeds one pigeon. Every morning, same bench. We used to nod at each other. ...If you see him, tell him I'm all right. He won't ask. He'd want to.",
     ]));
     yield* aside(g, 'spike', "Professor. Water the lavender. Don't let the gnomes do it. They over-water out of solidarity.");
   } else if (s === 4) {
@@ -218,7 +219,7 @@ defineMap('suburb_lab', {
     m.check(15, 2, function* (g) { yield g.say(null, 'A machine humming at exactly the same pitch as the ground. It has been doing that for nine days. So has the ground.'); }, { w: 2 });
     m.check(17, 2, function* (g) { yield g.say(null, 'A big friendly button. The label underneath has been scratched out and replaced with: "PROBABLY FINE."'); }, { w: 2 });
     m.check(8, 2, function* (g) {
-      yield g.say(null, 'Books: "Soil: A Listener\'s Guide." "Roots & Their Feelings (Second Edition, Fewer Feelings)." "Ducks: An Appreciation" by Prof. H. Plumb. There are nine copies.');
+      yield g.say(null, 'Books: "Soil: A Listener\'s Guide." "Roots & Their Feelings (Second Edition, Fewer Feelings)." "Ducks: An Appreciation" by Prof. P. Plumb. There are nine copies.');
     });
     m.check(14, 2, function* (g) {
       yield g.say(null, '"Bellwether Park: A History." A bookmark at the chapter on the 1890s fountain, which was "removed, or perhaps simply covered over."');
@@ -228,7 +229,7 @@ defineMap('suburb_lab', {
       yield g.say(SH, 'That is a good one.');
     });
     m.check(12, 2, function* (g) {
-      yield g.say(null, 'A whiteboard. DIRT + LISTENING = ? Below it, in different ink: "ask the turtle." Below that: "the turtle can\'t talk, Harriet." Below that: "TRY."');
+      yield g.say(null, 'A whiteboard. DIRT + LISTENING = ? Below it, in different ink: "ask the turtle." Below that: "the turtle can\'t talk, Penelope." Below that: "TRY."');
     });
     m.check(13, 5, function* (g) {
       if (!g.flag('ch2.rootphone')) yield g.say(null, 'A brass handset wired to a car battery, a hearing aid and a garden trowel. A label: ROOTPHONE (DO NOT ANSWER).');
@@ -388,7 +389,7 @@ function* marjorieTalk(g) {
       "Welcome to the Green Shire Homeowners' Association Clubhouse. Are you a homeowner?",
       "...You live in a shell? That's technically a homeowner. Darlene would disagree. Darlene disagrees professionally.",
       "The sprinklers in the back room have locked us out of our own irrigation. They're enforcing bylaws we haven't even written yet.",
-      "The master valve's back there. Past the... staff. I'd go, but I'm the secretary. I secrete minutes.",
+      "The master valve's back there. Past the... staff. I'd go, but I'm the secretary. If I stop taking minutes, the meeting might end. Nobody in there is ready for that.",
     ]);
     yield g.objective('Get past the sprinklers in the HOA back room and shut off the master valve.');
     return;
@@ -647,6 +648,7 @@ function* lindaTalk(g) {
     yield g.say('Linda', "Doug mowed a message into the lawn last night. It says SORRY. I don't know who to. I don't think he does either. Maybe the lawn.");
   } else if (s <= 6) {
     yield g.say('Linda', "Doug came in for dinner. Sat down. Ate. Said \"that was good, Lin.\" Then he went back out. That's the first time since March. I'm not going to make it a big thing. It's a big thing.");
+    yield g.say('Linda', "Also, apparently there's a pigeon downtown named Doug. Doug heard. He's not upset. He mowed DOUG into the lawn and then mowed it back out. He's not upset.");
   } else if (s <= 8) {
     yield g.say('Linda', "Lumen called and asked Doug to consult on the lawns for Bellwether Heights. He said no. Then he mowed for six hours. Then he came in and said, \"Heck no.\"");
   } else {
@@ -695,7 +697,7 @@ defineMap('suburb_doug', {
     m.check(11, 2, function* (g) { yield g.say(null, 'The TV is tuned to a channel that only shows weather. Specifically, rainfall. Doug likes to know.'); });
     m.check(1, 2, function* (g) { yield g.say(null, 'Kitchen counter. A row of grass seed samples in labeled jars. One jar is labeled "DO NOT. (DOUG.)"'); }, { w: 3 });
     m.check(4, 2, function* (g) { yield g.say(null, 'A pot of soup Linda keeps warm "in case." It\'s been in case since March. It\'s very good soup.'); });
-    m.check(5, 2, function* (g) { yield g.say(null, 'On the fridge: the framed citation. "HOA NOTICE 14-C: EXCESSIVE COMPLIANCE." Doug added a gold star to it.'); });
+    m.check(5, 2, function* (g) { yield g.say(null, 'On the fridge: the framed citation. "HOA VIOLATION 22-G: EXCESSIVE COMPLIANCE." Doug added a gold star to it.'); });
     m.check(10, 7, function* (g) { yield g.say(null, 'A green sofa, the exact green of a well-kept lawn. Linda says it was a coincidence. Linda is lying, gently.'); }, { w: 2 });
     m.check(12, 7, function* (g) {
       yield* restScript(g, 'Shelly sat in Doug\'s recliner. It has never once been reclined. It still smells new. Outside, faintly, a mower hums one long note.');
@@ -731,7 +733,9 @@ function* noraTalk(g) {
     yield g.say('Nora', "So the professor saw it too? I'm adding her to the string. I'm running out of string. I'm using Dad's shoelaces now. That might be the sock thing. Everything's connected.");
   } else if (s === 4) {
     yield g.say('Nora', "A goose crowned himself king. I've added a crown to the board. Paper crown. I made it. It looks better than his, probably.");
-  } else if (s <= 6) {
+  } else if (s === 6) {
+    yield g.say('Nora', "A policeman came about the white truck. Officer Grumble. He read my report twice and asked if I ever have a normal day. I said no. He said, 'Me neither.' We're colleagues now.");
+  } else if (s === 5) {
     yield g.say('Nora', "Raccoons have a government. Pigeons have a union. Dad has a meeting. Everybody's organizing except me. I'm starting a union of detectives. I'm the president. And the members.");
   } else if (s === 7) {
     yield g.say('Nora', "A duck! I KNEW it! I had it as BIRD (?). I'm erasing the question mark. That's the best feeling in detective work.");
@@ -741,14 +745,17 @@ function* noraTalk(g) {
   } else {
     yield g.say('Nora', "All cases closed. Except the sock. The sock was in the dryer the whole time. I'm keeping it open on principle. A detective doesn't let a sock win.");
   }
-  yield* aside(g, 'spike', 'You have the posture of a professional, Nora.');
+  if (g.inParty('spike') && !g.flag('suburb.spikeNora')) {
+    g.set('suburb.spikeNora');
+    yield g.say(g.name('spike'), 'You have the posture of a professional, Nora.');
+  }
 }
 const DAD_LINES = [
-  "--yeah. Yeah. Let's circle back on that.",
+  "--yeah. Let's circle back on that. ...Brad, we've circled back four times. It's a circle. We're in a circle.",
   "Can everyone see my screen? ...Can anyone see my screen?",
   "I think you're on mute, Brad. ...Brad. You're on mute. You've been on mute since Thursday.",
   "(He mouths at you: \"one second.\" He has been mouthing \"one second\" for nine days.)",
-  "Let's take this offline. ...We ARE offline? Then let's take it online.",
+  "Sorry, a turtle just walked into my living room. ...No, Brad, it's not a metaphor. Write that down. Not a metaphor.",
   "Per my last email-- no. No, you're right. Per my FIRST email.",
 ];
 function* dadTalk(g) {
@@ -933,7 +940,7 @@ defineMap('suburb_gnome_hq', {
     }, { w: 3 });
     m.check(6, 1, function* (g) { yield g.say(null, 'A hand-painted banner: GNOME LOCAL 9 -- EST. 1962 -- "WE STAND WHERE WE ARE PUT. UNTIL NOW."'); });
     m.check(12, 1, function* (g) { yield g.say(null, 'A framed photo: the founding members of Local 9, 1962, all facing the street. One in the back is facing slightly left. He was a radical.'); });
-    m.check(9, 2, function* (g) { yield g.say(null, 'Gnorman\'s desk. A copy of Robert\'s Rules of Order, heavily annotated. A tiny gavel. A mug that says WORLD\'S OKAYEST STEWARD.'); });
+    m.check(9, 2, function* (g) { yield g.say(null, 'Gnorman\'s desk. A copy of Robert\'s Rules of Order, heavily annotated. A tiny gavel. A mug that says I SURVIVED THE 1987 MAILBOX VOTE. It\'s chipped. So is everyone who was there.'); });
     m.check(14, 2, function* (g) { yield g.say(null, 'A picket sign: DENTAL NOW.'); });
     m.check(15, 2, function* (g) { yield g.say(null, 'A picket sign: GNOMES ARE NOT DECOR. (Someone has added a little flower border. It is very decorative.)'); });
     m.check(16, 2, function* (g) { yield g.say(null, 'A picket sign: HONK IF YOU SUPPORT GNOMES. Smaller, underneath: PLEASE DO NOT HONK. WE ARE SENSITIVE TO HONKING.'); });

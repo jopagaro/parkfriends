@@ -1,6 +1,6 @@
 // Workbench view=cast: a grid of varied human looks (all the humanSprite
 // look fields), and view=critters: every ambient critter (critters.js) next to
-// Shelly + a human for scale.  Filters: &only=duck,frog  (critters)  &dir=down|up|right (cast)
+// Shelly + a human for scale.  Filters: &only=duck,frog  (critters)  &dir=down|up|right &frames=walk &from=0&n=12 (cast)
 import { partySprite, humanSprite, CAST_SAMPLES } from '../src/art/characters.js';
 import { drawText } from '../src/core/font.js';
 
@@ -16,7 +16,8 @@ export function renderCast(c, params) {
   const PAGE = +(params.get('w') || 620);
   const dirs = params.get('dir') ? [params.get('dir')] : ['down', 'right', 'up'];
   const frames = params.get('frames') === 'walk' ? ['idle', 'a', 'pass', 'b'] : ['idle'];
-  const looks = CAST_SAMPLES;
+  const from = +(params.get('from') || 0), n = +(params.get('n') || 999);
+  const looks = CAST_SAMPLES.slice(from, from + n);
   const cardW = 4 + dirs.length * frames.length * 20, cardH = 44;
   const cols = Math.max(1, Math.floor((PAGE - 4) / (cardW + 4)));
   const rows = Math.ceil(looks.length / cols);

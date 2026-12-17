@@ -852,7 +852,6 @@ defineMap('bonus_storm_deep', {
     // ---- entry hall: the Order's vestibule (phone, pew-bench, gift shop)
     m.phone(13, 2);
     m.bench(21, 3);
-    m.bench(22, 3);
     sign(m, 15, 2, '"THE ELDER SUMP. Seat of the Order of the First Honk. Est. before \'established\' was a word. Please silence your honks."');
     look(m, 12, 2, 'A note taped to the wall by the phone: "THIS PHONE ONLY CALLS ONE NUMBER. NOBODY KNOWS WHOSE. SHE SEEMS NICE."');
     m.npc('storm_giftshop', 22, 6, {
@@ -981,6 +980,40 @@ defineMap('bonus_storm_deep', {
     // treasure
     m.present(33, 10, 'feast', 'bonus.storm.p5');
 
+    // ---- dressing: hall
+    northWall(m, 11, 1, 6, 'cave'); northWall(m, 19, 1, 6, 'cave');
+    northWall(m, 1, 9, 16, 'cave'); northWall(m, 19, 9, 16, 'cave');
+    thing(m, ['pipes'], 23, 3, POSTCARD[3]);
+    thing(m, ['shelf'], 23, 5, 'The gift shop shelf: HONK mugs, HONK keychains, a HONK tote bag, and a snow globe with a tiny goose in it. When you shake it, it snows bread.', { prop: { w: 1, dx: -8 } });
+    thing(m, ['crate'], 12, 5, 'A crate of Order newsletters, "THE DAILY HONK." This issue\'s headline: "IT IS STILL ASLEEP." Last issue\'s headline: "IT IS STILL ASLEEP." The crossword is very good, though.', { prop: { stack: 2 } });
+    deco(m, [[['rug'], 17, 4, { color: '#8a5a8a' }], [['stringlights'], 12, 3, { w: 11, sag: 6 }], [['papers'], 14, 6, { seed: 21 }]]);
+    // cavern: stone, crystal, glowing things
+    deco(m, [
+      [['stalagmite'], 2, 11], [['stalagmite'], 33, 15], [['stalagmite'], 12, 20], [['stalagmite'], 23, 21], [['stalagmite'], 33, 21, { color: '#8a7a8a' }],
+      [['crystal'], 3, 15], [['crystal'], 12, 15, { color: '#a678e8' }], [['crystal'], 5, 18],
+      [['glowshroom'], 5, 11], [['glowshroom'], 26, 12], [['glowshroom'], 10, 12], [['glowshroom'], 20, 20], [['glowshroom'], 30, 21],
+      [['root'], 13, 9, { w: 3, seed: 7, solid: false, dx: -8 }], [['root'], 19, 9, { w: 3, seed: 9, solid: false, dx: -8 }],
+    ]);
+    // pews (carved from roots) either side of the aisle
+    for (const x of [14, 21]) thing(m, ['rootbench', 'bench'], x, 18, 'A pew carved from a single root. On the back: "HONK IF YOU LOVE THE FIRST HONK." Someone has honked. In pencil.');
+    thing(m, ['lostpile'], 31, 20, 'Pilgrims\' offerings: bread bags, bread ties, a bread machine (1996, never used), and a framed photo of a swan with "NO" written across it.');
+    critterNpc(m, 'storm_ambrose', 'pigeon', 16, 19, function* (g) {
+      if (done(g)) { yield g.say('Brother Ambrose', '...!! I MISSED IT? I was RIGHT HERE. I was praying. With my eyes closed. For eleven hours. ...Okay. That\'s on me.'); return; }
+      yield g.say(null, 'Brother Ambrose, asleep in prayer. Or in prayer asleep. The Order considers these the same thing, which is very convenient for Brother Ambrose.');
+    }, { dir: 'up' });
+    critterNpc(m, 'storm_frog2', 'frog', 25, 20, [
+      'A frog at the edge of the still pond. It has been sitting here so long that the Order has started a second, much smaller religion about it.',
+      'The frog blinks. Three acolytes in the back gasp. This is apparently a big deal.',
+    ]);
+    critterNpc(m, 'storm_bat2', 'bat', 6, 11, 'A bat of the Order. It hangs upside-down during services. The Order considers this "very devout." The bat considers it "how I am."');
+    critterNpc(m, 'storm_worm', 'worm', 10, 20, 'An ordinary earthworm. Not giant. Down here, that makes it the weird one. It is aware. It is coping.');
+    look(m, 1, 14, 'A hymn board nailed to the roots: "TODAY\'S HONKS: 1, 1, 1." It has said that since the Order was founded. Nobody has ever wanted different honks.');
+    look(m, 34, 17, 'Graffiti in goose grease: "GERALD WAS HERE." Underneath, in a very different hand: "no he wasn\'t. — the Order." Underneath that: "he wishes."');
+    // the south corridor
+    look(m, 16, 25, 'Scratched into the root wall: tally marks, and "ALMOST THERE," fourteen times. The handwriting gets more sarcastic as it goes down.');
+    look(m, 19, 27, 'A tiny shrine in the wall: a single bread crumb under a glass dome. The label says "RELIC." The label is doing a lot of work.');
+    deco(m, [[['glowshroom'], 19, 25], [['glowshroom'], 16, 28]]);
+
     // the Stones of Waiting (rock gate) and the way down
     gate(m, 'rock', 17, 23, 2, s => !s.flag('bonus.storm.catechism'));
     m.check(17, 22, function* (g) {
@@ -1087,6 +1120,23 @@ defineMap('bonus_storm_nest', {
     look(m, 11, 14, 'The nest is made of: reeds, a Roman sandal, three hundred bread bags, a 1904 straw boater, a Walkman, and, carefully tucked in the middle, a single acorn. Hazel would like you to know it is not Steven.', { w: 1 });
     look(m, 20, 11, 'Tiny goose footprints in the stone, worn smooth. They go in a circle around the nest. Thousands of laps. Pacing, or keeping watch. Maybe both.');
     look(m, 6, 13, 'Old scratches on the wall: tally marks. Thousands of them. Then, at the end, very small: "bored."');
+    // ---- dressing: a cathedral of stone, crystal and lost things
+    deco(m, [
+      [['stalagmite'], 5, 8], [['stalagmite'], 25, 8], [['stalagmite'], 4, 17], [['stalagmite'], 9, 20], [['stalagmite'], 21, 20], [['stalagmite'], 26, 14, { color: '#8a7a8a' }],
+      [['crystal'], 7, 6], [['crystal'], 22, 6, { color: '#a678e8' }], [['crystal'], 23, 16],
+      [['glowshroom'], 5, 12], [['glowshroom'], 25, 11], [['glowshroom'], 10, 18], [['glowshroom'], 20, 18], [['glowshroom'], 17, 5],
+      [['root'], 9, 5, { w: 3, seed: 3, solid: false, dx: -8 }], [['root'], 19, 5, { w: 3, seed: 5, solid: false, dx: -8 }],
+      [['pebbles'], 13, 17, { seed: 3 }], [['leaves'], 18, 16, { seed: 4, color: '#c8a858' }],
+      // straw, bread bags and old reeds worked into the nest itself
+      [['leaves'], 13, 9, { seed: 11, color: '#d8b868' }], [['leaves'], 17, 9, { seed: 12, color: '#c8a858' }], [['leaves'], 13, 12, { seed: 13, color: '#d8b868' }],
+      [['leaves'], 17, 12, { seed: 14, color: '#b89848' }], [['papers'], 16, 10, { seed: 31 }], [['reeds'], 14, 8, { seed: 2, solid: false }], [['reeds'], 18, 11, { seed: 8, solid: false }],
+      [['tuft'], 12, 12, { seed: 4, solid: false }], [['tuft'], 18, 9, { seed: 6, solid: false }],
+    ]);
+    thing(m, ['lostpile'], 7, 16, 'Things that fell all the way down: a Roman coin, a Viking comb, a Tamagotchi (still alive, somehow, and hungry), and a Lumen Development Corp hard hat, very new.');
+    thing(m, ['rock'], 13, 10, 'An egg-shaped stone, tucked against the goose. It has been keeping it warm for about six hundred years, just in case. Nobody has asked "in case of what." Nobody is going to.', { prop: { size: 0.7, solid: false } });
+    look(m, 27, 13, 'Carved into the roots, very old: a goose, a turtle, and a squirrel, standing together. The carving is older than the park. You decide not to think about that.');
+    critterNpc(m, 'storm_owl', 'owl', 23, 12, 'An owl. Nobody knows how it got down here, including the owl. It has decided to be calm about it, which is the most owl thing imaginable.', { dir: 'left' });
+    critterNpc(m, 'storm_bat3', 'bat', 12, 19, 'A bat, asleep, upside-down, directly above the nest. It has the best seat in the house and has never once been awake for anything.');
 
     m.npc('storm_ogoose', 15, 11, {
       enemyArt: OGOOSE_ART, dir: 'down', solid: true, face: false,
@@ -1108,7 +1158,8 @@ defineMap('bonus_storm_nest', {
         if (!g.flag('bonus.storm.loaf') || !g.has('bonus_storm_loaf')) {
           yield g.say(null, [
             'An enormous goose is asleep in a nest built from two thousand years of lost things. It is breathing very slowly. Each breath takes about a minute.',
-            'It is bigger than a car. It is older than the street the car would be on. The air smells like bread.',
+            'From the doorway it looks about goose-sized. Up close it is clearly the size of a car. From the doorway again: goose-sized. Your eyes are doing their best.',
+            'It is older than the street the car would be on. The air smells like bread.',
           ]);
           if (geraldBeaten(g)) yield g.say(null, 'There is a family resemblance to Gerald. Around the eyes, mainly. Also the general sense of being in charge of you.');
           yield g.say(null, 'It does not wake up. You get the feeling it would need a very good reason.');
@@ -1121,7 +1172,7 @@ defineMap('bonus_storm_nest', {
     });
 
     // ladder shortcut back to Level B (after the superboss, or any time — it's just a long ladder)
-    PA(m, ['pipes'], 25, 18, { solid: false });
+    PA(m, ['ladder', 'pipes'], 25, 18, { solid: false });
     const lad = m.warp(25, 18, 1, 1, 'bonus_storm_entry', 'fromNest');
     lad.when = s => s.flag('bonus.storm.done');
     lad.blocked = say(null, 'A maintenance ladder, going straight up into the dark. "HONK" is carved into every rung. The bottom rung is too high to reach. It feels like the room is waiting for something first.');

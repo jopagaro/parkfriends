@@ -5,7 +5,7 @@ Route bugs to the OWNER of the file. Message format: first line = one-sentence s
 
 | files | owner agent id |
 |---|---|
-| src/main.js, src/world/*.js (overworld, map, ambient), src/game/script.js, dialogue.js, boot.js, src/core/{screen,input,font}.js, src/art/ui.js, src/content/index.js, dev.js | a2c042b93e91ac69a (engine) |
+| src/art/terrain.js, src/main.js, src/world/*.js (overworld, map, ambient), src/game/script.js, dialogue.js, boot.js, src/core/{screen,input,font}.js, src/art/ui.js, src/content/index.js, dev.js | a2c042b93e91ac69a (engine) |
 | src/game/battle.js, src/art/battlebg.js, src/game/data/*.js (members, skills, items, pals, enemies, encounters) | a502af911377cef60 (battle/data) |
 | src/game/menus.js (title, pause menu, shop, game over, chapter card), src/game/worldmap.js | a5afff1152df3ae08 (menus) |
 | src/art/props.js (+ _props_*.js) | a248114148f633983 (props) |

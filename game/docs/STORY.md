@@ -140,3 +140,12 @@ Follows `parkfriendsmappixel.png`: Green Shire Suburb on top (Secret Lab House a
 top-left), Bellwether Park in the middle (pond, Old Oak, fountain, statue), the City below
 (café, store, police, hospital, Development Corp), the Construction Area to the city's
 west, and the parade route along the bottom.
+
+## Canon decisions (binding for all writers)
+- **Quack is she/her.** Gentle, few words, white duck with blue wingtips.
+- **Professor Penelope Plumb** (lavender hand cream, Secret Lab House).
+- **Gary** is a deliberate running gag: a different, never-seen "Gary" is mentioned in each region
+  (garage-sale box, jackhammer, the mall planner, a downtown NPC…), max one per region. The payoff:
+  underground, Hazel reveals her long-lost FIRST acorn was named Gary, which sets up planting Steven.
+  No Gary joke may undercut that scene. (Lumen IT is Glenn, not Gary.)
+- Bench running line: "The bench remembers you."

@@ -11,6 +11,9 @@ The browser pane only fits a few tabs, so use the HEADLESS DRIVER from Bash inst
 cd "/Users/johnpaulroche/coding projects/parkfriends/game"
 node tools/shot.mjs '<path?query>' <out.png> [steps...]
 ```
+The driver AUTO-WAITS (up to 20s) until the game has booted into a real scene before running your steps,
+so you don't need a leading `wait:`. Before teleporting, clear wandering enemies so they don't start
+battles: `js:(game.overworld.foes.length=0, 1)`.
 Steps (run in order, then a final screenshot is saved to out.png — view it with the Read tool):
 - `wait:<ms>`
 - `tap:<KeyCode>` — press+release (KeyZ = confirm/talk, KeyX = cancel, KeyC = menu, ArrowUp/Down/Left/Right, ShiftLeft = run, F2 = debug overlay)

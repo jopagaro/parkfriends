@@ -109,9 +109,17 @@ export function buildMap(id) {
     music: def.music, dark: def.dark || 0, lights: b.lights, tint: def.tint,
   };
   // ground render (cached per map def; keyed by a hash of the terrain grid so conditional builds re-render)
-  const key = gridHash(b.grid);
+  // tiles whose centre is inside an m.solid() rect (the renderer draws wall faces on solid BRICK)
+  const smask = new Uint8Array(b.w * b.h);
+  for (const [sx, sy, sw, sh] of b.solids) {
+    const x0 = Math.max(0, Math.ceil(sx / TS - 0.5)), y0 = Math.max(0, Math.ceil(sy / TS - 0.5));
+    const x1 = Math.min(b.w, Math.ceil((sx + sw) / TS - 0.5)), y1 = Math.min(b.h, Math.ceil((sy + sh) / TS - 0.5));
+    for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) smask[j * b.w + i] = 1;
+  }
+  const gopts = { dark: def.dark || 0, solid: smask };
+  const key = gridHash(b.grid) + '/' + gridHash(smask) + '/' + (gopts.dark >= 0.3 ? 'd' : 'l');
   if (!def._ground || def._groundKey !== key) {
-    def._ground = buildGround(b.grid, b.w, b.h);
+    def._ground = buildGround(b.grid, b.w, b.h, gopts);
     def._groundKey = key;
   }
   map.ground = def._ground;
@@ -131,15 +139,18 @@ function gridHash(grid) {
 // period, so patterns line up across seams) and keeps only its interior.
 export const GROUND_MAX_PX = 16_000_000;
 const CHUNK = 128, MARGIN = 8;
-function buildGround(grid, w, h) {
-  if (w * TS * h * TS <= GROUND_MAX_PX) return renderGround(grid, w, h);
+function buildGround(grid, w, h, opts = {}) {
+  if (w * TS * h * TS <= GROUND_MAX_PX) return renderGround(grid, w, h, opts);
   const chunks = [];
   for (let cy = 0; cy < h; cy += CHUNK) for (let cx = 0; cx < w; cx += CHUNK) {
     const x0 = Math.max(0, cx - MARGIN), y0 = Math.max(0, cy - MARGIN);
     const x1 = Math.min(w, cx + CHUNK + MARGIN), y1 = Math.min(h, cy + CHUNK + MARGIN);
-    const sw = x1 - x0, sh = y1 - y0, sub = new Uint8Array(sw * sh);
-    for (let j = 0; j < sh; j++) sub.set(grid.subarray((y0 + j) * w + x0, (y0 + j) * w + x1), j * sw);
-    const r = renderGround(sub, sw, sh);
+    const sw = x1 - x0, sh = y1 - y0, sub = new Uint8Array(sw * sh), subS = new Uint8Array(sw * sh);
+    for (let j = 0; j < sh; j++) {
+      sub.set(grid.subarray((y0 + j) * w + x0, (y0 + j) * w + x1), j * sw);
+      if (opts.solid) subS.set(opts.solid.subarray((y0 + j) * w + x0, (y0 + j) * w + x1), j * sw);
+    }
+    const r = renderGround(sub, sw, sh, { ...opts, solid: subS });
     const cw = Math.min(CHUNK, w - cx), ch = Math.min(CHUNK, h - cy);
     const c = document.createElement('canvas'); c.width = cw * TS; c.height = ch * TS;
     c.getContext('2d').drawImage(r.canvas, (cx - x0) * TS, (cy - y0) * TS, cw * TS, ch * TS, 0, 0, cw * TS, ch * TS);

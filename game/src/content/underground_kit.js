@@ -118,7 +118,8 @@ export function rim(m, seed = 1) {
   }
 }
 // decorate floor tiles along the walls; never near actors, checks, warps or spawns
-export function wallDecor(m, seed = 1, density = 0.16, kinds = ['shroom', 'shroom', 'root', 'crystal', 'stalag', 'pebble']) {
+const HARD = new Set([TT.CONCRETE, TT.PLAZA, TT.BRICK, TT.WOOD, TT.CARPET]);
+export function wallDecor(m, seed = 1, density = 0.16, kinds = ['shroom', 'crystal', 'root', 'pebble', 'stalag', 'item', 'puddle', 'shroom']) {
   const busy = [];
   const px = (x, y) => busy.push([x, y]);
   for (const n of m.npcs) px(n.x, n.y);
@@ -130,7 +131,7 @@ export function wallDecor(m, seed = 1, density = 0.16, kinds = ['shroom', 'shroo
   const free = (x, y) => busy.every(([bx, by]) => Math.abs(bx - (x * 16 + 8)) > 26 || Math.abs(by - (y * 16 + 14)) > 26);
   let k = 0;
   for (let y = 1; y < m.h - 1; y++) for (let x = 1; x < m.w - 1; x++) {
-    if (!FLOOR.has(m.get(x, y))) continue;
+    if (!FLOOR.has(m.get(x, y)) || HARD.has(m.get(x, y))) continue;
     const wallN = WALL(m.get(x, y - 1)), wallAny = wallN || WALL(m.get(x - 1, y)) || WALL(m.get(x + 1, y)) || WALL(m.get(x, y + 1));
     if (!wallAny) continue;
     if (hash(x, y, seed) > density || !free(x, y)) continue;
@@ -140,7 +141,13 @@ export function wallDecor(m, seed = 1, density = 0.16, kinds = ['shroom', 'shroo
     else if (kind === 'crystal') crystal(m, x, y, k, false);
     else if (kind === 'stalag') { if (wallN) stalag(m, x, y, { size: 0.8 + hash(x, y, 5) * 0.5 }); else shroom(m, x, y, k, false); }
     else if (kind === 'root') { if (wallN) P(m, ['root', 'stump'], x, y, { w: 1 + (k % 2), seed: k, solid: false, dy: -4 }); else shroom(m, x, y, k, false); }
-    else if (kind === 'pebble') P(m, ['rock'], x, y, { size: 0.5, dark: true, solid: false });
+    else if (kind === 'pebble') P(m, ['pebbles', 'rock'], x, y, { seed: k, size: 0.5, dark: true, solid: false });
+    else if (kind === 'puddle') P(m, ['puddle'], x, y, { size: 0.8 + hash(x, y, 9) * 0.5, solid: false });
+    else if (kind === 'item') {
+      const items = [['mitten', { color: ['#e84a52', '#4a7ae8', '#f2d24a', '#4ac87a'][k % 4], flip: k % 2 === 1 }], ['papers', { seed: k }], ['trash', { seed: k }], ['skateboard', {}], ['bucket', {}], ['mitten', { color: '#a868d8' }]];
+      const [n, o] = items[Math.floor(hash(x, y, 11) * items.length)];
+      P(m, [n, 'pebbles'], x, y, { ...o, solid: false });
+    }
     else if (kind === 'lost') P(m, ['lostpile', 'rock'], x, y, { seed: k, size: 0.7 });
     px(x * 16 + 8, y * 16 + 14);
   }
@@ -160,4 +167,14 @@ export function blackOff(g, card) {
   const game = g.game;
   game.fade = 1;
   game.pop(card);
+}
+
+// ---------------------------------------------------------------- critter NPCs (cave life)
+// kind: a CRITTER_IDS id (bat, worm, mouse, owl, frog, snail, ...); falls back to enemy art
+export function critter(m, id, x, y, kind, name, lines, o = {}) {
+  const lookup = typeof lines === 'function' ? lines : (g) => lines;
+  return m.npc(id, x, y, {
+    name, critter: kind, enemyArt: o.art || 'glowworm', dir: o.dir || 'left', wander: o.wander ?? 1, ...o,
+    talk: function* (g) { const l = lookup(g); yield g.say(name, Array.isArray(l) ? l : [l]); if (o.after) yield* o.after(g); },
+  });
 }
