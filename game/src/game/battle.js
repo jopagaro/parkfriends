@@ -883,10 +883,11 @@ class BattleScene {
     return true;
   }
 
-  async changeStage(t, stat, amount) {
+  async changeStage(t, stat, amount, cap = 3) {
     if (t.fear != null) return this.say(`${nameOf(t, true)} didn't even notice.`, { append: true });
     const before = t.buffs[stat] || 0;
     t.buffs[stat] = clamp(before + amount, -3, 3);
+    if (amount > 0 && t.buffs[stat] > cap) t.buffs[stat] = Math.max(before, cap);
     const c = this.posOf(t);
     this.fx(amount > 0 ? 'buff' : 'debuff', c.x, c.y);
     if (t.buffs[stat] === before) return this.say(`${nameOf(t, true)}'s ${STAT_NAME[stat]} can't go any ${amount > 0 ? 'higher' : 'lower'}.`, { append: true, hold: 0.3 });
@@ -1269,6 +1270,9 @@ class BattleScene {
     // heals: at most 2 per enemy per battle, and only when someone on its side is actually hurt
     moves = moves.filter(m => m.kind !== 'heal' || ((e.heals || 0) < 2 &&
       (m.target === 'allies' ? this.liveEnemies().some(x => x.hp < x.maxhp * 0.7) : e.hp < e.maxhp * 0.7)));
+    // capped buffs (mv.max): stop picking them once everyone they'd boost is already there
+    moves = moves.filter(m => m.kind !== 'buff' || m.max == null ||
+      (m.target === 'allies' ? this.liveEnemies() : [e]).some(x => (x.buffs[m.stat || 'off'] || 0) < m.max));
     // don't call for backup while that backup is still standing
     moves = moves.filter(m => m.kind !== 'call' || !this.liveEnemies().some(x => x !== e && x.id === m.call));
     if (!moves.length) moves = [{ w: 1, name: 'Attack', text: '{user} lunged at {target}!', kind: 'damage', power: 1, target: 'one' }];
@@ -1336,7 +1340,7 @@ class BattleScene {
       }
       case 'buff': {
         const ts = tg === 'allies' ? this.liveEnemies() : [e];
-        for (const x of ts) await this.changeStage(x, mv.stat || 'off', mv.amount || 1);
+        for (const x of ts) await this.changeStage(x, mv.stat || 'off', mv.amount || 1, mv.max);
         break;
       }
       case 'debuff': {

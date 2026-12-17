@@ -85,12 +85,12 @@ register(ENEMIES, {
   },
   crewchief: {
     name: 'Pigeon Crew Chief', art: 'crewchief',
-    lv: 4, hp: 140, pp: 0, off: 13, def: 9, spd: 9, guts: 8, luck: 6,
+    lv: 4, hp: 130, pp: 0, off: 13, def: 9, spd: 9, guts: 8, luck: 6,
     exp: 210, coins: 80,
     moves: [
       { w: 4, name: 'Executive Peck', text: '{user} pecked {target} with management energy!', kind: 'damage', power: 1.2, target: 'one' },
       { w: 2, name: 'Read the Demands', text: '{user} read its list of demands aloud. Item 1: "bread."', kind: 'status', status: 'distracted', chance: 0.3, target: 'all' },
-      { w: 2, name: 'Puff Up', text: '{user} puffed its chest out to twice its size. Offense up!', kind: 'buff', stat: 'off', amount: 1, target: 'self' },
+      { w: 2, name: 'Puff Up', text: '{user} puffed its chest out to twice its size. Offense up!', kind: 'buff', stat: 'off', amount: 1, max: 2, target: 'self' },
       { w: 1, name: 'Huddle Up', text: '{user} called a huddle. The Crew felt sturdier.', kind: 'buff', stat: 'def', amount: 1, target: 'allies' },
       { w: 1, name: 'Rally the Crew', text: '{user} whistled for backup. A Crew Member showed up late.', kind: 'call', call: 'pigeon' },
     ],
@@ -786,7 +786,7 @@ register(ENEMIES, {
       { w: 3, name: 'Break The Silos', text: '{user} broke the silos. {target} was standing in one.', kind: 'damage', power: 1.2, target: 'one' },
       { w: 2, name: 'Reply All', text: '{user} replied all. Everyone got it. Everyone.', kind: 'damage', power: 0.78, target: 'all' },
       { w: 2, name: 'Mandatory Fun Run', text: '{user} announced a mandatory fun run. Everyone got winded just hearing about it.', kind: 'debuff', stat: 'spd', amount: 1, target: 'all' },
-      { w: 1, name: 'Signal Boost', text: '{user} cranked the antenna. The Synergy Signal hummed louder. Everyone on his side felt extremely aligned!', kind: 'buff', stat: 'off', amount: 1, target: 'allies' },
+      { w: 1, name: 'Signal Boost', text: '{user} cranked the antenna. The Synergy Signal hummed louder. Everyone on his side felt extremely aligned!', kind: 'buff', stat: 'off', amount: 1, max: 1, target: 'allies' },
       { w: 1, name: 'Onboard a Citizen', text: '{user} onboarded a passing citizen. Welcome to the team!', kind: 'call', call: 'synced' },
     ],
     drops: [{ item: 'feast', chance: 1.0 }, { item: 'momsoup', chance: 0.5 }],
