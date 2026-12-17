@@ -344,7 +344,7 @@ register(ENEMIES, {
   },
   trashley: {
     name: 'Mayor Trashley', the: false, art: 'trashley',
-    lv: 11, hp: 580, pp: 20, off: 28, def: 22, spd: 20, guts: 14, luck: 10,
+    lv: 11, hp: 540, pp: 20, off: 28, def: 22, spd: 20, guts: 14, luck: 10,
     exp: 720, coins: 185,
     moves: [
       { w: 3, name: 'Gavel of Office', text: '{user} brought the gavel down on the issue of {target}!', kind: 'damage', power: 1.4, target: 'one' },
