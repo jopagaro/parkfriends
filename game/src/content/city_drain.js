@@ -62,11 +62,10 @@ function* pipScene(g) {
   yield g.say('Pip', [
     'Forty coins. In trash taxes. On my Mystery Bag business.',
     'Which is unfair, because I don\'t make trash. I make mystery.',
-    'My business license is pending. I applied by shouting at City Hall from the sidewalk.',
   ]);
-  yield* chime(g, 'hazel', 'We\'re looking for a DUCK. White. Blue wingtips. Her name is Quack. Have you seen a duck. Any duck. Think hard. Think FAST.');
-  yield g.say('Pip', ['I\'ve seen a lot of ducks. I sold one a bag once.', 'Not her, though. I\'d remember. She\'d have said thank you.']);
-  yield g.say('Pip', ['But listen. Everything that falls through a grate in this city ends up down here. The raccoons keep ALL of it. Sorted. Filed.', 'If anyone\'s seen your duck, it\'s Drain Hall. Bottom of the drains. Past the toll.']);
+  yield g.say('Pip', ['Wait. You came down a storm drain. For ME?', '...It\'s the duck, isn\'t it. The truck. The one behind her. The door said LUMEN.', "I told you I didn't read it. I didn't. I remembered it. That's different. Reading is for people with time."]);
+  yield* chime(g, 'hazel', 'LUMEN. Okay. LUMEN. That\'s a lead. That\'s a real lead. Where is a LUMEN? What is a LUMEN?');
+  yield g.say('Pip', ['Big company. Big tower downtown. Big signs on every fence. But listen — everything that falls through a grate in this city ends up down here. The raccoons keep ALL of it. Sorted. Filed.', 'If your duck dropped anything, or anybody saw where that truck went, it\'s in Drain Hall. Bottom of the drains. Past the toll.']);
   yield g.say('Shelly', 'Then we will go to Drain Hall.');
   yield g.say('Pip', ['Great. I\'m coming. I\'m going to march into Drain Hall and settle my account.']);
   yield* chime(g, 'spike', 'You have forty coins?');

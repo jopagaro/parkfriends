@@ -230,7 +230,7 @@ function* ch5Intro(g) {
   yield* objective(g);
 }
 function* maybeIntro(g) {
-  if (g.flag('ch4.done') && !g.flag('ch5.started')) yield* ch5Intro(g);
+  if (g.flag('ch4.done') && !g.flag('ch5.started') && !g.flag('ch5.done')) yield* ch5Intro(g);
 }
 
 // ============================================================== CITY HALL scripts
@@ -871,7 +871,7 @@ function buildLobby(m) {
     m.check(5, 33, ex(['A sign on a stick: END OF LINE.', "Under it, smaller: 'please be patient, the line is also tired.'"]));
 
     // ---- waiting room regulars
-    m.npc('w_guard', 18, 40, { look: LOOK.guard, dir: 'down', talk: tri('Security', ['City Hall Security. No running. No loitering.', 'Waiting is permitted. Waiting is encouraged. Waiting is, in many ways, the point.'], ['No running. Hm. You four look like runners.', "Especially the squirrel. I'm keeping one eye on the squirrel."], ['City Hall Security. Ever since the line started moving, people have been running in here.', "I've had to tell three people not to run. It's been the best week of my career."]) });
+    m.npc('w_guard', 16, 40, { look: LOOK.guard, dir: 'down', talk: tri('Security', ['City Hall Security. No running. No loitering.', 'Waiting is permitted. Waiting is encouraged. Waiting is, in many ways, the point.'], ['No running. Hm. You four look like runners.', "Especially the squirrel. I'm keeping one eye on the squirrel."], ['City Hall Security. Ever since the line started moving, people have been running in here.', "I've had to tell three people not to run. It's been the best week of my career."]) });
     m.npc('w_intern', 21, 31, { look: LOOK.intern, wander: 2, talk: rot('Intern', 'intern', [
       ['Hi! Have you heard about Form 1? Form 1 is the form you fill out to learn about forms!', "I'm a summer intern. It's December. They forgot to tell me summer ended."],
       ["Fun fact: City Hall has eleven hundred kinds of form! Fun fact: nobody has read all of them!", 'Fun fact: I am going to be the first!'],
@@ -1580,7 +1580,7 @@ function cityHook(m) {
   // if Ch4 ends while the player is already downtown, the card plays on the way to any Ch5 door
   // (small strips in front of the doors only; other content treats trigger areas as occupied)
   for (const t of [hall, cop, tileOf('city_subway'), tileOf('city_rooftop')]) {
-    if (t) m.trigger(t.x - 1, t.y, 3, 2, ch5Intro, { once: 'ch5.started', when: s => s.flag('ch4.done') && !s.flag('ch5.started') });
+    if (t) m.trigger(t.x - 1, t.y, 3, 2, ch5Intro, { once: 'ch5.started', when: s => s.flag('ch4.done') && !s.flag('ch5.started') && !s.flag('ch5.done') });
   }
   // the Bugle box outside City Hall: one headline per stage of the story
   if (hall) {

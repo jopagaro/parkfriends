@@ -1264,6 +1264,9 @@ class BattleScene {
     let moves = (d.moves || []).filter(m => !m.pp || e.pp >= m.pp);
     // summons: at most 2 per caller, and never past 3 on the field
     if (moves.some(m => m.kind === 'call') && ((e.calls || 0) >= 2 || this.liveEnemies().length >= 3)) moves = moves.filter(m => m.kind !== 'call');
+    // heals: at most 2 per enemy per battle, and only when someone on its side is actually hurt
+    moves = moves.filter(m => m.kind !== 'heal' || ((e.heals || 0) < 2 &&
+      (m.target === 'allies' ? this.liveEnemies().some(x => x.hp < x.maxhp * 0.7) : e.hp < e.maxhp * 0.7)));
     // don't call for backup while that backup is still standing
     moves = moves.filter(m => m.kind !== 'call' || !this.liveEnemies().some(x => x !== e && x.id === m.call));
     if (!moves.length) moves = [{ w: 1, name: 'Attack', text: '{user} lunged at {target}!', kind: 'damage', power: 1, target: 'one' }];
@@ -1317,6 +1320,7 @@ class BattleScene {
         break;
       }
       case 'heal': {
+        e.heals = (e.heals || 0) + 1;
         const ts = tg === 'allies' ? this.liveEnemies() : [e];
         for (const x of ts) {
           if (x.fear != null) continue;

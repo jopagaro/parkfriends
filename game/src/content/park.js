@@ -92,8 +92,8 @@ function terrain(m) {
   m.ellipse(T.WATER, 22, 15, 9, 6);
   m.ellipse(T.WATER, 19, 21, 7, 5);
   m.ellipse(T.WATER, 15, 25, 8, 6);
-  m.ellipse(T.DEEP, 20, 17, 4, 2.5);
-  m.ellipse(T.DEEP, 15, 25, 3.5, 2.5);
+  m.ellipse(T.DEEP, 19.5, 16, 3.5, 2);
+  m.ellipse(T.DEEP, 15, 24.5, 3, 2.5);
   m.path(T.WATER, [[87, 0], [87, 7], [76, 8], [62, 8], [50, 8], [42, 8], [34, 10], [30, 12]], 2);
   m.ellipse(T.WATER, 66, 40, 2, 1);        // puddle-pond by the fountain path (not really)
   // bridges & dock (hard wood over water)
@@ -172,7 +172,7 @@ function landmarks(m) {
   P(m, 'swings', 84, 31, {}); P(m, 'slide', 90, 31, {});
   P(m, ['hopscotch', 'chalk'], 86, 35, { solid: false });
   P(m, 'sign', 81, 27, {});
-  P(m, 'bench', 92, 36, {}); m.bench(92, 36);
+  m.bench(92, 36);
   // ---- picnic area
   for (const [x, y] of [[50, 49], [56, 49], [50, 54], [56, 54]]) P(m, 'picnic', x, y, {});
   P(m, ['umbrellatable', 'cafetable'], 47, 52, {});
@@ -199,11 +199,11 @@ function landmarks(m) {
   phone(m, 55, 20, 'park_phone_fountain');
   phone(m, 34, 66, 'park_phone_gate');
   // more benches near hubs
-  P(m, 'bench', 44, 33, {}); m.bench(44, 33);
-  P(m, 'bench', 17, 38, {}); m.bench(17, 38);
-  P(m, 'bench', 36, 22, {}); m.bench(36, 22);
-  P(m, 'bench', 70, 4, {}); m.bench(70, 4);
-  P(m, 'bench', 34, 64, {}); m.bench(34, 64);
+  m.bench(44, 33);
+  m.bench(17, 38);
+  m.bench(36, 22);
+  m.bench(70, 4);
+  m.bench(34, 64);
 }
 
 // ============================================================ spawns & exits
