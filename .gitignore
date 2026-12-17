@@ -34,3 +34,4 @@ Pods/
 game/**/*.png
 game/**/*.log
 mac/build/
+world-atlas/
