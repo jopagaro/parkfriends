@@ -261,6 +261,11 @@ defineMap('under_roots', {
     const shut = { when: s => !s.flag('under.knotOpen') };
     for (const y of [28, 29, 30, 31, 32]) P(m, ['root', 'stump'], 69, y, { ...shut, solid: false, w: 2, seed: y });
     m.check(70, 28, function* (g) { if (!g.flag('under.knotOpen')) yield* knotScene(g); }, { h: 5, when: s => !s.flag('under.knotOpen') });
+    // the glowing root-knot charm waits here if the bag was full when the knot opened
+    m.check(70, 28, function* (g) {
+      yield g.say(null, 'The little knot of glowing root is still lying where it fell, humming to itself.');
+      if (yield g.give('root_charm')) g.set('under.gotCharm');
+    }, { h: 5, when: s => !!s.flag('under.knotOpen') && !s.flag('under.gotCharm') });
 
     // humming roots at each tunnel mouth: [wall x, wall y, flag|null, text]
     const mouths = [
@@ -317,8 +322,8 @@ defineMap('under_roots', {
       yield g.say(null, 'Four hundred feet of kite string is knotted through these roots like a cat got to it in 1983 and never stopped.');
       yield g.say(I, 'I can get it. I have small hands and no sense of when to quit.');
       yield g.say(null, 'Pip untangles the string. It takes eleven minutes. Nobody says anything.');
+      if (!(yield g.give('under_string'))) { yield g.say(I, 'I\'ll leave it coiled up right here. Make some room and we\'ll grab it.'); return; }
       g.set('under.gotString');
-      yield g.give('under_string');
       if (g.flag('lf.metSkye')) yield g.say(H, 'Skye! In the Lost & Found! This is Skye\'s string! Probably! Statistically!');
     });
     m.present(4, 8, 'sundae', 'under.p_roots1');
@@ -333,8 +338,8 @@ defineMap('under_roots', {
         const i = yield g.ask('Take Righty with you?', ['Come with us', 'Stay put']);
         if (i === 0) {
           yield g.say('Righty', '...okay. Okay. But if I see a dryer I\'m running.');
+          if (!(yield g.give('under_righty'))) { yield g.say('Righty', '...Your bag is full. That\'s okay. I\'ll keep hiding right here. I\'m very good at it.'); return; }
           g.set('under.gotRighty');
-          yield g.give('under_righty');
           g.npc('righty').hide();
           if (g.flag('lf.metLefty')) yield g.say(H, 'Lefty is in the Lost & Found! Lefty is RIGHT there! This is the best day of my life! Steven, this is the best day of your life!');
         } else {
@@ -376,7 +381,7 @@ defineMap('under_roots', {
     m.present(69, 10, 'lucky_dice', 'under.p_roots4');
 
     // wandering enemies (Lv 24-26)
-    m.spawns([{ x: 5, y: 4, w: 7, h: 6 }, { x: 14, y: 30, w: 4, h: 6 }, { x: 30, y: 33, w: 5, h: 6 }, { x: 40, y: 10, w: 8, h: 4 }, { x: 49, y: 18, w: 3, h: 10 }, { x: 60, y: 6, w: 8, h: 6 }],
+    m.spawns([{ x: 9, y: 6, w: 3, h: 4 }, { x: 14, y: 30, w: 4, h: 6 }, { x: 30, y: 33, w: 5, h: 6 }, { x: 40, y: 10, w: 8, h: 4 }, { x: 49, y: 18, w: 3, h: 10 }, { x: 60, y: 6, w: 8, h: 6 }],
       [['tendril', 3], ['glowworm', 3], ['worm', 2], ['mitten', 1]], 6);
     m.enemy('tendril', 38, 12, { wander: 3 });
     m.enemy('worm', 50, 24, { wander: 3 });
@@ -447,7 +452,7 @@ function* knotScene(g) {
   yield g.say(null, 'The knot shivers... and loosens, one root at a time, like someone unclenching a hand they forgot was clenched.');
   g.set('under.knotOpen');
   yield g.say(null, 'Something small drops out of the loosened knot and rolls to Shelly\'s feet: a little knot of glowing root.');
-  yield g.give('root_charm');
+  if (yield g.give('root_charm')) g.set('under.gotCharm');
   if (g.has('rootphone')) yield g.say(PARK, '...oh. you\'re not the drill. ...sorry. go on through.');
   yield g.say(K, 'It apologized. The park apologized to US. I\'m going to need a minute.');
   yield g.objective('Head east through the open tunnel.');
@@ -592,6 +597,7 @@ defineMap('under_lostfound', {
       name: 'Lefty', ...art('mitten'), dir: 'right',
       talk: function* (g) {
         if (g.flag('lf.mittens')) {
+          if (!g.flag('lf.mittenGot')) { yield g.say('Lefty', 'You still need your mitten! Off the warm pile. Here.'); if (yield g.give('under_mitten')) g.set('lf.mittenGot'); return; }
           yield g.say('Lefty', 'We\'re going to the parade. Together. On the same float. On the same HAND, if anybody will have us.');
           yield g.say('Righty', '...hi. I\'m out of hiding. It\'s loud out here. I love it.');
           return;
@@ -608,7 +614,7 @@ defineMap('under_lostfound', {
           g.set('lf.mittens');
           g.npc('righty_lf').show();
           yield g.say('Lefty', 'Thank you. I\'d give you a hand, but we only just got ours back. Take this instead — it\'s off the warm pile.');
-          yield g.give('under_mitten');
+          if (yield g.give('under_mitten')) g.set('lf.mittenGot');
           yield* checkClaims(g);
           return;
         }
@@ -666,8 +672,8 @@ defineMap('under_lostfound', {
         const i = yield g.ask('Take Mr. Buttons home to Professor Plumb?', ['We\'ll take you home', 'Not yet']);
         if (i === 0) {
           yield g.say('Mr. Buttons', 'Oh, that would be just super. I\'ll ride in the bag. I\'m used to tight spaces. I was in a drain.');
+          if (!(yield g.give('under_buttons'))) { yield g.say('Mr. Buttons', 'Oh, your bag\'s full. That\'s all right. I\'ll be right here. I\'m very patient. I\'m stuffed with it.'); return; }
           g.set('lf.buttons');
-          yield g.give('under_buttons');
           g.npc('buttons').hide();
           yield* checkClaims(g);
         } else yield g.say('Mr. Buttons', 'That\'s all right. I\'ve waited this long. I\'m very patient. I\'m stuffed with it.');
@@ -684,7 +690,7 @@ defineMap('under_lostfound', {
         if (i === 0) {
           yield g.say(null, 'Spike throws Disco across the cavern. Disco sails, curves, glows a little, and comes right back to Spike\'s paws.');
           yield g.say('Disco', 'STILL GOT IT. Thank you. I needed that more than you\'ll ever know. Go on, take a spare. We\'re stacked.');
-          if (!g.flag('lf.discoGift')) { g.set('lf.discoGift'); yield g.give('under_frisbee'); }
+          if (!g.flag('lf.discoGift') && (yield g.give('under_frisbee'))) g.set('lf.discoGift');
         }
       },
     });

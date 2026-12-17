@@ -200,9 +200,8 @@ defineMap('parade', {
           'It was always allowed. I just wanted it written down somewhere. In case it comes up again.',
         ]);
         if (!g.flag('parade.bevGift')) {
-          g.set('parade.bevGift');
           yield g.say('Ranger Bev', 'Also, the Parks Department has authorized me to present you with this. It\'s a lettuce. The budget is what it is.');
-          yield g.give('lettuce');
+          if (yield g.give('lettuce')) g.set('parade.bevGift');
         } else yield g.say('Ranger Bev', 'The sprout by the Old Oak has a little fence around it now. I built it myself. It says "PLEASE DO NOT DIG. HE\'S BUSY."');
         if (cleared(g.state)) yield g.say('Ranger Bev', 'Towel station\'s still open, by the way. Four hundred and twelve towels issued. I\'m writing it all down. Somebody has to.');
       },

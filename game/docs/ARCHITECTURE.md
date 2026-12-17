@@ -135,6 +135,7 @@ yield g.cameraFollow({speed: 120})          // pan back to the leader and resume
 const h = g.spawnNpc('mime', 12, 8, {look:{...}, dir:'left', talk: function*(g){...}})  // runtime NPC (not saved; gone on reload)
 g.removeNpc('mime')        // or g.npc('mime').remove()
 yield g.banner('Secret Room')                // show the location banner with custom text
+yield g.give(id, n)        // never fails: a full bag goes over BAG_MAX (no lost quest items). {force:false} = old refuse-when-full
 yield g.fade('out'); yield g.say(null, 'Narration on black.')   // dialogue boxes draw ABOVE the fade layer
 yield g.black(true) / g.black(false)         // instant opaque backdrop (same layer as fade; below dialogue)
 yield g.learn('hazel', 'skillId', {announce: true})   // "Hazel learned X!" (default stays silent)

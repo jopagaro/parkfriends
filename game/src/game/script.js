@@ -129,14 +129,18 @@ export const api = {
   face(id, dir) { ow()?.actor(id)?.faceDir(dir); return Promise.resolve(); },
   emote(id, kind = '!', dur = 0.9) { const a = ow()?.actor(id); if (a) { a.emote = { kind, t: dur }; if (kind === '!') sfx.blip?.(1.6); } return wait(Math.min(dur, 0.7)); },
   battle,
+  // Scripted rewards are NEVER lost to a full bag (content often sets its flag before giving): if the bag
+  // is at BAG_MAX the item goes in anyway (over the cap; key items say nothing, others nag to tidy up).
+  // Pass {force:false} for the old behaviour (refuse and return false when full).
   async give(id, n = 1, opts = {}) {
     const it = ITEMS[id];
-    const ok = game.state.give(id, n);
+    let ok = game.state.give(id, n), over = false;
+    if (!ok && opts.force !== false) { game.state.bag.push({ id, n }); ok = true; over = it?.kind !== 'key'; }
     const who = nameOf(game.state.party[0]);
     const itemName = it ? it.name : id;
     sfx.item?.();
     if (!opts.silent) {
-      if (ok) await say(null, `${who} got ${n > 1 ? n + ' ' : 'the '}${itemName}!`);
+      if (ok) await say(null, `${who} got ${n > 1 ? n + ' ' : 'the '}${itemName}!` + (over ? ' (The bag is overstuffed. Eat or sell something soon.)' : ''));
       else await say(null, `${who} found the ${itemName}... but the bag is full. (Make some room and come back.)`);
     }
     return ok;
