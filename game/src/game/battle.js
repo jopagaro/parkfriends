@@ -551,6 +551,15 @@ class BattleScene {
         for (const d of e.def.drops || []) if (Math.random() < d.chance) { this.pool.drops.push({ item: d.item, from: e }); break; }
       }
     }
+    // a boss's backup doesn't stick around once the boss has calmed down (or made friends)
+    if (this.enemies.some(e => e.def.boss) && !this.liveEnemies().some(e => e.def.boss)) {
+      const rest = this.liveEnemies();
+      if (rest.length) {
+        for (const e of rest) e.dying = 0.001;
+        await this.say(rest.length === 1 ? `${nameOf(rest[0], true)} lost interest and went home.` : 'Everyone else lost interest and went home.');
+        for (const e of rest) { e.gone = true; this.pool.exp += e.def.exp || 0; this.pool.coins += e.def.coins || 0; }
+      }
+    }
     this.layoutEnemies(false);
     if (this.liveEnemies().length === 0) return 'win';
     return null;
