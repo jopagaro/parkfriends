@@ -360,7 +360,7 @@ function* brineDesk(g) {
 function* tumbler(g) {
   yield g.say(null, by(g, [
     ['THE SEASONING TUMBLER (PROTOTYPE). A big steel drum on a stand, turning slowly. A hopper on top is full of orange powder.', 'A plaque: "Plain chips in. Agreeable chips out. — L.B." A second plaque: "Production model: Warehouse B."'],
-    ['The tumbler, burst at the seams and still turning, very slowly, like it is embarrassed. Everything within six feet is orange.', 'The plaque still says "Production model: Warehouse B."'],
+    ['The tumbler, burst at the seams and stopped dead, like it is embarrassed. Everything within six feet is orange.', 'The plaque still says "Production model: Warehouse B."'],
     'The tumbler, switched off, tagged EXHIBIT B and wrapped in police tape like a very large present nobody wants.',
   ]));
   if (ls(g) < 2) yield* aside(g, 'pip', 'Warehouse B. Again. Every road in this basement goes to Warehouse B.');
