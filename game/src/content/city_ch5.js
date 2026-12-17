@@ -1564,7 +1564,6 @@ defineMap('city_rooftop', {
 // Ch5 card + a few Chapter 5 extras outside City Hall and the precinct.
 function cityHook(m) {
   m.onEnter(maybeIntro);
-  m.trigger(0, 0, m.w, m.h, ch5Intro, { once: 'ch5.started', when: s => s.flag('ch4.done') && !s.flag('ch5.started') });
   const tileOf = to => {
     const w = m.warps.find(w => w.to === to);
     return w ? { x: Math.floor((w.x + w.w / 2) / TS), y: Math.floor((w.y + w.h) / TS) } : null;
@@ -1578,6 +1577,11 @@ function cityHook(m) {
   };
   const during = s => s.flag('ch5.started') && !s.flag('ch5.done');
   const hall = tileOf('city_hall'), cop = tileOf('city_police');
+  // if Ch4 ends while the player is already downtown, the card plays on the way to any Ch5 door
+  // (small strips in front of the doors only; other content treats trigger areas as occupied)
+  for (const t of [hall, cop, tileOf('city_subway'), tileOf('city_rooftop')]) {
+    if (t) m.trigger(t.x - 1, t.y, 3, 2, ch5Intro, { once: 'ch5.started', when: s => s.flag('ch4.done') && !s.flag('ch5.started') });
+  }
   // the Bugle box outside City Hall: one headline per stage of the story
   if (hall) {
     for (const [ox, oy] of [[-5, 1], [5, 1], [-5, 2], [5, 2]]) {

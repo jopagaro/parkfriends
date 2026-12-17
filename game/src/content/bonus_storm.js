@@ -14,7 +14,7 @@ import { ENEMY_ART_IDS } from '../art/enemies.js';
 
 // art ids picked at load time (first that exists), so nothing renders as "?" while art lands
 const firstArt = (...ids) => ids.find(id => ENEMY_ART_IDS.includes(id)) || ids[0];
-const OGOOSE_ART = firstArt('gerald', 'goose', 'unionpigeon', 'pigeon');
+const OGOOSE_ART = firstArt('ogoose', 'gerald', 'goose', 'unionpigeon', 'pigeon');
 const DEACON_ART = firstArt('goose', 'gerald', 'unionpigeon', 'pigeon');
 
 // ============================================================== helpers (local)
@@ -101,7 +101,7 @@ register(SHOPS, {
 const UG = 'underground';
 register(ENEMIES, {
   bonus_storm_gator: {
-    name: 'The Sewer Alligator', art: 'worm',
+    name: 'The Sewer Alligator', art: firstArt('sewergator', 'worm'),
     lv: 29, hp: 280, pp: 0, off: 60, def: 48, spd: 30, guts: 17, luck: 10,
     exp: 980, coins: 48, bg: UG,
     moves: [
@@ -111,7 +111,7 @@ register(ENEMIES, {
       { w: 1, name: 'Little Hiss', text: '{user} did a little hiss it has been practicing. It is not a sound worms make. It is working on it.', kind: 'nothing' },
     ],
     drops: [{ item: 'momsoup', chance: 0.12 }, { item: 'pep', chance: 0.08 }],
-    flavor: 'Everyone has heard about the alligator in the sewer. This is it. It is an earthworm, about nine feet long, that heard the rumor about itself in 1997 and has been trying to live up to it ever since.',
+    flavor: 'Everyone has heard about the alligator in the sewer. This is it. It is an earthworm, about nine feet long, that heard the rumor about itself in 1997 and has been trying to live up to it ever since. It made the costume itself. The googly eyes were a big day.',
     defeat: '{user} went back to being a worm. Honestly, it seemed relieved.',
   },
   bonus_storm_ratking: {
@@ -451,8 +451,8 @@ defineMap('bonus_storm_entry', {
     sign(m, 3, 2, '"STORM DRAIN — LEVEL B." Underneath, smaller: "There is no Level A. Level A was a rumor started by Level B to seem humble."');
     thing(m, ['puddle'], 7, 7, 'A puddle with a single, perfect reflection of a light that isn\'t there. You decide not to think about it.', { prop: { size: 1.2 } });
     thing(m, ['pipes'], 7, 2, POSTCARD[1], { prop: { solid: false } });
-    PA(m, ['ladder', 'manhole'], 5, 2, { solid: false });
-    PA(m, ['ladder'], 5, 1, { solid: false, dy: 2 });   // the ladder carries on up the wall
+    if (has('ladder_wall')) PA(m, ['ladder_wall'], 5, 2, { h: 3, manhole: true, solid: false });
+    else { PA(m, ['ladder', 'manhole'], 5, 2, { solid: false }); PA(m, ['ladder'], 5, 1, { solid: false, dy: 2 }); }
     m.light(5, 2, 34, '#fff0c0');
     m.npc('storm_gristle', 6, 6, {
       ...RAT, dir: 'left', wander: 1,
