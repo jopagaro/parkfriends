@@ -38,35 +38,25 @@ function* labCutscene(g) {
   yield g.say('Spike', "She has a hedgehog. Hello.");
   yield g.face('plumb', 'down');
   yield g.emote('plumb', '!');
-  yield g.say('Professor Plumb', [
-    "...Oh. Oh! The turtle from the pond!",
-    "Shelly. I call you Shelly. In my head. I hope that's-- it IS? Good heavens. I've been calling a turtle by her correct name for six years and I didn't know.",
-  ]);
+  yield g.say('Professor Plumb', "...Oh. Oh! The turtle from the pond! Shelly. I call you Shelly. In my head. I hope that's-- it IS? Good heavens. I've been calling a turtle by her correct name for six years and I didn't know.");
   yield g.say(null, 'Professor Plumb applied lavender hand cream. The whole room got about four percent more lavender.');
   yield g.emote('hazel', '!');
   yield* aside(g, 'hazel', "THAT'S THE SMELL! The feather by the reeds! Engine oil and THAT! I KNEW it! I knew it in my nose!");
-  yield g.say('Professor Plumb', [
-    "I haven't left the house in nine days. Except once. We'll get to once. I've gone through eleven tubes.",
-    "It helps me think. ...It does not help me think. I just like it.",
-  ]);
+  yield g.say('Professor Plumb', "I haven't left the house in nine days. Except once. We'll get to once. I've gone through eleven tubes. It helps me think. ...It does not help me think. I just like it.");
   yield g.say(SH, 'You stopped coming. To the pond.');
   yield g.say('Professor Plumb', "I know. I'm sorry. Come here. Let me show you why. I built a telephone for dirt.");
   yield g.walk('plumb', [[12, 5]]);
   yield g.face('plumb', 'right');
   yield g.say('Professor Plumb', [
-    "The park has been humming. You've felt it. Everything with feet has felt it.",
-    "The gnomes walked off their lawns. The sprinklers started writing tickets. My neighbor Doug hasn't stopped mowing since March, but that's unrelated.",
-    "I thought: something down there is trying to say something.",
-    "So I built this. The Rootphone. It listens to soil vibration and translates it into the nearest English.",
-    "It has never once worked. Let's try it with an audience.",
+    "The park has been humming. You've felt it. Everything with feet has felt it. The gnomes walked off their lawns. The sprinklers started writing tickets.",
+    "My neighbor Doug hasn't stopped mowing since March, but that's unrelated. I thought: something down there is trying to say something.",
+    "So I built this. The Rootphone. It listens to soil vibration and translates it into the nearest English. It has never once worked. Let's try it with an audience.",
   ]);
   yield g.face('plumb', 'down');
   g.sfx('blip', 0.6);
   yield g.music('mystery');
   yield g.shake(0.8, 2);
-  yield g.say(null, 'The Rootphone crackled. The floor hummed. A cable down the hole in the floor went taut, then slack.');
-  yield g.wait(0.6);
-  yield g.say(null, 'Then, from very far down, very politely:');
+  yield g.say(null, 'The Rootphone crackled. The floor hummed. A cable down the hole in the floor went taut, then slack. Then, from very far down, very politely:');
   yield g.shake(0.5, 1);
   yield g.say('The Ground', '...ow.');
   yield g.wait(0.8);
@@ -74,10 +64,11 @@ function* labCutscene(g) {
   yield g.wait(0.6);
   yield* aside(g, 'hazel', "...Did the ground just say \"ow\"?");
   yield g.say('Professor Plumb', 'Nine days. One word. Very politely.');
-  yield g.say(SH, "It's hurt.");
+  const hurt = yield g.ask('What do you say?', ["It's hurt.", '(Listen.)']);
+  if (hurt === 0) yield g.say(SH, "It's hurt.");
+  else yield g.say(null, 'Shelly put her ear to the floor and listened. Under the hum, something was hurting.');
   yield g.say('Professor Plumb', [
-    "Something under the park is hurt. The old surveys call it the Heartroot: one root knot, older than the town. Every tree in the neighborhood grows from it.",
-    "And something has been making it worse.",
+    "Something under the park is hurt. The old surveys call it the Heartroot: one root knot, older than the town. Every tree in the neighborhood grows from it. And something has been making it worse.",
     "Then last night -- Tuesday -- I finally went back to the pond. First time in nine days. I brought peas. I was going to apologize to Quack.",
     "Your neighbor. White duck, blue wingtips, says good morning to absolutely everyone. She'd waited up.",
     "The ground shook. Hard. And Quack flew. South. Fast. Faster than I've ever seen a duck fly. Ducks are not built for urgency.",
@@ -86,14 +77,8 @@ function* labCutscene(g) {
   yield g.emote('player', '...');
   yield g.say(SH, '...Quack.');
   yield* aside(g, 'hazel', "A TRUCK? Chasing a DUCK? That's -- you can't -- there are RULES. Probably! Somewhere!");
-  yield g.say('Professor Plumb', [
-    "I came home and built this instead of telling anyone. Who would believe a woman who talks to ducks?",
-    "...Don't answer that. The squirrel is making a face.",
-  ]);
-  yield g.say('Professor Plumb', [
-    "Take the Rootphone. Hold it near anything old and big and rooted, and listen.",
-    "I'm slow now, Shelly. ...Yes. I heard it. I said it to a turtle. But you have a shell, and this needs a shell.",
-  ]);
+  yield g.say('Professor Plumb', "I came home and built this instead of telling anyone. Who would believe a woman who talks to ducks? ...Don't answer that. The squirrel is making a face.");
+  yield g.say('Professor Plumb', "Take the Rootphone. Hold it near anything old and big and rooted, and listen. I'm slow now, Shelly. ...Yes. I heard it. I said it to a turtle. But you have a shell, and this needs a shell.");
   const ok = yield g.give('rootphone');
   g.set('ch2.rootphone');
   if (!ok) g.set('suburb.rootphoneOwed');
@@ -104,8 +89,7 @@ function* labCutscene(g) {
   yield g.face('plumb', 'left');
   yield g.say('Professor Plumb', "Spike! You're security!");
   yield g.say('Spike', [
-    "I'm bored of security. Security is standing next to a door. I have stood next to a great many doors, Professor.",
-    "I would like to go stand next to something important.",
+    "I'm bored of security. Security is standing next to a door. I have stood next to a great many doors, Professor. I would like to go stand next to something important.",
     "Also, the turtle needs someone with presence. No offense.",
   ]);
   yield g.say(SH, 'None taken. I have patience. You have presence.');
@@ -353,7 +337,7 @@ defineMap('suburb_spike', {
       yield g.say(null, 'An empty spot on the shelf. It is dusted daily. A tiny card reads: 2016.');
       if (g.inParty('spike')) {
         yield g.say('Spike', "We don't talk about 2016.");
-        yield* aside(g, 'hazel', 'What happened in 2016?');
+        yield* aside(g, 'hazel', "You said that at the gate! You can't keep not-talking about it! What HAPPENED?");
         yield g.say('Spike', "...A guinea pig. In a cape. The judges were weak, Hazel. The judges were WEAK.");
       }
     });

@@ -33,7 +33,7 @@ function signCheck(m, id, x, y) {
       g.set('construction.sign.' + id);
       const n = signsRead(g);
       if (g.flag('ch6.hardhats') && !g.flag('construction.vest')) {
-        if (n === SIGN_IDS.length) yield g.say(null, `(That's every sign on site. All ${n}. Somewhere, Safety Officer Bernie feels a disturbance in the signage.)`);
+        if (n === SIGN_IDS.length) yield g.say(null, `(That's every sign on site. All ${n}. Out in the yard, Bernie\'s laminator gives a small, hopeful beep.)`);
         else yield g.toast(`Signs read: ${n}/${SIGN_IDS.length}`);
       }
     }
@@ -98,11 +98,11 @@ function* marisol(g) {
   if (st === 1) { yield g.say(S, g.flag('ch6.oriented') ? 'Hats. Bernie\'s got the hats. She has a hat for every head on this site, plus four spares in case somebody grows one.' : 'Trailer. Video. Lizard. In that order.'); return; }
   const lines = {
     2: ['Hats on. Have a safe day. Statistically, you will.', 'If you\'re looking for the foreman, Rex is in the site office, southeast corner. Thirty-one hours on shift. Approach him like a bear that has been awake for thirty-one hours.'],
-    3: 'You got Rex to sit down? Rex doesn\'t sit. He out-stared a pickup truck once. The truck blinked first. I was there. I still don\'t know how.',
+    3: 'You got Rex to sit down? Rex doesn\'t sit. His desk chair has never once been warm. Pam checks.',
     4: ['Wildlife Delay. Whole site, paid. I\'m still in the booth. Nobody told the booth.', 'Good luck downtown. Lumen HQ is the tall one that looks like it\'s judging the other buildings.'],
     5: ['A work order came through at dawn: LOWER THE BIG EXCAVATOR DOWN THE SHAFT. Signed V. LUMEN.', 'He never signed in. Nobody came through my gate. I\'d have seen. I have a clipboard.'],
     6: 'They\'re turning the lot into a garden. I keep the booth. Now I check in tomatoes. Name, company, reason for visit. "Tomato." "Tomato." "To be delicious." Approved.',
-    7: ['Parade went right past the gate. I waved the clipboard. Nine hundred people waved back.', 'Nobody has ever waved back at the clipboard. I had to sit on the stool for a while.'],
+    7: ['Parade went right past the gate. I waved the clipboard. Nine hundred people waved back.', 'Nobody has ever waved back at the clipboard. I checked them all in anyway. Reason for visit: \"parade.\" Approved. Approved. Approved.'],
   };
   yield g.say(S, lines[st]);
 }
@@ -120,7 +120,7 @@ function* phil(g) {
     2: ['SLOW.', 'Go on through. Slowly. Like the sign says.', '...You were already doing that. You might be the first person who ever did what the sign says.'],
     3: 'SLOW. Heard you got Rex to sit down. Fourteen years I\'ve worked here. I didn\'t know he bent in the middle.',
     4: 'Wildlife Delay. Both sides of the sign say SLOW now. I took a marker to the STOP side. Felt good. Felt like a crime.',
-    5: 'They lowered the big excavator down the shaft at dawn. I showed it STOP. It went down anyway, like the sign was a suggestion. ...Is it? Has it always been? I need to sit down.',
+    5: 'They lowered the big excavator down the shaft at dawn. I showed it STOP. It went down anyway, like the sign was a suggestion. ...Is it? Have I been holding a suggestion for fourteen years?',
     6: 'I\'m the flagger for the garden now. Bees ignore the sign completely. The snails, though. The snails have never once let me down.',
     7: 'I held SLOW for the whole parade. Every float went slow. I\'ve never felt so listened to.',
   };
@@ -138,7 +138,7 @@ function* bernieOut(g) {
     yield g.say(S, 'Here. The Hi-Vis Vest. It\'s my old one. It\'s seen things. Mostly signs.');
     yield g.give('construction_safetyvest');
     g.set('construction.vest');
-    yield g.say(S, 'Wear it with pride. Or at least wear it where people can see it, which is the whole point of it.');
+    yield g.say(S, 'Wear it with pride. It\'s visible from four hundred feet. Pride is visible from about ten.');
     return;
   }
   if (st <= 3) {
@@ -150,7 +150,7 @@ function* bernieOut(g) {
     4: [`New sign by Warehouse B: QUIET, DUCK RECOVERING. (Signs read: ${n}/${all}.)`, 'The duck asked if she could have the sign. I made her a copy. It\'s laminated.'],
     5: 'I put a sign at the shaft: DO NOT GO DOWN HERE. Then I added, underneath: UNLESS YOU HAVE TO. I think you have to. I made it laminated too.',
     6: 'Garden signs! KEEP OFF THE GRASS. Then underneath: ACTUALLY, COME ON THE GRASS. THE GRASS MISSED YOU.',
-    7: 'I made a sign for the parade. It said HELLO. That\'s all. Hundreds of people read it. I had to go sit in the trailer for a bit.',
+    7: 'I made a sign for the parade. It said HELLO. A little girl read it out loud. To her dad. Nobody has ever read one of my signs out loud.',
   };
   yield g.say(S, lines[st]);
 }
@@ -171,7 +171,7 @@ function* deb(g) {
   }
   const lines = {
     3: 'Rex lost? To a turtle? Under the contract I have to file that as an Act of Nature. I\'m going to need a bigger form.',
-    4: ['Wildlife Delay, paid. Twenty-two years in this union, I have never seen a paid Wildlife Delay.', 'I\'m framing the memo. I\'m framing the envelope it came in.'],
+    4: ['Wildlife Delay, paid. Twenty-six years in this union, I have never seen a paid Wildlife Delay.', 'I\'m framing the memo. I\'m framing the envelope it came in.'],
     5: 'Victor Lumen is running an excavator under my site without signing in. Under it still counts. That\'s a violation. I wrote him up. I don\'t know who I give it to. I\'ll find out. I always find out.',
     6: 'Garden work at union rates. Weeding\'s time-and-a-half if the weeds fight back. They mostly don\'t. Mostly.',
     7: 'We marched in the parade. Local 40 and the pigeons, side by side. Sal cried. He says it was dust. There\'s no dust in the air, Sal.',
@@ -185,11 +185,11 @@ function* vonda(g) {
   if (st <= 3) {
     if (!g.flag('construction.garyQuest')) {
       yield g.say(S, ['Don\'t touch that. That\'s Gary\'s jackhammer.', 'Gary went on break in March. We keep his jackhammer warm.']);
-      yield* line(g, 'hazel', 'Gary? ...Which Gary. What does he look like. ...He has a jackhammer. Different Gary. Okay. I\'m fine.');
+      yield* line(g, 'hazel', 'Gary? ...Which Gary. Is he small? Brown? Kind of round? ...He has a JACKHAMMER. Different Gary. Okay. Steven, stop looking at me.');
       yield g.say(S, ['Which March? ...Yes.', 'He said he was about to start. That was three years ago. That\'s Gary. Always about to. Never early, never late. Just about to.']);
       if (st >= 2) {
         const i = yield g.ask(S, 'My arms are tired. Could you hold Gary\'s jackhammer for a second? It has to stay warm.', ['Hold it', 'Absolutely not']);
-        if (i !== 0) { yield g.say(S, 'Fair. Gary never held it either. Runs in the jackhammer.'); return; }
+        if (i !== 0) { yield g.say(S, 'Fair. That\'s what Gary said. Every morning. For three years.'); return; }
         yield g.say(null, 'Shelly puts one front foot on the jackhammer. It is warm. It is vibrating. It is, somehow, offended.');
         yield g.shake(0.5, 2);
         yield g.say(S, 'Oh no. It\'s never done that. I think it was waiting for Gary, and you\'re not Gary.');
@@ -218,7 +218,7 @@ function* rosa(g) {
   const lines = {
     1: ['The drum has to keep turning. If it stops, it sets.', 'I haven\'t let it stop in six years. That\'s true of a lot of things.'],
     3: ['The drum has to keep turning. If it stops, it sets.', 'I haven\'t let it stop in six years. That\'s true of a lot of things.'],
-    4: 'Rex said go home. Drum\'s still turning. Where\'s home? Home is where the drum is.',
+    4: 'Rex said go home. I can\'t. The drum won\'t fit in my driveway. I measured. Twice.',
     5: ['Ground\'s been shaking all morning. The drum loves it. Spins smoother than it has in years.', 'I\'m not telling it the ground is scared. Let it have one good day.'],
     6: 'Pouring garden paths now. Curvy ones. Paths that go nowhere in particular. The drum has never been happier. I think. It\'s a drum.',
     7: 'I let the drum stop. Last night. Just to see. ...It was fine. I was fine. We\'re both fine.',
@@ -227,7 +227,7 @@ function* rosa(g) {
 }
 
 function* pat(g) {
-  const st = stage(g), S = 'Pat (Surveyor)';
+  const st = stage(g), S = 'Wendy (Surveyor)';
   if (st <= 3) {
     yield g.say(S, ['The ground here moves half an inch a day.', 'Toward the park.', 'I\'ve checked the instrument. I\'ve checked myself. I\'ve had my eyes checked. I got new glasses. It\'s still moving.']);
     yield g.say('Shelly', '...It wants to go home.');
@@ -251,8 +251,8 @@ function* brayden(g) {
     3: 'Did a turtle just out-stubborn the foreman? Is there a box for that? There\'s no box for "turtle." ...I\'m putting "construction."',
     4: ['I emailed corporate that the ground said "please."', 'They replied "Love this energy." Just that. I\'ve been staring at it for an hour.'],
     5: 'Mr. Lumen radioed up from the bottom of the shaft. He said "good work, Brendan." That\'s not my name. But he said good work!! ...To Brendan.',
-    6: 'I quit Lumen. I\'m a garden intern now. Unpaid. So: same as before, but now there are tomatoes.',
-    7: 'I marched in the parade holding a tomato plant. Mr. Lumen marched right behind me. He said "good work, Brayden." He got it right. I\'m going to frame the sound.',
+    6: 'I quit Lumen. I\'m a garden intern now. Still unpaid. But now when I do a vibe audit, I get to write \"zucchini.\"',
+    7: 'I marched in the parade holding a sunflower. Mr. Lumen marched right behind me. He said "good work, Brayden." He got it right. I\'m going to frame the sound.',
   };
   yield g.say(S, lines[st || 1]);
 }
@@ -295,7 +295,7 @@ function* kev(g) {
 
 function* walt(g) {
   const st = stage(g), S = 'Walt (Site Supply)';
-  if (st >= 6) yield g.say(S, 'Site Supply is Garden Supply now. Same boots. Now they\'re "gardening boots." Price went up. That\'s marketing.');
+  if (st >= 6) yield g.say(S, 'Site Supply is Garden Supply now. Same boots. Now they\'re "heritage gardening boots." The word "heritage" costs forty dollars.');
   else if (st >= 3) yield g.say(S, ['Gnome Local 9 got dental. Gnomes. They\'re ceramic. They don\'t have TEETH.', 'I\'ve been asking for dental since \'04.']);
   else yield g.say(S, ['Site Supply. Everything in this container is Lumen property.', 'Everything in this container is also for sale.', 'Those two facts live together in peace. Don\'t poke them.']);
   yield g.shop('construction_supply');
@@ -397,9 +397,9 @@ defineMap('construction', {
     signCheck(m, 's1', 60, 29);
     signCheck(m, 's2', 64, 29);
     P(m, ['sign'], 61, 31, { face: '#ffd0d0' });
-    m.check(61, 31, function* (g) { yield g.say(null, ['THIS SIGN INTENTIONALLY LEFT BLANK.', '(It is not blank. It says that.)']); });
+    m.check(61, 31, function* (g) { yield g.say(null, ['THIS SIGN HAS NO MESSAGE.', 'IT IS JUST HERE SO THE OTHER SIGNS DON\'T FEEL ALONE. — B.O.']); });
     P(m, ['sign'], 59, 32, { face: '#d0f0ff' });
-    m.check(59, 32, function* (g) { yield g.say(null, 'IN CASE OF EMERGENCY, READ THIS SIGN. (You are reading it. Good. Now find an adult. Or a tall turtle.)'); });
+    m.check(59, 32, function* (g) { yield g.say(null, 'IN CASE OF EMERGENCY, READ THIS SIGN. (Good. You\'re reading it. You\'re already a little calmer. That\'s the whole sign. — B.O.)'); });
     m.phone(70, 30);
     palletBench(m, 68, 31);
     m.check(67, 32, function* (g) { yield g.say(null, ['A stack of pallets, arranged into something that is legally a bench. Somebody put a cushion on it. Somebody loves this bench.', 'It has only been a bench since Tuesday. It remembers you anyway.']); });
@@ -424,7 +424,7 @@ defineMap('construction', {
     big(m, ['dirtpile'], 5, 8, 2, 1, { seed: 3 });
     big(m, ['dirtpile'], 17, 7, 2, 1, { seed: 8 });
     big(m, ['dirtpile'], 15, 14, 2, 1, { seed: 13 });
-    m.check(17, 6, function* (g) { yield g.say(null, 'A dirt pile with a shovel stuck in the top, like a flag. This dirt has been claimed. By whom? By the shovel.'); });
+    m.check(17, 6, function* (g) { yield g.say(null, 'A dirt pile with a shovel planted in the top like a flag. Somebody conquered it at 11:58 and went straight to lunch.'); });
     P(m, ['rock'], 7, 13); P(m, ['rock'], 20, 10); P(m, ['stump'], 4, 15);
     // bulldozer
     big(m, ['bulldozer', 'excavator'], 23, 8, 4, 2, { color: '#4a7ae0' });

@@ -283,7 +283,6 @@ function* takeNumber(g) {
 function* serveFour(g) {
   yield g.say('Shelly', 'We have number four.');
   yield g.say(null, 'Shelly slides ticket number four across the counter. It is soft with age, like a dollar that has been through the wash twenty-nine times.');
-  yield g.say('Doris', '...');
   yield g.wait(0.6);
   yield g.say('Doris', 'NOW SERVING... NUMBER FOUR.');
   yield g.shake(0.5, 2);
@@ -292,25 +291,23 @@ function* serveFour(g) {
   g.take('cityhall_ticket4');
   yield g.say('Doris', 'Window One. How can the City help you.');
   yield g.say('Shelly', 'A permit. For the Lumen construction site.');
-  yield g.say('Doris', ['Construction site access. That is Form 27B/6.', 'To receive Form 27B/6, you must first submit Form 27B/5: Request for Form 27B/6.']);
+  yield g.say('Doris', 'Construction site access. That is Form 27B/6. To receive Form 27B/6, you must first submit Form 27B/5: Request for Form 27B/6.');
   yield* chime(g, 'spike', 'And to get Form 27B/5?');
   yield g.say('Doris', 'Form 27B/4. Request to Request.');
   yield* chime(g, 'hazel', "And 27B/4 needs 27B/3 and 27B/3 needs 27B/2 and 27B/2 needs 27B/1 and 27B/1 needs — needs —");
-  yield g.say('Doris', ["You've done this before.", 'Fortunately, I have all of them right here.']);
+  yield g.say('Doris', "You've done this before. Fortunately, I have all of them right here.");
   for (let k = 1; k <= 5; k++) { yield g.shake(0.15, 1); yield g.wait(0.18); }
   yield g.say(null, 'Ka-chunk. Ka-chunk. Ka-chunk. Ka-chunk. Ka-chunk. Doris stamps five forms in a row without looking. It is beautiful, like watching a heron fish.');
   yield g.say('Doris', 'Form 27B/1 approves 27B/2, which approves 27B/3, which approves... well. You get it. Here.');
   g.set('ch5.form');
   yield g.give('permit');
   yield g.say('Doris', [
-    'Form 27B/6 requires three stamps of community approval, from three neighborhood organizations.',
-    'By law, any three. In practice, only three organizations in Bellwether answer their mail.',
-    'The Pigeon Union — Rooftop Flock Local 212. Up on the rooftops; there is a fire escape off the street.',
-    'The Subway Notary, down in the old tunnels past the platform. It only notarizes in rhyme. Do not ask it why. It will tell you. In rhyme.',
+    'Form 27B/6 requires three stamps of community approval, from three neighborhood organizations. By law, any three. In practice, only three organizations in Bellwether answer their mail.',
+    'The Pigeon Union, Rooftop Flock Local 212: up the fire escape off the street. The Subway Notary: the old tunnels past the platform. It only notarizes in rhyme. Do not ask it why. It will tell you. In rhyme.',
     'And the Raccoon Municipal Government.',
   ]);
   yield* chime(g, 'pip', "Those are my business partners! Well. My creditors. Same thing, legally.");
-  yield g.say('Doris', ["The raccoons are actually here today. Third floor, Council Chambers.", "They've applied to be recognized by the City every day this week. They are very patient. They bring their own chairs. The chairs are buckets."]);
+  yield g.say('Doris', "The raccoons are actually here today. Third floor, Council Chambers. They apply to be recognized by the City every day. They bring their own chairs. The chairs are buckets.");
   yield* objective(g);
   // and then, at long last, number five
   yield g.wait(0.4);
@@ -320,9 +317,7 @@ function* serveFour(g) {
   yield g.say('Doris', 'Window One. How can the City help you.');
   yield g.say('Mr. Pell', [
     "I... I'm sorry. It's been a while. I came in to...",
-    '...',
-    "There's a bench in Bellwether Park, by the pond. Loose board. I'm a fountain man myself, but somebody might sit there. I came in to get it fixed.",
-    "That was 1997. I suppose somebody's fixed it by now.",
+    "...There's a bench in Bellwether Park, by the pond. Loose board. I'm a fountain man myself, but somebody might sit there. I came in to get it fixed. That was 1997. I suppose somebody's fixed it by now.",
   ]);
   yield g.say('Shelly', 'It was fixed in 1998. I sit on it.');
   yield g.say('Mr. Pell', '...Is it a good bench?');

@@ -81,7 +81,7 @@ defineMap('lumen_lobby', {
     worker(m, 'lumen_courier2', 21, 4, {
       look: LOOK.worker1, name: 'Bike Courier', dir: 'left',
       lines: [['I got past the turnstile by saying "I\'m with the thing." Now I can\'t get back out. The turnstile only goes one way. Like time.']],
-      post8: 'Delivering seed catalogs to the 30th floor. Forty of them. Mr. Lumen tips in tomatoes now. They\'re good tomatoes.',
+      post8: 'Delivering seed catalogs to the 30th floor. Forty of them. Mr. Lumen tips in zucchini now. Nobody needs this much zucchini.',
     });
 
     // ---- turnstile line (row 6) with one gap at x=12, guarded by Doug
@@ -112,10 +112,10 @@ defineMap('lumen_lobby', {
       talk: function* (g) {
         const s = g.state;
         if (post8(s)) yield g.say('Doug', ['Mr. Lumen came through here this morning with dirt on his knees. Said "good morning, Doug."',
-          'I\'ve said "good morning, Mr. Lumen" every day since the carpet was a different beige. First time it ever came back the other way. I had to go sit in my car for a bit.']);
+          'I\'ve said "good morning, Mr. Lumen" every day since the carpet was a different beige. First time it ever came back the other way. So I said it again. He said it again. We did four.']);
         else if (post7(s)) yield g.say('Doug', ['Mr. Lumen took the private elevator down. The private elevator only goes one place.',
           'I\'m not supposed to say where. It\'s the construction site. I\'m bad at secrets. That\'s why they gave me the turnstile.']);
-        else if (s.flag('lumen.daleBeaten')) yield g.say('Doug', 'Dale walked out ten minutes ago without his lanyard. Never seen his neck before. It\'s a normal neck.');
+        else if (s.flag('lumen.daleBeaten')) yield g.say('Doug', 'Dale walked out ten minutes ago without his lanyard. The turnstile didn\'t recognize him. Neither did I. He looked four pounds lighter.');
         else yield g.say('Doug', g.random([
           ['Beep. Welcome to Lumen. You are now part of something.', 'I don\'t know what. Nobody\'s told me. I\'ve been part of it since the carpet was a different beige.'],
           ['Turnstile tip: don\'t make eye contact with it. It went through a reorg last spring. It\'s still processing.'],
@@ -225,7 +225,7 @@ defineMap('lumen_lobby', {
     // visitor group: three investors in a little huddle
     const inv = [
       ['lumen_inv1', 2, 15, 'right', LOOK.worker1,
-        [['We\'re here for the site tour. The tour is of a hole. We\'re very excited about the hole.'],
+        [['We\'re here for the site tour. Twelve investors, one hole. The deck calls it "a high-conviction hole."'],
           ['I asked what the ROI on a park was. They said "immeasurable." I said that\'s my favorite number.']],
         ['The groundbreaking\'s "under review." Mr. Lumen went down to "personally oversee." We were told to bring hard hats and an open mind.', 'I brought the hard hat.'],
         'We\'re investing in the community garden. Returns are measured in tomatoes. I\'ve never been so nervous. Or so... is this what "fulfilled" feels like?'],
@@ -319,7 +319,7 @@ defineMap('lumen_lobby', {
       look: LOOK.margaret, name: 'Mrs. Okafor', dir: 'up',
       lines: [['I\'m here to file a complaint about the dig. They gave me a number.', 'My number is 4,112. They\'re serving number 9. I brought a book. I brought a second book.'],
         ['My hydrangeas wilted the day they started drilling. Overnight. Thirty years, those hydrangeas. I want to speak to someone in charge of hydrangeas.']],
-      post7: 'They\'re serving number 11! Progress. At this rate I\'ll be seen in... I did the math. Don\'t tell me. I\'m staying.',
+      post7: ['They\'re serving number 11! Progress. My daughter does site safety for Lumen. She mailed me a sign for my chair.', 'It says "WAITING. RESPECTFULLY." It\'s laminated.'],
       post8: ['They called my number and Mr. Lumen came down himself. He listened for an hour. He didn\'t interrupt once.', 'I forgot what I was mad about. Then I remembered. Then I forgave him anyway. My hydrangeas came back, you know.'],
     });
 
@@ -327,9 +327,9 @@ defineMap('lumen_lobby', {
     P(m, 'bucket', 14, 13, {}); m.solid(14, 13, 1, 1);
     worker(m, 'lumen_earl', 15, 12, {
       look: LOOK.janitor, name: 'Earl', wander: 1, dir: 'down',
-      lines: [['Thirty-one years mopping this lobby. Floor\'s never been cleaner. Floor\'s never been dirtier. It\'s the same floor.'],
+      lines: [['Twenty years mopping this lobby. Floor\'s never been cleaner. Floor\'s never been dirtier. It\'s the same floor.'],
         ['Every morning there\'s a little dirt by the fountain. No footprints. Just dirt.', 'Like the ground came up in the night to see how we were doing.']],
-      post7: 'The floor hummed last night when Mr. Lumen\'s elevator went down. First time in thirty years. I stopped mopping. Felt rude.',
+      post7: 'The floor hummed last night when Mr. Lumen\'s elevator went down. First time in twenty years. I stopped mopping. Felt rude.',
       post8: 'They asked me to stop mopping the dirt by the fountain. They\'re calling it "a feature." First time anything I did was a feature.',
     });
 
@@ -437,6 +437,6 @@ function* marcusTalk(g) {
   yield g.say('Marcus', 'It\'s actually a good elbow. Laminated. You\'re all on one badge, the system only allows one badge per... group of animals. Go get \'em.');
   s.set('lumen.badge');
   yield g.give('lumen_badge');
-  yield g.say('Spike', 'I have been photographed by Annie Leibovitz\'s assistant\'s assistant. And now this.');
+  yield g.say('Spike', 'I have been on the cover of Hedgehog Fancy. Twice. And now I am represented by an elbow.');
   yield g.objective('Badge through the turnstiles and take the elevator to Orientation on Floor 4.');
 }

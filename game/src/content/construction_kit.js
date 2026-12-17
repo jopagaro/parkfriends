@@ -127,10 +127,10 @@ register(SHOPS, {
     greeting: 'Welcome to the Lunch Box! Everything is wrapped in foil. Even the foil.',
     items: ['construction_calzone', 'burrito', 'hotdog', 'construction_lunchpail', 'construction_donut', 'coffee', 'construction_thermos', 'energy', 'juice'] },
   construction_supply: { name: 'Site Supply Container',
-    greeting: 'Site Supply. Everything here is technically Lumen property. Everything here is also for sale. Don\'t think about it.',
+    greeting: 'Site Supply. If anybody from Lumen asks, you were never here, and neither were these earmuffs.',
     items: ['construction_steeltoes', 'construction_earmuffs', 'construction_spiritlevel', 'bandaid', 'pep', 'stinkbomb', 'popper', 'whistle'] },
   construction_vending: { name: 'SNAX-O-MATIC',
-    greeting: 'SNAX-O-MATIC 3000. I AM NOT A NOTARY. PLEASE STOP ASKING.',
+    greeting: 'SNAX-O-MATIC 3000. ALL SALES FINAL. NO STAMPS. NO SEALS. NO WITNESSING OF ANY KIND.',
     items: ['construction_donut', 'trailmix', 'crackers', 'juice', 'energy', 'coffee'] },
 });
 

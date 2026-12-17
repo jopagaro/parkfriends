@@ -746,8 +746,9 @@ class BattleScene {
     const reserve = Math.min(Infinity, ...sks.filter(s => s.kind === 'heal' || s.kind === 'revive').map(s => s.pp || 0));
     const spare = f.m.pp - (reserve === Infinity ? 0 : reserve) - (this.spec.boss ? 0 : f.m.maxpp * 0.5);
     let best = null, bestScore = 1.15; // a skill has to beat a Bash by a bit to be worth the PP
+    const feelings = es.every(e => e.fear != null); // can't be hurt; don't burn PP on it
     for (const s of sks) {
-      if (s.kind !== 'damage' || !(s.pp <= spare)) continue;
+      if (feelings || s.kind !== 'damage' || !(s.pp <= spare)) continue;
       const hits = Array.isArray(s.hits) ? (s.hits[0] + s.hits[1]) / 2 : 1;
       const n = s.target === 'allEnemies' ? es.length : s.target === 'randomEnemies' ? hits : s.target === 'enemy' ? 1 : 0;
       const score = (s.power || 1) * n;

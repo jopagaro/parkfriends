@@ -60,9 +60,28 @@ the party and can be called into battle once every few turns for an assist (Pige
 pecks, Goose honks the enemy's defense down, Office Plant photosynthesizes everyone
 some HP...). There are 18 to find.
 
+## Timeline (canon, settled 2026-12-17)
+
+- **Nine days ago:** the hum starts (Lumen's survey work). Plumb shuts herself in her lab
+  and stops coming to the pond. "Nine days" is the fixed refrain for the hum's age.
+- **Tuesday night:** the survey drill goes down forty feet and chips the Heartroot. Plumb,
+  out for the first time in nine days with a bag of peas to apologize to Quack, sees
+  Quack fly south, chased by a Lumen pickup (lights off). A man leans out and grabs
+  Quack's tag; it ends up with the raccoons. Quack hides in Warehouse B.
+- **Wednesday morning:** the Prologue. Quack vanished *last night*.
+- **The following days:** Chapters 1–7. Plumb names the **Heartroot** in Ch2 (Quack
+  uses the word again in Ch7). Victor takes the private elevator down at night after
+  Ch7; the excavator is lowered into the shaft at dawn.
+- **Bellwether Day morning:** Chapter 8 ends; the parade (Synergy Signal hijack, then
+  the real parade) is the same day. "The next morning." Shelly wakes on her log.
+- **Dale** is seeded in Ch7 as the holdout: "goes through change management", the
+  SYNERGY SIGNAL — PILOT cable on his rack, and Victor recalling Dale asking who signs
+  off on a parade-float radio tower.
+- After THE END the game saves at Shelly's log (`park:newgame`), never on the parade map.
+
 ## Chapters
 
-### Prologue — A Normal Tuesday (Bellwether Park)
+### Prologue — A Normal Wednesday (Bellwether Park)
 Shelly wakes on her log. The pond is silent: **Quack**, who has said "good morning" to
 her every day for nine years, is gone. The ground hums. Ranger Bev posts official
 notices about geese wearing clothing. Something is wrong with the park, specifically.

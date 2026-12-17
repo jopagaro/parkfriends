@@ -43,7 +43,7 @@ defineMap('lumen_office', {
     poster(m, 2, 2, ['A poster: two rowboats tied together on a misty lake. "SYNERGY: Two boats. One direction. Zero oars."',
       'Someone has drawn a third rowboat, very small, rowing away as fast as it can.']);
     poster(m, 11, 2, ['A poster: an eagle mid-flight. "INITIATIVE: Somebody should really do something."', 'Signed by eleven people who did not.']);
-    poster(m, 18, 2, ['A poster: a mountain. "PERSEVERANCE: The meeting will end eventually."']);
+    poster(m, 18, 2, ['A poster: a lone climber on a summit. "PERSEVERANCE: Every peak is just the base of a taller peak."', 'Someone has written underneath, very small: "please."']);
     P(m, 'city_clock', 12, 2, { solid: false });
     m.check(12, 2, function* (g) { yield g.say(null, 'A wall clock, set four minutes fast so meetings start "on time." Everyone knows. Everyone adds four minutes. The meetings start eight minutes late.'); });
     poster(m, 27, 2, ['A poster: a single dew drop on a blade of grass. "OWNERSHIP: If you touched it, it\'s on your roadmap."',
@@ -107,7 +107,7 @@ defineMap('lumen_office', {
           ['I sit next to Vanessa. The printer and I have a lot in common. We both make a noise when we\'re overwhelmed.']],
         post8: 'I saw the sun. Bellwether Day. It was round. It was so round. I can\'t believe they let us have it for free.' },
       { id: 'lumen_doreen', name: 'Doreen', look: LOOK.janet,
-        lines: ['Thirty-one years at Lumen. Before the tower, this lot was a meadow. I used to eat lunch out there. Goldenrod up to your knees.',
+        lines: ['Twenty-four years at Lumen. Before the tower, this lot was a meadow. I used to eat lunch out there. Goldenrod up to your knees.',
           'Mr. Lumen ate out there too, back then. Sketchbook on his lap. He drew the clover. Just the clover, over and over.'],
         post7: 'He came by my desk on his way out. Asked if I still had the clover drawing he gave me in \'93. I do. It\'s in my drawer. He looked at it a long time.',
         post8: 'He\'s planting goldenrod on the roof. Up there, thirty floors up, on his knees. I took him a sandwich. He drew the clover on the napkin.' },
@@ -129,7 +129,7 @@ defineMap('lumen_office', {
         lines: [['Jeff, Legal. Before we talk, please sign this NDA. It\'s about this conversation. It\'s blank. That\'s the point.'],
           ['Technically you\'re all in breach of the building\'s No Animals policy. Technically I\'m in breach of the No Sadness At Desk policy. Let\'s call it even.']],
         post7: 'I\'ve been reviewing the dig permits. Form 27B/6 is perfect. Somebody went to a lot of trouble. I just don\'t like it. (Is that a thing people say?)',
-        post8: 'Drafting the paperwork to give Bellwether Heights back to the neighborhood. It\'s the first contract I\'ve written that made me hungry. In a good way.' },
+        post8: 'Drafting the deed to give Bellwether Heights back to the neighborhood. Everyone\'s signed except the other party. The other party is the park. I\'ve sent it to a professor for translation.' },
       { id: 'lumen_plantdad', name: 'Omar', look: LOOK.ron,
         lines: [['I have nineteen plants on this desk. Not allowed. I call them "monitors" on the inventory. Nobody\'s checked.'],
           ['Office plants are the bravest things in this building. They didn\'t sign anything. They just showed up and grew.']],
@@ -143,7 +143,7 @@ defineMap('lumen_office', {
     P(m, 'register', 17, 5, { solid: false, dy: -2 });
     m.check(16, 5, function* (g) {
       yield g.say(null, ['The coffee machine. It makes one kind of coffee, called "Coffee." A laminated sign: "IF YOU TAKE THE LAST CUP, YOU MAKE THE NEXT POT." Under it: "WE KNOW, GARY."',
-        'Nobody named Gary works on this floor. Nobody has asked.']);
+        'Nobody named Gary works on this floor. The sign went up anyway. It seems to be working.']);
     }, { w: 2 });
     PA(m, ['watercooler'], 11, 7, {});
     m.solid(11, 7, 1, 1);
@@ -165,7 +165,7 @@ defineMap('lumen_office', {
         'In the corner: a drawing of a tree with a frowny face. Nobody will say who drew it.']);
     }, { w: 3 });
     const standup = [
-      [13.5, 11, 'worker1', 'Scrum Master', ['We\'re doing a quick standup. Very quick. It\'s been three hours. Nobody\'s allowed to sit, so technically it\'s still quick.']],
+      [13.5, 11, 'worker1', 'Scrum Master', ['Standup. Three questions each: what you did yesterday, what you\'ll do today, any blockers.', 'We\'re still on the first person. Her blocker is "the standup."']],
       [15, 11.6, 'worker4', 'Developer', ['Yesterday I moved my ticket from "In Progress" to "Blocked." Today I\'ll move it back to "In Progress." That\'s called velocity.']],
       [16.5, 11, 'worker2', 'Designer', ['My update is I made the logo 4% more trustworthy. Nobody can tell. That\'s how you know it worked.']],
     ];
@@ -196,7 +196,7 @@ defineMap('lumen_office', {
     m.solid(1, 16, 1, 1);
     m.check(1, 16, function* (g) {
       yield g.say(null, ['Todd\'s bookshelf: "Who Moved My Cheese," "Who Moved My Cheese (Workbook)," and "I Moved Your Cheese: A Memoir." All three still in shrink-wrap.',
-        'On top: a framed photo of Todd shaking hands with Todd (a cardboard cutout of Todd, from the 2021 offsite), and a mug: "WORLD\'S OKAYEST MANAGER." A sticky note: "Not funny, Kendall." Another: "It\'s a little funny. —T"']);
+        'On top, two plaques. "TODD — 5 YEARS OF SERVICE." And, slightly shinier: "CARDBOARD TODD — 3 YEARS OF SERVICE."']);
     });
     if (!PA(m, ['desk'], 2, 18, { dx: 8, solid: false })) m.rect(T.WOOD, 2, 18, 2, 1);
     m.solid(2, 18, 2, 1);
@@ -241,7 +241,7 @@ defineMap('lumen_office', {
     for (const [x, y, d, lk, nm, lines] of meet) worker(m, 'lumen_mt_' + nm.replace(/[^a-z]/gi, ''), x, y, { name: nm, look: LOOK[lk], dir: d, lines,
       post7: nm === 'Intern (Marketing)' ? 'They all came and found me. Said "classic intern" again, but quieter. Like an apology. I\'ll take it.'
         : 'The meeting is still going. We\'re just not sure what it\'s about anymore. Somebody said "the park" and everybody nodded.',
-      post8: 'We moved the Ideation Pod outdoors. Under a tree. Turns out "blue sky thinking" works better under actual sky.' });
+      post8: 'We moved the Ideation Pod under a tree. First idea out there: "leave the tree." Unanimous. Four minutes. We didn\'t know what to do with the rest of the hour.' });
 
     // ---- bottom centre: restructuring, phones, filing
     cabinets(m, 16, 22, 3);
@@ -249,7 +249,7 @@ defineMap('lumen_office', {
     PA(m, ['noticeboard'], 18, 17, {});
     m.solid(17, 17, 3, 1);
     m.check(17, 17, function* (g) {
-      yield g.say(null, post8(g.state) ? 'EMPLOYEE OF THE MONTH: the photo is of a duck. Someone has written "she knows what she did (saved everything)."'
+      yield g.say(null, post8(g.state) ? 'EMPLOYEE OF THE MONTH: the photo is of a duck. The caption just says "SHE KNOWS WHAT SHE DID."'
         : 'EMPLOYEE OF THE MONTH: [ blank ]. A small note: "Pending Compliance review." The pending has been going since 2016.');
     }, { w: 3 });
     PA(m, ['pallets', 'pallet'], 21, 19, {});
@@ -429,7 +429,7 @@ defineMap('lumen_breakroom', {
     const line = [[6, 6, 'worker1', 'Hungry Analyst', 'I\'ve been in this line since 11:30. I\'ve made friends. I\'ve made enemies. I don\'t remember what I ordered.'],
       [6, 7, 'worker3', 'Recruiter', 'Taco Tuesday is the only day people come in on time. I\'m putting it in the job listings. "Culture: tacos."']];
     for (const [x, y, lk, nm, l] of line) worker(m, 'lumen_line_' + y, x, y, { name: nm, look: LOOK[lk], dir: 'up', lines: l,
-      post8: 'The chef is doing a "garden menu." Today\'s entrée is one radish. I\'ve never wanted anything more.' });
+      post8: 'The line\'s gone. Everybody eats in the park now. I still queue here at 11:30. I\'m not hungry. I just miss my enemies.' });
     m.npc('lumen_cardboard_todd_line', 6, 8, { look: LOOK.todd, dir: 'up', talk: function* (g) {
       yield g.say(null, post8(g.state) ? 'The spot in the lunch line where Cardboard Todd stood is marked with tape. Nobody stands on it. Out of respect.'
         : 'Cardboard Todd is in the lunch line. He has been in the lunch line since the 2021 offsite. Nobody cuts him.');
@@ -484,10 +484,10 @@ defineMap('lumen_breakroom', {
     table2(m, 14, 8, { cloth: '#f0e0b0', mug: false });
     worker(m, 'lumen_comm1', 12.5, 7, { name: 'Engineer', look: LOOK.nikhil, dir: 'down',
       lines: [['Communal table. The idea is you sit with strangers and synergize. We\'ve been sitting together for two years. We still haven\'t said our names.']],
-      post8: 'His name is Phil. I asked. It took two years and one park. Hi, Phil.' });
-    worker(m, 'lumen_comm2', 14.5, 9, { name: 'Phil', look: LOOK.worker4, dir: 'up',
+      post8: 'His name is Neil. I asked. It took two years and one park. Hi, Neil.' });
+    worker(m, 'lumen_comm2', 14.5, 9, { name: 'Neil', look: LOOK.worker4, dir: 'up',
       lines: [['(He nods at you. He is eating a sandwich with great concentration. He nods again, to show it is a different nod.)']],
-      post8: 'I told him my name. It felt like jumping into a lake. Hi. I\'m Phil.' });
+      post8: 'I told him my name. It felt like jumping into a lake. Hi. I\'m Neil.' });
     if (has('counter')) m.prop('counter', 14, 5, { w: 2, dx: -8, solid: false, top: '#d8d8e0', color: '#7a7a92' });
     m.solid(14, 5, 2, 1);
     P(m, 'tv', 15, 5, { solid: false, dy: -8 });
@@ -518,13 +518,13 @@ defineMap('lumen_breakroom', {
     table2(m, 12, 15, { color: '#3a8a5a', mug: false });
     table2(m, 14, 15, { color: '#3a8a5a', mug: false });
     m.check(12, 15, function* (g) {
-      yield g.say(null, ['A ping-pong table. In the eight years since it was installed as a "culture investment," almost nobody has played it, because playing it would mean not working, and someone might see.',
+      yield g.say(null, ['A ping-pong table. A plaque: "CULTURE INVESTMENT, 2016." Taped beside it, a tournament sign-up sheet. Everyone on the floor has signed it. Nobody has gone first.',
         'The ball is still in its original packaging.']);
       if (g.state.party.includes('pip')) yield g.say('Pip', 'I could play ping-pong. I\'d have to be the ball. I\'ve thought about it a lot. I\'d be a great ball.');
     }, { w: 4 });
     worker(m, 'lumen_pingpong', 16.5, 15, { name: 'Dana', look: LOOK.worker3, dir: 'left',
       lines: [['I\'m playing ping-pong against myself. I\'m up 21 to 21. I\'m also down 21 to 21.', 'I put it in my self-review. "Exceeds expectations. Also meets them. Also fails to."']],
-      post8: 'Somebody played me. Todd. He\'s terrible. I\'ve never been happier. We\'re on game forty.' });
+      post8: 'Somebody finally played me. Todd. He\'s terrible. He apologizes after every point, including the ones he wins. We\'re on game forty.' });
     couch(m, 10, 19, { color: '#5a8ac8' });
     PA(m, ['bed'], 12, 19, { color: '#c8d8e8', wood: '#d8dce8' });
     m.solid(12, 19, 1, 1);
@@ -694,7 +694,7 @@ function* janetTalk(g) {
   const s = g.state;
   if (post8(s)) return yield g.say('Janet', ['I\'ve opened a new file. "Things That Went Right."', 'It\'s very thin. I\'m so proud of it. I take it out and look at it.']);
   if (post7(s)) return yield g.say('Janet', ['Mr. Lumen came by before he left. He asked if there was a form for "changing your mind."',
-    'There isn\'t. I\'ve worked here twenty-two years. I\'m drafting one now. It\'s mostly blank space.']);
+    'There isn\'t. I\'ve worked here nineteen years. I\'m drafting one now. It\'s mostly blank space.']);
   if (s.flag('lumen.allhands')) return yield g.say('Janet', ['HR. I saw the All-Hands. Asking a question in Q&A? Brave. Reckless. I have a form for it, but I\'m not going to file it.',
     'Between you and me: I\'ve been forwarding concerns about the dig to Compliance for months. Compliance is a folder. Folders don\'t have ears.']);
   yield g.say('Janet', g.random([
@@ -788,7 +788,7 @@ function* allHands(g) {
   g.sfx('door');
   s.set('lumen.allhands');
   if (s.party.includes('spike')) yield g.say('Spike', 'Hear that? The elevator went up. Nobody storms out of a meeting going UP unless they have an office up there.');
-  if (s.party.includes('pip')) yield g.say('Pip', 'We need someone who knows how this place works. Someone who actually does stuff. Does anybody here actually do stuff?');
+  if (s.party.includes('pip')) yield g.say('Pip', 'Every business has one person who actually does everything. In mine, it\'s me. Who is it here?');
   yield g.say('Specialist', '(whispering) ...Kendall. Ask Kendall. Floor 4, by the printers. She\'s an intern. She does everything.');
   yield g.objective('Find Kendall the intern by the printers on Floor 4.');
 }

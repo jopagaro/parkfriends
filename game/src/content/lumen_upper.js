@@ -169,7 +169,7 @@ defineMap('lumen_lab', {
       },
     });
     worker(m, 'lumen_deb', 9, 18, {
-      look: LOOK.worker2, name: 'Deb from Backups', dir: 'left',
+      look: LOOK.worker2, name: 'Joyce from Backups', dir: 'left',
       lines: ["Backups. Everything in this building gets copied to tape and stored in a mountain in another state.",
         "If the whole city vanished tomorrow, there'd still be a perfect copy of the Q2 synergy report. In a mountain. Forever.",
         "...Nobody backed up the park. I just thought of that. Huh. That's going to keep me up."],
@@ -206,7 +206,7 @@ defineMap('lumen_lab', {
         post8: "New idea: you can own a tree by going and sitting under it. No tokens. Disruptive. Nobody can figure out how to charge for it." },
       { id: 'lumen_bea', name: 'UX Researcher', look: LOOK.kendall,
         lines: [["I'm testing the Bellwether Heights resident app. You tap a button and somewhere, a hedge gets trimmed.", "Users love it. Nobody ever asks which hedge."]],
-        post8: "New app: you tap a button and it tells you to go outside. Engagement's down 80%. Happiness is up. Legal is very confused." },
+        post8: "New app: you tap a button and it tells you to go outside. Average session: four seconds. Best-reviewed app we've ever shipped." },
     ], 4);
     // 3D printer printing tiny trees
     PA(m, ['labmachine'], 19, 3, { dx: 8, color: '#e8eef4' });
@@ -239,7 +239,7 @@ defineMap('lumen_lab', {
     }, { w: 3 });
     const sprint = [
       ['lumen_scrum', 17, 8, 'right', 'Scrum Master', LOOK.worker4,
-        ["We're in a stand-up. We've been standing for three hours.", "Nobody wants to be the first one to sit. It's a whole thing now. Carl's legs are shaking. We're all watching Carl."]],
+        ["Sprint planning. Somebody said \"let's do this one standing, keep it snappy.\" That was before lunch. Yesterday's lunch.", "Nobody wants to be the first one to sit. It's a whole thing now. Carl's legs are shaking. We're all watching Carl."]],
       ['lumen_po', 21, 8, 'left', 'Product Owner', LOOK.worker2,
         ["The ticket says \"Remove root (big).\" Estimated at three points.", "I think it might be more than three points. I think it might be all the points."]],
       ['lumen_eng', 19, 7, 'down', 'Engineer', LOOK.nikhil,
@@ -252,7 +252,7 @@ defineMap('lumen_lab', {
         look, name, dir, lines,
         post7: id === 'lumen_carl' ? 'I sat down. Everyone cheered. It was the best moment of my career. The sprint is cancelled. We are doing a retro about the sitting.'
           : ['Sprint cancelled. Retro in progress.', 'What went well: Carl sat. What went badly: the root. Action items: go outside? We\'ve never had an action item that was a place.'],
-        post8: "We do our stand-ups in the park now. Standing on grass is completely different. Nobody's ever the first to sit. We all just sort of lie down.",
+        post8: "The sprint board has one column now. It says LATER. Everything's in it. Velocity has never been lower. Nobody has ever looked more rested.",
       });
     }
     // beanbag lounge + wandering synergist
@@ -322,7 +322,7 @@ defineMap('lumen_lab', {
       look: LOOK.worker1, name: 'Compliance Associate', dir: 'right',
       lines: ["Compliance. I check that people have checked things.", "Somebody checks me. I've never met them. I assume it's Dale. It might be a box."],
       mid: { when: s => s.flag('lumen.daleBeaten'), text: "Dale gave his lanyard away. Without a lanyard he's technically a visitor, so I signed him out. He thanked me. Very formally. I think he'd been waiting years for someone to sign him out." },
-      post8: "New initiative: we make sure the frogs in the lobby fountain are happy. They are. They comply completely. Best department I've ever worked in.",
+      post8: "Compliance has a suggestion box now. A real one. Yesterday someone suggested \"more of this.\" I don't know what \"this\" is. I approved it.",
     });
     m.present(13, 15, 'lumen_ergo_cushion', 'lumen.present.ergo');
     worker(m, 'lumen_comp2', 12, 22, {
@@ -564,14 +564,14 @@ defineMap('lumen_exec', {
       lines: [['I have a 2:15 with Mr. Lumen. I booked it in 2019.',
         'Margaret says he\'s "running a little behind." From this chair I have watched three interns become managers. One of them brought me a muffin.']],
       post7: 'He left. Margaret says my 2:15 is "on hold." I\'ve been on hold before. On hold is just waiting, with music. I hum the music myself now.',
-      post8: ['He came out, shook my hand, and asked what I wanted to talk about. I had completely forgotten.', 'We talked about tomatoes for an hour. Best meeting of my career. I booked another one. For 2:15. Next week.'],
+      post8: ['He came out, shook my hand, and asked what I wanted to talk about. I had completely forgotten.', 'We talked about marigolds for an hour. Best meeting of my career. I booked another one. For 2:15. Next week.'],
     });
     worker(m, 'lumen_vp_call', 7, 9, {
       look: LOOK.todd, name: 'VP of Strategy', wander: 2, dir: 'left',
       lines: [["(on a call) —no, I hear you, I hear you, I'm just saying, what if the park was smaller. Not gone. Smaller. Like a park, but a little one. Like a garnish.",
         "(covers phone) Sorry. Standing call. I've been standing on it since 2019. They won't let me hang up. I'm not sure who \"they\" is."]],
       post7: "(on a call) —he just LEFT. Took the private elevator. No, I don't know where. Down. It only goes down. ...Hello? Hello? (they hung up) (it's the first time anyone has ever hung up on me) (I feel free)",
-      post8: "(on a call) —it's a community garden now. Yes. A GARDEN. With tomatoes. ...No, Mom, I'm not upset. I think I'm going to get a plot.",
+      post8: "(on a call) —it's a community garden now. Yes. A GARDEN. ...No, Mom, I'm not upset. I think I'm going to get a plot. A small one. Like a garnish.",
     });
     // glass boardroom (x1..8, y13..18) — a meeting in progress
     panel(m, 1, 12, 6, { color: '#a8c8e0' });
@@ -910,12 +910,11 @@ function* victorScene(g) {
   yield g.walk('lumen_victor', [[22, 4], [22, 7], [20, 7]]);
   yield g.face('lumen_victor', 'down');
   yield g.face('player', 'right');
-  yield g.say('Victor', ['Look. Look at it. This is it. The finished park.',
-    'No roots under the fountain. Paths that stay where you put them. Nothing cracks. Nothing heaves. Nothing moves while you\'re not looking.']);
+  yield g.say('Victor', 'Look. Look at it. This is it. The finished park. No roots under the fountain. Paths that stay where you put them. Nothing cracks. Nothing heaves. Nothing moves while you\'re not looking.');
   if (inParty(s, 'hazel')) {
     yield g.say('Hazel', 'Where\'s the Old Oak.');
     yield g.say('Victor', '...It\'s a model. It wouldn\'t fit.');
-    yield g.say('Hazel', ['It\'s the BIGGEST THING. It\'s the MOST IMPORTANT— there are acorns in that tree whose grandparents knew Steven\'s grandparents!', 'Figuratively! Acorn-wise!']);
+    yield g.say('Hazel', 'It\'s the BIGGEST THING. It\'s the MOST IMPORTANT— there are acorns in that tree whose grandparents knew Steven\'s grandparents! Figuratively! Acorn-wise!');
   }
   if (inParty(s, 'spike')) {
     yield g.say('Spike', 'Where are the reeds? Where are the geese? Where is the dramatic slope by the swings where I won my first ribbon?');
@@ -934,28 +933,25 @@ function* victorScene(g) {
   yield g.wait(0.5);
   if (g.has('rootphone')) {
     yield g.shake(0.3, 1);
-    yield g.say(null, 'In Shelly\'s bag, the Rootphone crackles. With the splinter in it, it is loud enough for the whole office.');
-    yield g.say('Rootphone', '"ow."');
+    yield g.say(null, 'In Shelly\'s bag, the Rootphone crackles. With the splinter in it, it is loud enough for the whole office: "ow."');
   } else {
     yield g.shake(0.3, 1);
-    yield g.say(null, 'Under the carpet, under thirty floors of steel and glass, something hums. Low. It sounds, very faintly, like a word.');
-    yield g.say(null, '"ow."');
+    yield g.say(null, 'Under the carpet, under thirty floors of steel and glass, something hums. Low. It sounds, very faintly, like a word: "ow."');
   }
   yield g.emote('lumen_victor', '!');
   yield g.say('Victor', 'What was that.');
   yield g.say('Shelly', 'The park.');
-  yield g.say('Victor', ['...', 'It always said that.', 'Late at night, down by the fountain beds, when I was working late. Every time I dug. I thought it was the pipes.', 'I had the pipes replaced four times.']);
+  yield g.say('Victor', ['...It always said that.', 'Late at night, down by the fountain beds, when I was working late. Every time I dug. I thought it was the pipes. I had the pipes replaced four times.']);
   if (g.has('rootphone')) yield g.say('Rootphone', '"ow. stop. please. they want to take out my heart."');
   if (inParty(s, 'quack')) {
-    yield g.say('Quack', ['I-I saw it. That night.', 'I followed the hum all the way to your fence. Your drill went down and hit something, and the whole ground went— it flinched. Everything flinched. The puddles. The weeds. The crane. Me.',
-      'And this little glowing piece came up in the mud. It was warm. Like it was alive.', 'Because it is alive. And it\'s been saying ow ever since. Very politely. It\'s a very polite park.']);
+    yield g.say('Quack', ['I-I saw it. That night. I followed the hum all the way to your fence. Your drill went down and hit something, and the whole ground flinched. The puddles. The weeds. The crane. Me.',
+      'And this little glowing piece came up in the mud. It was warm. Like it was alive. Because it is alive. And it\'s been saying ow ever since. Very politely. It\'s a very polite park.']);
   }
   yield g.wait(0.6);
   yield g.say(null, 'Victor looks at the model for a long time. Then out the window, at the real one.');
   yield g.say('Victor', ['The survey drill found it. A root mass, under the whole site. Under the whole park, they think. The engineers called it an "obstruction." I signed the memo myself. "Root Remediation."',
     'It was down there before any of us, you know.',
-    'Before the fountains. Before the paths. Before the city. I knew that. I\'ve always known that. Every crack in every fountain I ever built was just it saying "I\'m still here."',
-    'And I took it personally.']);
+    'Before the fountains. Before the paths. Before the city. I knew that. I\'ve always known that. Every crack in every fountain I ever built was just it saying "I\'m still here." And I took it personally.']);
   const b = yield g.ask('What do you say?', ['It\'s not too late.', 'Go and listen to it.']);
   if (b === 0) {
     yield g.say('Shelly', 'It is not too late.');

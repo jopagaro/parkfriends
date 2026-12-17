@@ -215,8 +215,8 @@ function* snapOut(g) {
   yield g.say(null, 'Ten minutes later. Everybody in Bellwether is wearing a towel, or two, or, in Mr. Pell\'s case, six. (He slept through the whole thing. He just likes towels.) Nobody talks about it. Everybody talks about it.');
   yield g.say(null, 'The gray banners are coming down. Under them, the bunting was there the whole time: red and cream, blue and gold.');
   yield g.say(null, 'Over Lumen\'s groundbreaking sign, somebody has taped a note: "RESCHEDULED: NEVER. COME TO THE PARADE INSTEAD."');
-  yield g.say('Mayor Pruitt', 'Ahem. Bellwether. As your mayor, I want to say: that happened.');
-  yield g.say('Mayor Pruitt', '...Let\'s never put it in the minutes.');
+  yield g.say('Mayor Pemberton', 'Ahem. Bellwether. As your mayor, I want to say: that happened.');
+  yield g.say('Mayor Pemberton', '...Let\'s never put it in the minutes.');
   yield g.say('Mayor Trashley', 'Too late! It\'s in the minutes! It\'s ALL of the minutes!');
   yield g.say(null, 'The crowd laughs. Somebody laughs too hard and has to sit down. The marching band picks their instruments back up.');
   g.music && g.music('parade');

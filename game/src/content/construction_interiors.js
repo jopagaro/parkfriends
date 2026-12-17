@@ -17,7 +17,7 @@ function* orientation(g) {
     'At Lumen Development, safety is our number one priority!', 'Our number two priority is Synergy! Our number three priority is also safety, but more expensively!']);
   const a = yield g.ask(L, 'Question one! When you see a hole, you should:', ['Look in it', 'Avoid it', 'Tell my supervisor']);
   yield g.say(L, ['WRONG! Never look into a hole! The hole looks back! That\'s not a metaphor! Larry has seen things!',
-    'Correct! Avoid it! Unless your job is the hole! Then: love the hole!',
+    'Correct! Avoid it! Unless your job is the hole! Then: put a cone near it and think about your choices!',
     'Correct! Your supervisor will then look into the hole. That\'s called Delegation!'][a]);
   yield g.say(L, ['Chapter Two: Lifting!', 'Always lift with your legs, not your back! If you do not have legs, lift with your feelings!']);
   yield g.say('Shelly', 'I have legs. They are short. They are very sure.');
@@ -52,7 +52,7 @@ function* orientation(g) {
   const nHats = Math.max(1, g.state.party.length);
   g.give('construction_hardhat', nHats, { silent: true });
   yield g.say(null, `Bernie hands out ${nHats} hard hats from the shelf, one for everybody. ("Site Hard Hat" — equip it as a charm.)`);
-  yield g.say(S, 'I\'ll warn you: they come in one size. It fits all. It fits some of you more than others.');
+  yield g.say(S, 'Write your name inside the band, in case you lose it. The hat. In case you lose the hat.');
   yield* line(g, 'pip', 'I can\'t see. Everything is yellow. Is this what being safe is like? It\'s very dark and very safe.');
   yield* line(g, 'spike', 'Somebody punched holes in mine for the quills. Someone thought ahead. I\'m... I\'m touched. Nobody touch me.');
   yield* line(g, 'hazel', 'Mine has room for Steven. Steven, you\'re wearing a hard hat now. You\'re a professional.');
@@ -224,7 +224,7 @@ function* quackScene(g) {
   yield g.music(null);
   yield g.say(null, 'Something behind the old crane flinches. A small blue-green glow trembles in the dark.');
   yield g.emote('quack', '!');
-  yield g.say('???', ['Q-QUACK!', 'That means GO AWAY. I have a heron. Right here. It is a very big heron and it is on MY side.']);
+  yield g.say('???', 'Q-QUACK! That means GO AWAY. I have a heron. Right here. It is a very big heron and it is on MY side.');
   yield* line(g, 'pip', 'That\'s a crane.');
   yield g.say('???', '...It\'s a heron to ME.');
   yield g.say('Shelly', '...Quack?');
@@ -236,20 +236,16 @@ function* quackScene(g) {
   yield g.say('Quack', '...Good morning.');
   yield g.say('Shelly', 'Good morning, Quack.');
   yield g.say(null, 'It is two in the afternoon. Nobody mentions it.');
-  yield* line(g, 'hazel', ['Okay. Okay okay okay. Nobody make it weird.', '...I\'m going to hug her. I\'m making it weird. I don\'t care.']);
-  yield* line(g, 'spike', 'So this is the famous Quack. Smaller than your legend. Most legends are. It\'s a compliment, the way I say it.');
+  yield* line(g, 'hazel', 'Okay. Okay okay okay. Nobody make it weird. ...I\'m going to hug her. I\'m making it weird. I don\'t care.');
   yield g.say('Quack', ['It was Tuesday night. The Professor came back to the pond. With peas. I\'d waited up.', 'Then the ground jumped. And I flew. I don\'t know why. I followed the hum all the way here. There was a drill. A big one. It went down and down and then it hit something, and the whole ground went —']);
   yield g.say('Quack', '...ow.');
-  yield g.say('Quack', ['A piece came flying up out of the hole. Glowing. I caught it. I don\'t know why.', 'It felt like it shouldn\'t be alone.']);
-  yield g.say('Quack', ['There was a truck behind me the whole way. Lights off. LUMEN on the door.', 'When I caught the glowing thing, a man leaned out and grabbed. He got my tag. Not me. I hid behind the heron.']);
+  yield g.say('Quack', ['A piece came flying up out of the hole. Glowing. I caught it. I don\'t know why. It felt like it shouldn\'t be alone.',
+    'A truck had followed me the whole way. Lights off. LUMEN on the door. A man leaned out and grabbed. He got my tag. Not me. I hid behind the heron.']);
   yield* line(g, 'pip', 'Crane.');
-  yield g.say('Quack', ['Heron. Nothing bothers a heron.', 'I\'ve been holding it since Tuesday. It keeps humming. I think it\'s scared. I\'m scared. We\'ve been scared together.']);
-  yield g.say('Quack', 'Shelly, you hold it. You\'re slower than me. I mean that nicely. Slow is safe.');
+  yield g.say('Quack', ['Heron. Nothing bothers a heron.', 'I\'ve been holding it since Tuesday. It\'s scared. I\'m scared. We\'ve been scared together. Shelly, you hold it. You\'re slower than me. I mean that nicely. Slow is safe.']);
   yield g.give('splinter');
   if (g.has('rootphone')) {
-    yield g.say(null, 'In the bag, Professor Plumb\'s Rootphone starts to buzz. The splinter pulses in time with it.');
-    yield* line(g, 'spike', 'Put them together. Obviously. That\'s what you do with two glowing things. Everyone knows that.');
-    yield g.say(null, 'Shelly slots the splinter into the Rootphone\'s little brass cradle.');
+    yield g.say(null, 'In the bag, Professor Plumb\'s Rootphone starts to buzz, and the splinter pulses with it. Shelly slots the splinter into its little brass cradle.');
   } else yield g.say(null, 'Somewhere in the bag, the Rootphone starts buzzing. The splinter answers it.');
   yield g.flash('#bff8d8');
   yield g.shake(1.0, 2);
@@ -263,8 +259,10 @@ function* quackScene(g) {
   yield g.wait(1.0);
   yield* line(g, 'pip', '...That\'s a lot more words than usual.');
   yield* line(g, 'hazel', 'It said please. It\'s been saying please this whole time. We just couldn\'t hear the rest of it.');
-  yield g.say('Shelly', 'We hear you now.');
-  yield g.say('The Park', ['...tomorrow. the music day.', 'they come with the shiny shovel. then the big one.']);
+  const hear = yield g.ask('What do you say?', ['We hear you now.', '(Say nothing. Listen.)']);
+  if (hear === 0) yield g.say('Shelly', 'We hear you now.');
+  else yield g.say(null, 'Shelly says nothing. She just listens. The floor goes quiet, like it noticed.');
+  yield g.say('The Park', '...tomorrow. the music day. they come with the shiny shovel. then the big one.');
   yield* line(g, 'quack', 'The music day... the parade. Bellwether Day is tomorrow.');
   // Rex comes in
   g.set('ch6.splinterLit');
@@ -272,28 +270,28 @@ function* quackScene(g) {
   yield g.walk('rex', [[12, 17], [12, 9]]);
   yield g.face('rex', 'right');
   yield g.emote('rex', '?');
-  yield g.say('Foreman Rex', ['Did... did the floor just say please? I heard it from the trailer. Through the floor. Through my BOOTS.', '...It\'s the groundbreaking. Tomorrow. They timed it with the Bellwether Day parade. Crowds. Cameras. A gold shovel.',
-    'Mr. Lumen takes the first scoop himself, on the hill by the Old Oak. Then we roll in. All of it. The whole park.']);
+  yield g.say('Foreman Rex', ['Did... did the floor just say please? I heard it from the trailer. Through the floor. Through my BOOTS.',
+    'It\'s the groundbreaking. Tomorrow, timed with the Bellwether Day parade. Crowds. Cameras. A gold shovel. Mr. Lumen takes the first scoop on the hill by the Old Oak. Then we roll in. The whole park.']);
   yield* line(g, 'hazel', 'The OAK hill?! That\'s — there are acorns there that I haven\'t even NAMED yet —');
-  yield g.say('Foreman Rex', ['Victor\'s at Lumen HQ tonight. Downtown, the tall glass one. He practices the speech on the top floor.', 'He practices it to the elevator.']);
+  yield g.say('Foreman Rex', 'Victor\'s at Lumen HQ tonight. Downtown, the tall glass one. He practices the speech on the top floor. He practices it to the elevator.');
   yield g.say('Shelly', 'Then we will go and talk to him.');
-  yield g.say('Foreman Rex', ['He doesn\'t see turtles without an appointment. Here, my site pass. Won\'t get you upstairs. Nothing gets you upstairs.', 'But show it at the front desk and they\'ll at least give you a form. The photo\'s of me. Hold it at an angle.']);
+  yield g.say('Foreman Rex', 'He doesn\'t see turtles without an appointment. Here, my site pass. Won\'t get you upstairs. Nothing gets you upstairs. But the front desk will at least give you a form. The photo\'s of me. Hold it at an angle.');
   if (!g.has('site_pass')) yield g.give('site_pass');
   yield g.say('Foreman Rex', 'And I\'m calling a Wildlife Delay. Whole site. Paid. Corporate is going to lose its mind. That\'s fine. They\'ve got spares.');
-  yield g.say('Quack', ['Shelly...', 'Can I come? I\'m scared of the city. And towers. And most shovels.', 'But I\'m more scared of hiding behind a heron forever.']);
+  yield g.say('Quack', ['Shelly... Can I come? I\'m scared of the city. And towers. And most shovels.', 'But I\'m more scared of hiding behind a heron forever.']);
   yield g.say('Shelly', 'Come on, then. We\'ll be scared over there. Together.');
   yield g.join('quack', 17);
   if (g.has('quack_tag')) {
     yield g.say('Shelly', 'The raccoons had this.');
-    yield g.say('Quack', ['...My tag.', 'Keep it, Shelly. It says "call pond." You are the pond.']);
+    yield g.say('Quack', '...My tag. Keep it, Shelly. It says "call pond." You are the pond.');
   }
   g.set('ch6.quackFound');
-  yield g.say('Quack', ['I know some things. Bandages. Humming.', 'Things feel better when I hum. That\'s not science.']);
+  yield g.say('Quack', 'I know some things. Bandages. Humming. Things feel better when I hum. That\'s not science.');
   yield* line(g, 'hazel', 'Welcome to the party. There\'s one rule, and the rule is Steven. Don\'t eat Steven.');
   yield g.say('Quack', 'I would never eat a friend.');
   yield* line(g, 'spike', '...I like her.');
   g.set('ch6.done');
-  yield g.say(null, ['Rex heads off to call corporate.', 'Behind the racks, the dust bunnies settle into the corners one by one, like they heard it too.']);
+  yield g.say(null, 'Rex heads off to call corporate. Behind the racks, the dust bunnies settle into the corners one by one, like they heard it too.');
   // soft reload of the room: Rex and the (now gated) dust bunnies are gone, nobody gets ambushed mid-reunion
   yield g.warp('construction_warehouse', 14, 8, 'down');
   yield g.music('construction');
@@ -451,7 +449,7 @@ defineMap('construction_crane', {
     m.spawn('l2up', 4, 13, 'down');
     // level 3: Lou's cab
     P(m, ['desk'], 8, 3, { color: '#c89a3a' });
-    m.check(8, 3, function* (g) { yield g.say(null, ['The crane controls. Two joysticks, one labeled UP and one labeled ALSO UP?', 'A thermos, a novel with a crane on the cover, and a small mountain of tuna sandwiches, untouched.']); });
+    m.check(8, 3, function* (g) { yield g.say(null, ['The crane controls. Two joysticks, one labeled UP and one labeled ALSO UP?', 'A thermos, and a paperback with a crane on the cover. The bird kind. He bought it by mistake. He\'s on his third read.']); });
     P(m, ['chair'], 6, 4, { color: '#3a3a4a' });
     P(m, ['plant'], 11, 4, { pot: '#7a7a8a' });
     m.check(4, 2, function* (g) { yield g.say(null, ['From the cab you can see everything: the city to the east, Lumen HQ catching the sun like it\'s trying to blind somebody,', 'the park to the north, and — very small — a pond. The pond is very still. It is waiting for someone to come home.']); }, { w: 2 });

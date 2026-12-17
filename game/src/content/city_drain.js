@@ -173,7 +173,7 @@ function* bossScene(g) {
   if (r === 'lose') return;
   yield g.say(null, 'The scuffle winds down. One by one, the council lower their tiny hands. Their arms are tired. Historically, this is how most motions fail.');
   yield g.say(null, 'Mayor Trashley sits down on his bucket, very slowly, the way you sit down when the paperwork has turned against you.');
-  yield g.say('Mayor Trashley', ['The motion... has failed.', 'I\'ve never had a motion fail. We only make motions we know will pass. That is the secret of government.']);
+  yield g.say('Mayor Trashley', 'The motion... has failed. I\'ve never had a motion fail. We only make motions we know will pass. That is the secret of government.');
   yield g.say('Shelly', '...');
   yield g.say('Shelly', 'You run a very organized city.');
   yield g.wait(0.6);
@@ -181,23 +181,14 @@ function* bossScene(g) {
   yield g.say('Mayor Trashley', '...Say that again.');
   yield g.say('Shelly', 'Very organized.');
   yield g.say('Mayor Trashley', [
-    'Nobody has ever...',
-    'Clerk. CLERK. Enter that into the record. On the GOOD pizza box. The one with no grease.',
-    'Recognition. We have been RECOGNIZED. By a turtle. That is practically being recognized by the City.',
-    'Next stop: the actual City.',
+    'Nobody has ever... Clerk. CLERK. Enter that into the record. On the GOOD pizza box. The one with no grease.',
+    'Recognition. We have been RECOGNIZED. By a turtle. That is practically being recognized by the City. Next stop: the actual City.',
   ]);
-  yield g.say('Clerk', '(The clerk writes on the good pizza box with the focus of a surgeon.)');
   yield* chime(g, 'spike', 'I was going to say "nice seal." She went with "organized." She\'s better at this.');
-  yield g.say('Mayor Trashley', [
-    'In recognition of the turtle\'s recognition, the Raccoon Municipal Government extends to you its friendship.',
-    'Also, the Bureau of Things That Fell In has something you should see. Archivist?',
-  ]);
+  yield g.say('Mayor Trashley', 'In recognition of the turtle\'s recognition, the Raccoon Municipal Government extends to you its friendship. Also, the Bureau of Things That Fell In has something you should see. Archivist?');
   yield g.walk('h_archivist', [[24, 9], [16, 9]]);
   yield g.face('h_archivist', 'left');
-  yield g.say('Archivist', [
-    'Item four thousand one hundred and twelve. One ID tag. Fell through the grate on Fifth Street. Tuesday.',
-    'It came off the back of a truck. A LUMEN DEVELOPMENT truck. Big one. Muddy tires.',
-  ]);
+  yield g.say('Archivist', 'Item four thousand one hundred and twelve. One ID tag. Fell through the grate on Fifth Street. Tuesday. It came off the back of a truck. A LUMEN DEVELOPMENT truck. Big one. Muddy tires.');
   yield g.give('quack_tag');
   yield g.say(null, 'A little round tag on a ribbon. In careful marker: "QUACK — IF FOUND, CALL POND."');
   yield g.say('Shelly', '...');
@@ -211,16 +202,13 @@ function* bossScene(g) {
     'She was flying west. Low. Very determined. Straight toward the LUMEN construction site, out past the west side of downtown.',
   ]);
   yield g.say('Mayor Trashley', [
-    'The Lumen site. Big fence, big hole, big trucks.',
-    'Guarded by Officer Grumble. He won\'t let anyone in without a permit. Form 27B/6.',
-    'Only City Hall issues a 27B/6. On the north side of Bellwether Square.',
-    'We have applied to City Hall for recognition every day this year. They have a lovely lobby. You will be there a while.',
+    'The Lumen site. Big fence, big hole, big trucks. Guarded by Officer Grumble. He won\'t let anyone in without a permit. Form 27B/6.',
+    'Only City Hall issues a 27B/6. On the north side of Bellwether Square. We have applied to City Hall for recognition every day this year. They have a lovely lobby. You will be there a while.',
   ]);
   yield g.walk('h_archivist', [[24, 9], [24, 11]]);
   yield g.say('Pip', 'So. About my forty coins.');
   yield g.say('Mayor Trashley', [
-    'Ah. Yes.',
-    'The Chair rules that this matter is TABLED.',
+    'Ah. Yes. The Chair rules that this matter is TABLED.',
     'Which means it is under a table. Where we keep the important things.',
   ]);
   yield g.shake(0.15, 1);

@@ -10,6 +10,7 @@
 // Boss: Captain Mulligan (bonus_golf_mulligan) -> bonus.golf.captain, bonus.golf.reward (putter), bonus.golf.done
 import { defineMap } from '../world/map.js';
 import { T } from '../art/terrain.js';
+import { ENEMY_ART_IDS } from '../art/enemies.js';
 import { register, ITEMS, ENEMIES, ENCOUNTERS } from '../game/data/registry.js';
 import { has, P, PA, PS, gate, shell, wallArt, treeBorder, LOOKS } from './bonus_common.js';
 
@@ -39,7 +40,7 @@ register(ENEMIES, {
     defeat: `{user} flapped up to a rafter and said "pieces of eight" quietly to itself, as a treat.`,
   },
   bonus_golf_mulligan: {
-    name: 'Captain Mulligan', the: false, art: 'gnorman',
+    name: 'Captain Mulligan', the: false, art: ENEMY_ART_IDS.includes('mulligan') ? 'mulligan' : 'manager',   // 'mulligan' requested from enemy art; gnorman read as the Ch2 boss
     lv: 13, hp: 950, pp: 16, off: 34, def: 26, spd: 18, guts: 14, luck: 12,
     exp: 1250, coins: 210,
     moves: [
@@ -324,7 +325,7 @@ defineMap('bonus_minigolf_back', {
       if (!g.flag('bonus.golf.clown')) {
         g.set('bonus.golf.clown');
         yield g.say(null, [`HOLE 10: THE CLOWN'S MOUTH. A little big-top tent with a clown face painted over the flap. The flap is the mouth. You putt into the mouth, and it laughs.`,
-          `You walk up to the mouth. It laughs. "HA. HA. HA." It's been laughing since 1989. It sounds so tired.`]);
+          `You walk up to the mouth. It laughs. "HA. HA. HA." It's been laughing since 1991. It sounds so tired.`]);
         yield* chime(g, 'quack', `...I don't like it. I don't like it at all. Can we be quick here.`);
         yield* chime(g, 'shelly', `It's doing its best.`);
       } else yield g.say(null, `"HA. HA. HA." The clown would like you to know that it is having a wonderful time.`);
@@ -472,12 +473,12 @@ defineMap('bonus_minigolf_back', {
         yield g.say(null, `The spot where the retainer was. The water hazard looks a little emptier. Approximately one retainer emptier.`);
         return;
       }
-      yield g.say(null, `A retainer glints at the bottom of the water hazard. It has a dinosaur sticker. The kid's had a dinosaur sticker. ...This could be it.`);
+      yield g.say(null, `A retainer glints at the bottom of the water hazard. It has a dinosaur sticker. Somewhere, somebody's mom is going to be SO calm about this.`);
       const r = yield g.ask('Fish it out?', ['Fish it out', 'Leave it']);
       if (r !== 0) { yield g.say(null, `You leave the retainer where it is. It has been through enough.`); return; }
       g.set('bonus.golf.retainer');
       yield g.say(null, [`Shelly reached in, very slowly, and came out with the retainer. It's pink. It's tiny. It has seen things.`,
-        `You don't have a case for it. You wrap it in a scorecard and put it somewhere safe. Somewhere, a kid who is no longer a kid is about to have a very good day.`]);
+        `You don't have a case for it. You wrap it in a scorecard and put it somewhere safe. Somewhere, a kid is about to have a very good day.`]);
       yield* chime(g, 'hazel', `We're keeping it? We're keeping it. It's evidence. Of what, I don't know. That's what makes it evidence.`);
       yield* chime(g, 'spike', `Carrying a stranger's retainer around. This is where my career has led me.`);
     }, { w: 2 });

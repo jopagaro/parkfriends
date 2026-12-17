@@ -647,7 +647,7 @@ defineMap('bonus_mall_court', {
           'I\'m legally required to tell you: the Mall Walkers have right of way. I\'m not legally required. Dolores told me to tell you.']);
         yield g.toast('★ ' + 'Explore the Galleria. Something seasonal is up on Concourse 2.');
       } else if (done(g.state)) {
-        yield g.say('Clint (Mall Security)', 'You went a round with Santa and he LIKED it? Man. Thirty-one years he\'s been up there. You\'re the first people to ask him how his year was.');
+        yield g.say('Clint (Mall Security)', g.flag('bonus.mall.askedSanta') ? 'You went a round with Santa and he LIKED it? Man. Thirty-one years he\'s been up there. You\'re the first people to ask him how his year was.' : 'You went a round with Santa and he LIKED it? Man. Thirty-one years he\'s been up there. Nobody\'s made him laugh like that since the Orange Julius closed.');
       } else {
         yield g.say('Clint (Mall Security)', g.random(['Anything weird, you come find me. I\'ll be here. Writing it down. In the incident binder. It\'s a big binder.',
           'Do I chase shoplifters? There\'s nothing to lift. I chase the balloons, mostly. They get up by the skylight and I just watch them, for hours.',
@@ -675,7 +675,7 @@ defineMap('bonus_mall_court', {
     sayc(m, 8, 9, 'A food court tray, abandoned mid-meal in what looks like 2013. A single fry stands upright in the ketchup like a flag.');
     m.npc('bonus_mall_cat', 4, 15, { critter: 'cat_orange', dir: 'right', talk: function* (g) {
       yield g.say(null, 'An orange cat is asleep on a food court chair. Its collar tag says "PRETZEL." It opens one eye, establishes that you are not Kayleigh, and closes it.');
-      yield* chime(g, 'hazel', 'That cat has a NAME TAG. Steven doesn\'t have a name tag. Steven\'s been through more than that cat.');
+      yield* chime(g, 'hazel', g.has('steven') ? 'That cat has a NAME TAG. Steven doesn\'t have a name tag. Steven\'s been through more than that cat.' : 'That cat has a NAME TAG. Steven should have a name tag. I\'m making him one. For his trunk.');
     } });
     m.npc('bonus_mall_wokmouse', 9, 7, { critter: 'mouse', dir: 'left', wander: 1, talk: say(null,
       'A mouse is sitting in front of Wok & Roll, looking at the grate. It has been waiting for the teriyaki since 2014. It is the most loyal customer the Wok ever had.') });
@@ -1130,7 +1130,7 @@ const KIOSK = [
   'Hey! Hey. Quick question. Do you have hands? Okay. Doesn\'t matter. Come here. Let me see your hands. This is SoftGlide. It\'s a hand cream from the Dead Sea.',
   'You\'re coming back! People don\'t come back! Okay. Okay. Forget the cream. I can see you\'re a phone person. Do you have a phone? Is it in a case? Is the case GOOD enough?',
   'Third time! You know what that means? Nothing. It means nothing. But between us — this mop. The WonderMop. It mops. Then it mops AGAIN. On the way back.',
-  'Okay, I\'m going to be real with you. I don\'t own the kiosk. I rent the kiosk. From a man named Victor. He comes by on the first of the month in a windbreaker and calls it "the unit."',
+  'Okay, I\'m going to be real with you. I don\'t own the kiosk. I rent the kiosk. From a man named Lyle. He comes by on the first of the month in a windbreaker and calls it "the unit." Lyle says he lives in Phoenix. Nobody has checked.',
   'You know what I really sell? Hope. In a little jar. It\'s also the hand cream. It\'s the same jar. But the hope is in there.',
   'I used to have a store. A whole store. "Brent\'s." Just Brent\'s. People asked "Brent\'s what?" and I\'d say "Exactly." That was the pitch. That was the whole pitch.',
   'Do you ever think a kiosk is just a store that lost its walls? I think about it a lot. I think the walls are out there. Doing fine. Without me.',
@@ -1242,7 +1242,7 @@ defineMap('bonus_mall_upper', {
     m.npc('bonus_mall_arcadekid', 16, 8, { look: LOOKS.kid, dir: 'up', talk: rot('Kid', 'kid', [
       'Shh. I\'m going for the duck. I\'ve been going for the duck since I was six. I\'m nine now. Three years. The duck knows me.',
       'My mom used to work at the RadioShed. Now she works at the airport. She says it\'s the same job, but the cords are longer and everybody\'s leaving.',
-      g => g.flag('bonus.golf.retainer') ? 'You found it?? It was at MINI GOLF? I\'ve never been to mini golf. ...Don\'t tell Mom that part either.' : 'Also I lost my retainer. Mom\'s going to be SO calm about it. That\'s the scary part.',
+      g => g.flag('bonus.golf.retainer') ? 'You found it?? It was at MINI GOLF? I\'ve never been to mini golf. ...Don\'t tell Mom that part either.' : 'Also I lost my retainer. It had a dinosaur sticker on it. Mom\'s going to be SO calm about it. That\'s the scary part.',
       g => done(g.state) ? 'Santa came through and said I\'m on the Nice list. I said "In JULY?" and he said "Especially in July." That\'s pretty cool of him.' : 'Santa sometimes comes out and plays Galaxy Defender with me. He\'s bad at it. He\'s SO bad at it. It\'s the best.',
     ]) });
     // radio shed (one clerk)
@@ -1250,7 +1250,7 @@ defineMap('bonus_mall_upper', {
     (m.npc('bonus_mall_phil', 24, 5, { look: { skin: 'a', hair: '#6a5040', shirt: '#c83a3a', pants: '#2a2a3a', accent: '#f6f0e2', accentStyle: 'badge' }, dir: 'down', talk: rot('Orville (RadioShed)', 'phil', [
       'Welcome to RadioShed. Today is our last day. It has been our last day for eleven years. Corporate forgot to close us. I didn\'t remind them.',
       'Can I interest you in a cord? We have every cord. We have cords for things that don\'t exist anymore. We have a cord for a thing that never existed. Nobody knows what it\'s for.',
-      'I sold Professor Plumb a box of resistors last month. Said she was building a phone for talking to dirt. I said "Cool." She said "It\'s not cool, it\'s urgent." I liked her.',
+      'I sold Professor Plumb a box of resistors last week. Said she was building a phone for talking to dirt. I said "Cool." She said "It\'s not cool, it\'s urgent." I liked her.',
       'See the bowl of batteries? "PROBABLY FINE." That\'s our whole quality policy now. Take one. Take two. They\'re probably fine.',
       g => done(g.state) ? 'Santa bought batteries. Double A. Forty-eight of them. He didn\'t say what for. He didn\'t have to. It\'s Santa.' : 'If you\'re going to see Santa, he likes when you ask him about his year. Nobody asks Santa about his year.',
     ]) })).y -= 4;
@@ -1440,7 +1440,7 @@ function* santa(g) {
   }
   yield g.say('Mall Santa', ['Ho ho ho! HO! Oh, that\'s the best I\'ve felt in years. My back. My back is ruined. Worth it.',
     'Okay. Okay. The Assessment is complete. You are, all of you, officially Nice. It\'s in the book. Look. Hazel\'s even got a little star.']);
-  yield* chime(g, 'hazel', 'I got a STAR? Steven, did you hear that? We got a star. Steven also has a star? Steven has a star. Okay. Okay, this is the best day.');
+  yield* chime(g, 'hazel', g.has('steven') ? 'I got a STAR? Steven, did you hear that? We got a star. Steven also has a star? Steven has a star. Okay. Okay, this is the best day.' : 'I got a STAR? I\'m telling Steven. He\'s a tree now, but he listens. Okay. Okay, this is the best day.');
   yield g.say('Mall Santa', 'Here. I want you to have this. My bell. From the sleigh. Well — the plywood sleigh. It rings softly when something nice is about to happen. I think you\'re going to need it more than me.');
   if (!g.flag('bonus.mall.reward')) {
     const ok = yield g.give('bonus_mall_charm');

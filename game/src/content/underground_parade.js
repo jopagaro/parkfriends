@@ -597,8 +597,8 @@ defineMap('parade', {
     m.npc('p_mayor', 123, 12, {
       look: LOOK.mayor, dir: 'left',
       talk: function* (g) {
-        if (done(g.state)) { yield g.say('Mayor Pruitt', 'What a day. Officially, for the record: nothing happened. Unofficially, I\'m keeping the towel.'); return; }
-        yield g.say('Mayor Pruitt', 'Mayor Pruitt. The human mayor. I know. There are a lot of mayors this year. The raccoons are very organized. Frankly, I\'ve been taking notes.');
+        if (done(g.state)) { yield g.say('Mayor Pemberton', 'What a day. Officially, for the record: nothing happened. Unofficially, I\'m keeping the towel.'); return; }
+        yield g.say('Mayor Pemberton', 'Mayor Pemberton. The human mayor. I know. There are a lot of mayors this year. The raccoons are very organized. Frankly, I\'ve been taking notes.');
         yield* finale(g);
       },
     });
@@ -643,8 +643,8 @@ function* finale(g) {
   const i = yield g.ask('The bandstand is just ahead. Ready to end the parade? (The credits will roll.)', ['Not yet', 'Let\'s go']);
   if (i === 0) { yield g.say(null, 'Take your time. Parades are for lingering.'); return; }
   g.set('epilogue.finale');
-  yield g.say('Mayor Pruitt', 'Ladies, gentlemen, geese, pigeons, raccoons, gnomes, mittens, and everyone else. Could I have everybody\'s attention, please.');
-  yield g.say('Mayor Pruitt', 'By the power vested in me — shared, apparently, with several other mayors — I declare that Bellwether Park is... well. I was going to say "saved." But it tells me it prefers "listened to."');
+  yield g.say('Mayor Pemberton', 'Ladies, gentlemen, geese, pigeons, raccoons, gnomes, mittens, and everyone else. Could I have everybody\'s attention, please.');
+  yield g.say('Mayor Pemberton', 'By the power vested in me — shared, apparently, with several other mayors — I declare that Bellwether Park is... well. I was going to say "saved." But it tells me it prefers "listened to."');
   yield g.say(null, 'The whole crowd cheers. Gerald honks. The union coos in unison. The gnomes stand very still, which is how gnomes cheer.');
   yield g.say(H, 'Shelly. Speech. You have to give a speech.');
   yield g.say(S, '...');

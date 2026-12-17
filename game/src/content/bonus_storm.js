@@ -486,7 +486,7 @@ function drainHints(m, gx, gy) {
         return;
       }
       yield g.say('Marrow', [
-        'Raccoons took the padlock off. Lumen business is settled, I guess. So the drain below the drain is open for business. Its business is mostly being a drain.',
+        'Raccoons took the padlock off. Council says with the Lumen tower dealt with, nobody\'s left to object. So the drain below the drain is open for business. Its business is mostly being a drain.',
         'Gristle\'s down there. Tell him Mom wants her flashlight back. He knows the one.',
       ]);
     },
@@ -508,15 +508,15 @@ if (MAPS.city_drainhall) extendMap('city_drainhall', m => {
       if (!ch7(g)) {
         yield g.say('Deputy Clerk (Records)', [
           'Deputy Clerk, Records. I keep the records. Most of the records are about the grate.',
-          'There\'s a grate in the west end of the storm drains that nobody is allowed to open. Not until the Lumen business is settled. Council vote, eleven to nothing. The hamster abstained.',
+          'There\'s a grate in the west end of the storm drains that nobody is allowed to open. Not until the Lumen business is settled. Council vote, eleven to nothing. The fork abstained.',
           'What\'s under it is not in our jurisdiction. We know, because we sent an auditor down to check. He sends postcards. He sounds happy. That\'s the scary part.',
         ]);
         return;
       }
       yield g.say('Deputy Clerk (Records)', [
-        'The grate in the west end of the storm drains? The Lumen business is settled. So: go ahead. It\'s not in our jurisdiction.',
+        'The grate in the west end of the storm drains? The Lumen tower has been dealt with. Close enough for the Council. So: go ahead. It\'s not in our jurisdiction.',
         'It isn\'t in anybody\'s jurisdiction. That\'s the whole problem with it. And, if I\'m honest, the whole appeal.',
-        'If you see a raccoon named Phelps down there, tell him his parking spot has been reassigned. To the hamster.',
+        'If you see a raccoon named Phelps down there, tell him his parking spot has been reassigned. To the ceremonial spoon.',
       ]);
     },
   });
@@ -525,7 +525,7 @@ if (MAPS.city_drainhall) extendMap('city_drainhall', m => {
   P(m, 'sign', note[0], note[1], {});
   m.check(note[0], note[1], function* (g) {
     if (!ch7(g)) yield g.say(null, '"NOTICE: The west grate of the storm drains is CLOSED by order of the Council, pending the Lumen business. Please do not ask the Records Clerk about the grate." Underneath, in the Records Clerk\'s handwriting: "please ask me about the grate"');
-    else yield g.say(null, '"NOTICE (AMENDED): The west grate is OPEN. The Lumen business is settled. What lies below the grate is not in our jurisdiction. Proceed with caution, or with snacks." Someone has drawn a tiny goose in the corner. Nobody will admit to it.');
+    else yield g.say(null, '"NOTICE (AMENDED): The west grate is OPEN. The Lumen tower has been dealt with. Close enough. What lies below the grate is not in our jurisdiction. Proceed with caution, or with snacks." Someone has drawn a tiny goose in the corner. Nobody will admit to it.');
   });
 });
 
@@ -683,7 +683,7 @@ defineMap('bonus_storm_entry', {
         yield g.say('Kyle (Unpaid Intern)', [
           'Oh thank goodness. People. Is this the break room? Dale said the break room was "down the hall and then down."',
           'I\'ve been going down for three weeks. Dale called it a \'synergy descent.\' I\'m pretty sure this is not the break room.',
-          g.flag('ch7.done') ? 'Wait — Lumen\'s over? Dale\'s gone? ...Does that mean I don\'t have to fill out my timesheet? I\'ve been filling it out down here. In the dark. With a crayon.'
+          g.flag('ch7.done') ? 'Wait — you got past Dale? Nobody gets past Dale. ...Does that mean I don\'t have to fill out my timesheet? I\'ve been filling it out down here. In the dark. With a crayon.'
             : 'Please don\'t tell Dale I\'m behind on my timesheet. I don\'t know what to put. Is "descending" billable? Dale would say descending is a mindset.',
         ]);
       },
@@ -894,8 +894,8 @@ defineMap('bonus_storm_locks', {
     m.npc('storm_meter', 27, 22, {
       ...RACCOON, dir: 'left', wander: 2,
       talk: function* (g) {
-        if (g.flag('bonus.storm.locksOpen')) yield g.say('Junior Assessor Bev Jr.', 'You opened the sluice?? Do you know how much water that is? I have to bill someone for all of it. I am going to bill the moon. The moon never pays.');
-        else yield g.say('Junior Assessor Bev Jr.', [
+        if (g.flag('bonus.storm.locksOpen')) yield g.say('Junior Assessor Bertram', 'You opened the sluice?? Do you know how much water that is? I have to bill someone for all of it. I am going to bill the moon. The moon never pays.');
+        else yield g.say('Junior Assessor Bertram', [
           'I\'m metering the water. Every gallon that goes through here, the Raccoon Municipal Government is owed a gallon.',
           'Nobody has paid. Not one gallon. I am owed, personally, four hundred thousand gallons. Where would I even keep them.',
         ]);
@@ -925,7 +925,7 @@ defineMap('bonus_storm_locks', {
     critterNpc(m, 'storm_mouse2', 'mouse', 5, 14, 'A mouse, carefully stacking cheerios into a little tower. It has reached eleven. It looks at you as if to say: do not breathe.');
     look(m, 1, 20, 'Scratched into the brick: "FEATHER IS THE SECOND ONE. NOT THE FIRST. — someone who found out the wet way."');
     // SE: the billing office
-    thing(m, ['desk'], 25, 21, 'Junior Assessor Bev Jr.\'s billing desk. A stack of invoices, all addressed to "THE WATER." All returned: "NO SUCH RECIPIENT." The top invoice: \'BELLWETHER GALLERIA — FOUNTAIN — RUNS FOR NOBODY — 11TH NOTICE.\'');
+    thing(m, ['desk'], 25, 21, 'Junior Assessor Bertram\'s billing desk. A stack of invoices, all addressed to "THE WATER." All returned: "NO SUCH RECIPIENT." The top invoice: \'BELLWETHER GALLERIA — FOUNTAIN — RUNS FOR NOBODY — 11TH NOTICE.\'');
     deco(m, [[['papers'], 23, 22, { seed: 14 }], [['crate'], 33, 14], [['barrel'], 20, 14], [['puddle'], 31, 16], [['pebbles'], 21, 19, { seed: 8 }]]);
     critterNpc(m, 'storm_possum', 'possum', 21, 20, 'A possum, playing dead. It has been playing dead for so long it has started taking notes on its own performance. The notes say "more limp."', { dir: 'left' });
     // bottom landing
@@ -934,12 +934,12 @@ defineMap('bonus_storm_locks', {
     thing(m, ['pipes'], 9, 23, 'A punch clock bolted to a pipe. Four time cards: HAROLD, MARGE, TEDDY, LOU. Three are punched OUT, 1931. Harold\'s card says "BACK IN 5." The clock has been very understanding about it.', { prop: { solid: false } });
     critterNpc(m, 'storm_rubberduck', 'rubberduck', 6, 23, 'A rubber duck, wedged against the wall. It washed down from a bathtub in 1986. The Order of the First Honk has spent forty years debating whether it counts as a member. It has never once disagreed with anyone, which makes it their best member.', { dir: 'right' });
     deco(m, [[['crate'], 2, 22], [['pebbles'], 12, 23, { seed: 3 }]]);
-    // east bank: the sluice inspector, and Bev Jr.'s overflow filing
+    // east bank: the sluice inspector, and Bertram's overflow filing
     critterNpc(m, 'storm_beaver', 'beaver', 32, 7, [
       'A beaver in a tiny hard hat, inspecting the sluice with a clipboard. Every note on the clipboard says "could be a dam." It has filled eleven clipboards.',
       'The beaver taps a valve wheel, sucks its teeth, and writes "could be a dam." It is not a dam. It is never a dam. It lives in hope.',
     ], { dir: 'left' });
-    thing(m, ['filing_cabinet', 'shelf'], 27, 21, 'Bev Jr.\'s filing cabinet. Three drawers: PAID, UNPAID, and THE MOON. PAID is empty. UNPAID is full. THE MOON is somehow fuller.');
+    thing(m, ['filing_cabinet', 'shelf'], 27, 21, 'Bertram\'s filing cabinet. Three drawers: PAID, UNPAID, and THE MOON. PAID is empty. UNPAID is full. THE MOON is somehow fuller.');
     deco(m, [[['papers'], 30, 22, { seed: 19 }], [['bucket'], 33, 17], [['barrel'], 33, 21]]);
 
     m.spawns([{ x: 2, y: 4, w: 14, h: 6 }, { x: 19, y: 4, w: 14, h: 6 }], [['bonus_storm_tendril', 3], ['bonus_storm_kite', 2], ['bonus_storm_glowworm', 2]], 4);
@@ -1253,7 +1253,7 @@ function* befriend(g) {
   yield g.say('The Original Goose', [
     '"Hm. Turtle. Squirrel. Hedgehog. Hamster. Duck. None of you are geese. And yet."',
     '"I was the first. I have been alone at the bottom of everything for a very long time, keeping a shy root company."',
-    '"The root has friends now. It told me. It said: \'they listened.\'"',
+    (g.flag('ch8.done') || g.flag('epilogue.done')) ? '"The root has friends now. It told me. It said: \'they listened.\'"' : '"The root is still frightened. But it has friends now. I can hear you walking about up there."',
     '"I would like to see the surface again. I would like to see what all the honking turned into."',
   ]);
   if (g.inParty('quack')) yield g.say('Quack', '...Hi. I\'m a duck. Is that okay?');

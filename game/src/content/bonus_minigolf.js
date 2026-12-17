@@ -228,7 +228,7 @@ function* golfGate(g) {
   if (!g.flag('ch2.done')) {
     yield g.say(null, ['A chain-link gate under a faded arch: PUTT-PUTT PURGATORY — 18 HOLES OF FAMILY FUN.',
       'A lawn gnome sits in front of the padlock holding a tiny sign: "THIS GATE IS ALSO ON STRIKE."',
-      'Under that, smaller: "IN SOLIDARITY WITH GNOME LOCAL 9. NO SCABS. (EXCEPT THE HOLE 6 GUY. WE DON\'T TALK ABOUT THE HOLE 6 GUY.)"']);
+      'Under that, smaller: "IN SOLIDARITY WITH GNOME LOCAL 9. NO SCABS. (EXCEPT THE HOLE 2 GUY. WE DON\'T TALK ABOUT THE HOLE 2 GUY.)"']);
     yield* chime(g, 'hazel', 'The GATE is on strike? Gates can strike now? Steven, don\'t get ideas. We are not getting past this gnome today.');
     return;
   }
@@ -300,7 +300,7 @@ extendMap('suburb', m => {
       }
       if (!g.flag('ch2.done')) {
         yield g.say('Neighbor With Putter', [`See this putter? Putt-Putt Purgatory. The old mini golf, ${where}. Closed since 2016.`,
-          'The gnomes are on strike. Nobody knows what they want. The gnomes don\'t know what they want. That\'s what makes it a real strike.']);
+          'The gnomes are on strike. Something about dental. They have painted-on teeth. I pointed that out at an HOA meeting and nobody\'s spoken to me since.']);
         return;
       }
       yield g.say('Neighbor With Putter', g.random([
@@ -346,7 +346,7 @@ function* bunnyTalk(g) {
 function* dakotaTalk(g) {
   if (!g.flag('bonus.golf.metDakota')) {
     g.set('bonus.golf.metDakota');
-    yield g.say('Dakota', ['Welcome to the 19th Hole Snack Bar. I\'ve worked here since I was sixteen. The course closed when I was seventeen. I\'m twenty-five.',
+    yield g.say('Dakota', ['Welcome to the 19th Hole Snack Bar. I\'ve worked here since I was sixteen. The course closed when I was seventeen. I\'m twenty-six.',
       'Nobody told me to clock out. I asked once. Bunny said "oh, honey." That was it. That was the whole conversation.',
       'Anyway the nachos are still good. The cheese is the same cheese. It\'s always been the same cheese. We don\'t ask about the cheese.']);
   } else if (g.flag('bonus.golf.fryer') && !g.flag('bonus.golf.fryerThanks')) {

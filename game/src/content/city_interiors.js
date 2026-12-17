@@ -1860,7 +1860,7 @@ defineMap('city_laundromat', {
     }, { h: 3 });
     seat(m, 4, 9, '#e8a040'); seat(m, 3, 10, '#e8a040'); seat(m, 5, 10, '#e8a040'); seat(m, 4, 11, '#e8a040');
     person(m, 'gloria', 4, 9, LK.gloria, 'down', talk('Rosalind', ROSALIND, function* (g, st) {
-      if (st === 6) yield* chime(g, 'quack', '(very quietly) ...I lost nine days once. I hid in a warehouse. It isn\'t a sock. But thank you for having me.');
+      if (st === 6) yield* chime(g, 'quack', '(very quietly) ...I lost a few days once. I hid in a warehouse. It isn\'t a sock. But thank you for having me.');
     }));
     person(m, 'phil', 3, 10, LK.phil, 'right', talk('Phil', PHIL));
     person(m, 'dana', 5, 10, LK.dana, 'left', talk('Dana', DANA));

@@ -232,7 +232,7 @@ function links(m) {
 // ============================================================ prologue opening (always available, even without park_story.js)
 function* prologueOpening(g) {
   g.set('prologue.started');
-  yield g.chapter(0, 'A Normal Tuesday');
+  yield g.chapter(0, 'A Normal Wednesday');
   yield g.say(null, ['Bellwether Park. 6:14 in the morning.',
     'The pond is the color of weak tea. The fountain is on its fourth attempt. The ducks are asleep, mostly.',
     'Under a log by the water, a box turtle named Shelly is waking up. This takes a while.']);

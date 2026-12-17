@@ -31,6 +31,7 @@ import { PARK_CRITTERS } from './enemies/park_critters.js';
 import { PARK_CHIEF } from './enemies/park_chief.js';
 import { BONUS_OGOOSE } from './enemies/bonus_ogoose.js';
 import { BONUS_GATOR } from './enemies/bonus_gator.js';
+import { BONUS_MULLIGAN } from './enemies/bonus_mulligan.js';
 import { PARADE_SYNCED } from './enemies/parade_synced.js';
 import { PARADE_DALE } from './enemies/parade_dale.js';
 
@@ -40,10 +41,10 @@ export const ENEMY_ZONES = {
   // sub-groups for focused review
   city_bosses: CITY_BOSSES, underground_bosses: UNDERGROUND_BOSSES,
   parade: { ...PARADE_SYNCED, ...PARADE_DALE }, parade_synced: PARADE_SYNCED, parade_dale: PARADE_DALE,
-  bonus: { ...BONUS_OGOOSE, ...BONUS_GATOR }, bonus_ogoose: BONUS_OGOOSE, bonus_gator: BONUS_GATOR,
+  bonus: { ...BONUS_OGOOSE, ...BONUS_GATOR, ...BONUS_MULLIGAN }, bonus_mulligan: BONUS_MULLIGAN, bonus_ogoose: BONUS_OGOOSE, bonus_gator: BONUS_GATOR,
   park_geese: PARK_GEESE, park_critters: PARK_CRITTERS, park_chief: PARK_CHIEF,
 };
-const DEFS = Object.assign({}, PARADE_SYNCED, PARADE_DALE, BONUS_OGOOSE, BONUS_GATOR, PARK, PARK_GEESE, PARK_CRITTERS, PARK_CHIEF, SUBURB, CITY, CITY_BOSSES, CONSTRUCTION, OFFICE, UNDERGROUND, UNDERGROUND_BOSSES);
+const DEFS = Object.assign({}, PARADE_SYNCED, PARADE_DALE, BONUS_OGOOSE, BONUS_GATOR, BONUS_MULLIGAN, PARK, PARK_GEESE, PARK_CRITTERS, PARK_CHIEF, SUBURB, CITY, CITY_BOSSES, CONSTRUCTION, OFFICE, UNDERGROUND, UNDERGROUND_BOSSES);
 
 export const ENEMY_ART_IDS = Object.keys(DEFS);
 

@@ -224,7 +224,7 @@ register(ITEMS, {
   sq_mitten:       { name: 'Single Mitten', kind: 'key', price: 0, desc: 'One mitten. Left hand. Its partner has been missing since a winter nobody can name.' },
   sq_snowglobe:    { name: 'Old Snow Globe', kind: 'key', price: 0, desc: 'Dug up at the site. Inside is the park, but older, with a fountain nobody remembers.', useText: 'You shake it. It snows on a park that isn\'t there anymore.' },
   sq_postcard:     { name: 'Ocean Postcard', kind: 'key', price: 0, desc: 'A picture of the ocean. Fernsby the gnome has never seen the ocean.' },
-  sq_seashell:     { name: 'Seashell', kind: 'key', price: 0, desc: 'Found in a fountain from 1891. Hold it to your ear and you can hear the ocean, a little nervously.' },
+  sq_seashell:     { name: 'Seashell', kind: 'key', price: 0, desc: 'Found in a fountain from 1893. Hold it to your ear and you can hear the ocean, a little nervously.' },
   sq_hotdog_order: { name: 'Hot Dog Order', kind: 'key', price: 0, desc: 'A hot dog in a paper sleeve labeled with a name. Frankie\'s delivery route. Not for you. Do not.', useText: 'You are not allowed to eat the order. You knew that. The hot dog knows you knew that.' },
   sq_dandelion:    { name: 'Dandelion', kind: 'key', price: 0, desc: 'For Mom\'s soup. "Pick one with ambition," she said.' },
   sq_river_stone:  { name: 'Smooth Stone', kind: 'key', price: 0, desc: 'For Mom\'s soup. For flavor. Do NOT eat the stone. (Mom\'s capitals.)' },
@@ -235,7 +235,7 @@ register(ITEMS, {
   sq_cone:         { name: 'Runaway Cone', kind: 'key', price: 0, desc: 'The fortieth cone. Found at the top of the scaffold, looking at the city. It leans toward you a little.' },
   sq_word:         { name: 'Unclaimed Word', kind: 'key', price: 0, desc: '"Thanks." Still in its wrapper. Nobody ever came back for it.', useText: 'You almost say it. You save it. It\'s for someone.' },
   sq_balloon:      { name: 'Red Balloon', kind: 'key', price: 0, desc: 'Tilly\'s balloon. Red. Slightly deflated. The face drawn on it is worried. It has reasons now.' },
-  sq_bus_cap:      { name: 'Driver\'s Cap', kind: 'key', price: 0, desc: 'ROUTE 14. Blew into the park lost & found in 2009. Wearing it makes you feel like you know where you\'re going.' },
+  sq_bus_cap:      { name: 'Driver\'s Cap', kind: 'key', price: 0, desc: 'ROUTE 41. Blew into the park lost & found in 2009. Wearing it makes you feel like you know where you\'re going.' },
   sq_spare_key:    { name: 'Spare Key', kind: 'key', price: 0, desc: 'The spare key to the Fenwicks\' Buick. It means "we\'re in the car." It has always meant "we\'re in the car."' },
   sq_card:         { name: 'Retirement Card', kind: 'key', price: 0, desc: '"HAPPY RETIREMENT HAL!" Needs signatures: Frankie, Cap\'n Murl, Prof. Glimm, and Marcel the mime.' },
   // --- gear & charms
@@ -258,7 +258,7 @@ register(ITEMS, {
   sq_echo_shell:     { name: 'Echo Shell', kind: 'charm', price: 0, stats: { spd: 7, luck: 7, def: 2 }, desc: 'Hold it to your ear and it says "thanks." Twice. Once for you, once for the walls.' },
   sq_balloon_string: { name: 'Balloon String', kind: 'charm', price: 0, stats: { spd: 6, luck: 8 }, desc: 'Tilly says you take turns being in charge of the worrying. Today it\'s the string\'s turn.' },
   sq_cat_cardigan:   { name: 'Cat-Hair Cardigan', kind: 'gear', price: 0, stats: { def: 9, guts: 4 }, desc: 'Knitted by a worried woman. Covered in the hair of one cat from four households. Very warm. Judges you a little.' },
-  sq_bus_pass:       { name: 'Route 14 Transfer', kind: 'charm', price: 0, stats: { spd: 10, luck: 2 }, desc: 'Fifteen years old, never used, technically still valid. Rhoda honors it on any bus, forever.' },
+  sq_bus_pass:       { name: 'Route 41 Transfer', kind: 'charm', price: 0, stats: { spd: 10, luck: 2 }, desc: 'Fifteen years old, never used, technically still valid. Rhoda honors it on any bus, forever.' },
   sq_lanyard:        { name: 'Info Desk Lanyard', kind: 'charm', price: 0, stats: { guts: 6, luck: 6, def: 2 }, desc: 'It opens nothing. It never opened anything. But people trust you when you wear it.' },
   sq_crystal_ball:   { name: 'Empty Crystal Ball', kind: 'charm', price: 0, stats: { luck: 12, spd: 2 }, desc: 'A snow globe with the snow taken out. There\'s nothing in it. That was always the trick. Still works.' },
   sq_hal_hardhat:    { name: 'Hal\'s Hard Hat', kind: 'gear', price: 0, stats: { def: 10 }, desc: '41 years on the job. Covered in stickers. One says "I SURVIVED THE 1998 CONE SHORTAGE."' },
@@ -384,7 +384,7 @@ function* waltTalk(g) {
     0: ['I\'m retired. Thirty-one years on the trash-can beat. Now I just watch the young ones posting up.', 'They don\'t post up like we posted up.'],
     1: 'The Crew took the acorn? Course they did. That\'s the beat. Nothing personal. It\'s a little personal.',
     3: 'Goose stepped down, I hear. Good. Never trust management that honks.',
-    5: 'Local 212 went on strike against a turtle and lost. My grandkids are calling it "the Shelly Accords."',
+    5: 'Local 212 negotiated with a turtle and lost. My grandkids are calling it "the Shelly Accords."',
     8: 'Parade\'s coming. Union\'s marching in formation. I\'m marching in my own formation. It\'s a circle.',
   }));
   if (wl >= 1 && wl < 3 && g.inParty('hazel')) yield g.say('Hazel', 'STEVEN. His name is STEVEN. He\'s not "the acorn." He has a name and a -- he\'s very -- STEVEN.');
@@ -392,7 +392,7 @@ function* waltTalk(g) {
 
 // ============================================================================ 11. LOCAL 212 associate membership
 // Delegate Doris (city). After ch5: pay dues (3 crumbs or 30 coins), get form signed by
-// Walt (park), Beverly (suburb), Hank (job site). Reward: Union Card. Unlocks Q1 records.
+// Walt (park), Rosalie (suburb), Hank (job site). Reward: Union Card. Unlocks Q1 records.
 function* dorisTalk(g) {
   const s = g.state;
   if (!done(s, 5)) {
@@ -428,7 +428,7 @@ function* dorisTalk(g) {
   if (g.flag('sq.union.applied')) {
     const n = ['park', 'suburb', 'site'].filter(k => g.flag('sq.union.sig.' + k)).length;
     if (n < 3) {
-      yield g.say('Delegate Doris', [`${n} of 3 signatures. Rank-and-file only: one pigeon in the park, one in the suburb, one at the job site.`, 'Walt by the park fountain, Beverly on a suburb rooftop, Hank on the site. They\'re easy to find. They want to be found. They want to be asked.']);
+      yield g.say('Delegate Doris', [`${n} of 3 signatures. Rank-and-file only: one pigeon in the park, one in the suburb, one at the job site.`, 'Walt by the park fountain, Rosalie on a suburb rooftop, Hank on the site. They\'re easy to find. They want to be found. They want to be asked.']);
       return;
     }
     g.take('sq_union_form');
@@ -442,8 +442,8 @@ function* dorisTalk(g) {
     return;
   }
   yield g.say('Delegate Doris', [
-    'You. The one who sat with Big Sal and listened to the whole grievance. All ninety minutes.',
-    'Nobody listens to the whole grievance. Not even Sal.',
+    'You. The turtle who got Big Sal a quorum. Dot, Lou AND Frankie, in one room.',
+    'Nobody makes quorum. Not even Sal.',
     'We\'d like to offer you associate membership. Benefits include solidarity, breaks, and access to the records office.',
   ]);
   const r = yield g.ask('Delegate Doris', 'Dues are 3 Crumbs. Or 30 coins. We\'re flexible. We\'re a union.', ['Pay 3 Crumbs', 'Pay 30 coins', 'Not now']);
@@ -456,16 +456,16 @@ function* dorisTalk(g) {
   const ok = yield g.give('sq_union_form');
   if (!ok) return;
   g.set('sq.union.applied');
-  yield g.say('Delegate Doris', 'Get three rank-and-file signatures: park, suburb, job site. Walt, Beverly, Hank. Go on. Organize.');
+  yield g.say('Delegate Doris', 'Get three rank-and-file signatures: park, suburb, job site. Walt, Rosalie, Hank. Go on. Organize.');
   sqToast(g, 'Local 212: get the form signed by pigeons in the park, suburb and job site.');
 }
 function* beverlyTalk(g) {
-  if (yield* signUnion(g, 'suburb', 'Beverly', ['Sign? For the turtle? Yes. Absolutely. I\'ve been waiting my whole life for somebody to ask me to sign something.', '(Beverly signs with tremendous flourish. It is a footprint. It has a little curl on it.)'])) return;
+  if (yield* signUnion(g, 'suburb', 'Rosalie', ['Sign? For the turtle? Yes. Absolutely. I\'ve been waiting my whole life for somebody to ask me to sign something.', '(Rosalie signs with tremendous flourish. It is a footprint. It has a little curl on it.)'])) return;
   if (g.flag('sq.union.done') && !g.flag('sq.union.break.suburb')) {
-    g.set('sq.union.break.suburb'); yield g.say('Beverly', 'Union break! I saved you a cookie. I found it. Don\'t ask where. A lawn.');
+    g.set('sq.union.break.suburb'); yield g.say('Rosalie', 'Union break! I saved you a cookie. I found it. Don\'t ask where. A lawn.');
     yield* reward(g, 'cookie', 2, 10); return;
   }
-  yield g.say('Beverly', staged(g.state, {
+  yield g.say('Rosalie', staged(g.state, {
     0: 'I live on the satellite dish. I get all the channels. In my feet.',
     2: 'The sprinklers can\'t get me up here. The HOA has no jurisdiction over the sky. I checked. I read the bylaws. All of them. I have time.',
     5: 'Local 212 Suburban Chapter. Membership: me. Meetings: constant.',
@@ -490,7 +490,7 @@ function* hankTalk(g) {
 function* louTalk(g) {
   if (yield* deliver(g, 'lou', 'Lost & Found Ned', ['A hot dog. For me? Someone remembered me?', 'Thirty years of finding things for people. First time anything found me. ...It\'s got relish. I hate relish. I\'m going to treasure it.'])) return;
   if (yield* nedBusCap(g)) return;
-  if (g.flag('sq.trade.done')) { yield g.say('Lost & Found Ned', 'The snow globe went home? To 1891? ...You know what, I\'m not going to ask. I\'m just going to feel good.'); return; }
+  if (g.flag('sq.trade.done')) { yield g.say('Lost & Found Ned', 'The snow globe went home? To 1893? ...You know what, I\'m not going to ask. I\'m just going to feel good.'); return; }
   if (g.flag('sq.trade.1')) {
     yield g.say('Lost & Found Ned', [
       'How\'s the frisbee? Somebody needs it. I can feel it. Maybe a dog. Maybe a dad. Same thing, at a barbecue.',
@@ -499,7 +499,7 @@ function* louTalk(g) {
     return;
   }
   yield g.say('Lost & Found Ned', [
-    'Retired lifeguard. Now I run the park lost & found. It\'s a box. I sit next to the box.',
+    'Retired lifeguard. Bev keeps the real lost & found, in the station. I run the pond one. It\'s a box. I sit next to the box.',
     'This frisbee\'s been in the box since 1994. Nobody came. Thirty years. I can\'t look at it anymore.',
     'Things want to be somewhere. Take it. Find it somebody who needs a frisbee.',
   ]);
@@ -568,7 +568,7 @@ function* clerkTalk(g) {
     yield g.say('The Archivist', ['...', 'Is that...', 'ITEM NUMBER ONE.']);
     yield g.emote('sq_clerk', '!');
     yield g.say('The Archivist', [
-      'Snow globe. Lost 1891. By a little girl named Clementine, at the opening of the very first fountain. She cried for a week.',
+      'Snow globe. Lost 1893. By a little girl named Clementine, at the opening of the very first fountain. She cried for a week.',
       'It was the first thing the park ever lost. The first thing the park ever KEPT. Everything else down here came after it.',
       'Every mitten. Every kite. Every frisbee. They\'re all waiting. But this one waited longest.',
     ]);
@@ -580,7 +580,7 @@ function* clerkTalk(g) {
     return;
   }
   yield g.say('The Archivist', g.flag('sq.trade.done')
-    ? ['Ledger page one: RETURNED.', 'Page two is a single sock from 1893. I have a good feeling about page two.']
+    ? ['Ledger page one: RETURNED.', 'Page two is a single sock from 1894. I have a good feeling about page two.']
     : ['The Archivist. Time capsule, 1957. Buried by the Bellwether Elementary class of \'57, who promised to come back. Nobody came back. So I keep the ledger.', 'Mitts handles the counter. I handle the past. The ledger goes back to 1891, and item number one is still missing.', 'A snow globe. If you ever see a snow globe... no. Nobody ever does.']);
 }
 
@@ -801,6 +801,7 @@ function* frankieTalk(g) {
     if (r === 0) { yield g.shop('sq_frankie'); return; }
     if (r === 1) yield g.say('Frankie', staged(s, {
       0: 'Thirty years at this corner. I\'ve seen the city change. I\'ve seen the pigeons unionize. I\'ve seen a raccoon run for office and win.',
+      5: 'There\'s a union pigeon on the roof named Frankie. No relation. We had a meeting about it. He brought a gavel.',
       6: 'Lumen tried to buy my corner. I said the corner\'s not for sale. They said everything is for sale. I gave \'em a hot dog. They left confused. That\'s a win.',
       8: 'Parade route goes right past the cart! Best day of the year. I bought extra mustard. I bought ALL the mustard.',
     }));
@@ -836,10 +837,10 @@ function* frankieTalk(g) {
   sqToast(g, '"Frankie\'s Route": deliver hot dogs to Otis (downtown), Patrice (suburb) and Ned (park).');
 }
 function* gusTalk(g) {
-  if (yield* deliver(g, 'gus', 'Otis', ['Frankie\'s! Thank you. I\'ve been waiting for the 14 since Tuesday.', 'Not this Tuesday. A Tuesday.'])) return;
+  if (yield* deliver(g, 'gus', 'Otis', ['Frankie\'s! Thank you. I\'ve been waiting for the 41 since Tuesday.', 'Not this Tuesday. A Tuesday.'])) return;
   if (g.flag('sq.bus.done')) {
     yield g.say('Otis', g.random([
-      'I ride the 14 every day now. Around the block, past the park, and back. Best commute of my life. Never late. Neither is the bus. Since Tuesday.',
+      'I ride the 41 every day now. Around the block, past the park, and back. Best commute of my life. Never late. Neither is the bus. Since Tuesday.',
       'Rhoda lets me ring the bell. I ring it at every stop. Nobody gets off. We just like the bell.',
     ]));
     return;
@@ -847,9 +848,9 @@ function* gusTalk(g) {
   if (g.flag('sq.bus.capped')) { yield* busPayoff(g); return; }
   if (g.flag('sq.bus.start')) { yield* busOffer(g); return; }
   yield g.say('Otis', staged(g.state, {
-    0: 'Waiting for the 14. It\'ll come. Some people have faith. I have a bus schedule from 2009. Same thing, but laminated.',
-    5: 'Still waiting for the 14. A guy came by and said the route was "re-imagined." I\'m re-imagining it coming.',
-    8: 'They\'re running a special bus for the parade. The 14! The 14 is coming! ...It\'s a float. I\'ll take it.',
+    0: 'Waiting for the 41. It\'ll come. Some people have faith. I have a bus schedule from 2009. Same thing, but laminated.',
+    5: 'Still waiting for the 41. The 14 keeps going by, full of turtles. A guy said the 41 was "re-imagined." I\'m re-imagining it coming.',
+    8: 'They\'re running a special bus for the parade. The 41! The 41 is coming! ...It\'s a float. I\'ll take it.',
   }));
   yield* busOffer(g);
 }
@@ -1074,7 +1075,7 @@ function* plantCarl(g, where) {
   yield g.say(null, `${leadName(g)} set Carl down in the sunlight.`);
   yield g.wait(0.8);
   yield g.say('Carl', where === 'oak'
-    ? ['Oh.', 'OH.', 'That\'s the sun? That\'s been there the whole time? Behind the drop ceiling?', 'And this tree. This is the oldest thing I\'ve ever met. It\'s humming. It says... it says "welcome." It says it in roots.']
+    ? ['Oh.', 'OH.', 'That\'s the sun? That\'s been there the whole time? Behind the drop ceiling?', prog(g.state) >= 8 ? 'And this tree. This is the oldest thing I\'ve ever met. It\'s humming. It says... it says "welcome." It says it in roots.' : 'And this tree. This is the oldest thing I\'ve ever met. It\'s humming. Something way down is hurting. ...It still said "welcome." It says it in roots.']
     : ['Oh. Oh, that\'s the sun.', 'It\'s warm. Nobody told me it was warm. The slides never said it was warm.', 'I\'m going to live here now. In this planter. Tell the office I\'ve been reassigned. To the sun.']);
   g.take('sq_ficus');
   g.set('sq.ficus.done'); g.set('sq.ficus.at', where);
@@ -1087,7 +1088,7 @@ function* plantCarl(g, where) {
 function* halTalk(g) {
   if (g.flag('sq.hal.done')) {
     yield g.say('Hal', g.random([
-      'Retired! I sit on a bench now. Same bench every day. A pigeon comes by. I think his name is Doug.',
+      'Retired! I still come by to watch. Then I go sit on my bench. Same bench every day. A pigeon comes by. I think his name is Doug.',
       'I put the card on my fridge. Then on my other fridge. I got a second fridge just for the card.',
       'Ranger Bev says the bench remembers you. I sat on it all week. Today it saved my spot.',
       ...(g.flag('sq.pell.done') ? ['Fella named Pell sits on the other end of my bench. We don\'t talk. We feed Doug in shifts. Best job I ever had.'] : []),
@@ -1325,7 +1326,7 @@ function* wandaTalk(g) {
     yield g.say('Wanda', 'FORTY. Forty cones! (She counts it four times. Then once more, for luck.) ...Hold on. It\'s warm. Cones aren\'t warm. Why is it leaning toward you like that?');
     yield g.say(null, `(The cone is leaning toward ${leadName(g)}. Just slightly. The way a plant leans toward a window.)`);
     yield g.say('Wanda', 'Oh no. It\'s imprinted on you. Like a duckling. A forty-dollar, injection-molded duckling.');
-    if (g.inParty('quack')) yield g.say('Quack', 'For the record, ducklings are a lot more work than that.');
+    if (g.inParty('quack')) yield g.say('Quack', '...Ducklings are a lot more work than that. (Quietly.) Worth it, though.');
     yield g.say('Wanda', 'Take it. The form says forty cones on site. It doesn\'t say they have to be cones. (She turns a bucket upside down.) There. Forty. Don\'t tell insurance.');
     g.take('sq_cone');
     const got = yield* givePal(g, 'cone', '(The cone hops into your Friend Book like it\'s been waiting its whole life to be asked.)');
@@ -1618,8 +1619,8 @@ function* catNeighborTalk(g, h) {
   }
 }
 
-// ============================================================================ 21. WAITING FOR THE 14 (downtown <-> park)
-// Otis has waited for the 14 since 2009. Its driver, Rhoda, went on lunch in 2009 and never came back.
+// ============================================================================ 21. WAITING FOR THE 41 (downtown <-> park)
+// Otis has waited for the 41 since 2009. Its driver, Rhoda, went on lunch in 2009 and never came back.
 function* busOffer(g) {
   if (g.flag('sq.bus.start')) {
     yield g.say('Otis', g.flag('sq.bus.cap')
@@ -1629,25 +1630,25 @@ function* busOffer(g) {
         : 'Rhoda. Downtown. On lunch. Since 2009. You can\'t miss her. She has a sandwich that has seen things.');
     return;
   }
-  const r = yield g.ask('Otis', 'Unless... you\'d look for the driver? Rhoda. She went on lunch in 2009. The 14 went with her. I think she\'s still downtown somewhere. Eating.', ['I\'ll look', 'Not now']);
+  const r = yield g.ask('Otis', 'Unless... you\'d look for the driver? Rhoda. She went on lunch in 2009. The 41 went with her. I think she\'s still downtown somewhere. Eating.', ['I\'ll look', 'Not now']);
   if (r !== 0) { yield g.say('Otis', 'That\'s okay. I\'ll wait. I\'m very good at it. I should put it on a resume.'); return; }
   g.set('sq.bus.start');
-  sqToast(g, '"Waiting for the 14": find Rhoda, the driver of the 14, somewhere downtown.');
+  sqToast(g, '"Waiting for the 41": find Rhoda, the driver of the 41, somewhere downtown.');
 }
 function* rhodaTalk(g) {
   if (g.flag('sq.bus.done')) {
     yield g.say('Rhoda', g.random([
       'Back on the route. Lunch is thirty minutes now. It feels like nothing. It feels like a sneeze.',
-      'The 14 goes around the block, past the park, and back. Otis rides it every time. He waves at the bus stop. Nobody\'s there. He says it\'s for old times\' sake.',
+      'The 41 goes around the block, past the park, and back. Otis rides it every time. He waves at the bus stop. Nobody\'s there. He says it\'s for old times\' sake.',
     ]));
     return;
   }
   if (g.has('sq_bus_cap')) {
     yield g.say(null, '(Rhoda puts on the cap. She stands up. Fifteen years of lunch fall off her at once.)');
-    yield g.say('Rhoda', ['Route 14. ...I remember everything. Left on Elm. Right on Bellwether. Wave at the man by the bakery.', 'Who\'s waiting? Otis? OTIS? He\'s still at the stop? ...Of course he is. Otis was always on time. I was always on lunch.']);
+    yield g.say('Rhoda', ['Route 41. ...I remember everything. Left on Elm. Right on Bellwether. Wave at the man by the bakery.', 'Who\'s waiting? Otis? OTIS? He\'s still at the stop? ...Of course he is. Otis was always on time. I was always on lunch.']);
     g.take('sq_bus_cap');
     g.set('sq.bus.capped');
-    sqToast(g, '"Waiting for the 14": Rhoda\'s back on the route. Go tell Otis.');
+    sqToast(g, '"Waiting for the 41": Rhoda\'s back on the route. Go tell Otis.');
     return;
   }
   if (!g.flag('sq.bus.start')) {
@@ -1656,37 +1657,37 @@ function* rhodaTalk(g) {
   }
   if (!g.flag('sq.bus.asked')) {
     yield g.say('Rhoda', [
-      'Otis? From the 14 stop? ...He\'s still WAITING?',
+      'Otis? From the 41 stop? ...He\'s still WAITING?',
       'I went on lunch in 2009. Nobody told me to come back. Nobody tells you to stop eating lunch. You just keep going. It\'s been a very long sandwich.',
-      'I\'d drive the 14 again. I would. But I can\'t drive without my cap. Regulations. I wrote the regulations. Page one: the cap.',
+      'I\'d drive the 41 again. I would. But I can\'t drive without my cap. Regulations. I wrote the regulations. Page one: the cap.',
       'Lost it on a windy day at the park. Blew right off my head. Probably ended up in a lost and found. Things do.',
     ]);
     g.set('sq.bus.asked');
-    sqToast(g, '"Waiting for the 14": Rhoda\'s cap blew away in the park in 2009. Try Ned\'s lost & found box by the pond.');
+    sqToast(g, '"Waiting for the 41": Rhoda\'s cap blew away in the park in 2009. Try Ned\'s lost & found box by the pond.');
     return;
   }
   yield g.say('Rhoda', 'Still on lunch. Find my cap and I\'ll drive. The park lost and found, probably. Things go there to be found by somebody else.');
 }
 function* nedBusCap(g) {
   if (!g.flag('sq.bus.asked') || g.flag('sq.bus.cap')) return false;
-  yield g.say('Lost & Found Ned', ['A bus driver\'s cap? Route 14? ...It blew in here in 2009. Landed right in the box. Like it wanted to be found.', 'I tried it on once. I felt like I knew where I was going. Scary. Take it.']);
+  yield g.say('Lost & Found Ned', ['A bus driver\'s cap? Route 41? ...It blew in here in 2009. Landed right in the box. Like it wanted to be found.', 'I tried it on once. I felt like I knew where I was going. Scary. Take it.']);
   yield g.give('sq_bus_cap');
   g.set('sq.bus.cap');
   return true;
 }
 function* busPayoff(g) {
-  yield g.say(null, '(A bus pulls up to the stop. The sign says 14. The driver is wearing a cap.)');
+  yield g.say(null, '(A bus pulls up to the stop. The sign says 41. The driver is wearing a cap.)');
   yield g.say('Otis', '...Is that...');
-  yield g.say('Rhoda', 'Route 14. Sorry I\'m late, Otis.');
+  yield g.say('Rhoda', 'Route 41. Sorry I\'m late, Otis.');
   yield g.say('Otis', ['Fifteen years. I KNEW it. Everybody said "Otis, it\'s not coming." I said "it\'s on the schedule." The schedule was RIGHT.', '...Where are we going?']);
-  yield g.say('Rhoda', 'Wherever the 14 goes.');
-  yield g.say('Otis', 'Where does the 14 go?');
+  yield g.say('Rhoda', 'Wherever the 41 goes.');
+  yield g.say('Otis', 'Where does the 41 go?');
   yield g.say('Rhoda', 'I don\'t know. I never finished the route. Let\'s find out.');
   yield g.say('Otis', 'Here. My transfer. Fifteen years old, never used. Technically still valid. Rhoda says she\'ll honor it. On any bus. Forever. That\'s union.');
   yield g.give('sq_bus_pass');
   yield* pay(g, 150);
   g.set('sq.bus.done');
-  sqToast(g, '"Waiting for the 14" complete!');
+  sqToast(g, '"Waiting for the 41" complete!');
 }
 
 // ============================================================================ 22. WILL THE PARENTS OF DUNCAN FENWICK... (Galleria <-> suburb)
@@ -1981,7 +1982,7 @@ const MORTY = { look: { skin: 'a', hair: '#7a6a5a', hairStyle: 'short', shirt: '
   yield g.say('Morty', staged(g.state, {
     0: ['Has anyone seen Gary? He said meet him by the café.', 'He said it in 2016. I\'m a very loyal guy. I\'m a very loyal guy with a lot of free time.'],
     5: 'Still no Gary. Somebody said Gary works at Lumen now. Somebody else said Gary works at the mall. Somebody said Gary IS the mall. I don\'t think that\'s right.',
-    8: 'Gary sent a postcard! It just says "sorry." I don\'t know what for. Nobody knows what for. I\'m framing it.',
+    8: 'Gary left me a voicemail! It\'s just "sorry," then fourteen seconds of a bus. I\'ve played it forty times.',
   }));
   if (prog(g.state) >= 8 && g.inParty('hazel')) yield g.say(null, '(At the name "Gary," Hazel goes quiet for a second, out of loyalty to a completely different Gary.)');
 } };
@@ -2024,7 +2025,7 @@ onMap('suburb', m => {
   addNpc(m, 'sq_pruitt', [{ near: ['picnic', 'house'], dx: 2, dy: 2, nth: 1 }, { frac: [0.3, 0.6] }], { look: L.pruitt, talk: pruittTalk });
   addNpc(m, 'sq_pam', [{ near: 'hedge', dx: 0, dy: 1, nth: 1 }, { near: 'bush', dx: 1, dy: 1 }, { frac: [0.7, 0.7] }], { look: L.pam, talk: pamTalk });
   const bev = addNpc(m, 'sq_beverly', [{ near: ['lamp', 'mailbox'], dx: 1, dy: 1, nth: 2 }, { frac: [0.25, 0.3] }], { ...critter('pigeon'), talk: beverlyTalk, wander: 1 });
-  if (bev) dougTour(m, 'sq_doug_suburb', [[Math.floor(bev.x / TS) + 2, Math.floor(bev.y / TS)]], '(It\'s Doug, next to Beverly. They\'re watching a channel only feet can get.)');
+  if (bev) dougTour(m, 'sq_doug_suburb', [[Math.floor(bev.x / TS) + 2, Math.floor(bev.y / TS)]], '(It\'s Doug, next to Rosalie. They\'re watching a channel only feet can get.)');
   // Clement Bellwether
   const st = addProp(m, 'statue', [{ near: 'fountain', dx: 4, dy: 0 }, { near: 'flowers', dx: 3, dy: 3, nth: 1 }, { frac: [0.5, 0.45] }], {}, 4);
   if (st) { m.check(st.x, st.y, statueTalk); m.check(st.x - 1, st.y, statueTalk); m.check(st.x + 1, st.y, statueTalk); }
@@ -2205,7 +2206,7 @@ onMap('parade', m => {
     ['marjorie', s => (s.flag('sq.snail.won') || 0) >= 1, CRITTER_IDS.includes('snail') ? { critter: 'snail' } : { canvas: snail() }, say('Marjorie', 'I\'m leading the parade. I started at dawn. I\'m nearly at the first flag. Tell the others to slow down. For me.')],
     ['frankie', s => s.flag('sq.hotdog.done'), { look: L.frankie }, function* (g) { const r = yield g.ask('Frankie', 'Parade special! I bought all the mustard. Turns out that\'s a lot of mustard. Everything comes with mustard now. Don\'t fight it.', ['Shop', 'Bye']); if (r === 0) yield g.shop('sq_frankie'); }],
     ['marcel', s => s.flag('sq.mime.done'), { look: L.marcel }, say(null, '(Marcel is pulling an invisible float. It is enormous. The crowd parts for it. Nobody knows why. Everybody is right to.)')],
-    ['glimm', s => s.flag('sq.friend.met'), { look: L.glimm }, say('Prof. Glimm', 'I\'m conducting a census of friendships. Preliminary result: everyone has more friends than they thought. Margin of error: Gerald. He counts himself twice. He says a king is two people.')],
+    ['glimm', s => s.flag('sq.friend.met'), { look: L.glimm }, say('Prof. Glimm', 'I\'m conducting a census of friendships. Preliminary result: everyone has more friends than they thought. Margin of error: Gerald. He counts himself twice. He says a former king is still two people.')],
     ['murl', s => s.flag('sq.cap.met'), { look: L.murl }, say("Cap'n Murl", 'Throwing bottle caps instead of candy. The kids hate it. The crows have never been happier.')],
     ['hal', s => s.flag('sq.hal.done'), { look: L.hal }, say('Hal', 'First parade in forty-one years I\'m not working it. Don\'t know what to do with my hands. Waving, I guess. That\'s it? That\'s the whole job? Great job.')],
     ['lou', s => s.flag('sq.trade.1'), { look: L.lou }, say('Lost & Found Ned', 'I set up the lost & found booth. Nobody\'s lost anything today. Everybody\'s here. I\'m just sitting next to an empty box, feeling great.')],
@@ -2216,7 +2217,7 @@ onMap('parade', m => {
     ['esmeralda', () => true, { look: L.esmeralda }, esmeraldaParade],
     ['nigel', s => s.flag('sq.thread.done'), { look: L.nigel }, say('Nigel', 'I took a day off. My first since 2011. My out-of-office reply says "ok." Nobody has replied-all to it. That\'s growth. That\'s the whole town growing.')],
     ['wanda', s => s.flag('sq.cone.done'), { look: L.wanda }, say('Wanda', 'Forty cones on the parade route. I counted. Then I counted the cone in your Friend Book. Forty-one. I\'m going to let it go. I\'m practicing.')],
-    ['morty', () => true, { look: MORTY.look }, say('Morty', 'I\'m on the Gary float. Gary\'s not on it. Nobody\'s seen Gary. People keep putting things on the float for him. A jackhammer. An IT ticket. A yard sale sign. ...I think the whole town owes Gary stuff back.')],
+    ['morty', () => true, { look: MORTY.look }, say('Morty', 'I saved Gary a spot on the curb. Gary\'s not in it. I\'m cheering for the spot. The spot is having a great parade.')],
   ];
   // the parade map scripts its own Mr. Pell & Doug on the bench: don't double him
   const has = id => m.npcs.some(n => n.id === id);
@@ -2294,7 +2295,7 @@ export const SQ_LOG = [
       : s.flag('sq.pell.clue') ? 'Pigeon names are union records. Join Local 212 (Delegate Doris, downtown).'
       : 'Ask the park pigeons for the fountain pigeon\'s name. Walt, the retired one, likes to talk.' },
   { id: 'union', title: 'Local 212', region: 'city', started: s => !!s.flag('sq.union.applied'), done: s => !!s.flag('sq.union.done'),
-    hint: s => { const left = [['park', 'Walt (park)'], ['suburb', 'Beverly (suburb)'], ['site', 'Hank (job site)']].filter(([k]) => !s.flag('sq.union.sig.' + k)).map(x => x[1]);
+    hint: s => { const left = [['park', 'Walt (park)'], ['suburb', 'Rosalie (suburb)'], ['site', 'Hank (job site)']].filter(([k]) => !s.flag('sq.union.sig.' + k)).map(x => x[1]);
       return left.length ? `Get the union form signed by ${_list(left)}.` : 'Bring the signed form to Delegate Doris downtown.'; } },
   { id: 'trade', title: 'The Long Way Home', region: 'park', started: s => !!s.flag('sq.trade.1'), done: s => !!s.flag('sq.trade.done'),
     hint: s => s.has('sq_snowglobe') ? 'The snow globe belongs somewhere deep: the Lost & Found, underground.'
@@ -2341,11 +2342,11 @@ export const SQ_LOG = [
   { id: 'cat', title: 'Four Names, One Cat', region: 'suburb', started: s => !!s.flag('sq.cat.start'), done: s => !!s.flag('sq.cat.done'),
     hint: s => { const left = CAT_HOMES.filter(h => !s.flag('sq.cat.' + h.key)).map(h => h.who);
       return left.length ? `Ask ${_list(left)} (suburb) about Mr. Fluffington.` : 'Tell Mrs. Halvorsen (suburb) what you found out.'; } },
-  { id: 'bus', title: 'Waiting for the 14', region: 'city', started: s => !!s.flag('sq.bus.start'), done: s => !!s.flag('sq.bus.done'),
+  { id: 'bus', title: 'Waiting for the 41', region: 'city', started: s => !!s.flag('sq.bus.start'), done: s => !!s.flag('sq.bus.done'),
     hint: s => s.flag('sq.bus.capped') ? 'Tell Otis at the downtown bus stop.'
       : s.has('sq_bus_cap') ? 'Give Rhoda her cap. She\'s on lunch downtown.'
       : s.flag('sq.bus.asked') ? 'Rhoda\'s cap blew away in the park. Ask Ned at the lost & found by the pond.'
-      : 'Find Rhoda, the driver of the 14. She\'s on lunch somewhere downtown.' },
+      : 'Find Rhoda, the driver of the 41. She\'s on lunch somewhere downtown.' },
   { id: 'lost', title: 'Will the Parents of Duncan Fenwick...', region: 'bonus', started: s => !!s.flag('sq.lost.start'), done: s => !!s.flag('sq.lost.done'),
     hint: s => s.has('sq_spare_key') ? 'Bring the spare key to Duncan at the Galleria information desk.' : 'Find Duncan\'s parents in the suburb. They\'re waiting for someone.' },
   { id: 'fortune', title: 'Madame Esmeralda Is Never Wrong', region: 'park', started: s => !!s.flag('sq.fortune.start'), done: s => !!s.flag('sq.fortune.done'),
