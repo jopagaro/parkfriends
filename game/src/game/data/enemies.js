@@ -230,10 +230,10 @@ register(ENEMIES, {
   },
   gnorman: {
     name: 'Gnorman', the: false, art: 'gnorman',
-    lv: 8, hp: 260, pp: 12, off: 21, def: 14, spd: 10, guts: 12, luck: 8,
+    lv: 8, hp: 240, pp: 12, off: 21, def: 10, spd: 10, guts: 12, luck: 8,
     exp: 627, coins: 140,
     moves: [
-      { w: 3, name: 'Pointy Hat Headbutt', text: '{user} lowered his hat and bonked {target}. A gentle, firm bonk.', kind: 'damage', power: 1.4, target: 'one' },
+      { w: 3, name: 'Pointy Hat Headbutt', text: '{user} lowered his hat and bonked {target}. A gentle, firm bonk.', kind: 'damage', power: 1.25, target: 'one' },
       { w: 2, name: 'Collective Bargaining', text: '{user} bargained collectively at everyone at once!', kind: 'damage', power: 0.6, target: 'all' },
       { w: 2, name: 'Grievance Filing', text: '{user} filed a formal grievance against {target}. In triplicate.', kind: 'status', status: 'embarrassed', chance: 0.6, target: 'one' },
       { w: 1, name: 'Call a Vote', text: '{user} called a vote. A gnome came over to vote.', kind: 'call', call: 'gnome' },
