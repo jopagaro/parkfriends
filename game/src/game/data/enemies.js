@@ -731,13 +731,13 @@ register(ENEMIES, {
   },
   excavator: {
     name: 'THE EXCAVATOR', the: false, art: 'excavator',
-    lv: 29, hp: 2272, pp: 0, off: 64, def: 58, spd: 30, guts: 22, luck: 8,
+    lv: 29, hp: 1900, pp: 0, off: 64, def: 58, spd: 30, guts: 22, luck: 8,
     exp: 6100, coins: 455,
     moves: [
       { w: 3, name: 'Bucket Nudge', text: '{user} nudged {target} with a bucket the size of a car!', kind: 'damage', power: 1.5, target: 'one' },
-      { w: 3, name: 'Big Scoop', text: '{user} swung its bucket overhead. It rained dirt. Everyone needs a bath now.', kind: 'damage', power: 1, target: 'all' },
+      { w: 3, name: 'Big Scoop', text: '{user} swung its bucket overhead. It rained dirt. Everyone needs a bath now.', kind: 'damage', power: 0.9, target: 'all' },
       { w: 2, name: 'Hydraulic Whine', text: '{user} let out a long hydraulic whine. Nobody could think.', kind: 'status', status: 'distracted', chance: 0.35, target: 'all' },
-      { w: 1, name: 'Victor\'s Blueprint', text: 'Victor unrolled a blueprint. Everyone felt a little less load-bearing.', kind: 'debuff', stat: 'def', amount: 1, target: 'all' },
+      { w: 1, name: 'Victor\'s Blueprint', text: 'Victor unrolled a blueprint. Everyone felt a little less load-bearing.', kind: 'debuff', stat: 'def', amount: 1, max: 1, target: 'all' },
       { w: 1, name: 'Reroute Power', text: '{user} rerouted power to the arm. Offense up!', kind: 'buff', stat: 'off', amount: 1, max: 2, target: 'self' },
     ],
     drops: [{ item: 'feast', chance: 1.0 }, { item: 'superballoon', chance: 0.5 }],
