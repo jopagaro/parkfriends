@@ -76,6 +76,11 @@ const THEMES = {
     { gen: GEN.roots(), S: 64, pal: ['#0c1a1e', '#12323a', '#1e6a6a', '#34a0a0', '#6ad4c8', '#c4ffd8', '#6ad4c8', '#1e6a6a', '#12323a'], cycle: 4, scroll: [3, 5], amp: 7, freq: 0.04, speed: 1.2, vamp: 4, vfreq: 0.03, vspeed: 0.9 },
     { gen: GEN.dots(8), S: 32, pal: ['#0e0c1c', '#1c1a34', '#9adc6e', '#f2ffb0'], cycle: 2, scroll: [-5, -8], amp: 9, freq: 0.06, speed: 1.6, interlace: true, alpha: 0.35 },
   ],
+  // Lumen's Synergy Signal: corporate teal/blue broadcast rings with a cold strobe
+  synergy: [
+    { gen: GEN.rings(3), S: 64, pal: ['#0e2a4a', '#1a4a7a', '#2a7ab8', '#6ad4e8', '#e6f6ff', '#6ad4e8', '#2a7ab8', '#1a4a7a'], cycle: 7, scroll: [0, 0], amp: 8, freq: 0.05, speed: 2.4, vamp: 3, vfreq: 0.06, vspeed: 2 },
+    { gen: GEN.grid(8), S: 32, pal: ['#0e0c1c', '#2a3a8a', '#b8ccff', '#2a3a8a'], cycle: 4, scroll: [14, 6], amp: 12, freq: 0.04, speed: 3, interlace: true, alpha: 0.35 },
+  ],
   boss: [
     { gen: GEN.spiral(3, 4), S: 64, pal: ['#4a0a2a', '#9c2c3c', '#d84850', '#f07a6a', '#f8b860', '#d84850', '#9c2c3c', '#4a2a6e'], cycle: 8, scroll: [0, 0], amp: 10, freq: 0.05, speed: 3, vamp: 4, vfreq: 0.07, vspeed: 2.4 },
     { gen: GEN.checker(8), S: 32, pal: ['#1a1030', '#7a4aa8', '#ec7aa8', '#2a1a4a'], cycle: 5, scroll: [20, 10], amp: 14, freq: 0.05, speed: 3.4, interlace: true, alpha: 0.38 },
@@ -162,7 +167,7 @@ class Layer {
 export function makeBattleBG(theme = 'park', opts = {}) {
   const defs = THEMES[theme] || THEMES.park;
   const I = Math.max(0, Math.min(1, opts.intensity ?? 0.3));
-  const strobe = opts.strobe ?? (theme === 'boss' || theme === 'final');
+  const strobe = opts.strobe ?? (theme === 'boss' || theme === 'final' || theme === 'synergy');
   const layers = defs.map((d, i) => new Layer(d, theme + ':' + i, I));
   return {
     theme, t: 0, intensity: I,
@@ -176,7 +181,7 @@ export function makeBattleBG(theme = 'park', opts = {}) {
       if (strobe) {
         const J = this.intensity;
         const p = Math.pow(Math.max(0, Math.sin(this.t * (2.2 + J * 2))), 10);
-        if (p > 0.02 && J > 0.3) { g.globalAlpha = p * 0.22 * (0.5 + J); g.fillStyle = theme === 'final' ? '#fffdf4' : '#ff90a0'; g.fillRect(x, y, w, h); }
+        if (p > 0.02 && J > 0.3) { g.globalAlpha = p * 0.22 * (0.5 + J); g.fillStyle = theme === 'final' ? '#fffdf4' : theme === 'synergy' ? '#b8f0ff' : '#ff90a0'; g.fillRect(x, y, w, h); }
       }
       // soft vignette band at top/bottom keeps UI readable
       g.globalAlpha = 0.18; g.fillStyle = '#0e0c1c';

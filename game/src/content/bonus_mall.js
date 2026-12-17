@@ -692,7 +692,7 @@ defineMap('bonus_mall_court', {
       'I\'m not shopping. I\'m sitting. The Galleria has the best benches in the city. I\'ve tried them all. This one is the champion. Don\'t tell the others.',
       'Forty years I\'ve sat here. I\'ve seen it all go by. Mostly the Striders. They go by a lot.',
       g => done(g.state) ? 'Santa sat with me this morning. Didn\'t say a word. Shared his tuna sandwich. Best bench day I\'ve had since 1991.' : 'You look like you need to sit down. Not here. This is my bench. But somewhere. You should sit somewhere.',
-    ])).y -= 3;
+    ])).y += 2;
     // coin ride: Rudy the Reindeer
     PS(m, ['reindeer', 'arcade'], 16, 28, {});
     m.check(16, 28, function* (g) {
@@ -935,12 +935,17 @@ defineMap('bonus_mall_wing', {
     // Chapter 11 Books
     for (const x of [25, 27, 29]) P(m, 'bookshelf', x, 4, {});
     sayc(m, 25, 5, 'CHAPTER 11 BOOKS. Sections: "Self-Help," "Self-Help (Used)," "Business," and "Business (Lessons Learned)." The last one is the biggest.', { w: 5 });
-    counter(m, 26, 8, 2, say(null, 'The bookstore counter. A bowl of free bookmarks that say "CHAPTER 11 BOOKS — WE\'RE STILL HERE!" with the "STILL" added in marker.'), { color: '#8a5a3c' });
-    folk(m, 'bonus_mall_bookclerk', 29, 7, 'Wilhelmina (Chapter 11 Books)', { look: { skin: 'd', hair: '#5a3a2a', hairStyle: 'bun', shirt: '#6a8a5a', pants: '#3a3a4a', accent: '#f2c43a', accentStyle: 'badge' }, dir: 'down' }, [
+    counter(m, 26, 8, 2, function* (g) {
+      const n = g.npc('bonus_mall_bookclerk');
+      if (n.exists && n.actor.talk) yield* n.actor.talk(g);
+      else yield g.say(null, 'The bookstore counter. A bowl of free bookmarks that say "CHAPTER 11 BOOKS — WE\'RE STILL HERE!" with the "STILL" added in marker.');
+    }, { color: '#8a5a3c' });
+    D(m, 'register', 27, 8, { dy: -10 });
+    (folk(m, 'bonus_mall_bookclerk', 26, 7, 'Wilhelmina (Chapter 11 Books)', { look: { skin: 'd', hair: '#5a3a2a', hairStyle: 'bun', shirt: '#6a8a5a', pants: '#3a3a4a', accent: '#f2c43a', accentStyle: 'badge' }, dir: 'down' }, [
       'Welcome to Chapter 11 Books. The name was a joke when we opened. Then it was a plan. Now it\'s just the name.',
       'Our bestseller is "Who Moved My Mall?" It\'s a hardcover. Nobody has finished it. Nobody wants to know how it ends.',
       g => g.inParty('spike') ? 'Is that a hedgehog? We have a book about dog shows. Chapter 9 is about a hedgehog who won three times. It\'s mostly about how he was robbed of a fourth.' : 'Kip comes up on the Long Escalator to read in the afternoons. He reads books about stairs. He says it\'s "exposure therapy."',
-    ]);
+    ])).y -= 4;
     // Hat Trick
     P(m, 'shelf', 34, 4, { w: 2, dx: -8, seed: 51 });
     PS(m, ['mannequin'], 37, 5, { color: '#5a8ac8' }); PS(m, ['mannequin'], 39, 5, { color: '#e88838' });
@@ -1220,8 +1225,9 @@ defineMap('bonus_mall_upper', {
     sayc(m, 26, 7, 'A display TV showing the RadioShed logo as a screensaver. It has been on so long the logo is burned into the glass. The TV is the logo now.');
     // closed shoe store between RadioShed and the kiosk
     P(m, 'shelf', 29, 4, { w: 2, dx: -8, goods: false });
-    m.prop('chainfence', 28, 6, { w: 6, dx: -8 }); m.solid(28, 4, 6, 3);
-    m.check(28, 6, say(null, 'SOLE PROPRIETOR — SHOES. CLOSED. A single shoe remains on display: size 13, left. It has been waiting for a left foot for nine years. It will wait as long as it takes.'), { w: 6 });
+    P(m, 'window', 29, 3, { curtain: '#a89878' }); P(m, 'window', 32, 3, { curtain: '#a89878' });
+    PA(m, ['counter'], 28, 6, { w: 6, dx: -8, color: '#b89870', goods: false }); m.solid(28, 4, 6, 3);
+    m.check(28, 6, say(null, 'SOLE PROPRIETOR — SHOES. CLOSED. Behind the counter, a single shoe remains on display: size 13, left. It has been waiting for a left foot for nine years. It will wait as long as it takes.'), { w: 6 });
     // lane furniture along the railing
     // runway furniture along the railing: planter + bench pairs, bins, lamps with pools of light
     for (const [px, bx] of [[10, 12], [20, 22], [30, 32]]) { P(m, 'planter', px, 17, {}); P(m, 'bench', bx, 17, {}); }

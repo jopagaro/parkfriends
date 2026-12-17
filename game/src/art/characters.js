@@ -846,6 +846,8 @@ export function partySprite(id) {
 //   glasses: true|'sun'   beard: 'full'|'stache'|'goatee'   old: true (gray hair default, stoop, cane)
 //   dress: true (shirt color) | '#hex' (skirt color)   apron/backpack: true|'#hex'   scarf/stripes: '#hex'
 //   costume: 'hotdog'|'mascot'|'mime'   (costumeColor: mascot fur)
+//   nude: true (bare skin, black censor bar over the hips; kids get a towel instead)
+//   towel: true|'#hex' (bare chest, towel round the waist)   glassy: true (blank mind-controlled eyes)
 export const SKINS = {
   a: [P.skin1, P.skin0], b: [P.skinB1, P.skinB0], c: [P.skinC1, P.skinC0], d: ['#f8d0b0', '#d8a07c'],
 };
@@ -876,6 +878,9 @@ export function humanSprite(look) {
     look = { hairStyle: 'buzz', hair: '#2a2a3a', hat: 'beret', hatColor: '#2a2a3a', pants: '#2a2a3a',
       shoes: '#1a1a24', ...look, shirt: '#f4f4f8', stripes: '#2a2a3a', _paint: true };
   }
+  // kids are never drawn nude: they get a towel (swim-trunk style) instead
+  if (look.nude && look.kid) look = { ...look, nude: false, towel: look.towel || true };
+  const bare = !!(look.nude || look.towel);
   const [s, S] = look._paint ? FACEPAINT : SKINS[look.skin || 'a'];
   const hair = look.hair || (look.old ? '#d0d0dc' : '#5a3a2a');
   const shirt = look.shirt || P.blue1, pants = look.pants || '#4a4a6a';
@@ -899,6 +904,11 @@ export function humanSprite(look) {
     v: packC, V: darken(packC, 0.3), f: scarfC, F: darken(scarfC, 0.28), z: stripeC, Z: darken(stripeC, 0.2),
     n: '#8a5a32',
   };
+  if (bare) {
+    const towelC = col(look.towel) || '#f4f2ec';
+    Object.assign(colors, { Q: '#141018', u: towelC, U: darken(towelC, 0.18), e: S });
+  }
+  if (look.glassy) Object.assign(colors, { E: '#ffffff', k: '#b4bedc' });
   if (look.hat === 'tophat' && !look.hatColor) colors.B = '#a83a48';
 
   // ---- full-body costumes (hotdog, mascot)
@@ -947,8 +957,16 @@ export function humanSprite(look) {
     if (look.old && dir === 'side') headRows = fromGrid(shiftRight(toGrid(headRows)));
     let body = HUMAN_BODY[dir].slice();
     let feet = HUMAN_FEET[dir];
-    if (look.coat) body = body.map((r, i) => i >= 6 && i <= 8 ? r.replace(/p/g, 't').replace(/P/g, 'T') : r);
-    if (look.stripes) body = body.map((r, i) => (i === 1 || i === 3 || i === 5 || (look.coat && i === 7)) ? r.replace(/t/g, 'z').replace(/T/g, 'Z') : r);
+    const mapFeet = (f, from, to) => ({ idle: f.idle.map(r => r.replace(from, to)), a: f.a.map(r => r.replace(from, to)), b: f.b.map(r => r.replace(from, to)) });
+    if (bare) {
+      body = body.map((r, i) => (i < 6 ? r.replace(/t/g, 's').replace(/T/g, 'S') : r));
+      if (look.nude) {
+        body = body.map(r => r.replace(/p/g, 's').replace(/P/g, 'S'));
+        feet = mapFeet(mapFeet(feet, /p/g, 's'), /P/g, 'S');
+      } else if (look.kid) feet = mapFeet(mapFeet(feet, /p/g, 'u'), /P/g, 'U');
+    }
+    if (look.coat && !bare) body = body.map((r, i) => i >= 6 && i <= 8 ? r.replace(/p/g, 't').replace(/P/g, 'T') : r);
+    if (look.stripes && !bare) body = body.map((r, i) => (i === 1 || i === 3 || i === 5 || (look.coat && i === 7)) ? r.replace(/t/g, 'z').replace(/T/g, 'Z') : r);
     if (look.accent && dir !== 'up') {
       body = body.map((r, i) => {
         if (i < 1 || i > 5) return r;
@@ -962,13 +980,23 @@ export function humanSprite(look) {
       });
     }
     const bg = toGrid(body);
-    if (look.dress) {
+    if (look.dress && !bare) {
       const L = look.dress === true ? 't' : 'd', D = look.dress === true ? 'T' : 'D';
       const sk = dir === 'side'
         ? { 6: `....${D}${D}${D}${D}${D}.....`, 7: `...${L}${L}${L}${L}${L}${D}....`, 8: `...${L}${L}${L}${L}${D}${D}....`, 9: '......sS......' }
         : { 6: `...${D.repeat(8)}...`, 7: `..${L.repeat(8)}${D}${D}..`, 8: `..${L.repeat(9)}${D}..`, 9: '....ss..sS....' };
       for (const k in sk) bg[k] = sk[k].split('');
       feet = DRESS_FEET[dir];
+    }
+    if (look.nude) {
+      // flat cartoon censor bar across the hips, every direction and frame
+      overlay(bg, dir === 'side' ? { 6: '....QQQQQQ....', 7: '....QQQQQQ....' } : { 6: '..QQQQQQQQQQ..', 7: '..QQQQQQQQQQ..' });
+    } else if (look.towel) {
+      const tw = dir === 'side'
+        ? { 6: '....uuuuuU....', 7: '....uuuuuU....', 8: '....uuuuUU....', 9: '......sS......' }
+        : { 6: '..uuuuuuuUuu..', 7: '..uuuuuuuuuU..', 8: '...uuuuuuuU...', 9: '....ss..sS....' };
+      for (const k in tw) bg[k] = tw[k].split('');
+      if (!look.kid) feet = DRESS_FEET[dir];
     }
     if (look.apron) {
       overlay(bg, dir === 'down' ? { 0: '.....a..a.....', 1: '.....aaaa.....', 2: '.....aaaa.....', 3: '.....aaaa.....', 4: '....aaaaaa....', 5: '....aaaaaA....', 6: '....aaaaaA....', 7: '....aaaaAA....' }
@@ -1058,5 +1086,13 @@ export const CAST_SAMPLES = [
   ['mascot', { costume: 'mascot', shirt: '#3f9a5a' }],
   ['mime', { costume: 'mime' }],
   ['kid hotdog', { costume: 'hotdog', kid: true, skin: 'b' }],
+  // Synergy Signal parade mob (corporate mind control gag) and the towel-clad aftermath
+  ['synergy mob', { nude: true, glassy: true, hairStyle: 'short', hair: '#5a3a2a' }],
+  ['mob old', { nude: true, glassy: true, old: true, beard: 'full', hairStyle: 'bald', skin: 'b' }],
+  ['mob lanyard', { nude: true, glassy: true, hairStyle: 'swoop', hair: '#8a5a32', accent: '#4a8ae8', accentStyle: 'tie', glasses: true, skin: 'c' }],
+  ['mob hair', { nude: true, glassy: true, hairStyle: 'afro', hair: '#2a1a1a', skin: 'b', hat: 'headphones' }],
+  ['towel', { towel: true, hairStyle: 'curly', hair: '#c84a2a', skin: 'c' }],
+  ['towel pink', { towel: P.pink2, hairStyle: 'long', hair: '#e8b048', old: true }],
+  ['kid towel', { nude: true, kid: true, hairStyle: 'pigtails', hair: '#3a2a1a', towel: P.blue2 }],
 ];
 export const WALK_SEQ = ['a', 'pass', 'b', 'pass'];

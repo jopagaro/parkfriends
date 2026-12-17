@@ -150,7 +150,18 @@ west, and the parade route along the bottom.
   No Gary joke may undercut that scene. (Lumen IT is Glenn, not Gary.)
 - Bench running line: "The bench remembers you."
 
-### Canon: the parade (final, 03:36)
-- The finale parade is the **Bellwether Day Parade**, decorated with red/cream/blue/gold hometown bunting.
-- The parade villain set piece is intentionally **left blank**: the user is writing that plot themselves.
-  No agent should build any parade villain, streakers or set piece there. Leave the existing ending and credits as they are.
+### Canon: the parade, "The Synergy Signal" (approved by the user, 03:45)
+- When the party arrives, Bellwether Day has ALREADY been hijacked. Dale (the Ch7 Lumen exec, the holdout who never
+  accepted Victor's change of heart) ran a last-ditch "change management initiative" overnight: the Synergy Signal,
+  a broadcast tower on a corporate float. It mind-controlled the townsfolk into a naked, glassy-eyed mob marching in
+  circles, chanting "ALIGNMENT! CIRCLE BACK! LEVERAGE!" Cartoon censor bars; nothing sexual. EarthBound's
+  Happy Happyist cult is the reference.
+- The bunting has become Lumen corporate banners (a creepy smiling logo, SYNERGY pennants, WELCOME TO LUMEN TOWNSHIP).
+- The critters fight through the mob. Each battle "calms" a citizen, who snaps out of it mortified ("Why am I holding a
+  quarterly report. Why am I NAKED.") and grabs a towel. The boss is "Dale, Fully Aligned" (lanyard + censor bar)
+  on the signal float.
+- After the fix, everyone grabs towels, the banners flip back to Bellwether Day bunting (red/cream, blue/gold), the parade
+  stops, everyone relaxes, and then it restarts properly into the existing mayor's speech and credits.
+  Victor can appear, mortified ("Dale. DALE. We talked about this.").
+- Flags: parade.synergy.cleared (set after the boss). No LGBTQ themes or colours anywhere in this set piece.
+- src/content/parade_event.js stays as an unused, disabled placeholder reserved for the user.

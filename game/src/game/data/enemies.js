@@ -747,6 +747,55 @@ register(ENEMIES, {
     boss: true, bg: 'boss', music: 'boss',
   },
 
+  // ───────────────────────────── EPILOGUE: THE SYNERGY SIGNAL (parade, party ~Lv30) ─────────────────────────────
+  // Townsfolk mind-controlled by Dale's broadcast. Cartoon censor bars, nothing sexual. Battles CALM them.
+  synced: {
+    name: 'Synced Citizen', art: 'synced', artFallback: 'intern',
+    lv: 28, hp: 210, pp: 0, off: 52, def: 38, spd: 34, guts: 10, luck: 6,
+    exp: 520, coins: 34,
+    moves: [
+      { w: 2, name: 'Circle Back', text: '{user} circled back. Then circled back again. Then kept circling.', kind: 'nothing' },
+      { w: 3, name: 'Leverage', text: '{user} leveraged {target}! Nobody knows what that means, including {user}.', kind: 'damage', power: 1.0, target: 'one' },
+      { w: 2, name: 'Align', text: '{user} chanted "ALIGNMENT!" at {target}. {target} felt their guard slipping.', kind: 'debuff', stat: 'def', amount: 1, target: 'one' },
+    ],
+    drops: [{ item: 'coffee', chance: 0.12 }, { item: 'pizza', chance: 0.08 }],
+    flavor: 'Their eyes say "Q4." Their body says "nothing at all." (A cartoon censor bar is doing a lot of work here.)',
+    defeat: '{user} snapped out of it, looked down, and screamed politely. Someone handed them a towel.',
+    bg: 'synergy',
+  },
+  synced_big: {
+    name: 'Synced Middle Manager', art: 'synced_big', artFallback: 'manager',
+    lv: 29, hp: 300, pp: 10, off: 56, def: 42, spd: 30, guts: 12, luck: 6,
+    exp: 700, coins: 46,
+    moves: [
+      { w: 3, name: 'Per My Last Email', text: '{user} said "per my last email" to everyone. Wearing only a tie, somehow it hit harder.', kind: 'damage', power: 0.6, target: 'all' },
+      { w: 2, name: 'Laser Pointer', text: '{user} waved a laser pointer near {target}. {target} could not stop following the dot.', kind: 'status', status: 'distracted', chance: 0.6, target: 'one' },
+      { w: 2, name: 'Quick Sync', text: '{user} scheduled a quick sync with {target}. It was not quick.', kind: 'damage', power: 1.1, target: 'one' },
+      { w: 1, name: 'Adjust Tie', text: '{user} adjusted his tie. It is the only thing he is wearing. He adjusted it with confidence.', kind: 'buff', stat: 'def', amount: 1, target: 'self' },
+    ],
+    drops: [{ item: 'energy', chance: 0.12 }, { item: 'lanyard', chance: 0.04 }],
+    flavor: 'Wears only a tie and a censor bar. Has been "touching base" with everyone on the parade route.',
+    defeat: '{user} blinked, saw the tie, saw everything else, and asked for a towel and a moment.',
+    bg: 'synergy',
+  },
+  aligned_dale: {
+    name: 'Dale, Fully Aligned', the: false, art: 'aligned_dale', artFallback: 'dale',
+    lv: 31, hp: 2100, pp: 40, off: 58, def: 50, spd: 38, guts: 18, luck: 10,
+    exp: 6200, coins: 600,
+    moves: [
+      { w: 3, name: 'Break The Silos', text: '{user} broke the silos. {target} was standing in one.', kind: 'damage', power: 1.2, target: 'one' },
+      { w: 2, name: 'Reply All', text: '{user} replied all. Everyone got it. Everyone.', kind: 'damage', power: 0.6, target: 'all' },
+      { w: 2, name: 'Mandatory Fun Run', text: '{user} announced a mandatory fun run. Everyone got winded just hearing about it.', kind: 'debuff', stat: 'spd', amount: 1, target: 'all' },
+      { w: 2, name: 'Signal Boost', text: '{user} cranked the antenna. The Synergy Signal hummed louder. His side felt re-aligned!', kind: 'heal', power: 0.15, target: 'allies' },
+      { w: 1, name: 'Onboard a Citizen', text: '{user} onboarded a passing citizen. Welcome to the team!', kind: 'call', call: 'synced' },
+    ],
+    drops: [{ item: 'feast', chance: 1.0 }, { item: 'momsoup', chance: 0.5 }],
+    flavor: 'Lanyard. Censor bar. Antenna. Dale has never been more aligned and has never been less dressed.',
+    intro: 'Dale, Fully Aligned, rose up on the signal float. "Let\'s take this offline," he said, to everyone, at full volume.',
+    defeat: 'Dale\'s antenna sparked. He looked down. "Oh no. Oh no, I\'m at work."',
+    boss: true, bg: 'synergy', music: 'boss',
+  },
+
   // ───────────────────────────── FINAL ─────────────────────────────
   theow: {
     name: 'The Ow', the: false, art: 'theow',
@@ -788,6 +837,12 @@ register(ENCOUNTERS, {
   dale: { enemies: ['dale', 'intern'], bg: 'office', music: 'boss', boss: true, canRun: false },
   excavator: { enemies: ['excavator'], bg: 'boss', music: 'boss', boss: true, canRun: false },
   theow: { enemies: ['theow'], bg: 'final', music: 'final', boss: true, canRun: false },
+
+  // ── epilogue: the Synergy Signal ──
+  parade_synced: { enemies: ['synced', 'synced'], bg: 'synergy' },
+  parade_synced3: { enemies: ['synced', 'synced', 'synced'], bg: 'synergy' },
+  parade_synced_big: { enemies: ['synced', 'synced_big', 'synced'], bg: 'synergy' },
+  parade_aligned_dale: { enemies: ['synced', 'aligned_dale', 'synced'], bg: 'synergy', music: 'boss', boss: true, canRun: false },
 
   // ── park ──
   park_pigeons: { enemies: ['pigeon', 'pigeon'], bg: 'park' },

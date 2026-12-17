@@ -4278,6 +4278,107 @@ Object.assign(BUILD, {
   },
 });
 
+
+// ================================================================== LUMEN "SYNERGY SIGNAL" (parade set piece)
+// The Lumen logo: a round face with a far-too-wide grin (hand-drawn, two sizes).
+const LUMEN_LOGO = {
+  big: ['.....#####.....', '...##.....##...', '..#.........#..', '.#...##.##...#.', '.#...##.##...#.', '#.............#',
+    '##...........##', '#.#.........#.#', '#..#########..#', '.#.#.#.#.#.#.#.', '.#..#######..#.', '..##.......##..', '....#######....'],
+  small: ['..#####..', '.#.....#.', '#..#.#..#', '#.......#', '##.....##', '#.#####.#', '#.#.#.#.#', '.#.###.#.', '..#####..'],
+};
+function lumenLogo(pc, cx, cy, size = 'big', ring = '#d8f0ff') {
+  const rows = LUMEN_LOGO[size];
+  pc.ascii(rows, { '#': ring }, Math.round(cx - rows[0].length / 2), Math.round(cy - rows.length / 2));
+}
+function hex2(r, g, b) { return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
+
+Object.assign(BUILD, {
+  // corporate banner on a flagpole (same anchor/collider as flagpole). {text, color}
+  lumen_banner(o) {
+    const word = String(o.text ?? 'SYNERGY').toUpperCase().slice(0, 10);
+    const slate = g_col(o.color, '#3a3e52'), ink = '#d8f0ff';
+    const bw = Math.max(22, textWidth(word) + 6), bh = 28;
+    // flat banner art first (logo + text), then waved column by column
+    const flat = new Pix(bw, bh);
+    flat.rect(0, 0, bw, bh, slate); flat.hline(0, bw - 1, 0, mix(slate, '#ffffff', 0.25)); flat.hline(0, bw - 1, bh - 1, mix(slate, '#000000', 0.35));
+    lumenLogo(flat, bw / 2, 8, 'big', ink);
+    flat.hline(3, bw - 4, 16, mix(slate, '#6ae0ff', 0.35));
+    for (let x = 1; x < bw; x += 3) flat.set(x, bh - 1, '#6ae0ff');
+    const fc = flat.toCanvas(); drawText(fc.getContext('2d'), word, Math.round(bw / 2 - textWidth(word) / 2), 18, ink);
+    const img = fc.getContext('2d').getImageData(0, 0, bw, bh).data;
+    const W = bw + 10, H = 46, base = 44, frames = [];
+    for (let f = 0; f < 4; f++) {
+      const pc = new Pix(W, H);
+      pc.box(3, 3, 2, base - 4, M.METAL, { top: false });
+      pc.blob(4, 2.5, 2, 2, tone('#6ae0ff', 0.3, 0.4), { sd: [1, 1] });
+      pc.box(1, base - 3, 6, 3, M.STONE);
+      for (let x = 0; x < bw; x++) {
+        const ph = x * 0.3 - f * Math.PI / 2, dy = Math.round(Math.sin(ph) * 1.1 * (x / bw));
+        const k = Math.cos(ph) < -0.4 && x > 3 ? 0.78 : Math.cos(ph) > 0.8 && x > 3 ? 1.12 : 1;
+        for (let y = 0; y < bh; y++) {
+          const i = (y * bw + x) * 4; if (!img[i + 3]) continue;
+          pc.set(6 + x, 4 + y + dy, hex2(img[i] * k, img[i + 1] * k, img[i + 2] * k));
+        }
+      }
+      frames.push(done(pc, [4, base, 4, 1.5]));
+    }
+    return { frames, fps: 5, ax: 4, ay: base, col: [-3, -3, 6, 4] };
+  },
+  // parade float carrying a broadcast tower: blinking light + pulsing signal rings.
+  // Same deck footprint/collider as float; only the base collides. {color, label}
+  signal_tower(o) {
+    const oy = 54, W = 90, H = 66 + oy, base = 62 + oy, cx = 45;
+    const deck = tone(g_col(o.color, '#3a3e52'), 0.3, 0.3), steel = tone('#9aa0b8', 0.3, 0.35);
+    let label = String(o.label ?? 'LUMEN').toUpperCase();
+    while (label.length > 1 && textWidth(label) > 64) label = label.slice(0, -1);
+    const frames = [], N = 6;
+    for (let f = 0; f < N; f++) {
+      const pc = new Pix(W, H);
+      for (const x of [16, 72]) { pc.blob(x, base - 3, 4, 3.5, M.DARK, { sd: [1, 1] }); pc.set(x, base - 4, M.METAL.b); }
+      pc.box(3, 40 + oy, 84, 10, deck);
+      for (let x = 3; x < 87; x += 3) { pc.vline(x, 50 + oy, 56 + oy - ((x / 3) & 1), deck.d); pc.vline(x + 1, 50 + oy, 56 + oy - ((x / 3) & 1), deck.b); pc.vline(x + 2, 50 + oy, 55 + oy, deck.d); }
+      // equipment rack + cables on the deck
+      pc.box(10, 30 + oy, 14, 10, M.DARK); for (let k = 0; k < 3; k++) pc.set(13 + k * 3, 33 + oy, (k + f) % 3 === 0 ? '#6ae0ff' : '#2a6a7a');
+      pc.box(66, 32 + oy, 12, 8, M.DARK); pc.rect(68, 34 + oy, 8, 3, (f & 1) ? '#6ae0ff' : '#2a6a7a');
+      // lattice tower
+      const ty = 12, by = 40 + oy;
+      pc.pgon([[cx - 12, by], [cx - 10, by], [cx, ty], [cx - 1, ty]], steel, { flat: true });
+      pc.pgon([[cx + 10, by], [cx + 12, by], [cx + 1, ty], [cx, ty]], steel, { flat: true });
+      for (let y = ty + 6, i = 0; y < by - 2; y += 7, i++) {
+        const hw = (y - ty) / (by - ty) * 11;
+        pc.hline(Math.round(cx - hw), Math.round(cx + hw), y, steel.b);
+        const y2 = Math.min(by - 1, y + 7), hw2 = (y2 - ty) / (by - ty) * 11;
+        pc.line(Math.round(cx - hw), y, Math.round(cx + hw2), y2, steel.d); pc.line(Math.round(cx + hw), y, Math.round(cx - hw2), y2, steel.d);
+      }
+      // dishes + antenna mast + blinking light
+      pc.blob(cx - 7, 44, 4, 5, tone('#e8eaf2', 0.25, 0.3), { sd: [1, 1] }); pc.set(cx - 7, 44, steel.d);
+      pc.blob(cx + 7, 60, 4, 5, tone('#e8eaf2', 0.25, 0.3), { sd: [1, 1] }); pc.set(cx + 7, 60, steel.d);
+      pc.vline(cx, 4, ty + 2, steel.b);
+      const on = f % 3 !== 2;
+      pc.rect(cx - 1, 2, 3, 3, on ? '#ff4a4a' : '#7a2a3a'); if (on) pc.set(cx - 1, 2, '#ffd0c0');
+      // cyan trim lights along the deck edge (instead of flowers)
+      for (let x = 6; x < 86; x += 5) pc.rect(x, 39 + oy, 2, 2, ((x / 5 | 0) + f) % 2 ? '#6ae0ff' : '#2a6a7a');
+      lumenLogo(pc, 22, 45 + oy, 'small', '#d8f0ff');
+      const body = done(pc, [cx, base, 42, 3]);
+      text(body, label, 52 - Math.round(textWidth(label) / 2), 42 + oy, '#d8f0ff');
+      // signal rings pulsing outward from the light (thin, no outline)
+      const HR = 22, rings = new Pix(W, H + HR), ry0 = 3 + HR;
+      for (let k = 0; k < 3; k++) {
+        const r = 5 + ((f / N + k / 3) % 1) * 36;
+        for (let a = 0; a < TAU; a += 0.5 / r) {
+          if (Math.sin(a) > 0.2) continue; // upper arcs only, so rings never cover the tower
+          const x = Math.round(cx + Math.cos(a) * r), y = Math.round(ry0 + Math.sin(a) * r * 0.6);
+          if (Math.floor(a * r / 3) % 3 !== 2) rings.set(x, y, r < 26 ? '#6ae0ff' : '#3a9ab0');
+        }
+      }
+      const c = makeCanvas(W, H + HR), g = c.getContext('2d');
+      g.drawImage(body, 0, HR); g.drawImage(rings.toCanvas(), 0, 0);
+      frames.push(c);
+    }
+    return { frames, fps: 6, ax: cx, ay: base + 22, col: [-42, -18, 84, 19], glow: true };
+  },
+});
+
 BUILD.cattail = BUILD.reeds;
 BUILD.streetlight = () => BUILD.lamp({ lit: true });
 

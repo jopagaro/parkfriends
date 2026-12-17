@@ -442,6 +442,23 @@ const CITY_PROPS = {
     pc.box(1, 7, 14, 8, wd); pc.hline(2, 13, 10, wd.d); pc.hline(2, 13, 7, wd.l);
     return { frames: [done(pc, [8, 15, 7, 1.2])], ax: 8, ay: 15, col: [-7, -5, 14, 5] };
   },
+
+  // a bed someone is IN: the bed sorts early (zb) so an NPC can lie on the pillow, then
+  // city_blanket (same tile, same colours) draws the covers back over them
+  city_sickbed(o) { return { ...BUILD.bed(o), zb: -40 }; },
+  city_blanket(o) {
+    const pc = new Pix(24, 19), wd = tone(o.wood || '#a8683c', 0.3, 0.28);
+    const bl = tone(o.color || '#4a7ae8', 0.3, 0.3), sh = tone('#f6f2ea', 0.18, 0.3);
+    // rows here = bed rows 15..33 (bed ay 33 -> this ay 18)
+    pc.rect(2, 0, 20, 2, sh.l); pc.hline(2, 21, 1, sh.d);
+    pc.rect(2, 2, 20, 12, bl.b);
+    for (let x = 7; x < 22; x += 5) pc.vline(x, 2, 13, bl.d);
+    pc.hline(2, 21, 7, bl.d); pc.vline(21, 2, 13, bl.d);
+    for (let y = 3; y < 13; y += 5) for (let x = 4; x < 21; x += 5) pc.set(x, y + 1, bl.l);
+    pc.rect(5, 3, 14, 3, bl.l); pc.hline(5, 18, 6, bl.d);   // the lump that is Mr. Fennimore
+    pc.box(1, 14, 22, 4, wd);
+    return { frames: [done(pc)], ax: 12, ay: 18, col: null };
+  },
 };
 for (const [k, fn] of Object.entries(CITY_PROPS)) if (!BUILD[k]) { BUILD[k] = fn; if (!PROP_NAMES.includes(k)) PROP_NAMES.push(k); }
 
@@ -703,12 +720,13 @@ defineMap('city_cafe', {
     m.rect(T.TILE, 1, 3, 9, 2);
 
     // ---- back wall
-    wall(m, 'city_menuboard', 3, { w: 4, dx: -8 }, {
-      3: ['The chalkboard menu:', 'COFFEE. COFFEE (BIGGER). COFFEE (EMOTIONAL). LATTE (LEAF OR FACE, JUNIPER DECIDES).', 'THE USUAL — ask Juniper — price varies by mood.'],
+    const MENU = {
+      3: ['Above the counter, the chalkboard menu:', 'COFFEE. COFFEE (BIGGER). COFFEE (EMOTIONAL). LATTE (LEAF OR FACE, JUNIPER DECIDES).', 'THE USUAL — ask Juniper — price varies by mood.'],
       6: ['The chalkboard menu has a new line, in careful handwriting: "DUCKS: water, on the house. Bread NOT on the house (it\'s bad for them)."'],
       8: ['The chalkboard menu: PARADE SPECIAL — ICED ANYTHING, TO GO, GO GO GO.', 'In the corner, someone has drawn a tiny sprout.'],
-    }, 4);
-    wall(m, 'city_clock', 8, {}, 'The clock is ten minutes fast. Everybody here knows. Everybody here is still late.');
+    };
+    wall(m, 'city_menuboard', 3, { w: 4, dx: -8 }, null);
+    wall(m, 'city_clock', 8, {}, null);
     wall(m, 'city_poster', 12, { kind: 'cafe' }, ['A framed photo: "THE DAILY GRIND — EST. 1998." Juniper, unsmiling, holding a mug.', 'She looks exactly the same. Exactly. Not "hasn\'t aged a day." Exactly the same.']);
     wall(m, 'window', 13, { curtain: '#5a8a4a' }, {
       3: 'Downtown honks by. A pigeon on the sill looks at you, then at the pastry case, then back at you. He\'s doing math.',
@@ -727,13 +745,10 @@ defineMap('city_cafe', {
 
     // ---- behind the counter
     L(m, 'shelf', 1, 3, { w: 2, seed: 4, color: '#c8a878' });
-    ex(m, 1, 3, 'Bags of beans: "BLEND NO. 7 — notes of chocolate, smoke, and a long winter you don\'t talk about."', { w: 2 });
     L(m, 'counter', 3, 3, { w: 4, top: '#d8d0c4', color: '#5a3a2a' });
     P(m, 'city_espresso', 4, 3, {});
     P(m, 'city_trinket', 6, 3, { kind: 'cups', on: 'counter' });
-    ex(m, 3, 3, ['The espresso machine is older than Tad. It hisses like it knows something.', 'Juniper pats it sometimes. It purrs.'], { w: 4 });
     P(m, 'fridge', 8, 3, { color: '#dfe8ec' });
-    ex(m, 8, 3, 'The milk fridge: milk, oat milk, almond milk, and a carton labeled just "MILK?"');
     L(m, 'counter', 9, 4, { w: 1, top: '#d8d0c4', color: '#5a3a2a' });
     P(m, 'plant', 9, 3, {});
     m.solid(9, 3, 1, 2);
@@ -747,11 +762,15 @@ defineMap('city_cafe', {
     m.solid(1, 5, 9, 1);
     P(m, 'register', 2, 5, {});
     ex(m, 2, 5, 'The register drawer is open a crack. Inside, a sticky note in Juniper\'s handwriting: "Tad — breathe."');
-    ex(m, 4, 5, {
+    ex(m, 1, 5, ['Behind the counter: bags of beans. "BLEND NO. 7 — notes of chocolate, smoke, and a long winter you don\'t talk about."',
+      'The espresso machine is older than Tad. It hisses like it knows something. Juniper pats it sometimes. It purrs.',
+      'The milk fridge holds milk, oat milk, almond milk, and a carton labeled just "MILK?" The clock above it is ten minutes fast. Everybody here knows. Everybody is still late.']);
+    const CASE = {
       3: ['The pastry case: croissants, a donut with opinions, scones with raisins in them against their will.', 'And one muffin nobody has chosen in days. It\'s trying its best.'],
       5: 'The pastry case. The lonely muffin is gone. A note where it sat: "SOMEBODY CHOSE ME. — M."',
       8: 'The pastry case has turtle-shaped cookies today. The icing on their shells is very carefully done.',
-    }, { w: 3 });
+    };
+    ex(m, 4, 5, g => [].concat(pick(g.state, CASE), pick(g.state, MENU)), { w: 3 });
     P(m, 'city_trinket', 8, 5, { kind: 'tipjar', on: 'counter' });
     m.check(8, 5, function* (g) {
       yield g.say(null, 'A tip jar. The label says "TIPS FOR TAD\'S CONFIDENCE." Inside: four coins, a button, and a drawing of a thumbs-up.');
@@ -1250,9 +1269,10 @@ defineMap('city_hospital', {
     L(m, 'city_curtain', 18, 7, { w: 2, color: '#8ad0c8' });
     ex(m, 18, 7, 'A privacy curtain. On the other side, Mr. Fennimore is observing. You can hear him observing.', { w: 2 });
     P(m, 'city_ivstand', 20, 6, {});
-    P(m, 'bed', 21, 7, { color: '#f0a0b0' });
-    const fenn = person(m, 'fenn', 21, 6, LK.fenn, 'up', fennTalk, { face: false });
-    fenn.y += 14;
+    P(m, 'city_sickbed', 21, 7, { color: '#f0a0b0' });
+    const fenn = person(m, 'fenn', 21, 6, LK.fenn, 'down', fennTalk, { face: false });
+    fenn.y += 14;   // head on the pillow; the blanket below tucks him in
+    P(m, 'city_blanket', 21, 7, { color: '#f0a0b0', solid: false });
 
     // ---- gift shop
     P(m, 'sign', 16, 10, { color: '#e88aa8', face: '#fff0f4' });
