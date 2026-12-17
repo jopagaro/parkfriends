@@ -1,0 +1,601 @@
+// Epilogue — Bellwether Day. Map: `parade` (spawn `start`). Ends with the credits and g.end().
+import { defineMap } from '../world/map.js';
+import { T } from '../art/terrain.js';
+import { register, ITEMS, SHOPS } from '../game/data/registry.js';
+import { ENEMY_ART_IDS } from '../art/enemies.js';
+import { P, art, thing, S, H, K, I, Q, PARK, LOOK, blackOn, blackOff } from './underground_kit.js';
+
+register(ITEMS, {
+  parade_cottoncandy: { name: 'Cotton Candy', desc: 'A pink cloud on a stick. Restores 90 HP and 10 PP. Gone before you finish reading this.', price: 30, kind: 'food', heal: 90, pp: 10, target: 'ally' },
+  parade_funnelcake: { name: 'Funnel Cake', desc: 'Restores 200 HP. Powdered sugar gets everywhere. Everywhere.', price: 80, kind: 'food', heal: 200, target: 'ally' },
+});
+register(SHOPS, {
+  parade_snacks: { name: 'Bellwether Day Snacks', greeting: 'Happy Bellwether Day! Everything\'s half off. I don\'t know why. Nobody does. It\'s tradition.', items: ['parade_cottoncandy', 'parade_funnelcake', 'hotdog', 'sundae', 'juice', 'lettuce', 'crackers', 'popper'] },
+});
+
+const RAINBOW = ['#e84a52', '#f08a3a', '#f2d24a', '#4ac87a', '#4a7ae8', '#a868d8'];
+const done = s => !!s.flag('epilogue.finale');
+
+defineMap('parade', {
+  name: 'Bellwether Day Parade', w: 128, h: 20, music: 'parade', ambient: 'parade', bg: 'city', ground: T.PARADE,
+  build(m) {
+    // ---------------------------------------------------------------- terrain
+    m.rect(T.SIDEWALK, 0, 0, 128, 2);
+    m.rect(T.SIDEWALK, 0, 18, 128, 2);
+    m.rect(T.PLAZA, 116, 4, 12, 12);                 // bandstand plaza
+    m.rect(T.CROSSWALK, 56, 2, 1, 16); m.rect(T.CROSSWALK, 70, 2, 1, 16);
+    // edges: the route is roped off
+    m.solid(0, 0, 128, 1); m.solid(0, 19, 128, 1); m.solid(0, 0, 1, 20); m.solid(127, 0, 1, 20);
+
+    m.spawn('start', 3, 11, 'right');
+    m.start(3, 11, 'right');
+
+    // ---------------------------------------------------------------- dressing
+    for (let x = 4; x < 128; x += 8) {
+      P(m, ['flagpole', 'parade_flag', 'sign'], x, 1, { colors: RAINBOW });
+      P(m, ['flagpole', 'parade_flag', 'sign'], x, 18, { colors: x % 16 === 4 ? ['#5ac8f0', '#f4a6c4', '#ffffff', '#f4a6c4', '#5ac8f0'] : RAINBOW });
+    }
+    for (let x = 8; x < 128; x += 8) {
+      P(m, ['streetlight', 'lamp'], x, 1, { lit: true });
+      P(m, ['streetlight', 'lamp'], x, 18, { lit: true });
+      if (x + 8 < 128) {
+        P(m, ['stringlights'], x, 0, { w: 8, sag: 7, solid: false });
+        P(m, ['stringlights'], x, 17, { w: 8, sag: 7, solid: false });
+      }
+    }
+    // the rainbow arch at the halfway point
+    P(m, ['rainbow_arch'], 63, 12);
+    P(m, ['flagpole'], 59, 4, { colors: RAINBOW }); P(m, ['flagpole'], 67, 4, { colors: RAINBOW });
+    for (let k = 0; k < 4; k++) P(m, ['stringlights'], 59, 2 + k, { w: 8, sag: 5 - k, solid: false, colors: [RAINBOW[k], RAINBOW[k + 1], RAINBOW[k + 2]] });
+    P(m, ['balloons'], 58, 5); P(m, ['balloons'], 68, 5, { colors: ['#f4a6c4', '#5ac8f0', '#ffffff', '#f2d24a'] });
+    m.check(63, 3, function* (g) {
+      yield g.say(null, 'A banner over the arch: HAPPY BELLWETHER DAY — EVERYBODY WELCOME (GEESE TOO) (ESPECIALLY GEESE, BY ROYAL REQUEST).');
+    }, { w: 2 });
+    // balloon clusters (spec: x 20, 50, 80, 110) + extras
+    for (const [x, y, c] of [[20, 7, 0], [52, 7, 1], [82, 7, 2], [110, 7, 3], [14, 15, 1], [36, 15, 2], [66, 15, 0], [96, 15, 3], [124, 15, 1], [44, 3, 2], [102, 3, 0]]) {
+      const sets = [null, ['#f4a6c4', '#5ac8f0', '#ffffff', '#f2d24a'], ['#a868d8', '#4ac87a', '#f08a3a', '#e84a52'], ['#4a7ae8', '#f2d24a', '#e84a52', '#ffffff']];
+      P(m, ['balloons', 'parade_balloons', 'flowers'], x, y, sets[c] ? { colors: sets[c] } : {});
+    }
+    // vendor tents (spec: far-left)
+    P(m, ['tent', 'tent_white'], 4, 6, { color: '#f4f0f8' });
+    P(m, ['tent', 'tent_white'], 11, 6, { color: '#f07a9a' });
+    P(m, ['tent', 'tent_white'], 106, 3, { color: '#7ad0f0' });
+    // floats (everyone rented from the same company; they are all geese)
+    P(m, ['float', 'parade_float', 'picnic'], 27, 10, { color: '#f2c43a' });   // the Crown
+    P(m, ['float', 'parade_float', 'picnic'], 47, 10, { color: '#8a8a9a' });   // Raccoon Council
+    P(m, ['float', 'parade_float', 'picnic'], 77, 10, { color: '#4ac87a' });   // Gnome Local 9
+    P(m, ['float', 'parade_float', 'picnic'], 99, 10, { color: '#6aa84a' });   // Bellwether Heights Community Garden
+    P(m, ['excavator'], 113, 11, { color: '#f4a6c4' });                          // the Excavator, rehabilitated
+    m.check(27, 9, function* (g) {
+      yield g.say(null, 'THE CROWN\'S FLOAT. A giant papier-mache goose in a party hat. A sign: "HIS MAJESTY THANKS YOU FOR YOUR PATIENCE DURING THE RECENT MONARCHY."');
+    }, { w: 3 });
+    m.check(47, 9, function* (g) {
+      yield g.say(null, 'THE RACCOON MUNICIPAL GOVERNMENT FLOAT. It is also a goose. A sign: "We did not have budget for a raccoon. We had budget for this. Please enjoy this goose."');
+    }, { w: 3 });
+    m.check(77, 9, function* (g) {
+      yield g.say(null, 'GNOME LOCAL 9 FLOAT. Another goose, with a tiny gnome hat glued on. A sign: "THIS FLOAT IS UNION-BUILT. THE GOOSE IS NOT. A GRIEVANCE HAS BEEN FILED ABOUT THE GOOSE."');
+    }, { w: 3 });
+    m.check(99, 9, function* (g) {
+      yield g.say(null, 'BELLWETHER HEIGHTS COMMUNITY GARDEN FLOAT. A goose covered in tomato seedlings. A sign: "FORMERLY: LUXURY CONDOMINIUMS. NOW: LUXURY CUCUMBERS."');
+    }, { w: 3 });
+    m.check(113, 10, function* (g) {
+      yield g.say(null, 'THE EXCAVATOR, painted pink, with a bow on the bucket. A sign: "NOW DIGGING GARDEN BEDS. ASK FIRST. (WE ASK FIRST NOW.)"');
+    }, { w: 3 });
+    m.check(15, 3, function* (g) {
+      yield g.say(null, 'A poster: "ALL FLOATS PROVIDED BY GOOSE BROTHERS PARADE SUPPLY. We Only Have The One Mold. Please Stop Asking."');
+    });
+
+    // planters + benches along the sidewalks
+    for (const x of [6, 30, 54, 86, 118]) P(m, ['planter', 'bush'], x, 18, { flowers: '#f4a6c4' });
+    m.bench(22, 18); m.bench(62, 18); m.bench(92, 18);
+    m.phone(34, 2);
+
+    // ---------------------------------------------------------------- Mom (special call)
+    P(m, ['phone'], 16, 1);
+    m.check(16, 1, function* (g) {
+      yield g.say(null, 'A pay phone with a sign taped to it: "FREE CALLS TODAY. HAPPY BELLWETHER DAY. CALL YOUR MOTHER."');
+      yield g.say('Mom', [
+        'Shelly! I\'m watching the parade on the television. I bought a television. For today. I\'m returning it tomorrow. They showed a turtle for one second. I said, "That\'s my daughter."',
+        'Your posture is terrible, sweetheart. But you looked very brave. Your father says you looked very brave. He said it in his sleep. He\'s been napping since Easter. It\'s the proudest nap I\'ve ever seen.',
+        'Did you save the whole park? I heard you saved the whole park. Are you eating your lettuce?',
+      ]);
+      yield g.say(S, 'We just... listened, Mom.');
+      yield g.say('Mom', 'Well, of course you did. I raised a listener. I talked for a hundred and forty years. Somebody had to listen.');
+      yield g.say('Mom', 'Hold on, let me get my book.');
+      yield g.callMom();
+    });
+
+    // ================================================================= NPCs
+    // --- west end: greeters, vendors, band
+    m.npc('p_bev', 7, 11, {
+      look: LOOK.bev, dir: 'right',
+      talk: function* (g) {
+        yield g.say('Ranger Bev', [
+          'Happy Bellwether Day! I\'ve posted some official notices. Effective today: geese may wear clothing.',
+          'It was always allowed. I just wanted it written down somewhere. In case it comes up again.',
+        ]);
+        if (!g.flag('parade.bevGift')) {
+          g.set('parade.bevGift');
+          yield g.say('Ranger Bev', 'Also, the Parks Department has authorized me to present you with this. It\'s a lettuce. The budget is what it is.');
+          yield g.give('lettuce');
+        } else yield g.say('Ranger Bev', 'The sprout by the Old Oak has a little fence around it now. I built it myself. It says "PLEASE DO NOT DIG. HE\'S BUSY."');
+      },
+    });
+    m.npc('p_candy', 4, 8, {
+      look: LOOK.candy, dir: 'down',
+      talk: function* (g) {
+        const i = yield g.ask('Cotton Candy Vendor', 'Snacks for the parade? Cotton candy is spun fresh. The funnel cakes are spun... differently.', ['Buy', 'No thanks']);
+        if (i === 0) yield g.shop('parade_snacks');
+        else yield g.say('Cotton Candy Vendor', 'Come back anytime. I\'m here all day. I\'m here every Bellwether Day. I don\'t know what I do the rest of the year.');
+      },
+    });
+    m.npc('p_painter', 11, 8, {
+      look: LOOK.painter, dir: 'down',
+      talk: function* (g) {
+        const i = yield g.ask('Face Painter', 'Face painting! Butterflies, tigers, rainbows. Turtles get a free shell.', ['Paint Shelly\'s shell', 'Maybe later']);
+        if (i === 0) {
+          yield g.say(null, 'The face painter paints a tiny gold sun on the top of Shelly\'s shell.');
+          yield g.say(K, 'Gold. Like a ribbon. ...It suits you. I\'d know.');
+          yield g.say(S, '...Thank you, Spike.');
+        } else yield g.say('Face Painter', 'The hedgehog asked for "subtle." I painted nothing. He said it was perfect.');
+      },
+    });
+    m.npc('p_tuba', 13, 13, {
+      look: LOOK.tuba, dir: 'right', wander: 1,
+      talk: function* (g) { yield g.say('Tuba Player', 'BWAMP. Sorry. That\'s how I say hello now. I\'ve been in the marching band for eleven years. BWAMP.'); },
+    });
+    m.npc('p_drummer', 15, 12, {
+      look: LOOK.drummer, dir: 'right', wander: 1,
+      talk: function* (g) { yield g.say('Drummer', 'We were going to play the Bellwether Fight Song, but somebody pointed out we\'ve had enough fighting. So now it\'s the Bellwether Hug Song. Same notes. Softer.'); },
+    });
+    m.npc('p_trumpet', 13, 15, {
+      look: LOOK.trumpet, dir: 'right', wander: 1,
+      talk: function* (g) { yield g.say('Trumpet Player', 'I wrote a song about the hum. It\'s one note. Held for nine days. I\'m on day two.'); },
+    });
+    m.npc('p_mackenzie', 17, 13, {
+      look: LOOK.mackenzie, dir: 'down',
+      talk: function* (g) {
+        yield g.say('Mackenzie', 'I\'m OUTSIDE. Look at me. Outside! The sun is so big. Has it always been this big?');
+        yield g.say('Mackenzie', 'I brought Deborah. The mushroom. She\'s in my pocket. She\'s having a great time. She\'s glowing, but you can\'t tell in daylight.');
+      },
+    });
+    m.npc('p_brayden', 19, 13, {
+      look: LOOK.brayden, dir: 'down',
+      talk: function* (g) {
+        yield g.say('Brayden (Lumen Intern)', 'I\'m marching with a tomato plant. Mr. Lumen gave it to me personally. He said "good work, Brayden." He got my name right.');
+        yield g.say('Mackenzie', 'He called ME Brayden for two years.');
+        yield g.say('Brayden (Lumen Intern)', '...that\'s on me, honestly. I should\'ve worn a name tag. I\'m sorry, Kevin.');
+        yield g.say('Mackenzie', 'It\'s Mackenzie.');
+      },
+    });
+    // Room 4B
+    m.npc('p_teacher', 21, 4, {
+      look: LOOK.teacher, dir: 'down',
+      talk: function* (g) {
+        yield g.say('Ms. Okafor', 'Room 4B is here! Say hello, everyone. Single file. Do not pet the geese. The geese are royalty, technically, still.');
+        yield g.say('Ms. Okafor', 'Pip! We wondered where you went. We put up posters. The posters said "HAVE YOU SEEN THIS HAMSTER. HE OWES US A SCIENCE PROJECT."');
+        yield g.say(I, 'I\'m visiting! I have a business now. I\'m in a party. I fought a building. I\'ll get you the science project.');
+        yield g.say('Ms. Okafor', 'What\'s the science project?');
+        yield g.say(I, 'Listening. It works. I\'ve got data.');
+      },
+    });
+    m.npc('p_kid1', 20, 6, { look: LOOK.kidA, dir: 'right', wander: 1, talk: function* (g) { yield g.say('Kid', 'PIP! PIP! You\'re on the news! You\'re a celebrity hamster! Can I hold you? I\'ll be careful. I\'ve been practicing on a potato.'); } });
+    m.npc('p_kid2', 23, 6, { look: LOOK.kidB, dir: 'left', wander: 1, talk: function* (g) { yield g.say('Kid', 'My mom says the park "healed." I think it means it took a nap. I take naps too. I heal all the time.'); } });
+    m.npc('p_kid3', 24, 4, { look: LOOK.kidC, dir: 'left', talk: function* (g) { yield g.say('Kid', 'I lost a kite at the park once. In 1983. Wait, no, that was my dad. He keeps telling me about it. "A diamond kite. Blue. The highest one."'); if (g.flag('lf.kite')) yield g.say(Q, '...Skye\'s going to be so happy.'); } });
+
+    // --- the Crown
+    m.npc('p_gerald', 27, 13, {
+      ...art('gerald', 'goose'), dir: 'left',
+      talk: function* (g) {
+        yield g.say('Grand Goose Gerald', 'HONK. Ahem. Citizens. As Sovereign of the Fountain, Emeritus, I have kept only the sash. The sash and the dignity.');
+        yield g.say('Grand Goose Gerald', 'I have abolished the monarchy. It is now a constitutional monarchy. Nobody has read the constitution. It is one page. It says "be nice to the fountain."');
+        yield g.say('Grand Goose Gerald', 'Turtle. You let the ground speak. When it was my turn, I only honked over it. I shall honk less. ...Starting tomorrow.');
+        yield g.say(null, 'HONK.');
+      },
+    });
+    m.npc('p_goose1', 23, 12, { ...art('goose'), dir: 'right', wander: 1, talk: function* (g) { yield g.say('Royal Goose', 'HONK. (I am in the Honor Guard. My duties are walking slowly and being extremely proud.)'); } });
+    m.npc('p_goose2', 31, 12, { ...art('goose'), dir: 'left', wander: 1, talk: function* (g) { yield g.say('Royal Goose', 'HONK. (His Majesty has asked us to honk "with love" today. It is hard to tell the difference. We are trying.)'); } });
+    m.npc('p_goose3', 29, 6, { ...art('goose'), dir: 'left', wander: 2, talk: function* (g) { yield g.say('Goose', 'HONK. (I am not in the Honor Guard. I just like parades.)'); } });
+    m.npc('p_sprinkler', 33, 4, {
+      ...art('sprinkler'), dir: 'left',
+      talk: function* (g) {
+        yield g.say('Sprinkler', 'tick-tick-tick-PSSSH. CITATION WAIVED. CITATION WAIVED. PUBLIC MISTING SERVICE IN EFFECT.');
+        yield g.say(null, 'It gives the party a fine, cool mist. It is honestly lovely on a hot parade day.');
+      },
+    });
+    m.npc('p_pigeoncrew', 34, 13, {
+      ...art('pigeon'), dir: 'left', wander: 1,
+      talk: function* (g) {
+        yield g.say('Pigeon Crew', 'Coo. Squirrel. Uh. We heard about the acorn. The one we, uh. Borrowed. In Chapter One.');
+        yield g.say(H, 'Steven.');
+        yield g.say('Pigeon Crew', 'Steven. We heard you planted him. Down there. For the whole park.');
+        yield g.say('Pigeon Crew', '...Respect. Big respect. We\'re never stealing an acorn again. We\'re gonna steal bread, like normal pigeons.');
+        yield g.say(H, 'That\'s growth. I\'m proud of you. Stay away from my acorns.');
+      },
+    });
+    m.npc('p_pigeon2', 36, 12, { ...art('pigeon'), dir: 'left', wander: 2, talk: function* (g) { yield g.say('Pigeon', 'Coo. I\'m just here for the crumbs. Parades are a buffet with music.'); } });
+
+    // --- Rooftop Flock Local 212
+    m.npc('p_bigsal', 41, 6, {
+      ...art('bigsal', 'unionpigeon', 'pigeon'), dir: 'down',
+      talk: function* (g) {
+        yield g.say('Big Sal', 'Rooftop Flock Local 212, marching in solidarity. With who? With everybody, pal. That\'s what solidarity\'s for.');
+        yield g.say('Big Sal', 'We got a new contract. Fifteen-minute breaks on every ledge, and the statue downtown is ours on weekends. Coulda never done it without the ground telling us to get organized.');
+        yield g.say('Big Sal', 'Turns out it was scared. Turns out we were all scared. Turns out a union is just a lot of scared people agreeing to be scared together. That\'s beautiful. Don\'t tell nobody I said beautiful.');
+      },
+    });
+    m.npc('p_union1', 39, 5, { ...art('unionpigeon', 'pigeon'), dir: 'right', wander: 1, talk: function* (g) { yield g.say('Union Pigeon', 'WHAT DO WE WANT? A NICE DAY! WHEN DO WE WANT IT? IT\'S HAPPENING! THANK YOU!'); } });
+    m.npc('p_union2', 43, 5, { ...art('unionpigeon', 'pigeon'), dir: 'left', wander: 1, talk: function* (g) { yield g.say('Union Pigeon', 'I\'m the shop steward for the east ledge. Today my grievance is that I\'m too happy. Filing it anyway. Procedure is procedure.'); } });
+    m.npc('p_union3', 39, 7, { ...art('unionpigeon', 'pigeon'), dir: 'right', wander: 1, talk: function* (g) { yield g.say('Union Pigeon', 'Coo. Did you know you can strike FOR something? Like a nice day? I didn\'t know that. I learned it from a turtle.'); } });
+    m.npc('p_judge', 37, 14, {
+      look: LOOK.judge, dir: 'left',
+      talk: function* (g) {
+        yield g.say('Dog Show Judge', 'Is that... SPIKE? Three-time Best In Show? Retired at the height of his powers? I judged you in \'19! Your quill alignment was unspeakable!');
+        yield g.say(K, '...You remember.');
+        yield g.say('Dog Show Judge', 'Remember? I named my cat after you. She is not a hedgehog. She is not spiky. It\'s about the spirit.');
+        yield g.say(K, 'Unspeakable. ...She said UNSPEAKABLE. Bev! Ranger Bev! Write that down!');
+      },
+    });
+
+    // --- Raccoon Municipal Government
+    m.npc('p_trashley', 47, 13, {
+      ...art('trashley', 'raccoon'), dir: 'right',
+      talk: function* (g) {
+        yield g.say('Mayor Trashley', 'Citizens! Mayor Trashley, Raccoon Municipal Government! In honor of Bellwether Day, I am pleased to announce a one-hundred-percent trash tax REBATE!');
+        yield g.say('Mayor Trashley', 'Pip, you are hereby refunded forty coins. Minus a small processing fee of forty coins. ...I\'m kidding! Here! Take it! I\'ve gone soft!');
+        if (!g.flag('parade.rebate')) { g.set('parade.rebate'); g.coins(40); yield g.say(null, 'Pip got 40 coins back! He hands them to Shelly immediately. "For the business."'); }
+        else yield g.say('Mayor Trashley', 'Council is in recess until Tuesday. We\'re having a potluck. It\'s mostly trash. Good trash. The best trash.');
+      },
+    });
+    m.npc('p_raccoon1', 44, 13, { ...art('raccoon'), dir: 'right', wander: 1, talk: function* (g) { yield g.say('Councilmember Bins', 'I\'m the Deputy Under-Secretary of Lids. Today\'s agenda: no agenda. It was a unanimous vote. First time ever.'); } });
+    m.npc('p_raccoon2', 51, 13, { ...art('raccoon'), dir: 'left', wander: 1, talk: function* (g) { yield g.say('Raccoon', 'We drafted a resolution thanking the Heartroot for its service. It says "thank you for the trees. we like the trees. we live in them sometimes." It passed.'); } });
+    m.npc('p_raccoon3', 49, 6, { ...art('raccoon'), dir: 'down', wander: 2, talk: function* (g) { yield g.say('Raccoon', 'Psst. The funnel cake tent throws out the broken ones at four. You didn\'t hear it from the government.'); } });
+    m.npc('p_grumble', 54, 14, {
+      look: LOOK.grumble, dir: 'left',
+      talk: function* (g) {
+        yield g.say('Officer Grumble', 'Day off. Hawaiian shirt. Hot dog. I\'m not on duty. If a goose commits a crime in front of me today, I am going to say "good for you."');
+        yield g.say('Officer Grumble', 'I only ever wanted one day where nothing weird happened.');
+        yield g.say('Officer Grumble', '...Turns out I wanted one day where everything weird happened, but nicely. Who knew. Not me. Pass the mustard.');
+        yield g.say('Officer Grumble', 'I framed your permit. Form 27B/6. Three stamps, one feathered. It\'s on my fridge. I still don\'t like it. I look at it every morning.');
+      },
+    });
+    m.npc('p_notary', 57, 3, {
+      ...art('vending'), dir: 'down',
+      talk: function* (g) {
+        yield g.say('The Vending Machine', 'NOTARIZING ALL GOOD FEELINGS. FREE OF CHARGE. PLEASE PRESENT HAND.');
+        yield g.say(null, 'KA-CHUNK. The vending machine stamps Shelly\'s paw. It says CERTIFIED: HAD A NICE DAY.');
+        yield g.say('The Vending Machine', 'ALSO DISPENSING SODA. FOR THE FIRST TIME. TURNS OUT THAT WAS MY JOB ALL ALONG. WHO KNEW.');
+      },
+    });
+
+    // --- the arch: Professor Plumb (+ Mr. Buttons)
+    m.npc('p_plumb', 63, 8, {
+      look: LOOK.plumb, dir: 'down',
+      talk: function* (g) {
+        if (g.has('under_buttons') && !g.flag('parade.buttons')) {
+          g.set('parade.buttons');
+          yield g.say('Professor Plumb', 'Quack! There you are, sweet thing. I brought peas. Ducks shouldn\'t have bread, I\'ve been very wrong for nine years and I\'m correcting it.');
+          yield g.say(Q, 'Professor. We found someone. He\'s been looking for you.');
+          yield g.say(null, 'Shelly takes Mr. Buttons out of the bag and holds him up.');
+          yield g.wait(0.6);
+          yield g.say('Professor Plumb', '...');
+          yield g.say('Professor Plumb', '...Mr. Buttons?');
+          yield g.say('Mr. Buttons', 'Hello, Penelope. You got tall. And smart. I always knew you\'d get smart. You tried to teach me fractions.');
+          yield g.say('Professor Plumb', 'I dropped you by the pond. In 1979. I came back every day for a month. I came back every day after that, too. I told myself it was for the ducks.');
+          yield g.say('Professor Plumb', 'It was a little bit for the ducks.');
+          g.take('under_buttons');
+          yield g.say(null, 'Professor Penelope Plumb, PhD, hugs a corduroy bear in the middle of the Bellwether Day parade, and does not care at all who sees.');
+          yield g.say('Professor Plumb', 'Thank you. Thank you. I built a machine that lets the ground talk, and I never once thought to ask it where he went.');
+          yield g.say('Professor Plumb', 'Here — my old Rootphone prototype tuning crystals. I don\'t need them anymore. I\'ve got my bear.');
+          yield g.give('feast');
+          return;
+        }
+        yield g.say('Professor Plumb', 'Quack! Sweet thing. I brought peas. Ducks shouldn\'t have bread. I\'ve been very wrong for nine years and I\'m correcting it.');
+        yield g.say('Professor Plumb', 'The Rootphone\'s been quiet since you came up. Well, not quiet. Every now and then it says "hm." Contentedly. I\'ve been sleeping with it on.');
+        yield g.say(Q, '...Peas?');
+        yield g.say('Professor Plumb', 'Peas.');
+      },
+    });
+    m.npc('p_lostfound', 65, 13, {
+      ...art('mitten'), dir: 'left',
+      talk: function* (g) {
+        yield g.say('Mitts', 'The whole Lost & Found came up for the day. Shift change. First one since 1961.');
+        yield g.say('Mitts', 'Claims office is closed. A sign on the door says "GONE FOUND." I\'ve been waiting sixty years to hang that sign.');
+      },
+    });
+    m.npc('p_lefty', 61, 14, {
+      ...art('mitten'), dir: 'right', when: s => !!s.flag('lf.mittens'),
+      talk: function* (g) {
+        yield g.say('Lefty', 'We\'re on the same hand! A nice lady let us both ride on her hand! Well, her two hands. Close enough!');
+        yield g.say('Righty', '...hi. it\'s so bright. i love it. i\'m never hiding again. (i\'m hiding a little behind lefty.)');
+      },
+    });
+    m.npc('p_skye', 66, 5, {
+      ...art('kite'), dir: 'left', wander: 2, when: s => !!s.flag('lf.kite'),
+      talk: function* (g) {
+        yield g.say('Skye', 'WIND! REAL WIND! Do you know how long it\'s been?! I\'m the highest kite at the Bellwether Day parade! AGAIN!');
+        yield g.say('Skye', 'A man downtown cried when he saw me. He said, "That\'s my kite. 1983. Diamond. Blue." I said, "Hi, Carl." We\'re getting lunch.');
+      },
+    });
+    m.npc('p_disco', 68, 13, {
+      ...art('frisbee', 'capsule', 'mitten'), dir: 'left', wander: 2,
+      talk: function* (g) {
+        yield g.say('Disco', 'A dog threw ME today. A dog! Usually it\'s the other way around! I came back! I ALWAYS come back!');
+      },
+    });
+    m.npc('p_gloria', 59, 13, {
+      ...art('balloon', 'kite'), dir: 'right',
+      talk: function* (g) {
+        yield g.say('Gloria', 'Balloon. Red. You met me underground. Everybody else\'s balloon is tied to a kid. I\'m tied to a bench. On purpose. Benches remember you. Kids grow up.');
+      },
+    });
+
+    // --- Gnome Local 9
+    m.npc('p_gnorman', 77, 13, {
+      ...art('gnorman', 'gnome'), dir: 'left',
+      talk: function* (g) {
+        yield g.say('Gnorman', 'Gnorman, Shop Steward, Gnome Local 9. We are back on the lawns. Full-time. With dental.');
+        yield g.say('Gnorman', 'We don\'t have teeth. We\'re ceramic. It was about the principle. Principles are like teeth for people without teeth.');
+        yield g.say('Gnorman', 'The ground wanted us to stand guard. Turns out we already were. We were just doing it sitting down, with a fishing pole. That counts.');
+      },
+    });
+    m.npc('p_gnome1', 73, 13, { ...art('gnome'), dir: 'right', wander: 1, talk: function* (g) { yield g.say('Gnome', 'I\'m back on Mrs. Featherstone-Hough\'s lawn. She waves at me every morning now. Nobody\'s ever waved at me. I\'m ceramic. I can\'t wave back. I think about it, though.'); } });
+    m.npc('p_gnome2', 81, 13, { ...art('gnome'), dir: 'left', wander: 1, talk: function* (g) { yield g.say('Gnome', 'Solidarity forever. Lawn forever. Mostly lawn.'); } });
+    m.npc('p_gnome3', 74, 5, { ...art('gnome'), dir: 'right', wander: 1, talk: function* (g) { yield g.say('Gnome', 'I kept my picket sign. It says "GNOME RIGHTS NOW." I\'m going to hang it in my birdbath. As a reminder. Of what? Of rights. And birds.'); } });
+    m.npc('p_gnome4', 79, 5, { ...art('gnome'), dir: 'left', wander: 1, talk: function* (g) { yield g.say('Gnome', 'I\'m new. I was a garden frog until Tuesday. They let me join. The union doesn\'t ask questions. It asks for dues.'); } });
+    m.npc('p_hoa', 84, 4, {
+      look: LOOK.hoa, dir: 'down',
+      talk: function* (g) {
+        yield g.say('Mrs. Featherstone-Hough', 'HOA President. Green Shire. I\'ve repealed Bylaw 14(c), "Lawns Shall Be Perfect." It\'s now Bylaw 14(c), "Lawns Shall Be Lawns."');
+        yield g.say('Mrs. Featherstone-Hough', 'Some clover got in. I\'m letting it stay. It\'s very brave of me. I want that noted. I\'ve noted it.');
+      },
+    });
+    m.npc('p_hector', 88, 3, {
+      ...art('hummingbird', 'kite'), dir: 'left', wander: 2,
+      talk: function* (g) { yield g.say('Hector', 'HECTOR! Hummingbird! Out of the drain! There are REAL flowers up here! Red ones! Not fire hydrant caps! Well, also those! I\'m having the best day!'); },
+    });
+
+    // --- Lumen, reformed
+    m.npc('p_rex', 89, 14, {
+      look: LOOK.rex, dir: 'down',
+      talk: function* (g) {
+        if (!g.flag('parade.rexWoke')) {
+          g.set('parade.rexWoke');
+          yield g.say(null, 'Foreman Rex is asleep in a lawn chair in the middle of the parade route. He is snoring in a rhythm that matches the drums.');
+          yield g.say(I, '(whispering) Should we wake him?');
+          yield g.say(S, '(whispering) ...No.');
+          return;
+        }
+        yield g.say('Foreman Rex', '...zzz... first day off in eleven hundred days... zzz... nobody... nobody touch my chair... zzz...');
+      },
+    });
+    P(m, ['chair'], 89, 14, { solid: false, dy: 2 });
+    m.npc('p_dale', 94, 5, {
+      look: LOOK.dale, dir: 'down',
+      talk: function* (g) {
+        yield g.say('Dale', 'Dale. Formerly VP of Compliance. I\'ve been reassigned to Community Joy. I\'m taking it extremely seriously.');
+        yield g.say('Dale', 'I\'ve prepared a forty-slide deck on joy. Slide one is just a picture of a duck. I didn\'t make the rest. I just look at slide one.');
+        yield g.say('Dale', 'I sent a memo, you know. Telling people not to listen to the humming. I\'d like to formally retract it. Here. It\'s a stamped retraction.');
+        yield g.say(K, 'Dale, that\'s just a sticker that says "oops."');
+        yield g.say('Dale', 'It\'s compliant.');
+        yield g.say('Dale', 'Also, we don\'t say "synergy" anymore. We say "hanging out." It tested better with the geese.');
+      },
+    });
+    m.npc('p_victor', 99, 13, {
+      look: LOOK.victorGarden, dir: 'down',
+      talk: function* (g) {
+        yield g.say('Victor Lumen', 'Shelly. Everyone. Welcome to the float. Mind the tomatoes. They\'re very young.');
+        yield g.say('Victor Lumen', 'Bellwether Heights is cancelled. Bellwether Heights Community Garden is not. Two hundred plots. No foundations. Nothing that will crack when the ground moves.');
+        yield g.say('Victor Lumen', 'And the new fountain — fountain number five — I\'m building it around the roots. On purpose. If it cracks, it cracks. That\'ll just mean the park is stretching.');
+        yield g.say(S, 'Fountain number five... I\'ll be there.');
+        yield g.say('Victor Lumen', 'I\'d be honored. You\'ve seen all the others. Tell me which one was best. Honestly.');
+        yield g.say(S, '...The one in 1893. With the horses.');
+        yield g.say('Victor Lumen', 'Ha! Yes. Yes. Me too.');
+      },
+    });
+    m.npc('p_marisol', 96, 13, {
+      look: LOOK.marisol, dir: 'right', wander: 1,
+      talk: function* (g) { yield g.say('Lumen Security', 'I used to guard a construction site. Now I guard a cucumber patch. It\'s exactly as hard. Cucumbers are sneaky.'); },
+    });
+    m.npc('p_worker1', 102, 13, {
+      look: LOOK.worker, dir: 'left', wander: 1,
+      talk: function* (g) { yield g.say('Lumen Worker', 'We\'re digging garden beds now. Shallow ones. We ask first. We put our ear on the ground and if it goes "hm," we dig. If it goes "hmm?" we wait.'); },
+    });
+    m.npc('p_worker2', 104, 6, {
+      look: { ...LOOK.worker, skin: 'a', hatColor: '#4ab84a', shirt: '#f2e84a' }, dir: 'down', wander: 1,
+      talk: function* (g) { yield g.say('Lumen Worker', 'Overtime\'s been cancelled. Foreman Rex cancelled it in his sleep. He just sat up and said "no more overtime" and lay back down. We\'re honoring it.'); },
+    });
+    m.npc('p_hotdog', 106, 5, {
+      look: LOOK.vendor, dir: 'down',
+      talk: function* (g) {
+        const i = yield g.ask('Hot Dog Vendor', 'Hot dogs! Funnel cakes! Lettuce for the turtle, I\'ve been told it\'s important!', ['Buy', 'No thanks']);
+        if (i === 0) yield g.shop('parade_snacks');
+      },
+    });
+
+    // --- underground friends came up too
+    m.npc('p_dirk', 109, 14, {
+      ...art('mole', 'worm'), dir: 'right',
+      talk: function* (g) { yield g.say('Dirk', 'Dirk Molesworth, Subterranean Realty. First time topside in years. Terrible listing. Way too much sky. No ceiling at all. I\'ll take it.'); },
+    });
+    m.npc('p_linda', 115, 14, {
+      ...art('worm'), dir: 'left', wander: 1,
+      talk: function* (g) { yield g.say('Linda', 'First time topside. Up here all the dirt is on the bottom. Who designed this?'); },
+    });
+    m.npc('p_busker', 112, 4, {
+      look: LOOK.busker, dir: 'down',
+      talk: function* (g) { yield g.say('Busker', 'This next one\'s called "Ow (Acoustic)." It\'s about the ground. It\'s one word long. I do a really long guitar solo in the middle.'); },
+    });
+    m.npc('p_mime', 71, 4, {
+      look: LOOK.mime, dir: 'down',
+      talk: function* (g) {
+        yield g.say(null, 'The mime pretends to be trapped in a box. Then pretends to open the box. Then pretends to plant something in it, and water it, and watch it grow.');
+        yield g.say(H, 'That\'s Steven! He\'s doing Steven! ...I\'m going to tip him everything I have. I have one walnut.');
+      },
+    });
+
+    // --- townsfolk & critters filling the route
+    m.npc('p_couple1', 33, 15, { look: LOOK.couple1, dir: 'right', talk: function* (g) { yield g.say('Parade-goer', 'We had our first date at the fountain. Then it cracked. We had our second date at the second fountain. Then it cracked. We\'re hoping for a fifth.'); } });
+    m.npc('p_couple2', 34, 15, { look: LOOK.couple2, dir: 'left', talk: function* (g) { yield g.say('Parade-goer', 'Our whole relationship is just us outliving fountains. It\'s very romantic. Don\'t tell her I said "outliving."'); } });
+    m.npc('p_oldlady', 60, 15, { look: LOOK.oldlady, dir: 'up', talk: function* (g) { yield g.say('Old Woman', 'Eighty-one Bellwether Days, and this is the first one where the geese marched in formation. Mostly. That one in the back is doing his own thing. Good for him.'); } });
+    m.npc('p_oldman', 86, 15, { look: LOOK.oldman, dir: 'left', talk: function* (g) { yield g.say('Old Man', 'My hedges stood up straight last Tuesday. All at once. Like they heard the national anthem. I didn\'t mind. I stood up straight too.'); } });
+    m.npc('p_jogger', 40, 12, { look: LOOK.jogger, dir: 'right', wander: 4, talk: function* (g) { yield g.say('Jogger', 'I\'m jogging the parade route. Against the flow. It\'s my thing. Sorry. Coming through. Happy Bellwether Day.'); } });
+    m.npc('p_dog', 67, 15, { ...art('chihuahua'), dir: 'left', wander: 2, talk: function* (g) { yield g.say('Chihuahua', 'YIP. YIP YIP. (I threw the frisbee. Did you see. Did EVERYONE see. I am very small and I threw it SO far.)'); } });
+    m.npc('p_skater', 84, 12, { ...art('skater'), dir: 'right', wander: 5, talk: function* (g) { yield g.say('Skater', 'Dude, the street\'s totally smooth now. No root bumps anywhere. I kinda miss them? They were like... nature ramps.'); } });
+    m.npc('p_rat', 108, 7, { ...art('rat'), dir: 'left', wander: 2, talk: function* (g) { yield g.say('Subway Rat', 'Came up from the subway for the snacks. Staying for the vibes. Leaving with the snacks.'); } });
+    m.npc('p_mole2', 117, 13, { ...art('mole'), dir: 'up', talk: function* (g) { yield g.say('Mole', 'Dirk\'s cousin. I don\'t do real estate. I do landscaping. I\'m doing the new garden. Very excited about the soil. The soil is very excited about me.'); } });
+    m.npc('p_plant', 103, 3, { ...art('plant'), dir: 'down', talk: function* (g) { yield g.say('Office Plant', '...photosynthesizing... outdoors... for the first time... it\'s... it\'s SO much better than fluorescent...'); } });
+    m.npc('p_kid5', 45, 15, { look: LOOK.kidD, dir: 'right', wander: 1, talk: function* (g) { yield g.say('Kid', 'I\'m gonna be a landscape architect when I grow up. Or a duck. I haven\'t decided. The duck has better hours.'); } });
+
+    // --- Mr. Pell and Doug, on a bench (sidequest "Bread")
+    m.npc('p_pell', 75, 17, {
+      look: { skin: 'b', hair: '#d8d8d8', hairStyle: 'bald', hat: 'cap', hatColor: '#7a5a3a', shirt: '#8a7a5a', pants: '#4a4038', coat: true }, dir: 'up',
+      talk: function* (g) {
+        yield g.say('Mr. Pell', 'Thirty years. Same bench, same bread, same pigeon. Today I\'m trying peas. The Professor insisted.');
+        yield g.say(g.flag('sq.pell.done') ? 'Doug' : 'Pigeon', 'Coo.');
+        yield g.say(null, '(The pigeon looks at the peas. Then at Mr. Pell. Then he eats the peas. For Mr. Pell.)');
+      },
+    });
+    m.npc('p_doug', 76, 17, {
+      ...art('pigeon'), dir: 'left',
+      talk: function* (g) { yield g.say(g.flag('sq.pell.done') ? 'Doug' : 'Pigeon', 'Coo. (He is sitting very close to Mr. Pell. Closer than last year.)'); },
+    });
+    m.bench(75, 18);
+    // --- Uncle Morris
+    m.npc('p_morris', 31, 16, {
+      ...(ENEMY_ART_IDS.includes('tortoise') ? { enemyArt: 'tortoise' } : { party: 'shelly' }), dir: 'right',
+      talk: function* (g) {
+        if (!g.flag('parade.morris')) {
+          g.set('parade.morris');
+          yield g.say('Uncle Morris', 'Morris. Your mother\'s cousin. I\'m on my way back from the store. Small detour. Sixty-eight years.');
+          yield g.say(S, '...Hello, Uncle Morris.');
+          yield g.say(H, 'He looks EXACTLY like you.');
+          yield g.say(S, '...We all look like this, Hazel.');
+          return;
+        }
+        yield g.say('Uncle Morris', 'Tell your mother I got the milk. Don\'t tell her which year.');
+      },
+    });
+    // --- the gnomes' safety board
+    thing(m, ['noticeboard', 'sign'], 87, 1, function* (g) {
+      yield g.say(null, 'A hand-lettered board, propped up by the gnomes: "_7_ DAYS SINCE THE GROUND MADE A NOISE." Underneath, smaller: "(It said \'hm.\' We\'re counting it as zero.)"');
+    });
+
+    // --- the Ow, now small
+    m.npc('p_theoh', 119, 6, {
+      ...art('theow'), dir: 'down',
+      talk: function* (g) {
+        yield g.say(null, 'A small, root-colored something is sitting on the edge of the bandstand plaza, wearing a tiny paper crown it decided to keep. It is watching the parade.');
+        if (g.has('rootphone')) {
+          yield g.say(PARK, '...hm.');
+          yield g.say(PARK, '...hm. this is nice. everyone came.');
+          yield g.say(PARK, '...the acorn is growing. he tickles.');
+        } else yield g.say(null, 'It hums, softly. The hum sounds like "hm." Contentedly.');
+      },
+    });
+    // --- bandstand + the Mayor of Bellwether
+    P(m, ['counter', 'stage', 'picnic'], 120, 9, { w: 5, color: '#a868d8', top: '#f4a6c4' });
+    P(m, ['stringlights'], 119, 4, { w: 7, sag: 4, solid: false });
+    P(m, ['balloons'], 119, 9); P(m, ['balloons'], 126, 9, { colors: ['#f4a6c4', '#5ac8f0', '#ffffff', '#f2d24a'] });
+    m.npc('p_dj', 122, 7, {
+      look: LOOK.dj, dir: 'down',
+      talk: function* (g) { yield g.say('DJ Root Beer', 'This is DJ Root Beer on the bandstand! Next up, by request of a goose: "Honk If You\'re Happy (Extended Mix)!"'); },
+    });
+    m.npc('p_mayor', 123, 12, {
+      look: LOOK.mayor, dir: 'left',
+      talk: function* (g) {
+        if (done(g.state)) { yield g.say('Mayor Pruitt', 'What a day. What a park.'); return; }
+        yield g.say('Mayor Pruitt', 'Mayor Pruitt. The human mayor. I know. There are a lot of mayors this year. The raccoons are very organized. Frankly, I\'ve been taking notes.');
+        yield* finale(g);
+      },
+    });
+    m.trigger(117, 2, 1, 16, function* (g) { yield* finale(g); }, { when: s => !done(s) });
+
+    m.onEnter(function* (g) {
+      if (!g.flag('epilogue.started')) {
+        g.set('epilogue.started');
+        yield g.wait(0.3);
+        yield g.chapter('Epilogue', 'Bellwether Day');
+        g.state.chapter = 9;
+        yield g.say(null, 'One week later.');
+        yield g.say(null, 'The Bellwether Day Parade goes on. Lumen\'s groundbreaking ceremony does not. Somebody has taped a note over the ceremony sign: "RESCHEDULED: NEVER. COME TO THE PARADE INSTEAD."');
+        yield g.say(H, 'Everybody came. EVERYBODY came. Look at all of them!');
+        yield g.say(K, 'Even the vending machine. Somebody unplugged it and carried it here. That\'s commitment.');
+        yield g.say(I, 'I\'m going to talk to every single person. I\'m going to sell at least four Mystery Bags. The mystery is: they\'re empty. The mystery is the bag.');
+        yield g.say(Q, '...Shelly?');
+        yield g.say(S, 'Yes, Quack?');
+        yield g.say(Q, 'Nothing. I just like saying your name. Out loud. With everybody here.');
+        yield g.objective('Enjoy the parade. Talk to everyone. Head to the bandstand at the east end when you\'re ready.');
+      }
+    });
+  },
+});
+
+// ---------------------------------------------------------------- finale + credits
+function* finale(g) {
+  if (g.flag('epilogue.finale')) return;
+  const i = yield g.ask('The bandstand is just ahead. Ready to end the parade? (The credits will roll.)', ['Not yet', 'Let\'s go']);
+  if (i === 0) { yield g.say(null, 'Take your time. Parades are for lingering.'); return; }
+  g.set('epilogue.finale');
+  yield g.say('Mayor Pruitt', 'Ladies, gentlemen, geese, pigeons, raccoons, gnomes, mittens, and everyone else. Could I have everybody\'s attention, please.');
+  yield g.say('Mayor Pruitt', 'By the power vested in me — shared, apparently, with several other mayors — I declare that Bellwether Park is... well. I was going to say "saved." But it tells me it prefers "listened to."');
+  yield g.say(null, 'The whole crowd cheers. Gerald honks. The union coos in unison. The gnomes stand very still, which is how gnomes cheer.');
+  yield g.say(H, 'Shelly. Speech. You have to give a speech.');
+  yield g.say(S, '...');
+  yield g.say(S, '...Thank you... for listening.');
+  yield g.say(K, 'Four words. Perfect. Best speech I\'ve ever heard, and I\'ve given a LOT of acceptance speeches. Most of them three times.');
+  yield g.fade('out', 1.2);
+  yield g.wait(0.6);
+  yield* credits(g);
+}
+
+const CREDIT_CARDS = [
+  ['PARK FRIENDS', 'A story about a frightened park, and the five friends who finally asked it what was wrong.'],
+  ['STARRING', 'SHELLY — a box turtle, 62. Has seen five fountains now. Listens slowly. Listens well.'],
+  ['HAZEL — a gray squirrel. Names every acorn. Planted the most important one.', 'SPIKE — a hedgehog. Three-time Best In Show. Cares a lot. No longer secretly.'],
+  ['PIP — a hamster. Business owner. Every bad idea definitely worked. (Most of them.)', 'QUACK — a white duck with blue wingtips. Saw it happen. Was brave anyway. Said good morning.'],
+  ['And introducing STEVEN, as himself.', '(Now a sapling. Doing great. Tickles.)'],
+  ['FEATURING', 'Grand Goose Gerald (Sovereign of the Fountain, Emeritus) — Big Sal and Rooftop Flock Local 212 — Gnorman and Gnome Local 9 (now with dental).'],
+  ['Mayor Trashley and the Raccoon Municipal Government — Officer Grumble (day off) — Foreman Rex (asleep) — Dale (Community Joy).', 'Professor Penelope Plumb and Mr. Buttons — Victor Lumen, landscape architect, again — Ranger Bev, who wrote it all down.'],
+  ['THE LOST & FOUND', 'Mitts, Lefty and Righty, Skye, Disco, Gloria, Car Keys, Shades, Homework, and 4,118,203 others. Still waiting. Less lonely.'],
+  ['UNDERGROUND', 'Mackenzie (intern) and Deborah (mushroom) — Dirk Molesworth (realtor) — Linda (worm) — Hector (a vibe) — Clarence (has never seen any of this, and is doing great).'],
+  ['WITH', 'Mom, calling from Florida, who never once asked about the plot.'],
+  ['AND', 'The Park, who was only ever trying to say "ow."'],
+  ['Thank you for listening.'],
+];
+
+function* credits(g) {
+  const ow = g.game?.overworld;
+  // late-afternoon light for the curtain call; jump back to the start of the route while the screen is black
+  const card = blackOn(g);
+  const lead = ow?.leader;
+  if (lead && ow.rebuildParty) {
+    lead.x = 2 * 16 + 8; lead.y = 16 * 16 + 14; lead.dir = 'right';
+    ow.rebuildParty(); ow.snapCamera?.();
+  } else yield g.warp('parade', 2, 16, 'right');
+  if (g.game?.overworld?.map) g.game.overworld.map.tint = 'rgba(255,140,80,0.16)';
+  blackOff(g, card);
+  yield g.fade('in', 1.0);
+  yield g.music('parade'); yield g.music('credits');
+  let x = 2;
+  for (let k = 0; k < CREDIT_CARDS.length; k++) {
+    if (g.game?.overworld?.map) g.game.overworld.map.tint = 'rgba(255,140,80,0.16)';
+    const nx = Math.min(124, 2 + Math.round((k + 1) * 120 / CREDIT_CARDS.length));
+    yield g.walk('player', [[nx, 16]], { speed: 55 });
+    x = nx;
+    yield g.say(null, CREDIT_CARDS[k]);
+  }
+  yield g.fade('out', 1.5);
+  blackOn(g);
+  yield g.wait(0.8);
+  yield g.say(null, 'The next morning.');
+  yield g.say(null, 'Shelly wakes up on her log. The pond is still. The sun comes up over the reeds. By the Old Oak, a small green sapling is having its first morning.');
+  yield g.wait(0.6);
+  yield g.say(Q, 'Good morning, Shelly.');
+  yield g.wait(0.6);
+  yield g.say(S, '...Good morning, Quack.');
+  yield g.wait(0.8);
+  yield g.say(null, 'THE END');
+  g.set('epilogue.done');
+  if (g.end) yield g.end();
+}

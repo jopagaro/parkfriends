@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Park Friends — SFX / Music test</title>
+<style>
+  body { background: #181826; color: #e8e4d8; font: 13px/1.4 ui-monospace, Menlo, monospace; margin: 16px; }
+  h1 { font-size: 16px; margin: 0 0 8px; } h2 { font-size: 13px; margin: 18px 0 6px; color: #f6c85f; }
+  button { font: inherit; background: #2c2c44; color: #e8e4d8; border: 1px solid #555580; border-radius: 4px; padding: 4px 8px; margin: 2px; cursor: pointer; }
+  button:hover { background: #3c3c60; } button.new { border-color: #6fbf73; } button.on { background: #4a6a3a; }
+  kbd { color: #9aa; font-size: 11px; margin-left: 4px; }
+  #stats, #log { white-space: pre; background: #10101a; border: 1px solid #333; padding: 8px; max-height: 260px; overflow: auto; }
+  table { border-collapse: collapse; } td, th { padding: 2px 8px; border-bottom: 1px solid #2a2a3a; text-align: right; } td:first-child, th:first-child { text-align: left; }
+  .warn { color: #ff8a65; } .ok { color: #9ccc65; } label { margin-right: 14px; }
+</style></head>
+<body>
+<h1>Park Friends audio bench <span id="state" class="warn">(click "Start audio" or any button)</span></h1>
+<div>
+  <button id="start">Start audio</button>
+  <label>music <input id="mv" type="range" min="0" max="1" step="0.05" value="0.55"></label>
+  <label>sfx <input id="sv" type="range" min="0" max="1" step="0.05" value="0.7"></label>
+  <label>crossfade <input id="xf" type="range" min="0" max="2" step="0.05" value="0.4"> <span id="xfv">0.4s</span></label>
+</div>
+<h2>Sound effects <span style="color:#9aa">(green = new; keys shown)</span></h2>
+<div id="sfx"></div>
+<div style="margin-top:6px">
+  <label>talk voicePitch <input id="vp" type="range" min="0.4" max="2" step="0.05" value="1"> <span id="vpv">1.00</span></label>
+  <button id="speak">Speak a sentence <kbd>Space</kbd></button>
+  <button data-voice="0.62">Voice 0.62</button><button data-voice="0.9">0.9</button><button data-voice="1.45">1.45</button><button data-voice="1.75">1.75</button>
+  <button id="stress">Stress: talk x90 @30/s</button>
+</div>
+<h2>Music <span id="musicsrc" style="color:#9aa"></span></h2>
+<div id="music"></div>
+<div><button id="stop">Stop <kbd>0</kbd></button><button id="fade">Fade out 1.5s <kbd>-</kbd></button><button id="xtest">Crossfade test (A→B every 3s, x4)</button></div>
+<h2>Offline analysis (renders each sound with OfflineAudioContext — works without a speaker)</h2>
+<div><button id="anSfx">Analyze all SFX</button><button id="anMus">Analyze all music (6s each)</button></div>
+<div id="analysis"></div>
+<h2>Live engine stats</h2>
+<div id="stats"></div>
+<h2>Log</h2>
+<div id="log"></div>
+<script type="module" src="sfxtest.js"></script>
+</body></html>

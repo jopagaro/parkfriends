@@ -1,0 +1,127 @@
+// Text box scene: typewriter text, paging, name tab, optional choice menu.
+import { screen } from '../core/screen.js';
+import { drawText, wrapText, textWidth, LINE_H } from '../core/font.js';
+import { pressed, btn } from '../core/input.js';
+import { sfx } from '../core/audio.js';
+import { drawWindow, F, Menu } from '../art/ui.js';
+
+const SPEED = [0, 32, 55, 110]; // chars/sec by textSpeed setting
+const LINES = 3;
+
+export class DialogueScene {
+  // pages: array of strings; opts: {speaker, voice, choices, onDone(result), textSpeed, top}
+  constructor(pages, opts = {}) {
+    this.name = 'dialogue';
+    this.drawBelow = true;
+    this.opts = opts;
+    this.speaker = opts.speaker || null;
+    this.voice = opts.voice ?? 1;
+    this.speed = SPEED[opts.textSpeed ?? 2] || 55;
+    this.raw = (Array.isArray(pages) ? pages : [pages]).map(String);
+    this.layout();
+    this.pi = 0; this.shown = 0; this.t = 0; this.blip = 0;
+    this.menu = null;
+    this.age = 0;
+  }
+  layout() {
+    const w = Math.min(screen.W - 16, 360);
+    this.w = w; this.h = LINE_H * LINES + 14;
+    this.x = Math.floor((screen.W - w) / 2);
+    this.y = this.opts.top ? 10 : screen.H - this.h - 6;
+    this.pages = [];
+    for (const p of this.raw) {
+      const lines = [];
+      for (const para of p.split('\n')) lines.push(...wrapText(para, w - 22));
+      for (let i = 0; i < lines.length; i += LINES) this.pages.push(lines.slice(i, i + LINES));
+    }
+    if (!this.pages.length) this.pages.push(['']);
+  }
+  get page() { return this.pages[this.pi]; }
+  get pageLen() { return this.page.reduce((a, l) => a + l.length, 0); }
+  isLast() { return this.pi >= this.pages.length - 1; }
+  update(dt) {
+    this.age += dt;
+    if (this.menu) {
+      const r = this.menu.update();
+      if (r !== null) {
+        if (r === -1 && this.opts.cancelIndex === undefined) return; // must choose
+        this.finish(r === -1 ? this.opts.cancelIndex : r);
+      }
+      return;
+    }
+    const len = this.pageLen;
+    if (this.shown < len) {
+      const mult = btn('a') && this.age > 0.15 ? 3 : 1;
+      const before = Math.floor(this.shown);
+      this.shown = Math.min(len, this.shown + dt * this.speed * mult);
+      const after = Math.floor(this.shown);
+      if (after > before) {
+        this.blip += after - before;
+        if (this.blip >= 2) { this.blip = 0; const ch = this.charAt(after - 1); if (ch && ch !== ' ') sfx.talk?.(this.voice); }
+      }
+      if (pressed('a') && this.age > 0.15 && mult === 1) this.shown = len;
+      return;
+    }
+    if (this.isLast() && this.opts.choices) {
+      const items = this.opts.choices;
+      this.menu = new Menu(items, { cancel: this.opts.cancelIndex !== undefined });
+      const { w, h } = this.menu.size();
+      this.menu.x = this.x + this.w - w - 4;
+      this.menu.y = this.y - h - 2;
+      return;
+    }
+    if (pressed('a') || pressed('b')) {
+      if (this.isLast()) { sfx.blip?.(0.8); this.finish(); }
+      else { sfx.blip?.(1); this.pi++; this.shown = 0; }
+    }
+  }
+  charAt(n) {
+    for (const l of this.page) { if (n < l.length) return l[n]; n -= l.length; }
+    return null;
+  }
+  finish(result) {
+    this.done = true;
+    const g = window.game;
+    g.pop(this);
+    this.opts.onDone?.(result);
+  }
+  draw(g) {
+    const f = F();
+    drawWindow(g, this.x, this.y, this.w, this.h, { title: this.speaker || undefined });
+    let n = Math.floor(this.shown);
+    const tx = this.x + 11, ty = this.y + 7 + (this.speaker ? 2 : 0);
+    this.page.forEach((line, i) => {
+      if (n <= 0) return;
+      const s = line.slice(0, n);
+      n -= line.length;
+      drawText(g, s, tx, ty + i * LINE_H, f.text);
+    });
+    if (this.shown >= this.pageLen && !this.menu && !(this.isLast() && this.opts.choices)) {
+      const bob = Math.floor(this.age * 4) % 2;
+      drawText(g, '▼', this.x + this.w - 14, this.y + this.h - 12 + bob, f.hi);
+    }
+    if (this.menu) this.menu.draw(g);
+  }
+}
+
+// small floating toast (objective updates, "Saved!")
+export class Toast {
+  constructor(text, dur = 2.2) { this.text = text; this.t = 0; this.dur = dur; }
+  update(dt) { this.t += dt; return this.t < this.dur; }
+  // oy = vertical offset (stacked toasts). Returns the height it occupies so callers can stack.
+  draw(g, oy = 0) {
+    const f = F();
+    if (!this.lines || this.wrapW !== screen.W) {
+      this.wrapW = screen.W;
+      this.lines = wrapText(this.text, Math.min(screen.W - 40, 260));
+      this.w = Math.max(...this.lines.map(l => textWidth(l))) + 20;
+      this.h = this.lines.length * LINE_H + 10;
+    }
+    const { lines, w, h } = this;
+    const slide = Math.min(1, this.t * 6, (this.dur - this.t) * 6);
+    const y = Math.round(-h + (h + 6) * slide) + oy;
+    drawWindow(g, screen.W - w - 6, y, w, h);
+    lines.forEach((l, i) => drawText(g, l, screen.W - w + 4, y + 5 + i * LINE_H, f.text));
+    return Math.max(0, (h + 4) * slide);
+  }
+}

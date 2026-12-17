@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>validate — Park Friends</title>
+<style>
+  body { font: 13px/1.45 ui-monospace, Menlo, monospace; background: #15141c; color: #ddd8ee; margin: 16px; }
+  .banner { font-size: 18px; padding: 10px 14px; border-radius: 6px; margin-bottom: 6px; }
+  .banner.bad { background: #5a1f2a; } .banner.meh { background: #5a4a1f; } .banner.good { background: #1f5a33; }
+  .dim { color: #8a84a0; } .small { font-size: 11px; }
+  summary { cursor: pointer; } .sev { font-size: 15px; margin-top: 12px; font-weight: bold; }
+  .sev.error { color: #ff7a8a; } .sev.warn { color: #ffd27a; } .sev.info { color: #8ab8ff; }
+  details.file { margin-left: 14px; } ul { margin: 2px 0 6px; padding-left: 22px; } li { margin: 1px 0; }
+  .cat { display: inline-block; min-width: 70px; color: #a99cd8; }
+  table { border-collapse: collapse; margin-top: 6px; } td, th { border: 1px solid #333044; padding: 2px 6px; text-align: left; }
+  th { background: #221f2e; } tr.rowbad td { background: #3a1a22; } a { color: #9ad0ff; }
+  pre { white-space: pre-wrap; background: #0e0d14; padding: 8px; font-size: 11px; }
+  button { font: inherit; padding: 3px 10px; }
+  canvas#screen { display: none; }
+</style>
+<script>
+// Cache-bust every module under src/ and tools/ for this page load via an import map,
+// so a plain reload always validates the files as they are on disk right now.
+(function () {
+  const v = Date.now().toString(36);
+  const root = new URL('../', location.href).href;
+  const dirs = ['src/', 'src/core/', 'src/art/', 'src/art/enemies/', 'src/game/', 'src/game/data/', 'src/world/', 'src/content/', 'tools/'];
+  const imports = {};
+  for (const d of dirs) {
+    try {
+      const x = new XMLHttpRequest(); x.open('GET', root + d + '?_=' + v, false); x.send();
+      if (x.status !== 200) continue;
+      for (const m of x.responseText.matchAll(/href="([^"?#/]+\.js)"/g)) imports[root + d + decodeURIComponent(m[1])] = root + d + m[1] + '?v=' + v;
+    } catch (e) {}
+  }
+  const s = document.createElement('script');
+  s.type = 'importmap';
+  s.textContent = JSON.stringify({ imports });
+  document.currentScript.after(s);
+})();
+</script>
+</head>
+<body>
+<canvas id="screen"></canvas>
+<div><b>Park Friends content validator</b> <button onclick="location.reload()">re-run</button> <span class="dim">?info = include info in text report</span></div>
+<div id="status" class="dim">starting…</div>
+<div id="out"></div>
+<script type="module">
+import './validate.js';
+</script>
+</body>
+</html>
