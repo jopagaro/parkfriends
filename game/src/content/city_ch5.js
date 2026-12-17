@@ -920,7 +920,7 @@ function build2F(m) {
     P(m, 'bookshelf', 36, 28, { solid: false, seed: 4 }); P(m, 'bookshelf', 46, 28, { solid: false, seed: 11 });
     P(m, 'shelf', 38, 27, { w: 2, dx: -8, seed: 5 }); P(m, 'shelf', 43, 27, { w: 2, dx: -8, seed: 6 });
     P(m, 'register', 41, 29, { solid: false });
-    m.npc('folio', 41, 27, { look: LOOK.folio, dir: 'down', talk: folio });
+    m.npc('folio', 41, 30, { look: LOOK.folio, dir: 'down', talk: folio });
     m.check(40, 29, folio, { w: 3 });
     m.check(37, 29, ex(['Behind the counter, a rack of forms. Form 1: Request for a Form. Form 2: Request for Form 1.', 'Form 3: Complaint Regarding Forms 1 and 2. Form 3 is out of stock. Form 3 is always out of stock.']), { w: 2 });
     m.check(44, 29, ex(['Behind the counter, more forms. Form 88: Permission to Feel Things in a Municipal Building.', 'Form 88-A: Permission to Feel Them Loudly.']), { w: 2 });
@@ -1344,7 +1344,7 @@ defineMap('city_subway', {
     P(m, 'pallet', 57, 33); P(m, 'barrel', 55, 21); P(m, 'ladder', 49, 15, { solid: false });
     m.check(47, 26, ex(["A toolbox. Inside: a wrench, a flashlight, and a note: 'EARL — DON'T LEND THE WRENCH TO THE RATS AGAIN.'"]));
     m.check(57, 37, ex(['A stenciled sign: RAILS END HERE.', 'Someone has added below it: "the walking doesn\'t."']));
-    m.npc('tunnelrat2', 55, 35, { ...critter('rat', 'pigeon'), wander: 1, talk: ex(['Squeak.', '(A rat with a tiny hard hat. It is supervising a crumb. The crumb is ahead of schedule.)']) });
+    m.npc('tunnelrat2', 56, 34, { ...critter('rat', 'pigeon'), wander: 1, talk: ex(['Squeak.', '(A rat with a tiny hard hat. It is supervising a crumb. The crumb is ahead of schedule.)']) });
     m.check(53, 15, ex(['A sign stenciled on the tunnel wall: BELLWETHER AVE ↓ (CLOSED 1974).', 'Under it: "and yet."']));
     m.check(36, 27, ex(['Skater graffiti: "OLD BELLWETHER CREW — NO TRAINS, NO PAINS."', 'And, smaller: "please don\'t tell our moms we\'re down here. they think we\'re at the library."']));
     m.present(35, 28, 'tiny_skates', 'subway.p_skates');

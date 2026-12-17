@@ -5,7 +5,8 @@ import { P, ART, stage, ch3Active, pick, talk, chime } from './park_common.js';
 import { LOOK } from './park_common.js';
 
 const F = n => s => !!s.flag(n);
-const tileOf = a => [Math.floor(a.x / 16), Math.floor(a.y / 16)];
+// player tile, clamped well inside the 100x72 park so scripted walks never leave the map
+const tileOf = a => [Math.min(94, Math.max(6, Math.floor((a?.x || 0) / 16))), Math.min(66, Math.max(4, Math.floor((a?.y || 0) / 16)))];
 
 // ============================================================ PROLOGUE: Ranger Bev, the tutorial pigeon
 function* bevMeeting(g) {
@@ -531,7 +532,7 @@ export function build(m) {
   m.npc('denise', 53, 48, { look: LOOK.denise, dir: 'left', talk: picnicMom });
   m.npc('milo', 52, 51, { look: LOOK.milo, dir: 'up', wander: 1, talk: picnicKid });
   // Ch3 roaming Honk Guards (Lv 8-10)
-  for (const [x, y] of [[86, 43], [90, 39], [88, 58], [60, 65], [72, 64], [47, 63], [76, 40], [52, 40]])
+  for (const [x, y] of [[86, 43], [90, 39], [88, 58], [61, 65], [72, 64], [47, 63], [76, 40], [52, 40]])
     m.enemy('park_honkguard', x, y, { encounter: g_enc(x), when: c3, wander: 3 });
 
   // ---- wild critters (Lv 1-4)

@@ -790,10 +790,10 @@ defineMap('bonus_minigolf_clubhouse', {
     m.start(10, 11, 'up');
     PA(m, ['rug'], 10, 12, { w: 2, h: 1, color: '#3a8a5a', solid: false, dx: -8 });
     // snack bar (west): appliances along the back wall, counter on row 5, staff behind it
-    PS(m, ['counter'], 1, 5, { w: 7, dx: -8, color: '#e84a52', goods: true }, 7, 1);
-    m.solid(1, 5, 7, 1); m.solid(8, 2, 1, 4);
-    m.check(2, 5, dakotaTalk, { w: 6 });
-    m.npc('bonus_golf_dakota', 4, 3, { look: { skin: 'b', hair: '#c86a3a', hairStyle: 'long', shirt: '#e84a52', pants: '#3a3a4a', hat: 'cap', hatColor: '#3a8a5a' }, dir: 'down', talk: dakotaTalk });
+    PS(m, ['counter'], 1, 5, { w: 6, dx: -8, color: '#e84a52', goods: true }, 6, 1);
+    m.solid(1, 5, 6, 1); m.solid(8, 2, 1, 4);
+    m.check(2, 5, dakotaTalk, { w: 5 });
+    m.npc('bonus_golf_dakota', 7, 5, { look: { skin: 'b', hair: '#c86a3a', hairStyle: 'long', shirt: '#e84a52', pants: '#3a3a4a', hat: 'cap', hatColor: '#3a8a5a' }, dir: 'down', talk: dakotaTalk });
     PA(m, ['stove'], 1, 2, {}); PA(m, ['fridge'], 6, 2, {});
     PA(m, ['vending'], 8, 3, { color: '#4a7ae8' });
     m.check(8, 6, function* (g) {

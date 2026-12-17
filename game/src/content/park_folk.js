@@ -875,7 +875,7 @@ function critters(K) {
   c('pf_duck_mom', 23, 28, 'duck', { 0: "(A mother duck, leading her ducklings in a perfect line. She counts them. She counts them again. She counts YOU, just in case.)", 8: '(The mother duck has taken her ducklings to see the parade. They are marching in a perfect line. They are the best float.)' }, { dir: 'left' });
   for (const [i, x] of [[1, 24], [2, 25], [3, 26]]) c('pf_duckling' + i, x, 28, 'duckling', { 0: ['(A duckling. It peeps.)', "(It has decided you're part of the line now. You are a turtle. It does not care.)"] }, { dir: 'left', solid: false });
   c('pf_turtle', 10, 20, 'turtle_small', { 0: '(A small turtle, sunning herself at the water\'s edge. A distant cousin. You nod. She nods. Turtles don\'t need more than that.)', 8: '(The small turtle nods at you. Then she nods again. Two nods. From a turtle, that\'s a parade.)' }, { water: true, dir: 'right' });
-  c('pf_lilyfrog', 21, 11, 'frog', '(A frog on a lily pad, much too far out to talk to. It ribbits once, slowly, like it\'s closing a meeting.)', { water: true, solid: false });
+  c('pf_lilyfrog', 21, 11, 'frog', '(A frog on a lily pad, much too far out to talk to. It ribbits once, slowly, like it\'s closing a meeting.)', { water: true, solid: false, talk: undefined });  // decorative: too far out to talk to
   c('pf_koi', 66, 40, 'koi', { 0: '(There is a koi in the puddle. It is far too big for the puddle. Nobody knows how it got here. It seems happy. As far as it knows, this is the ocean.)', 8: '(The koi does a little flip. Somebody has put a tiny parade flag in the puddle. The koi considers it a nation.)' }, { water: true });
 
   // ---- squirrels (6) — Hazel's people
