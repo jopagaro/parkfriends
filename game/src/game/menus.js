@@ -380,6 +380,19 @@ function equipItem(state, m, slot, id) {
   if (old) state.give(old, 1);
   return null;
 }
+// "Shelly OFF+3 DEF-1 ↑" — what equipping id would change for m (EarthBound shop style)
+function equipDelta(state, m, slot, id) {
+  if (m.equip[slot] === id) return [`${m.name}: wearing it`, F().dim];
+  const nw = ITEMS[id]?.stats || {}, old = ITEMS[m.equip[slot]]?.stats || {};
+  let sum = 0;
+  const parts = [];
+  for (const [k, lbl] of STATS) {
+    const d = (nw[k] || 0) - (old[k] || 0);
+    if (d) { parts.push(`${lbl}${d > 0 ? '+' : ''}${d}`); sum += d; }
+  }
+  if (!parts.length) return [`${m.name}: no change`, F().dim];
+  return [`${m.name} ${parts.join(' ')} ${sum > 0 ? '↑' : sum < 0 ? '↓' : ''}`.trim(), sum > 0 ? UP : sum < 0 ? DOWN : F().dim];
+}
 function unequipItem(state, m, slot) {
   const old = m.equip[slot];
   if (!old) return null;
@@ -1332,7 +1345,7 @@ class ShopScene {
     const mw = Math.max(textWidth(coins), textWidth(`Bag ${BAG_MAX}/${BAG_MAX}`)) + 22;
     const tw = W - 16 - mw - 4;
     const lines = wrapText(this.talkText, tw - 24);
-    const th = Math.max(2, Math.min(4, lines.length)) * LINE_H + 18;
+    const th = Math.max(2, Math.min(4, lines.length) + (this.choice ? 1 : 0)) * LINE_H + 18;
     const ty = 14;
     return { mw, tw, th, ty, lines, top: ty + th + 4, bottom: boxLayout(this.state).y - 4 };
   }
@@ -1366,6 +1379,16 @@ class ShopScene {
     L.lines.slice(-4).forEach((l, i) => {
       drawText(g, l.slice(0, Math.max(0, left)), 20, L.ty + 11 + i * LINE_H, f.text); left -= l.length + 1;
     });
+    if (this.choice) {
+      // Yes/No lives inside the talk window, so it never covers the item info
+      const cy = L.ty + 11 + Math.min(4, L.lines.length) * LINE_H;
+      let cx = 30;
+      this.choice.options.forEach((o, k) => {
+        drawText(g, o, cx, cy, f.text);
+        if (k === this.choice.i) drawCursor(g, cx - 10, cy);
+        cx += textWidth(o) + 22;
+      });
+    }
     const waiting = this.host.top()?.waitArrow && this.talkShown >= this.talkText.length;
     if (waiting && Math.floor(performance.now() / 300) % 2) drawText(g, '▼', 8 + L.tw - 14, L.ty + L.th - 11, f.hi);
     // money
@@ -1377,10 +1400,22 @@ class ShopScene {
     this.host.draw(g);
     drawPartyBoxes(g, st, { sel: this.boxSel, mark: this.boxMark });
   }
-  async ask(options = ['Yes', 'No'], x, y) {
-    const m = new Menu(options);
-    const p = new MenuPanel(m, { place: mm => { const { w, h } = mm.size(); mm.x = clamp(x, 4, screen.W - w - 4); mm.y = clamp(y, 4, screen.H - h - 4); } });
-    const r = await this.host.wait(p); this.host.remove(p); return r;
+  async ask(options = ['Yes', 'No']) {
+    const ch = this.choice = { options, i: 0 };
+    const p = {
+      update: () => {
+        const n = options.length, prev = ch.i;
+        if (repeat('left') || repeat('up')) ch.i = (ch.i + n - 1) % n;
+        if (repeat('right') || repeat('down')) ch.i = (ch.i + 1) % n;
+        if (ch.i !== prev) sfx.cursor();
+        if (pressed('a')) { if (this.talkShown < this.talkText.length) { this.talkShown = this.talkText.length; return; } sfx.confirm(); done(p, ch.i); }
+        else if (pressed('b')) { sfx.cancel(); done(p, -1); }
+      },
+      draw: () => {},
+    };
+    const r = await this.host.wait(p); this.host.remove(p);
+    this.choice = null;
+    return r;
   }
   async target(prompt, filter) {
     const st = this.state;
@@ -1418,8 +1453,10 @@ class ShopScene {
         const x = m.x + m.w + 4, w = screen.W - 8 - x;
         if (w < 60) return;
         const lines = [];
-        for (const [t, col] of info.lines) for (const l of wrapText(t, w - 20)) lines.push([l, col || f.text]);
+        for (const [t, col, low] of info.lines) for (const l of wrapText(t, w - 20)) lines.push([l, col || f.text, low]);
         const maxL = Math.floor((L.bottom - L.top - 14) / LINE_H);
+        // too long: drop low-priority lines (description tail, "Have") first
+        for (let k = lines.length - 1; lines.length > maxL && k >= 0; k--) if (lines[k][2]) lines.splice(k, 1);
         const shown = lines.slice(0, maxL);
         drawWindow(g, x, L.top, w, shown.length * LINE_H + 14);
         shown.forEach(([l, col], i) => drawText(g, l, x + 10, L.top + 7 + i * LINE_H, col));
@@ -1436,10 +1473,14 @@ class ShopScene {
     const f = () => F();
     const panel = this.listPanel(menu, i => {
       const it = ITEMS[ids[i]]; if (!it) return null;
-      const lines = [[it.desc || '']];
+      const lines = [[it.desc || '', null, true]];
       const sl = statLine(it.stats); if (sl && !/\b(OFF|DEF|SPD|GUTS|LUCK)\b/.test(it.desc || '')) lines.push([sl, UP]);
-      if ((it.kind === 'gear' || it.kind === 'charm') && it.who && !/only/i.test(it.desc || '')) lines.push(['For: ' + it.who.map(memberName).join(', '), f().dim]);
-      lines.push([`Have: ${st.count(ids[i])}`, f().dim]);
+      if (it.kind === 'gear' || it.kind === 'charm') {
+        const users = st.party.map(pid => st.members[pid]).filter(m => m && canUse(it, m));
+        if (!users.length) lines.push(['For: ' + (it.who || []).map(memberName).join(', '), f().dim]);
+        for (const m of users) lines.push(equipDelta(st, m, it.kind, ids[i]));
+      }
+      lines.push([`Have: ${st.count(ids[i])}`, f().dim, true]);
       return { lines, mark: (it.kind === 'gear' || it.kind === 'charm') ? (m => canUse(it, m)) : null };
     });
     this.say(this.shop.buyText || 'Take a look! Everything is fresh, or at least nearby.');
@@ -1448,8 +1489,7 @@ class ShopScene {
       if (r == null || r < 0) break;
       const id = ids[r], it = ITEMS[id], price = it.price || 0;
       this.say(`The ${it.name}? That'll be ${price}¢. Deal?`);
-      const rowY = menu.y + 7 + (r - menu.scroll) * menu.rowH;
-      const a = await this.ask(['Yes', 'No'], menu.x + menu.w + 4, rowY - 4);
+      const a = await this.ask(['Yes', 'No']);
       if (a !== 0) { this.say('No worries. Browsing is free. For now.'); continue; }
       if (st.coins < price) { sfx.buzz(); this.say("Ooh. You're a little short. I'd spot you, but I'm also a little short."); continue; }
       if (!st.give(id, 1)) { sfx.buzz(); this.say("Your bag's stuffed. Have you considered owning less?"); continue; }
@@ -1457,7 +1497,7 @@ class ShopScene {
       this.say(THANKS[Math.floor(Math.random() * THANKS.length)]);
       if ((it.kind === 'gear' || it.kind === 'charm') && st.party.some(pid => canUse(it, st.members[pid]))) {
         this.say(`${THANKS[0]} Want to wear it out of the store?`);
-        const w = await this.ask(['Yes', 'No'], menu.x + menu.w + 4, rowY - 4);
+        const w = await this.ask(['Yes', 'No']);
         if (w === 0) {
           const m = await this.target(`Who wears the ${it.name}?`, mm => canUse(it, mm));
           if (m) {
@@ -1496,8 +1536,7 @@ class ShopScene {
       if (!sellable(id)) { sfx.buzz(); this.say(ITEMS[id]?.kind === 'key' ? "Oh, I couldn't take that. It looks important." : "That's worth more to you than to me, friend."); continue; }
       const it = ITEMS[id], v = value(id);
       this.say(`I'll give you ${v}¢ for the ${it.name}. Fair?`);
-      const rowY = menu.y + 7 + (r - menu.scroll) * menu.rowH;
-      const a = await this.ask(['Yes', 'No'], menu.x + menu.w + 4, rowY - 4);
+      const a = await this.ask(['Yes', 'No']);
       if (a !== 0) { this.say('Suit yourself!'); continue; }
       st.take(id, 1); st.coins += v; sfx.coin();
       this.say(SOLD[Math.floor(Math.random() * SOLD.length)]);

@@ -42,7 +42,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply, WKScriptMes
             controller.addUserScript(WKUserScript(source: Self.muteJS, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         }
         controller.addUserScript(WKUserScript(source: Self.errorForwardingJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        controller.addUserScript(WKUserScript(source: Self.desktopChromeJS(blockContextMenu: blockContextMenu, kickAudio: !muted),
+        controller.addUserScript(WKUserScript(source: Self.desktopChromeJS(blockContextMenu: blockContextMenu, kickAudio: false), // no launch sound: audio starts on the first key press
                                               injectionTime: .atDocumentEnd, forMainFrameOnly: true))
     }
 

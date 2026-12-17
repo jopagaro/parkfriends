@@ -103,7 +103,7 @@ defineMap('construction_orientation', {
     P(m, ['plant'], 13, 3);
     P(m, ['rug'], 7, 4, { w: 3, h: 4, color: '#3a6ab8', dx: -8, dy: -16 });
     for (const x of [3, 4, 11, 12, 13]) P(m, ['chair'], x, 6, { color: '#5a6a8a' });
-    for (const x of [3, 4, 5, 11, 12, 13]) P(m, ['chair'], x, 8, { color: '#5a6a8a' });
+    for (const x of [3, 4, 11, 12, 13]) P(m, ['chair'], x, 8, { color: '#5a6a8a' });
     P(m, ['plant'], 1, 9); P(m, ['plant'], 14, 9);
     P(m, ['bin', 'trashcan'], 14, 7);
     m.check(6, 2, function* (g) { yield g.say(null, 'A poster: LUMEN LARRY SAYS "SAFETY ISN\'T AN ACCIDENT!" Below, smaller: "ACCIDENTS ARE ACCIDENTS. LARRY WANTS TO BE CLEAR."'); });

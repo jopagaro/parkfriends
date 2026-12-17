@@ -36,9 +36,13 @@ export function big(m, names, x, y, w, h, o = {}) {
   return hnd;
 }
 // door warp: prop door if the prop has one, else a 1-tile warp at (dx,dy)
+// (also a warp on the tile just in front, so the door is always reachable; gating applies to both)
 export function doorTo(m, hnd, dx, dy, to, spawn) {
-  if (hnd && hnd.p && hnd.p.door) return m.door(hnd, to, spawn);
-  return m.warp(dx, dy, 1, 1, to, spawn);
+  const ws = [];
+  if (hnd && hnd.p && hnd.p.door) ws.push(m.door(hnd, to, spawn));
+  ws.push(m.warp(dx, dy, 1, 1, to, spawn));
+  const h = ws[ws.length - 1];
+  return new Proxy(h, { set(t, k, v) { for (const w of ws) w[k] = v; return true; } });
 }
 // interior shell: VOID outside, floor inside, wall rows on top; returns nothing
 export function room(m, w, h, floor, { wallRows = 2, wall = '#d8d0c0', exitX = null } = {}) {
@@ -49,7 +53,7 @@ export function room(m, w, h, floor, { wallRows = 2, wall = '#d8d0c0', exitX = n
   m.solid(0, 0, w, wallRows + 1);   // top wall
   m.solid(0, 0, 1, h); m.solid(w - 1, 0, 1, h);
   if (exitX == null) m.solid(0, h - 1, w, 1);
-  else { m.solid(0, h - 1, exitX, 1); m.solid(exitX + 1, h - 1, w - exitX - 1, 1); }
+  else { m.set(floor, exitX, h - 1); m.solid(0, h - 1, exitX, 1); m.solid(exitX + 1, h - 1, w - exitX - 1, 1); }
 }
 
 // ------------------------------------------------------------------ script helpers
