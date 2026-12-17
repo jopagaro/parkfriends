@@ -4,7 +4,7 @@
     {
       "name": "parkfriends-web",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "game"],
+      "runtimeArgs": ["game/tools/serve.py", "8765", "game"],
       "port": 8765
     }
   ]
