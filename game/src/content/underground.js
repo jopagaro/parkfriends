@@ -158,7 +158,7 @@ defineMap('under_entry', {
       },
     });
     m.npc('linda_worm', 33, 25, {
-      name: 'Linda', ...art('worm'), dir: 'left', wander: 2,
+      name: 'Linda', ...art('earthworm', 'worm'), dir: 'left', wander: 2,
       talk: function* (g) {
         yield g.say('Linda', 'I\'ve been tunneling for four years and I\'ve never once seen where I\'m going.');
         yield g.say('Linda', 'That\'s not a metaphor. I just don\'t have eyes. It\'s been very freeing.');
@@ -552,7 +552,7 @@ defineMap('under_lostfound', {
     m.present(55, 40, 'momsoup', 'under.p_lf2');
 
     // ---- the clerk
-    m.npc('mitts', 30, 11, {
+    const mittsNpc = m.npc('mitts', 30, 11, {
       name: 'Mitts', ...art('mitten'), dir: 'down', face: true,
       talk: function* (g) {
         if (!g.flag('lf.metMitts')) {
@@ -583,6 +583,9 @@ defineMap('under_lostfound', {
         } else yield g.say('Mitts', 'If you lose anything down here, you know where it\'ll end up.');
       },
     });
+
+    // talk to Mitts across the counter
+    m.check(28, 13, function* (g) { yield* mittsNpc.talk(g); }, { w: 5 });
 
     // ---- claim 1: Lefty + Righty
     m.npc('lefty', 17, 29, {
@@ -715,7 +718,7 @@ defineMap('under_lostfound', {
       },
     });
     m.npc('hat', 40, 25, {
-      name: 'Bucket Hat', ...art('hat', 'mitten'), dir: 'left',
+      name: 'Bucket Hat', ...art('bucket_hat', 'hat', 'mitten'), dir: 'left',
       talk: function* (g) {
         if (!g.flag('ch8.excavator')) {
           yield g.say('Bucket Hat', 'We all heard the drill. Everyone down here did. It shook the Lost & Found so hard we got a little more lost.');
@@ -752,7 +755,7 @@ defineMap('under_lostfound', {
       },
     });
     m.npc('worm_lf', 19, 22, {
-      name: 'Earl', ...art('worm'), dir: 'right', wander: 2,
+      name: 'Earl', ...art('earthworm', 'worm'), dir: 'right', wander: 2,
       talk: function* (g) {
         yield g.say('Earl', 'Earl. Worm. I\'m not lost. I just work here. Night janitor. I eat the dirt that gets on everything. It\'s a whole system.');
       },
@@ -765,16 +768,16 @@ defineMap('under_lostfound', {
       },
     });
     // the hoard in the middle of the cavern
-    P(m, ['dock', 'log'], 30, 24); P(m, ['lamp'], 29, 19, { lit: true }); P(m, ['lamp'], 33, 19, { lit: true });
+    P(m, ['rowboat', 'dock', 'log'], 30, 24, { color: '#c8503a' }); P(m, ['lamp'], 29, 19, { lit: true }); P(m, ['lamp'], 33, 19, { lit: true });
     m.check(30, 24, function* (g) {
       yield g.say(null, 'The rowboat. RENT ME — 25¢ AN HOUR, BELLWETHER BOATHOUSE, 1952. Somebody rented it in 1952 and has, technically, still got it.');
       yield g.say(I, 'That\'s like seven hundred thousand quarters. Somebody owes the boathouse SO much money.');
     }, { w: 2 });
-    P(m, ['umbrellatable'], 25, 21); P(m, ['umbrellatable'], 26, 22, { dx: 6 });
+    P(m, ['lostpile', 'umbrellatable'], 25, 21, { variant: 1, seed: 3 });
     m.check(25, 21, function* (g) { yield g.say(null, 'An umbrella heap. Every umbrella that was left on a bench on the one day it didn\'t rain. All of them are open, just in case.'); });
-    for (const [x, y, c] of [[34, 27, '#e84a52'], [35, 27, '#4a7ae8'], [34, 28, '#f2d24a'], [36, 28, '#4ac87a'], [35, 29, '#a868d8']]) P(m, ['mitten'], x, y, { color: c, flip: x % 2 === 0, solid: false });
+    P(m, ['lostpile'], 35, 28, { variant: 2, seed: 8 }); for (const [x, y, c] of [[33, 27, '#e84a52'], [37, 28, '#4a7ae8'], [36, 29, '#a868d8']]) P(m, ['mitten'], x, y, { color: c, flip: x % 2 === 0, solid: false });
     m.check(35, 28, function* (g) { yield g.say(null, 'The mitten mound. Every one is a left mitten. There is one right mitten in the entire cave, and he was hiding.'); });
-    P(m, ['lostpile'], 27, 29, { seed: 41, size: 0.8 });
+    P(m, ['lostpile'], 27, 29, { variant: 3, seed: 41 }); P(m, ['lostpile'], 32, 31, { variant: 4, seed: 5 }); P(m, ['lostpile'], 39, 22, { variant: 5, seed: 6 });
     m.check(27, 29, function* (g) { yield g.say(null, 'Frisbees, stacked like plates for a party of giants. A few of them wobble when you walk past, hoping.'); });
     P(m, ['bicycle'], 36, 21, { color: '#e84a8a' });
     m.check(36, 21, function* (g) { yield g.say(null, 'A pink bicycle with streamers and a bell. A tag: "LOCKED TO A TREE, 1988. TREE GREW AROUND LOCK. TREE SAYS SORRY."'); });
@@ -1096,7 +1099,7 @@ defineMap('under_cut', {
       },
     });
     m.npc('worm_cut', 9, 21, {
-      name: 'Gus', ...art('worm'), dir: 'right', wander: 1,
+      name: 'Gus', ...art('earthworm', 'worm'), dir: 'right', wander: 1,
       talk: function* (g) { yield g.say('Gus', 'They cut my house in half. I live in the left half now. The right half is a "service corridor." I\'ve been paying rent on both. Out of habit.'); },
     });
     // the bore: crates, spools, stakes, a cable line, puddles
@@ -1215,7 +1218,7 @@ defineMap('under_heart', {
 
     m.present(6, 15, 'heartwood_polish', 'under.p_heart1');
     // the critters of the deep came to watch
-    m.npc('heart_worm1', 9, 16, { name: 'Linda', ...art('worm'), dir: 'right',
+    m.npc('heart_worm1', 9, 16, { name: 'Linda', ...art('earthworm', 'worm'), dir: 'right',
       talk: function* (g) { if (!g.flag('ch8.theow')) yield g.say('Linda', 'I followed you. I hope that\'s okay. I wanted to be here. Whatever happens. I don\'t have eyes, but I wanted to be here.'); else yield g.say('Linda', 'It\'s warm. The whole dirt is warm. Thank you.'); } });
     m.npc('heart_glow1', 31, 16, { name: 'Glowworms', ...art('glowworm'), dir: 'left',
       talk: function* (g) { if (!g.flag('ch8.theow')) yield g.say('Glowworms', 'We\'re keeping the lights on. It\'s the only thing we know how to do. We\'re doing it as hard as we can.'); else yield g.say('Glowworms', 'We can rest now. We\'re going to keep glowing anyway. Just for fun.'); } });
@@ -1268,8 +1271,11 @@ function* owScene(g) {
   yield g.wait(0.4);
   yield g.say(S, 'Everybody up there has been talking at it. For nine days. Shouting. Drilling. Filling out forms.');
   yield g.say(S, 'Nobody has just... listened.');
-  if (g.learn) yield g.learn('shelly', 'listen');
-  else {
+  if (g.learn) {
+    const had = g.state.member('shelly')?.skills.includes('listen');
+    yield g.learn('shelly', 'listen');
+    if (!had) { g.sfx && g.sfx('levelup'); yield g.say(null, 'Shelly learned Listen!'); }
+  } else {
     const sh = g.state.member('shelly');
     if (sh && !sh.skills.includes('listen')) sh.skills.push('listen');
     yield g.say(null, 'Shelly learned Listen!');

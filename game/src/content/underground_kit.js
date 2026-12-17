@@ -9,7 +9,10 @@ export function P(m, names, x, y, o = {}) {
   return null;
 }
 // overworld art for critters: first id that has art, else the first id (engine draws a "?" blob)
+// character-scale critter art first (Lost & Found objects, worms, moles...), then battle art
+const CRITTER_IDS = await import('../art/critters.js').then(m => m.CRITTER_IDS || []).catch(() => []);
 export function art(...ids) {
+  for (const id of ids) if (CRITTER_IDS.includes(id)) return { critter: id, enemyArt: ENEMY_ART_IDS.includes(id) ? id : undefined };
   for (const id of ids) if (ENEMY_ART_IDS.includes(id)) return { enemyArt: id };
   return { enemyArt: ids[0] };
 }
@@ -25,7 +28,7 @@ export const GLOWC = ['#6af0d0', '#8ad0ff', '#c89aff', '#f0a0e0'];
 const GLOW2 = ['#3ec8bc', '#a678e8', '#6ab8f0', '#e878c8'];
 export function shroom(m, x, y, k = 0, light = true) {
   const c = GLOWC[k % GLOWC.length];
-  P(m, ['glowshroom', 'mushroom'], x, y, { glow: true, color: c, colors: [GLOW2[k % 4], GLOW2[(k + 1) % 4]], solid: false });
+  P(m, ['glowshroom', 'mushroom'], x, y, { glow: true, color: c, colors: [GLOW2[k % 4], GLOW2[(k + 1) % 4]], seed: (x * 7 + y * 13 + k) >>> 0, solid: false });
   if (light) m.light(x, y, 30, c);
 }
 export function crystal(m, x, y, k = 0, light = true) {

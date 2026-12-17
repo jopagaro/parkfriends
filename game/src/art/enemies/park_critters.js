@@ -197,54 +197,50 @@ const FRIS_C = {
   M: '#fbeec8',                               // speed lines
 };
 
-const FRIS_OW_A = [
-  '........LLL..',
-  '....LLLAAAA..',
-  '.LLAoAAAoAAq.',
-  'LAAwkAAAkwABq',
-  'RAAAAAAAABBq.',
-  'RRowowowowq..',
-  '..Rrrrrr.....',
-  '.............',
-  '.............',
+// Overworld: flat disc (lip, ring, V brows, 2px eyes, teeth on the rim),
+// hovering 2px off the ground; frames tilt the disc one way then the other.
+const FRIS_OW = [
+  '...LLLLLLLL...',
+  '.LLAoAAAAoA.B.',
+  'LAAAAoAAoAAABB',
+  'LABAwkAAkwABBq',
+  'RLABBBBBBBBAqq',
+  '.RRowowowowoq.',
+  '...RRrrrrrq...',
 ];
-const FRIS_OW_B = [
-  '..LLL........',
-  '..LLLLAAAA...',
-  '.LLoAAAoAAA..',
-  'LAAwkAAAkwAB.',
-  'RLAAAAAAABBBq',
-  '.RRowowowowqq',
-  '.....Rrrrrq..',
-  '.............',
-  '.............',
-];
+// Raise columns [c0, c1) by 1px; adds a row on top, keeps 2 hover rows below.
+const tilt = (rows, c0, c1) => {
+  const w = rows[0].length, out = ['.'.repeat(w), ...rows, '.'.repeat(w)].map(r => r.split(''));
+  for (let y = 0; y < out.length - 1; y++) for (let x = c0; x < c1; x++) out[y][x] = out[y + 1][x];
+  return [...out.map(r => r.join('')), '.'.repeat(w)];
+};
+const FRIS_OW_A = tilt(FRIS_OW, 7, 14);   // leading edge up
+const FRIS_OW_B = tilt(FRIS_OW, 0, 7);    // trailing edge up
 
 const FRIS_BATTLE = pad([
-  '........................LLLLLLLLB.........',
-  '...................LLLLLAAAAAAAABB........',
-  '.................LLAAAAAAAAAAAAAABBBB.....',
-  '..............wwLAAAAAALLLLLLLLAAAAAB.....',
-  '............wwLAAAAALLLBBBBBBBBLLLAABB..B.',
-  '..........GwLAAAAALLBBBAAAAAAAooBBLAABBBB.',
-  '..........LLAAAAooBBAAAAAAAAoooAAABLAAAAAB',
-  'MMMMM.....LAAAALBoooAAAAAAoowwwAAAABLAAAAB',
-  '.........LAAAALBAwwwooAAAAAkkwwAAAALBAAAAB',
+  '........................LLLLBB............',
+  '...................LLLLLAAAAAB............',
+  '................LLLAAAAAAAAAABBBBBB.......',
+  '..............wwAAAAAAALLLLLLLLAAABB......',
+  '............wwAAAAAALLLBBBBBBBBLLLABBBBBB.',
+  '..........GwLAAAALLLBBBAAAAAAAooBBLAAAAAB.',
+  '..........LAAAAAooBBAAAAAAAAoooAAABLAAAAAB',
+  'MMMMM....LAAAAALBoooAAAAAAoowwwAAAABLAAAAB',
+  '.........LAAAALBAwwwooAAAAAkkwwAAAABBAAAAB',
   '........LAAAALBAAwwkkAAAAAAkkwAAAAALBAAAAB',
   '........LAAAALBAAAwkkAAAAAAAAAAAAAALBAAAAB',
-  '........LAAAALBAAAAAAAAAAAAAAAAAAALBAAAABq',
-  'MMMMM...LAAAABLAAAAAAAAAAAAAAAAALLBAAAABqq',
-  '........LAAAAABLAAAAAAAAAAAAAALLBBAAAABBqq',
-  '.........LAAAAABLLLAAAAAAAALLLBBAAAAABqqqq',
-  '.........LAAAAAABBBLLLLLLLLBBBAAAAABBqqqqq',
-  '.........RLLAAAAAAABBBBBBBBAAAAAABBorqqqqq',
-  '.MMMM....RRRLLAAAAAAAAAAAAAAAAABBrrorqqqq.',
-  '.........RRRRRLLBAAAAAAAAABBBBBrrowrrqqq..',
-  '.........RRRRRoRRBBBBBBBBBrrrrrww##rrrq...',
-  '..........RRRRoowRRRRRrrrrwowwo#wrrrrr....',
-  '...........RRRR##wowwowwoww##w#rrrrr......',
-  '.............RRRRw##w##w##rrrrrrrr........',
-  '...............RRRRRRRrrrrrrrrr...........',
+  '........LAAAALLAAAAAAAAAAAAAAAAAAALBAAAABq',
+  'MMMMM...LAAAABLAAAAAAAAAAAAAAAAAALBAAAAABq',
+  '........LAAAAABLAAAAAAAAAAAAAALLLBAAAAABqq',
+  '.........LAAAAABLLLAAAAAAAALLLBBBAAAABBqqq',
+  '........RLAAAAAABBBLLLLLLLLBBBAAAAAABqqqqq',
+  '.........RLLAAAAAAABBBBBBBBAAAAAAABBrqqqq.',
+  '.MMMM....RRRLLAAAAAAAAAAAAAAAAABBBrrrqqq..',
+  '.........RRRRRLLBBAAAAAAAABBBBBrrorrrqq...',
+  '..........RRRRRoRRBBBBBBBBrrrrroworrrq....',
+  '...........RRRRoowRRRrrrrrwwoww##rrr......',
+  '.............RRR##wowwowwo#w##wrrr........',
+  '...............RRRw##w##w#rrrrr...........',
   '...................RRRrrrrr...............',
 ]);
 

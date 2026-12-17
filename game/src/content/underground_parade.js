@@ -484,7 +484,7 @@ defineMap('parade', {
       talk: function* (g) { yield g.say('Dirk', 'Dirk Molesworth, Subterranean Realty. First time topside in years. Terrible listing. Way too much sky. No ceiling at all. I\'ll take it.'); },
     });
     m.npc('p_linda', 115, 14, {
-      ...art('worm'), dir: 'left', wander: 1,
+      ...art('earthworm', 'worm'), dir: 'left', wander: 1,
       talk: function* (g) { yield g.say('Linda', 'First time topside. Up here all the dirt is on the bottom. Who designed this?'); },
     });
     m.npc('p_busker', 112, 4, {
@@ -619,7 +619,7 @@ const CREDIT_CARDS = [
   ['STARRING', 'SHELLY — a box turtle, 62. Has seen five fountains now. Listens slowly. Listens well.'],
   ['HAZEL — a gray squirrel. Names every acorn. Planted the most important one.', 'SPIKE — a hedgehog. Three-time Best In Show. Cares a lot. No longer secretly.'],
   ['PIP — a hamster. Business owner. Every bad idea definitely worked. (Most of them.)', 'QUACK — a white duck with blue wingtips. Saw it happen. Was brave anyway. Said good morning.'],
-  ['And introducing STEVEN, as himself.', '(Now a sapling. Doing great. Tickles.)'],
+  ['And introducing STEVEN, as himself.', '(Now a sapling. Doing great. Tickles.)', 'With GARY, the first Gary, who was found.'],
   ['FEATURING', 'Grand Goose Gerald (Sovereign of the Fountain, Emeritus) — Big Sal and Rooftop Flock Local 212 — Gnorman and Gnome Local 9 (now with dental).'],
   ['Mayor Trashley and the Raccoon Municipal Government — Officer Grumble (day off) — Foreman Rex (asleep) — Dale (Community Joy).', 'Professor Penelope Plumb and Mr. Buttons — Victor Lumen, landscape architect, again — Ranger Bev, who wrote it all down.'],
   ['THE LOST & FOUND', 'Mitts, Lefty and Righty, Skye, Disco, Gloria, Car Keys, Shades, Homework, and 4,118,203 others. Still waiting. Less lonely.'],

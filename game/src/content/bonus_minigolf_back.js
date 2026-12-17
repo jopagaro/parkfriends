@@ -256,7 +256,7 @@ defineMap('bonus_minigolf_back', {
     P(m, 'umbrellatable', 31, 35, { color: '#e04a50' });
     look(m, 31, 35, `A patio table with a striped umbrella. Somebody left a half-finished game of tic-tac-toe in ketchup on it. X was winning. X will always be winning.`);
     P(m, 'cart', 30, 40, { color: '#f2c43a' });
-    look(m, 30, 40, [`BACK NINE BEVERAGE CART. "COLD DRINKS · $2." Current stock: one (1) lemon.`, `The lemon has been here long enough to have opinions.`]);
+    look(m, 30, 40, [`A shopping cart with a cardboard sign zip-tied to it: "BACK NINE BEVERAGE CART. COLD DRINKS · $2." Current stock: one (1) lemon.`, `The lemon has been here long enough to have opinions.`]);
     P(m, 'noticeboard', 24, 34);
     m.check(24, 34, function* (g) {
       yield g.say(null, [
@@ -483,7 +483,7 @@ defineMap('bonus_minigolf_back', {
       yield g.say(null, [`The drawbridge of Castle Puttsworth is UP. Across the moat, just inside the gate, you can see the big red lever that lowers it.`,
         `There is no way to reach the lever from here. A small sign on this side: "LEVER OPERATED BY BALL (SEE HOLE 11)."`]);
       yield* chime(g, 'spike', `A moat. At a mini-golf course. Somebody in 1991 had a vision and no one stopped them.`);
-    }, { w: 2 });
+    }, { w: 2, h: 2 });
     sign(m, 25, 23, `HOLE 13: CASTLE PUTTSWORTH. PAR 4. DRAWBRIDGE OPERATED BY LEVER (INSIDE). THE LEVER IS INSIDE. YOU ARE OUTSIDE. THAT'S THE HOLE.`);
     P(m, 'house', 23, 18, { w: 4, wall: '#b4b0c8', roof: '#8a5ab0', door: '#6a4030', shutter: '#8a5ab0' });
     P(m, 'house', 32, 18, { w: 4, wall: '#b4b0c8', roof: '#8a5ab0', door: '#6a4030', shutter: '#8a5ab0' });
@@ -635,7 +635,7 @@ defineMap('bonus_minigolf_back', {
         `"THE CAPTAIN WILL RECEIVE VISITORS WHEN HOLES 15, 16 AND 17 HAVE BEEN COMPLETED. THEM'S THE RULES. — MGMT (THE CAPTAIN)"`]);
       const done = [1, 2, 3].filter(i => g.flag('bonus.golf.cup' + i)).length;
       if (done) yield g.say(null, `(${done} of 3 cups complete.)`);
-    });
+    }, { h: 2 });
     // two little piers (walkable) with barrels, either side of the gangplank
     m.rect(T.WOOD, 20, 10, 3, 3); m.rect(T.WOOD, 33, 10, 3, 3);
     for (const [x, y, c] of [[21, 10, '#8a5a3c'], [22, 10, '#6a4030'], [34, 10, '#8a5a3c']]) P(m, 'barrel', x, y, { color: c });

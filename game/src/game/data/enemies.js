@@ -95,15 +95,30 @@ register(ENEMIES, {
     defeat: '{user} hopped off Steven and said it was never about the acorn.',
     boss: true, bg: 'park', music: 'boss',
   },
+  royalguard: {
+    name: 'Royal Guard Goose', art: 'royalguard', artFallback: 'goose',
+    lv: 7, hp: 72, pp: 0, off: 17, def: 13, spd: 11, guts: 7, luck: 4,
+    exp: 74, coins: 12,
+    moves: [
+      { w: 3, name: 'Ceremonial Honk', text: '{user} delivered a Ceremonial Honk directly at {target}. It had been rehearsed.', kind: 'damage', power: 1.15, target: 'one' },
+      { w: 2, name: 'Stands At Attention', text: '{user} stood at attention. Nobody told it to stop. Defense up!', kind: 'buff', stat: 'def', amount: 1, target: 'self' },
+      { w: 2, name: 'Changing of the Guard', text: '{user} marched in a small, very formal square around {target}.', kind: 'status', status: 'distracted', chance: 0.5, target: 'one' },
+      { w: 1, name: 'Unblinking Stare', text: '{user} did not blink. It has not blinked since Tuesday.', kind: 'nothing' },
+    ],
+    drops: [{ item: 'crackers', chance: 0.15 }, { item: 'bucket_hat', chance: 0.08 }],
+    flavor: 'Royal Guard of the Fountain. Wears a tall fuzzy hat made from a lost earmuff. Not allowed to smile on duty. Has never been off duty.',
+    intro: 'A Royal Guard Goose stepped forward. It is not allowed to talk to you.',
+    defeat: '{user} was relieved of duty and immediately took a nap in the reeds.',
+  },
   gerald: {
     name: 'Grand Goose Gerald', the: false, art: 'gerald',
-    lv: 9, hp: 547, pp: 10, off: 27, def: 20, spd: 17, guts: 12, luck: 8,
+    lv: 9, hp: 460, pp: 10, off: 23, def: 18, spd: 17, guts: 12, luck: 8,
     exp: 760, coins: 155,
     moves: [
-      { w: 3, name: 'Wing of State', text: '{user} knighted {target} with one great wing. It was more ceremony than {target} wanted.', kind: 'damage', power: 1.4, target: 'one' },
+      { w: 3, name: 'Wing of State', text: '{user} knighted {target} with one great wing. It was more ceremony than {target} wanted.', kind: 'damage', power: 1.2, target: 'one' },
       { w: 3, name: 'Royal Honk', text: '{user} honked a Royal Honk. Everyone felt addressed.', kind: 'damage', power: 0.9, target: 'all', status: 'embarrassed', chance: 0.2 },
       { w: 2, name: 'Decree of Lockdown', text: '{user} decreed that Nobody Leaves. Everyone slowed down.', kind: 'debuff', stat: 'spd', amount: 1, target: 'all' },
-      { w: 1, name: 'Summon the Guard', text: '{user} honked for the Royal Guard. A goose arrived, saluting.', kind: 'call', call: 'goose' },
+      { w: 1, name: 'Summon the Guard', text: '{user} honked for the Royal Guard. A goose arrived, saluting.', kind: 'call', call: 'royalguard' },
       { w: 1, name: 'Preen Sash', text: '{user} adjusted his sash and felt regal again.', kind: 'heal', power: 0.15, target: 'self' },
     ],
     drops: [{ item: 'gourmet', chance: 1.0 }, { item: 'sweatband', chance: 0.3 }],
@@ -727,7 +742,7 @@ register(ENEMIES, {
 register(ENCOUNTERS, {
   // ── bosses ──
   crewchief: { enemies: ['pigeon', 'crewchief', 'pigeon'], bg: 'park', music: 'boss', boss: true, canRun: false },
-  gerald: { enemies: ['goose', 'gerald', 'goose'], bg: 'park', music: 'boss', boss: true, canRun: false },
+  gerald: { enemies: ['royalguard', 'gerald', 'royalguard'], bg: 'park', music: 'boss', boss: true, canRun: false },
   gnorman: { enemies: ['gnome', 'gnorman'], bg: 'suburb', music: 'boss', boss: true, canRun: false },
   trashley: { enemies: ['raccoon', 'trashley', 'raccoon'], bg: 'city', music: 'boss', boss: true, canRun: false },
   bigsal: { enemies: ['unionpigeon', 'bigsal', 'unionpigeon'], bg: 'city', music: 'boss', boss: true, canRun: false },

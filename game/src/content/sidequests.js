@@ -31,6 +31,8 @@ function staged(s, table) {
   return best ?? table[Math.min(...Object.keys(table).map(Number))];
 }
 const sqToast = (g, t) => g.toast('Side Quest: ' + t);
+// Carl the ficus: a real potted-plant prop (the enemy 'plant' sprite is a hostile on the Lumen floors)
+const CARL = () => (hasProp('plant') ? { prop: 'plant', propOpts: { size: 1 } } : critter('bush', 'glowworm'));
 // give a reward item; if the shared item doesn't exist (yet), pay coins instead
 function* reward(g, id, n = 1, coinsIfMissing = 60) {
   if (ITEMS[id]) return yield g.give(id, n);
@@ -107,11 +109,11 @@ function resolvePref(m, p) {
 // find a free open reachable tile. o: {up: rows of headroom, r: search radius, spread: min tiles from other npcs, solid}
 function spot(m, prefs, o = {}) {
   const A = analyse(m), { W, H, blocked, taken, reach, idx } = A;
-  const up = o.up ?? 2, R = o.r ?? 10, spread = o.spread ?? 0;
+  const up = o.up ?? 2, R = o.r ?? 10, spread = o.spread ?? 0, avoid = o.avoid ? new Set(o.avoid) : null;
   const ok = (x, y) => {
     if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2) return false;
     const i = idx(x, y);
-    if (!reach[i] || blocked[i] || taken[i] || AVOID.has(m.get(x, y))) return false;
+    if (!reach[i] || blocked[i] || taken[i] || AVOID.has(m.get(x, y)) || (avoid && avoid.has(m.get(x, y)))) return false;
     for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) if (blocked[idx(x + k, y + j)] || !reach[idx(x + k, y + j)]) return false;
     for (let j = 1; j < up; j++) if (taken[idx(x, y - j)]) return false;
     if (spread) for (const [nx, ny] of A.npcTiles) if (Math.abs(nx - x) + Math.abs(ny - y) < spread) return false;
@@ -148,9 +150,10 @@ function addNpc(m, id, prefs, o = {}) {
   const { place, ...rest } = o;
   return m.npc(id, t[0], t[1], rest);
 }
+const WALKWAYS = [T.PATH, T.SIDEWALK, T.PLAZA, T.PARADE, T.BRICK].filter(v => v !== undefined);
 function addProp(m, name, prefs, o = {}, up = 3) {
   if (!hasProp(name)) return null;
-  const t = spot(m, prefs, { up, ...(o.place || {}) });
+  const t = spot(m, prefs, { up, avoid: WALKWAYS, ...(o.place || {}) });
   if (!t) return null;
   const { place, ...rest } = o;
   return { h: m.prop(name, t[0], t[1], rest), x: t[0], y: t[1] };
@@ -470,7 +473,8 @@ function* pruittTalk(g) {
     yield g.say('Mr. Pruitt', ['Is that a FRISBEE?', 'Commissioner! COMMISSIONER! ...My dog. He\'s asleep under the deck. He\'s been asleep since the sprinklers got deputized. A frisbee could bring him back.']);
     const r = yield g.ask('Mr. Pruitt', 'Trade you for this kite. The kite and my tree have a relationship I\'m not part of.', ['Trade', 'Keep the frisbee']);
     if (r !== 0) { yield g.say('Mr. Pruitt', 'Respect. A frisbee is a commitment.'); return; }
-    g.take('sq_frisbee'); g.state.give('sq_kite');
+    if (!g.state.give('sq_kite')) { yield g.say(null, 'The bag is too full to trade. (Make some room and come back.)'); return; }
+    g.take('sq_frisbee');
     g.set('sq.trade.2');
     yield g.say(null, `${leadName(g)} traded the Old Frisbee for a Tangled Kite!`);
     yield g.say('Mr. Pruitt', ['COMMISSIONER! FETCH!', '...He\'s looking at it. That counts. That\'s a start.', 'Kite\'s yours. Downtown types love kites. They look up at \'em on lunch break and feel things.']);
@@ -488,7 +492,8 @@ function* desmondTalk(g) {
     yield g.say('Desmond', ['Is that a kite.', 'I haven\'t held a kite since I was nine. Then I got a job. Then I got a better job. Then I got this job.', 'I want to hold something that wants to leave.']);
     const r = yield g.ask('Desmond', 'I\'ll trade you. I have... a mitten. I\'ve had it in my briefcase for six years. I don\'t know whose.', ['Trade', 'Not yet']);
     if (r !== 0) { yield g.say('Desmond', 'I understand. I\'ll just keep looking at the sky. On my lunch. For fourteen minutes.'); return; }
-    g.take('sq_kite'); g.state.give('sq_mitten');
+    if (!g.state.give('sq_mitten')) { yield g.say(null, 'The bag is too full to trade. (Make some room and come back.)'); return; }
+    g.take('sq_kite');
     g.set('sq.trade.3');
     yield g.say(null, `${leadName(g)} traded the Tangled Kite for a Single Mitten!`);
     yield g.say('Desmond', ['I couldn\'t throw it away. Throwing it away would be admitting something.', 'Somebody\'s hands are cold. Somebody on a site, maybe. People who work outside have the coldest hands. And the warmest... no. Just the coldest hands.']);
@@ -507,7 +512,8 @@ function* lorraineTalk(g) {
     yield g.say('Lorraine', ['A mitten. A LEFT mitten.', 'Thirty-one winters on the crane. Right hand\'s fine, it\'s on the stick. Left hand just hangs out the window. Frozen. Every winter.']);
     const r = yield g.ask('Lorraine', 'Trade you. Found something in the dirt yesterday. It\'s weird. I don\'t like weird.', ['Trade', 'Not yet']);
     if (r !== 0) { yield g.say('Lorraine', 'Fine. My left hand will just keep being a popsicle. It\'s fine. It\'s character.'); return; }
-    g.take('sq_mitten'); g.state.give('sq_snowglobe');
+    if (!g.state.give('sq_snowglobe')) { yield g.say(null, 'The bag is too full to trade. (Make some room and come back.)'); return; }
+    g.take('sq_mitten');
     g.set('sq.trade.4');
     yield g.say(null, `${leadName(g)} traded the Single Mitten for an Old Snow Globe!`);
     yield g.say('Lorraine', ['The drill brought it up. It\'s the park. But old. There\'s a fountain in it I\'ve never seen.', 'Shake it and it snows. In July. Down there.', 'Things like that belong somewhere. Deeper than here, I think. I don\'t know why I think that.']);
@@ -1238,7 +1244,7 @@ onMap('park', m => {
   const oak = propTiles(m, 'oak')[0];
   if (oak) m.trigger(oak[0] - 3, oak[1] + 1, 7, 3, function* (g) { if (g.has('sq_ficus')) yield* plantCarl(g, 'oak'); }, { when: s => s.has('sq_ficus') });
   const pc = addNpc(m, 'sq_carl_oak', oak ? [[oak[0] + 2, oak[1] + 2], [oak[0] - 2, oak[1] + 2]] : [{ frac: [0.5, 0.4] }],
-    { ...critter('plant', 'bush'), when: s => s.flag('sq.ficus.at') === 'oak', talk: function* (g) { yield g.say('Carl', g.random(['I\'ve been photosynthesizing for nine hours straight. I feel incredible. I feel like a TREE.', 'The Old Oak tells me stories. Very slow stories. I\'m on chapter one. It\'s about a seed.'])); }, place: { up: 1, r: 5 } });
+    { ...CARL(), when: s => s.flag('sq.ficus.at') === 'oak', talk: function* (g) { yield g.say('Carl', g.random(['I\'ve been photosynthesizing for nine hours straight. I feel incredible. I feel like a TREE.', 'The Old Oak tells me stories. Very slow stories. I\'m on chapter one. It\'s about a seed.'])); }, place: { up: 1, r: 5 } });
   board(m, 'park', [{ near: 'fountain', dx: 4, dy: 4 }, { near: 'sign', dx: 2, dy: 0 }]);
 });
 
@@ -1286,7 +1292,7 @@ onMap('city', m => {
     const r = yield g.ask('Carl', 'Ooh. A planter. In the sun. Is this... is this the place?', ['Plant Carl here', 'Keep going (to the Old Oak)']);
     if (r === 0) yield* plantCarl(g, 'city');
   }, { when: s => s.has('sq_ficus') });
-  if (pl) addNpc(m, 'sq_carl_city', [[pl[0] + 1, pl[1] + 1]], { ...critter('plant', 'bush'), when: s => s.flag('sq.ficus.at') === 'city', talk: function* (g) { yield g.say('Carl', 'Pigeons sit on me now. I\'m part of the union. I didn\'t apply. They just decided.'); }, place: { up: 1, r: 3 } });
+  if (pl) addNpc(m, 'sq_carl_city', [[pl[0] + 1, pl[1] + 1]], { ...CARL(), when: s => s.flag('sq.ficus.at') === 'city', talk: function* (g) { yield g.say('Carl', 'Pigeons sit on me now. I\'m part of the union. I didn\'t apply. They just decided.'); }, place: { up: 1, r: 3 } });
   dougTour(m, 'sq_doug_city', pl ? [[pl[0] - 1, pl[1] + 1]] : [{ near: 'bench', dx: 1, dy: 1 }], pl ? '(It\'s Doug, sitting on the planter. If Carl is in it, Carl says it\'s fine. Carl says it\'s the union.)' : null);
   addNpc(m, 'sq_morty', [{ near: ['cafetable', 'busstop', 'bench'], dx: 3, dy: 2, nth: 2 }, { frac: [0.55, 0.6] }], { ...MORTY, wander: 1 });
   board(m, 'city', [{ near: ['busstop', 'newsbox'], dx: -2, dy: 1 }, { frac: [0.45, 0.45] }]);
@@ -1303,7 +1309,7 @@ onMap('construction', m => {
 // --- lumen: Carl lives on the first office-ish floor
 onMap([/^lumen_.*(office|open|floor)/, /^lumen_(?!lobby)/, 'lumen_lobby'], m => {
   addNpc(m, 'sq_carl', [{ near: ['watercooler', 'cubicle', 'plant', 'desk'], dx: 1, dy: 1 }, { frac: [0.8, 0.3] }], {
-    ...critter('plant', 'bush'), talk: carlTalk, when: s => !s.flag('sq.ficus.taken'), place: { up: 1 },
+    ...CARL(), talk: carlTalk, when: s => !s.flag('sq.ficus.taken'), place: { up: 1 }, emote: { kind: '...', t: 1e9 },   // a plant that wants to talk
   });
 });
 
@@ -1317,7 +1323,7 @@ const fountainMap = (() => {
   return c.find(i => /fountain|1890|old|pond/.test(i)) || lostMap;
 })();
 if (lostMap) extendMap(lostMap, m => {
-  addNpc(m, 'sq_clerk', [{ near: ['shelf', 'bookshelf'], dx: 0, dy: 3, nth: 3 }, { near: 'lostpile', dx: 2, dy: 1 }, { frac: [0.7, 0.3] }], { ...critter('capsule', 'mitten'), talk: clerkTalk });
+  addNpc(m, 'sq_clerk', [{ frac: [0.18, 0.72] }, { frac: [0.82, 0.7] }, { near: 'lostpile', dx: 2, dy: 1, nth: 2 }], { ...critter('capsule', 'mitten'), talk: clerkTalk });
 });
 if (fountainMap) extendMap(fountainMap, m => {
   const t = spot(m, [{ near: 'oldfountain', dx: 2, dy: 1 }, { near: 'oldfountain', dx: -2, dy: 1 }, { frac: [0.5, 0.6] }], { up: 1 });
@@ -1337,7 +1343,7 @@ onMap('parade', m => {
     ['murl', s => s.flag('sq.cap.met'), { look: L.murl }, say("Cap'n Murl", 'Throwing bottle caps instead of candy. The kids hate it. The crows have never been happier.')],
     ['hal', s => s.flag('sq.hal.done'), { look: L.hal }, say('Hal', 'First parade in forty-one years I\'m not working it. Don\'t know what to do with my hands. Waving, I guess. That\'s it? That\'s the whole job? Great job.')],
     ['lou', s => s.flag('sq.trade.1'), { look: L.lou }, say('Lost & Found Lou', 'I set up the lost & found booth. Nobody\'s lost anything today. Everybody\'s here. I\'m just sitting next to an empty box, feeling great.')],
-    ['carl', s => s.flag('sq.ficus.done'), critter('plant', 'bush'), say('Carl', 'They put me on a float! In the SUN! In front of a crowd! This is the best quarterly review of my life.')],
+    ['carl', s => s.flag('sq.ficus.done'), CARL(), say('Carl', 'They put me on a float! In the SUN! In front of a crowd! This is the best quarterly review of my life.')],
     ['doris', s => s.flag('sq.union.done'), critter('unionpigeon'), say('Delegate Doris', 'Local 212, marching! We negotiated the route. One snack break every forty feet. We are on break nine.')],
     ['morty', () => true, { look: MORTY.look }, say('Morty', 'I\'m on the Gary float. Gary\'s not on it. Nobody\'s seen Gary. People keep putting things on the float for him. A jackhammer. An IT ticket. A yard sale sign. ...I think the whole town owes Gary stuff back.')],
   ];
@@ -1348,7 +1354,8 @@ onMap('parade', m => {
 });
 
 function board(m, region, prefs) {
-  const b = addProp(m, 'noticeboard', prefs, {}, 3) || addProp(m, 'sign', prefs, {}, 2);
+  const o = region === 'city' ? { place: { avoid: [T.ROAD, T.CROSSWALK] } } : {};   // downtown is mostly sidewalk
+  const b = addProp(m, 'noticeboard', prefs, { ...o }, 3) || addProp(m, 'sign', prefs, { ...o }, 2);
   if (b) m.check(b.x, b.y, function* (g) { yield* boardTalk(g, region); });
 }
 
@@ -1373,7 +1380,7 @@ function board(m, region, prefs) {
     const n = i;
     CAP_SITES.push({ i: n, map, region });
     extendMap(map, m => {
-      const t = spot(m, [{ frac }, { frac: [frac[0] * 0.7 + 0.15, frac[1] * 0.7 + 0.15] }], { up: 1, r: 16 });
+      const t = spot(m, [{ frac }, { frac: [frac[0] * 0.7 + 0.15, frac[1] * 0.7 + 0.15] }], { up: 1, r: 16, avoid: WALKWAYS });
       if (t) m.present(t[0], t[1], 'sq_cap', 'sq.cap' + n);
     });
   }

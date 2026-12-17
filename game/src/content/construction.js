@@ -49,7 +49,7 @@ function palletBench(m, x, y) {
 
 // ------------------------------------------------------------------ story: arrival
 function* arrival(g) {
-  if (g.flag('ch5.done') && !g.flag('ch6.started')) {
+  if (g.flag('ch5.done') && !g.flag('ch6.started') && !g.flag('ch6.done')) {
     g.set('ch6.started');
     yield g.chapter(6, 'Hard Hats');
     yield g.say(null, ['Lumen Site 1.', 'It smells like diesel, wet concrete and somebody\'s microwaved fish.',

@@ -373,9 +373,13 @@ function textCanvas(s, color, outline) {
   txtCache.set(key, cv);
   return cv;
 }
+// Effect words are lifted by wordDY when drawn over the party cards (set per drawFx call)
+// so they clear the card's HP/damage numbers. o.fixed = text attached to an object, never lifted.
+let wordDY = 0;
 // centred outlined text; o.s = integer scale
 function text(g, s, x, y, color = C.white, o = {}) {
   if (s === false || s == null || s === '') return;
+  if (!o.fixed) y += wordDY;
   const cv = textCanvas(String(s), color, o.outline === undefined ? INK : o.outline);
   const sc = o.s || 1, w = cv.width * sc, h = cv.height * sc;
   g.drawImage(cv, Math.round(x - w / 2), Math.round(y - h / 2), w, h);
@@ -1312,7 +1316,7 @@ export const FX = {
       const sc = su < 1 ? 2 : 1, sw = (textWidth('OOPS') + 6) * sc, sh = 11 * sc;
       const sx0 = Math.round(cx - sw / 2 + 3), sy0 = Math.round(yy + 16 - sh / 2 + 4);
       rect(g, sx0, sy0, sw, sh, C.r1); rect(g, sx0 + sc, sy0 + sc, sw - 2 * sc, sh - 2 * sc, C.white);
-      text(g, 'OOPS', cx + 3, sy0 + sh / 2, C.r1, { s: sc, outline: null });
+      text(g, 'OOPS', cx + 3, sy0 + sh / 2, C.r1, { s: sc, outline: null, fixed: true });
     }
   } },
   audit: { dur: 1.5, draw(g, t, x, y, o) {
@@ -1586,11 +1590,13 @@ export function drawFx(g, name, t, x, y, opts = {}) {
   if (!fx) return false;
   let u = +t || 0;
   if (opts.dur > 0) u /= opts.dur;
+  const H = opts.H || (g.canvas && g.canvas.height) || 0;
+  wordDY = opts.side === 'party' || (H && y > H * 2 / 3) ? -12 : 0;
   g.save();
   g.imageSmoothingEnabled = false;
   try { fx.draw(g, clamp01(u), Math.round(x), Math.round(y), opts); }
   catch (e) { if (!warned.has(name)) { warned.add(name); console.warn('[fx] ' + name + ' failed:', e); } }
-  finally { g.restore(); }
+  finally { g.restore(); wordDY = 0; }
   return true;
 }
 

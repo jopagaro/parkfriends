@@ -535,7 +535,7 @@ function ex(m, x, y, table, o = {}) { m.check(x, y, function* (g) { const t = pi
 function wall(m, name, x, opts, table, w = 1) {
   const y = opts.y ?? 2; const { y: _y, ...rest } = opts;
   P(m, name, x, y, { solid: false, ...rest });
-  if (table) ex(m, x + (rest.dx === -8 ? 0 : 0), y, table, { w });
+  if (table) ex(m, x, y, table, { w });
 }
 // left-anchored prop at the left edge of tile x
 const L = (m, name, x, y, o = {}) => P(m, name, x, y, { dx: -8, ...o });
@@ -719,7 +719,7 @@ defineMap('city_cafe', {
       3: ['OPEN MIC THURSDAY!', 'Last week: one poem, two guitars, and a man who read his grocery list with great intensity. Standing ovation.'],
       8: 'OPEN MIC THURSDAY — CANCELLED FOR PARADE. RESCHEDULED: ALSO THE PARADE.',
     });
-    wall(m, 'window', 17, { curtain: '#5a8a4a' }, 'A view of the street. Somebody is parallel parking. It\'s been eleven minutes. The whole café is quietly rooting for her.');
+    wall(m, 'window', 18, { curtain: '#5a8a4a' }, 'A view of the street. Somebody is parallel parking. It\'s been eleven minutes. The whole café is quietly rooting for her.');
     wall(m, 'city_poster', 20, { kind: 'notice' }, {
       3: 'LOST: SILVER KAZOO. Sentimental value. Answers to nothing. It\'s a kazoo.',
       6: ['LOST: SILVER KAZOO.', 'Someone has added: "a duck was looking at it in the window of the thrift store. very interested. just saying."'],
@@ -778,7 +778,7 @@ defineMap('city_cafe', {
     person(m, 'q3', 3, 9, LOOK.techbro, 'up', talk('Founder', Q3, function* (g, st) {
       if (st === 3) yield* chime(g, 'spike', 'I\'ve been in a line. In 2016 I waited four hours to be judged by a man in a bow tie. I won. The line was still worse.');
     }));
-    person(m, 'marv', 9, 6, LK.marv, 'up', talk('Marv', MARV, function* (g, st) {
+    person(m, 'marv', 10, 6, LK.marv, 'left', talk('Marv', MARV, function* (g, st) {
       if (st === 3) yield* chime(g, 'spike', 'I\'ll have whatever he\'s having.');
       if (st === 3 && g.inParty('spike')) yield g.say('Marv', 'Nobody knows what I\'m having. Good luck. Truly.');
     }));
@@ -793,15 +793,15 @@ defineMap('city_cafe', {
     P(m, 'city_trinket', 13, 4, { kind: 'vase', on: 'table' });
     P(m, 'chair', 12, 4, { color: '#5a3a2a' }); P(m, 'chair', 14, 4, { color: '#5a3a2a' });
     ex(m, 13, 4, 'An empty window table with a single flower in a jar. Somebody gets dumped at this table about once a week. The flower has seen it all.');
-    seat(m, 17, 3, '#5a3a2a');
-    P(m, 'table', 17, 4, { color: '#8a5a3c' });
-    P(m, 'city_trinket', 17, 4, { kind: 'laptop', on: 'table' });
-    ex(m, 17, 4, {
+    seat(m, 19, 3, '#5a3a2a');
+    P(m, 'table', 19, 4, { color: '#8a5a3c' });
+    P(m, 'city_trinket', 19, 4, { kind: 'laptop', on: 'table' });
+    ex(m, 19, 4, {
       3: 'The writer\'s laptop: "INT. CAFÉ — DAY. A TURTLE walks in. She orders nothing. She sees everything." Hm.',
       5: 'The laptop: "DRAFT 14." The title is now just a question mark. Then a second, smaller question mark.',
       8: 'The laptop screen just says "FADE IN." There is a tear stain on the trackpad.',
     });
-    person(m, 'writer', 17, 3, LOOK.writer, 'down', talk('Ezra', WRITER, function* (g, st) {
+    person(m, 'writer', 19, 3, LOOK.writer, 'down', talk('Ezra', WRITER, function* (g, st) {
       if (st === 6) { yield* chime(g, 'quack', 'It\'s not cheating.'); }
       if (st === 3) yield* chime(g, 'shelly', 'I see some things.');
     }));
@@ -833,7 +833,7 @@ defineMap('city_cafe', {
     P(m, 'plant', 20, 9, {});
     P(m, 'sofa', 19, 12, { color: '#6a8a5a', pillow: '#f2c43a' });
     ex(m, 18, 12, 'A squashy green sofa with a dent the exact shape of someone who has been sitting here since the 90s. They\'re just not in it right now.', { w: 3 });
-    P(m, 'plant', 20, 3, {});
+    P(m, 'plant', 16, 3, {});
 
     // ---- left side: condiments, notices, bins
     L(m, 'counter', 5, 11, { w: 2, top: '#f4ece0', color: '#8a5a3c' });
@@ -923,7 +923,7 @@ const KIDQ = {
 };
 function* kidTalk(g) {
   const st = stage(g.state), q = pick(g.state, KIDQ);
-  yield g.say('Ollie', `Mister ${lead(g)}! Can I ask a question? I have a question. It\'s important.`);
+  yield g.say('Ollie', 'Excuse me! Excuse me! Can I ask a question? It\'s important. It\'s REALLY important.');
   const i = yield g.ask('Ollie', q.q, q.c);
   if (st === 6 && i === 2 && g.inParty('quack')) { yield g.say('Ollie', q.a[2]); yield g.say('Quack', 'No teeth. Just... determination.'); return yield g.say('Ollie', 'That\'s SO much cooler than teeth.'); }
   if (st === 7 && i === 0) { yield g.say('Ollie', q.a[0]); return yield* chime(g, 'shelly', 'Yes. We\'re listening.'); }
@@ -998,7 +998,7 @@ defineMap('city_store', {
       else yield g.say(null, 'Receipt looks at your hand, then at you, then at the "NO SERVICE" sign. Message received.');
       if (st >= 4) yield* chime(g, 'hazel', 'She looked at me like I owe her money. Do I owe her money? I owe a lot of people acorns. Not money.');
     });
-    person(m, 'lou', 13, 6, LK.lou, 'up', talk('Lou', LOU));
+    person(m, 'lou', 12, 6, LK.lou, 'right', talk('Lou', LOU));
 
     // ---- aisles
     L(m, 'shelf', 1, 7, { w: 4, seed: 51 });
@@ -1196,8 +1196,9 @@ defineMap('city_hospital', {
     ex(m, 4, 13, 'A bench for the overflow. A plaque: "IN MEMORY OF THE OLD WAITING ROOM, WHICH WE ALSO WAITED IN."');
 
     // ---- reception (U-shaped desk)
-    P(m, 'door_in', 9, 2, { color: '#8ad0c8' });
-    ex(m, 9, 2, 'STAFF ONLY. Under it, smaller: "SERIOUSLY." Under that, smaller still: "unless you\'re lost. then come in, it\'s fine."');
+    wall(m, 'city_poster', 9, { kind: 'notice' }, null);
+    P(m, 'door_in', 17, 2, { color: '#8ad0c8' });
+    ex(m, 17, 2, 'STAFF ONLY. Under it, smaller: "SERIOUSLY." Under that, smaller still: "unless you\'re lost. then come in, it\'s fine."');
     wall(m, 'city_poster', 11, { kind: 'cross', big: true, frame: '#3a8a8a' }, null);
     wall(m, 'city_clock', 13, { color: '#3a8a8a' }, null);
     P(m, 'bookshelf', 10, 3, { color: '#8a9aa8', seed: 4 });
@@ -1245,7 +1246,7 @@ defineMap('city_hospital', {
     P(m, 'labmachine', 22, 4, { color: '#d8e4e8' });
     ex(m, 22, 4, 'A heart monitor, unplugged, beeping anyway. Very softly. Nobody can figure out how. The nurses have named it "Hope."');
     P(m, 'bed', 16, 7, { color: '#8ad0c8' });
-    ex(m, 16, 8, 'BED 2. Freshly made, corners tucked so tight you could bounce a coin off them. Someone has. It\'s still there.');
+    ex(m, 16, 7, 'BED 2. Freshly made, corners tucked so tight you could bounce a coin off them. Someone has. It\'s still there.');
     L(m, 'city_curtain', 18, 7, { w: 2, color: '#8ad0c8' });
     ex(m, 18, 7, 'A privacy curtain. On the other side, Mr. Fennimore is observing. You can hear him observing.', { w: 2 });
     P(m, 'city_ivstand', 20, 6, {});
@@ -1358,7 +1359,7 @@ defineMap('city_thrift', {
       7: '"I\'m staying in here until the humming stops. These are my pants now. I live here. Forward my mail."',
       8: ['The curtain is open. The changing room is empty except for a note.', '"I chose. Thank you all for your patience. — The Pants Person"'],
     }, { w: 2 });
-    wall(m, 'city_poster', 2, { kind: 'notice' }, 'CHANGING ROOM RULES: 1. One item at a time. 2. Please decide. 3. (crossed out) Please decide today.');
+    wall(m, 'city_poster', 3, { kind: 'notice' }, 'CHANGING ROOM RULES: 1. One item at a time. 2. Please decide. 3. (crossed out) Please decide today.');
 
     // ---- mirror + hats
     wall(m, 'city_mirror', 4, {}, 'You look great. The mirror has a slight bias toward everyone. Roxanne paid extra for that.');
@@ -1583,14 +1584,14 @@ defineMap('city_apt', {
     });
     P(m, 'city_trinket', 3, 5, { kind: 'tubacase' });
     ex(m, 3, 5, 'A tuba case. Inside, where the tuba goes, a photo of a much younger Bernadette holding a much larger tuba. Or the same tuba. Tubas don\'t change.');
-    P(m, 'sofa', 3, 8, { color: '#5a6ab8', pillow: '#f2c43a' });
-    ex(m, 2, 8, 'A sofa covered in sheet music. There\'s a dent in the middle shaped like someone who fell asleep mid-measure.', { w: 3 });
+    P(m, 'sofa', 3, 7, { color: '#5a6ab8', pillow: '#f2c43a' });
+    ex(m, 2, 7, 'A sofa covered in sheet music. There\'s a dent in the middle shaped like someone who fell asleep mid-measure.', { w: 3 });
     P(m, 'city_trinket', 8, 7, { kind: 'note' });
     ex(m, 8, 7, {
       3: 'A note slipped under the door. It\'s from 2B. You don\'t read other people\'s mail. ...It\'s face-up, though. It says "MORE, PLEASE."',
       8: 'A note under the door, from 2B: "SEE YOU AT THE PARADE. SAVE ME A SPOT NEAR THE LOW END."',
     });
-    m.present(1, 8, 'trailmix', 'city.p.apt_2a');
+    m.present(1, 6, 'trailmix', 'city.p.apt_2a');
 
     // ---- UNIT 2B — the model city
     P(m, 'bookshelf', 12, 3, { seed: 55, color: '#6a4a3a' });
@@ -1625,8 +1626,8 @@ defineMap('city_apt', {
     person(m, 'abernathy', 18, 5, LOOK.oldman, 'left', abernathyTalk);
     P(m, 'chair', 19, 7, { color: '#8a4a3a' });
     ex(m, 19, 7, 'A worn armchair facing the window. The armrest has a little worn spot exactly where a hand would rest while watching trains go round.');
-    P(m, 'plant', 11, 8, {});
-    m.present(20, 8, 'energy', 'city.p.apt_2b');
+    P(m, 'plant', 11, 7, {});
+    m.present(20, 5, 'energy', 'city.p.apt_2b');
   },
 });
 

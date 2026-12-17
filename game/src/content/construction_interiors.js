@@ -320,8 +320,10 @@ defineMap('construction_warehouse', {
     for (const y of [5, 9, 13]) {
       P(m, ['shelf'], 2, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
       for (const x of [2, 3, 4]) P(m, ['crate'], x, y, { dy: 2, solid: false, stack: (x + y) % 2 ? 2 : 1 });
-      P(m, ['shelf'], 6, y, { w: 3, color: '#a8acb8', seed: y + 3, dx: -8 });
-      P(m, ['shelf'], 19, y, { w: 3, color: '#a8acb8', seed: y + 7, dx: -8 });
+      P(m, ['shelf'], 6, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
+      for (const x of [6, 7, 8]) P(m, ['barrel', 'crate'], x, y, { dy: 2, solid: false, color: ['#3a7ae0', '#e84a3a', '#f2a23a'][(x + y) % 3] });
+      P(m, ['shelf'], 19, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
+      for (const x of [19, 20, 21]) P(m, ['sandbags', 'crate'], x, y, { dy: 2, solid: false });
       P(m, ['shelf'], 23, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
       for (const x of [23, 24, 25]) P(m, ['crate'], x, y, { dy: 2, solid: false, stack: (x + y) % 2 ? 1 : 2 });
     }
@@ -348,8 +350,8 @@ defineMap('construction_warehouse', {
     P(m, ['barrier'], 10, 16); P(m, ['barrier'], 18, 16);
     P(m, ['cone'], 11, 11); P(m, ['cone'], 17, 11);
     P(m, ['dirtpile'], 21, 17, { seed: 4 });
-    P(m, ['forklift', 'pickup'], 9, 7, { color: '#f2a23a' });
-    m.check(9, 6, function* (g) { yield g.say(null, 'A forklift. On the seat, a sticky note: "FORKLIFTS HAVE FEELINGS. — B.O." It is the most cared-for forklift you have ever seen.'); });
+    P(m, ['forklift', 'pickup'], 9, 17, { color: '#f2a23a' });
+    m.check(9, 16, function* (g) { yield g.say(null, 'A forklift. On the seat, a sticky note: "FORKLIFTS HAVE FEELINGS. — B.O." It is the most cared-for forklift you have ever seen.'); });
     P(m, ['counter'], 22, 3, { w: 3, color: '#6a6a7a', top: '#8a8a9a' , dx: -8 });
     m.check(22, 3, function* (g) { yield g.say(null, 'A workbench. A half-built birdhouse, very good, in the shape of a pond. It has a tiny wooden duck on the roof.'); }, { w: 3 });
     m.present(1, 17, 'friendship_bracelet', 'construction.present.warehouse');

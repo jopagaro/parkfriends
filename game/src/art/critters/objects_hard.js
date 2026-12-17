@@ -45,25 +45,25 @@ const LUNCH_NOTE = [
 ];
 const LUNCH_B = pad(LUNCH_NOTE.concat(swap(LUNCH_A, { 10: 'AAAAAAAoAAAABB' }).slice(0, 14), ['..LL......LL..', '..LL......LL..', '..LL......LL..']));
 
-// ------------------------------------------------------------ frisbee (Disco; on its edge)
+// ------------------------------------------------------------ frisbee (Disco; tilted disc, rim band below)
 const FRIS_A = [
-  '.....BBBB.....',
-  '...BBAAAABB...',
-  '..BAAwwAAAAB..',
-  '.BAwwAAAAAAAC.',
-  '.BAwAAAAAAAAC.',
-  'BAAAAAAAAAAAAC',
-  'BAAAAAkAAkAAAC',
-  'BAAAAAAAAAAAAC',
-  'BAAAAAAooAAAAC',
-  '.BAAAAAAAAAAC.',
-  '.CAAAAAAAAAAC.',
-  '..CCAAAAAACC..',
-  '...CCCCCCCC...',
-  '.....CCCC.....',
-  '....LL..LL....',
+  '.....BBBBBB.....',
+  '...BBAAAAAABB...',
+  '.BAAwwAAAAAAAAB.',
+  'BAwABBBBBBBBAAAB',
+  'BAABAAAAAAAABAAB',
+  'BAABAAkAAkAABAAB',
+  'BAABAAAooAAABAAB',
+  'BAAABBBBBBBBAAAB',
+  '.BBAAAAAAAAAABB.',
+  'CCCBBBBBBBBBBCCC',
+  '.CCCCCCCCCCCCCC.',
+  '...CCCCCCCCCC...',
+  '.....LL..LL.....',
+  '.....LL..LL.....',
 ];
-const FRIS_B = swap(shiftRows(FRIS_A, 0, 5, 1), { 14: '...LL...LL....' });
+// B: wobble (top leans right) + legs shuffle
+const FRIS_B = swap(shiftRows(FRIS_A, 0, 3, 1), { 13: '....LL....LL....' });
 
 // ------------------------------------------------------------ keys (Car Keys; ring head)
 const KEYS_A = [
@@ -157,15 +157,15 @@ const HAT_B = swap(HAT_A, { 12: 'B.............BB', 13: '....LL....LL....', 14: 
 const YOYO_TOP = ['....SSS....', '....S.S....', '....SSS....'];
 const YOYO_DISC = [
   '...AAAAA...',
-  '..AAAAAAAB.',
-  '.AwwAAAAABB',
-  '.AwAAAAAABB',
-  'AAAAkAAkAABB'.slice(0, 11),
-  'AAAAAAAAABB',
-  'AAAAAooAABB',
-  'AAAAAAAAABB',
+  '.AAAAAAAAB.',
+  '.AwHHHHHBB.',
+  'AwHHHHHHHBB',
+  'AAHHkHHkHBB',
+  'AAHHHHHHHBB',
+  'AAHHHooHHBB',
+  'AAHHHHHHhBB',
+  '.AAhhhhhBB.',
   '.ABBBBBBBB.',
-  '..BBBBBBB..',
   '...BBBBB...',
 ];
 const YOYO_A = pad(YOYO_TOP.concat(['.....S.....', '.....S.....', '.....S.....', '.....S.....'], YOYO_DISC));
@@ -197,7 +197,7 @@ export const OBJECTS_HARD = {
     ow: [pad(LUNCH_A), LUNCH_B],
   },
   frisbee: {
-    colors: { A: '#f8b860', B: '#e88838', C: '#b8582a', L: LEGS },
+    colors: { A: '#ff9ad0', B: '#e05aa0', C: '#9a2a6a', L: LEGS },
     ow: [FRIS_A, FRIS_B],
   },
   keys: {
@@ -218,7 +218,7 @@ export const OBJECTS_HARD = {
     ow: [HAT_A, HAT_B],
   },
   yoyo: {
-    colors: { A: '#e8484e', B: '#a8283c', S: '#fffdf4' },
+    colors: { A: '#e8484e', B: '#a8283c', S: '#fffdf4', H: '#fff4e0', h: '#e0c4a0' },
     ow: [YOYO_A, YOYO_B],
   },
   rubberduck: {

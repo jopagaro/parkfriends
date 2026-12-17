@@ -135,6 +135,12 @@ export function done(pc, shadow = null, ink = INK) {
   }
   return pc.toCanvas();
 }
+// 1px flat shadow column (x, y0..y1) on a finished canvas, only over empty pixels
+function vShadow(c, x, y0, y1) {
+  const g = c.getContext('2d'), d = g.getImageData(x, y0, 1, y1 - y0);
+  for (let i = 0; i < y1 - y0; i++) if (d.data[i * 4 + 3] === 0) { d.data[i * 4] = 30; d.data[i * 4 + 1] = 20; d.data[i * 4 + 2] = 60; d.data[i * 4 + 3] = 64; }
+  g.putImageData(d, x, y0);
+}
 export function flipC(c) { const o = makeCanvas(c.width, c.height); const g = o.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return o; }
 export function text(c, s, x, y, color) { drawText(c.getContext('2d'), s, x, y, color); return c; }
 
@@ -521,10 +527,14 @@ const BUILD = {
     return { frames: [done(pc)], ax: 1, ay: base, col: [0, -4, W, 5] };
   },
   fenceV(o) {
-    const h = o.h || 2, Hh = h * TS, pc = new Pix(8, Hh + 16), wood = tone(o.color || '#f4ece0', 0.25, 0.25), base = Hh + 14;
-    pc.box(3, 2, 3, base - 2, wood, { top: true });
-    for (let y = 4; y < base - 2; y += 8) pc.box(2, y, 5, 2, wood);
-    return { frames: [done(pc)], ax: 4, ay: base, col: [-3, -Hh, 6, Hh] };
+    const h = Math.max(1, Math.round(o.h || 2)), Hh = h * TS, pc = new Pix(10, Hh + 16), wood = tone(o.color || '#f4ece0', 0.25, 0.25), base = Hh + 14;
+    // two continuous rails with slats between them (a picket run seen from above)
+    pc.rect(2, 4, 2, base - 5, wood.l); pc.rect(6, 4, 2, base - 5, wood.b);
+    for (let y = 6; y < base - 2; y += 3) pc.hline(4, 5, y, wood.d);
+    for (let y = 3; y < base - 4; y += TS) { pc.box(1, y, 8, 4, wood); pc.set(4, y, '#fffbe8'); }
+    pc.box(1, base - 4, 8, 4, wood);
+    const c = done(pc); vShadow(c, 9, 4, base);
+    return { frames: [c], ax: 5, ay: base, col: [-3, -Hh, 6, Hh] };
   },
   chainfence(o) {
     const w = o.w || 2, W = w * TS, pc = new Pix(W + 2, 26), base = 24;
@@ -1262,15 +1272,25 @@ const M_MOSS = ['#5a9a48', '#7ab85a', '#3e7a3e'];
       pc.box(dx - 3, base - 4, 16, 2, M.METAL); pc.box(dx - 2, base - 2, 14, 2, M.METAL);
       // blocks under
       pc.box(7, base - 4, 6, 4, M.DARK); pc.box(58, base - 4, 6, 4, M.DARK);
-      const c = done(pc, [36, base, 34, 2.5]);
-      if (o.sign) {
-        const s = typeof o.sign === 'string' ? o.sign : 'SITE OFFICE';
-        const tw = textWidth(s), g = c.getContext('2d'), sx = Math.round(36 - tw / 2) - 3;
-        const sp = new Pix(tw + 6, 11); sp.box(0, 0, tw + 6, 11, M.YEL); sp.frame(0, 0, tw + 6, 11, INK);
-        g.drawImage(sp.toCanvas(), sx, 26 - 26 + 0);
-        text(c, s, sx + 3, 2, '#2b1d3a');
+      const body = done(pc, [36, base, 34, 2.5]);
+      if (!o.sign) return { frames: [body], ax: 37, ay: base, col: [-33, -30, 66, 30], door: { x: 0, w: 10 } };
+      // sign plate on the roof: auto-fits (splits onto two lines, overhangs the roof if needed) - never crops
+      const s = String(typeof o.sign === 'string' ? o.sign : 'SITE OFFICE');
+      let lines = [s];
+      if (textWidth(s) > 62 && s.includes(' ')) {
+        let best = null;
+        for (let i = 0; i < s.length; i++) if (s[i] === ' ') { const a = s.slice(0, i), b = s.slice(i + 1), m = Math.max(textWidth(a), textWidth(b)); if (!best || m < best[0]) best = [m, a, b]; }
+        lines = [best[1], best[2]];
       }
-      return { frames: [c], ax: 37, ay: base, col: [-33, -30, 66, 30], door: { x: 0, w: 10 } };
+      const tw = Math.max(...lines.map(textWidth)), plW = tw + 6, plH = lines.length * 9 + 2;
+      const CW = Math.max(W, plW + 2), ox = Math.round((CW - W) / 2), oy = Math.max(0, plH - 9);
+      const c = makeCanvas(CW, H + oy), g = c.getContext('2d');
+      g.drawImage(body, ox, oy);
+      const sp = new Pix(plW, plH); sp.box(0, 0, plW, plH, M.YEL); sp.frame(0, 0, plW, plH, INK);
+      const sx = Math.round(CW / 2 - plW / 2);
+      g.drawImage(sp.toCanvas(), sx, 0);
+      lines.forEach((l, i) => text(c, l, Math.round(CW / 2 - textWidth(l) / 2), 2 + i * 9, '#2b1d3a'));
+      return { frames: [c], ax: 37 + ox, ay: base + oy, col: [-33, -30, 66, 30], door: { x: 0, w: 10 } };
     },
     drill(o) {
       const frames = [], W = 46, H = 74, base = 69;
@@ -1460,63 +1480,7 @@ const M_MOSS = ['#5a9a48', '#7ab85a', '#3e7a3e'];
       for (let x = 10; x < W - 10; x += 9 + (hash2(x, 3, s) * 6 | 0)) { const y = Math.round(Math.max(ya(x) + ra(x), yb(x) + rb(x))) - 1; if (y < base - 1) pc.line(x, y, x + 1, base - 1, M_ROOT.d); }
       return { frames: [done(pc, [W / 2, base - 1, W / 2, 2.5])], ax: 0, ay: base, col: [0, -20, W, 20] };
     },
-    glowshroom(o) {
-      const frames = [], W = 24, H = 24, base = 21;
-      const caps = pal(o.colors, ['#3ec8bc', '#a678e8']);
-      const shrooms = [[9, 11, 7.5, 5.5, 0, 9], [17.5, 14, 5, 3.8, 1, 6], [3.5, 17, 3.4, 2.6, 1, 4], [21, 18.5, 2.8, 2.2, 0, 3]];
-      const lv = [0, 0.22, 0.45, 0.22];
-      for (let f = 0; f < 4; f++) {
-        const pc = new Pix(W, H);
-        for (const [x, y, rx, ry, ci, sh] of shrooms) {
-          const stem = tone('#d8eee6', 0.25, 0.3);
-          pc.box(Math.round(x - 1), Math.round(y), rx > 4 ? 3 : 2, base - y, stem, { top: false });
-          const cc = mix(caps[ci], '#f4fff8', lv[f]), t = tone(cc, 0.3, 0.45);
-          pc.pgon([[x - rx, y + 1], [x - rx * 0.7, y - ry * 0.7], [x, y - ry], [x + rx * 0.7, y - ry * 0.7], [x + rx, y + 1]], t, { sd: [1, 1], rim: true });
-          pc.hline(Math.round(x - rx + 1), Math.round(x + rx - 1), Math.round(y + 1), t.d);
-          if (rx > 4) { pc.set(Math.round(x - 2), Math.round(y - 2), '#ffffff'); pc.set(Math.round(x + 2), Math.round(y - 1), '#ffffff'); }
-          else pc.set(Math.round(x - 1), Math.round(y - 1), '#ffffff');
-        }
-        pc.outline(INK);
-        // drifting spores
-        for (let i = 0; i < 4; i++) {
-          const sx = [6, 13, 18, 10][i], sy = 6 - ((f + i * 2) % 6);
-          pc.set(sx + ((f + i) & 1), sy, i & 1 ? '#e0c8ff' : '#c8fff4');
-        }
-        frames.push(done(pc, [12, base, 10, 1.5], M_NOINK));
-      }
-      return { frames, fps: 3, ax: 12, ay: base, col: null, glow: true };
-    },
-    lostpile(o) {
-      const W = 42, H = 30, base = 27, pc = new Pix(W, H);
-      // kite leaning at the back
-      pc.pgon([[9, 1], [15, 8], [9, 17], [3, 8]], tone('#e84a52', 0.3, 0.3), { sd: [1, 1] });
-      pc.pgon([[9, 1], [15, 8], [9, 8]], tone('#f2d24a', 0.25, 0.3), { flat: true });
-      pc.pgon([[3, 8], [9, 8], [9, 17]], tone('#f2d24a', 0.25, 0.3), { flat: true });
-      pc.vline(9, 2, 16, '#8a5a3c'); pc.hline(4, 14, 8, '#8a5a3c');
-      // frisbee at the back right
-      pc.blob(32, 13, 7, 2.6, tone('#f08a3a', 0.3, 0.35), { sd: [1, 1] }); pc.hline(28, 36, 13, '#c8602a');
-      // the mound of stuff
-      pc.pgon([[1, base], [5, 21], [12, 18], [22, 16], [32, 17], [38, 21], [41, base]], tone('#8a6a5a', 0.3, 0.25), { sd: [2, 2] });
-      // striped sock
-      pc.pgon([[2, 21], [6, 20], [7, 25], [10, 25], [10, 27], [4, 27], [3, 24]], tone('#fffbe8', 0.2, 0.2), { flat: true });
-      for (const y of [21, 23]) pc.hline(2, 6, y, '#4a7ae8');
-      // red mitten
-      pc.pgon([[11, 18], [17, 17], [18, 24], [12, 25]], tone('#d83a48', 0.3, 0.3), { sd: [1, 1] });
-      pc.pgon([[17, 19], [20, 18], [21, 20], [18, 22]], tone('#d83a48', 0.3, 0.3), { sd: [0, 1] });
-      pc.rect(11, 24, 7, 2, '#fffbe8'); pc.hline(11, 17, 25, '#d8d0c0');
-      // odd sneaker
-      pc.pgon([[22, 25], [22, 20], [26, 19], [29, 22], [35, 23], [36, 25]], tone('#4a7ae8', 0.3, 0.3), { sd: [1, 0] });
-      pc.rect(22, 25, 15, 2, '#fffbe8'); pc.hline(22, 36, 26, '#c8c4d0');
-      pc.set(25, 21, '#fffbe8'); pc.set(26, 22, '#fffbe8'); pc.set(27, 21, '#fffbe8');
-      // rubber duck, proudly on top
-      const dk = tone('#f8d838', 0.25, 0.4);
-      pc.blob(21, 14, 5, 3.4, dk, { sd: [1, 1] });
-      pc.blob(23, 9.5, 2.8, 2.8, dk, { sd: [1, 1] });
-      pc.rect(26, 9, 3, 2, '#f08a2a'); pc.set(28, 10, '#c86020');
-      pc.set(24, 8, INK); pc.pgon([[16, 12], [19, 13], [16, 15]], dk, { flat: true });
-      pc.set(18, 13, dk.d);
-      return { frames: [done(pc, [21, base, 20, 2])], ax: 21, ay: base, col: [-18, -9, 36, 10] };
-    },
+    // glowshroom + lostpile: see UNDERGROUND VARIANTS below
     oldfountain(o) {
       const frames = [], W = 70, H = 54, base = 50, cx = 35, st = M_OLDSTONE;
       for (let f = 0; f < 3; f++) {
@@ -1800,7 +1764,7 @@ function m_strand(pc, s, t) {
     // store shelving with goods, w tiles (left-anchored)
     shelf(o) {
       const w = o.w || 2, W = w * TS, pc = new Pix(W, 38), ay = 37;
-      const fr = tone(o.color || '#dcd4c4', 0.25, 0.3), back = '#8a7c70';
+      const fr = tone(o.color || '#dcd4c4', 0.25, 0.3), back = o.color ? mix(o.color, '#2a1846', 0.38) : '#8a7c70';
       pc.rect(1, 1, W - 2, 35, fr.b); pc.hline(1, W - 2, 1, fr.l); pc.hline(1, W - 2, 2, fr.l);
       pc.rect(3, 4, W - 6, 31, back);
       const rows = [[4, 12], [14, 22], [24, 32]];
@@ -3121,12 +3085,18 @@ Object.assign(BUILD, {
   },
   // vertical chain-link run (h tiles), same placement rules as fenceV
   chainfenceV(o) {
-    const h = o.h || 2, Hh = h * TS, pc = new Pix(8, Hh + 16), base = Hh + 14;
-    for (let y = 4; y < base - 1; y++) { pc.set(3, y, (y & 1) ? '#b4b4c8' : '#8a8aa0'); pc.set(4, y, (y & 1) ? '#8a8aa0' : '#b4b4c8'); }
-    for (let y = 2; y < base; y += TS) pc.box(2, Math.min(y, base - 6), 4, 6, METAL);
-    pc.box(2, base - 4, 4, 4, METAL);
-    if (o.tape) for (let y = 8; y < base - 6; y += 6) pc.rect(2, y, 4, 2, (y >> 1) & 1 ? '#2a2838' : '#f2d24a');
-    return { frames: [done(pc)], ax: 4, ay: base, col: [-3, -Hh, 6, Hh] };
+    const h = Math.max(1, Math.round(o.h || 2)), Hh = h * TS, pc = new Pix(11, Hh + 16), base = Hh + 14;
+    // mesh band (same diagonal crosshatch as the horizontal chainfence; gaps fill with ink)
+    for (let y = 4; y < base - 1; y++) for (let x = 3; x <= 8; x++) if (((x + y) % 4 === 0) || ((x - y + 400) % 4 === 0)) pc.set(x, y, '#b4b4c8');
+    pc.vline(8, 4, base - 1, '#8a8aa0');
+    // continuous 2px top rail down the full length
+    pc.rect(1, 2, 2, base - 2, METAL.l); pc.vline(2, 3, base - 1, METAL.b);
+    // plain posts every 2 tiles (and at both ends)
+    const posts = [2]; for (let y = 2 + 2 * TS; y < base - 8; y += 2 * TS) posts.push(y); posts.push(base - 5);
+    for (const y of posts) { pc.rect(1, y, 3, 5, METAL.b); pc.hline(1, 3, y, METAL.l); pc.vline(3, y + 1, y + 4, METAL.d); }
+    if (o.tape) for (let y = 6; y < base - 4; y++) pc.set(5, y, ((y >> 2) & 1) ? '#2a2838' : '#f2d24a'), pc.set(6, y, ((y >> 2) & 1) ? '#2a2838' : '#f2d24a');
+    const c = done(pc); vShadow(c, 10, 4, base);
+    return { frames: [c], ax: 5, ay: base, col: [-3, -Hh, 6, Hh] };
   },
   // a bench grown out of old roots (underground save/rest spot)
   rootbench(o) {
@@ -3146,6 +3116,560 @@ Object.assign(BUILD, {
     return { frames: [done(pc, [18, base, 16, 2])], ax: 18, ay: base, col: [-15, -7, 30, 8] };
   },
 });
+
+
+// ================================================================== UNDERGROUND VARIANTS (glowshroom, lostpile, rowboat)
+  Object.assign(BUILD, {
+    // Glowing mushroom cluster. variant: 0 cluster, 1 single tall, 2 pair, 3 sprouts,
+    // 4 fairy ring (flat). variant defaults from seed; seed also picks which colour
+    // gets the big cap. colors: 1+ colours (or one string).
+    glowshroom(o) {
+      const seed = o.seed | 0;
+      const variant = o.variant !== undefined ? ((o.variant | 0) % 5 + 5) % 5 : seed % 5;
+      const caps = pal(o.colors, ['#3ec8bc', '#a678e8']);
+      const ci0 = seed % caps.length;
+      const capC = ci => caps[(ci + ci0) % caps.length];
+      const lv = [0, 0.22, 0.45, 0.22];
+      // [x, y (cap underside), rx, ry, colour index, stemW, phase]
+      let W = 24, H = 24, base = 21, ax = 12, shrooms, spores = [[6, 0], [13, 1], [18, 0], [10, 1]], flat = false;
+      if (variant === 0) shrooms = [[9, 11, 7.5, 5.5, 0, 3, 0], [17.5, 14, 5, 3.8, 1, 2, 0], [3.5, 17, 3.4, 2.6, 1, 2, 0], [21, 18.5, 2.8, 2.2, 0, 2, 0]];
+      else if (variant === 1) { shrooms = [[12, 9, 8, 6, 0, 4, 0], [4.5, 18, 2.6, 2, 1, 2, 2], [19.5, 18.5, 2.2, 1.8, 1, 2, 1]]; spores = [[7, 0], [12, 1], [17, 0]]; }
+      else if (variant === 2) { shrooms = [[8.5, 11, 6.2, 4.8, 0, 3, 0], [16.5, 14.5, 4.6, 3.5, 1, 2, 1], [21.5, 18.5, 2.2, 1.8, 0, 2, 2]]; spores = [[6, 0], [12, 1], [17, 0]]; }
+      else if (variant === 3) {
+        shrooms = [[4, 16, 2.4, 1.9, 0, 1, 0], [10, 13.5, 3, 2.3, 1, 2, 1], [15.5, 16.5, 2.3, 1.8, 0, 1, 2], [20.5, 14.5, 2.6, 2, 0, 2, 3]];
+        H = 24; spores = [[9, 2], [16, 3]];
+      } else {
+        // fairy ring: small caps on an ellipse, back ones first
+        W = 38; H = 20; base = 16; ax = 19; flat = true;
+        const n = 10, cx = 19, cy = 11, rx = 15, ry = 4.6;
+        shrooms = [];
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + 0.3, s = 0.8 + 0.35 * hash2(i, seed, 7);
+          shrooms.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry - 2, 2.6 * s, 2 * s, i % 2, 1, i % 4]);
+        }
+        shrooms.sort((p, q) => p[1] - q[1]);
+        spores = [[12, 0], [24, 1], [19, 2]];
+      }
+      const frames = [];
+      for (let f = 0; f < 4; f++) {
+        const pc = new Pix(W, H);
+        for (const [x, y, rx, ry, ci, sw, ph] of shrooms) {
+          const stem = tone('#d8eee6', 0.25, 0.3);
+          const sb = variant === 4 ? Math.round(y + 5) : base;
+          pc.box(Math.round(x - Math.floor(sw / 2)), Math.round(y), sw, Math.max(1, sb - Math.round(y)), stem, { top: false });
+          if (variant === 1 && rx > 6) { pc.hline(Math.round(x - 3), Math.round(x + 2), Math.round(y + 5), stem.l); pc.hline(Math.round(x - 3), Math.round(x + 2), Math.round(y + 6), stem.d); }
+          const cc = mix(capC(ci), '#f4fff8', lv[(f + ph) % 4]), t = tone(cc, 0.3, 0.45);
+          if (rx < 3) { // tiny cap: a clean hand-placed 5x3 dome
+            const X = Math.round(x), Y = Math.round(y);
+            pc.hline(X - 1, X + 1, Y - 2, t.l); pc.hline(X - 2, X + 2, Y - 1, t.b); pc.hline(X - 2, X + 2, Y, t.d);
+            pc.set(X - 1, Y - 1, '#ffffff');
+            continue;
+          }
+          pc.pgon([[x - rx, y + 1], [x - rx * 0.7, y - ry * 0.7], [x, y - ry], [x + rx * 0.7, y - ry * 0.7], [x + rx, y + 1]], t, { sd: [1, 1], rim: true });
+          pc.hline(Math.round(x - rx + 1), Math.round(x + rx - 1), Math.round(y + 1), t.d);
+          if (rx > 4) {
+            pc.set(Math.round(x - 2), Math.round(y - 2), '#ffffff'); pc.set(Math.round(x + 2), Math.round(y - 1), '#ffffff');
+            if (rx > 6.5) { pc.set(Math.round(x - 4), Math.round(y - 1), '#ffffff'); pc.set(Math.round(x + 4), Math.round(y - 2), '#ffffff'); }
+          } else pc.set(Math.round(x - 1), Math.round(y - 1), '#ffffff');
+        }
+        pc.outline(INK);
+        // the fairy ring glows on the ground between the caps
+        if (variant === 4) {
+          const gc = mix(capC(0), '#ffffff', 0.2) + (f & 1 ? '50' : '38');
+          for (let a = 0; a < Math.PI * 2; a += 0.04) {
+            const gx = Math.round(19 + Math.cos(a) * 15), gy = Math.round(13.5 + Math.sin(a) * 4.6);
+            if (!pc.opaque(gx, gy)) pc.set(gx, gy, gc);
+          }
+        }
+        // drifting spores
+        spores.forEach(([sx, so], i) => {
+          const sy = (variant === 3 ? 11 : variant === 4 ? 4 : 6) - ((f + i * 2 + so) % 6);
+          pc.set(sx + ((f + i) & 1), sy, i & 1 ? '#e0c8ff' : '#c8fff4');
+        });
+        frames.push(variant === 4 ? pc.toCanvas() : done(pc, [ax, base, variant === 3 ? 11 : 10, 1.5], U_NOINK));
+      }
+      const p = { frames, fps: 3, ax, ay: base, col: null, glow: true };
+      if (flat) p.flat = true;
+      return p;
+    },
+
+    // Heap of lost things. variant: 0 mixed (kite, sock, mitten, sneaker, duck),
+    // 1 umbrella heap, 2 mitten mound, 3 frisbee stack, 4 mixed toys, 5 bike-and-balls.
+    // variant defaults from seed.
+    lostpile(o) {
+      const seed = o.seed | 0;
+      const variant = o.variant !== undefined ? ((o.variant | 0) % 6 + 6) % 6 : seed % 6;
+      const W = 42, H = 30, base = 27, pc = new Pix(W, H);
+      const mound = tone('#8a6a5a', 0.3, 0.25);
+      const heap = (pts) => pc.pgon(pts, mound, { sd: [2, 2] });
+      if (variant === 0) u_pileMixed(pc, base, heap);
+      else if (variant === 1) u_pileUmbrellas(pc, base, heap, seed);
+      else if (variant === 2) u_pileMittens(pc, base, seed);
+      else if (variant === 3) u_pileFrisbees(pc, base, heap, seed);
+      else if (variant === 4) u_pileToys(pc, base, heap, seed);
+      else u_pileBike(pc, base, heap, seed);
+      return { frames: [done(pc, [21, base, 20, 2])], ax: 21, ay: base, col: [-18, -9, 36, 10] };
+    },
+
+    // Small wooden rowboat beached on the ground: oars stowed inside, one lost rubber boot.
+    rowboat(o) {
+      const W = 46, H = 24, base = 21, pc = new Pix(W, H);
+      const paint = tone(o.color || '#c85a48', 0.3, 0.3), trim = tone('#f4ece0', 0.2, 0.2);
+      const floor = tone('#8a5a3c', 0.25, 0.25), wood = tone('#d4a060', 0.3, 0.28);
+      // interior seen from above: a long lens, pointed at the bow (right)
+      pc.pgon([[3, 3], [32, 2], [44, 5], [32, 10], [3, 10]], floor, { flat: true });
+      // hull side (front face) under it, bow rising to a point
+      pc.pgon([[2, 10], [33, 10], [45, 5], [41, 13], [35, 19], [8, 19], [3, 16]], paint, { sd: [1, 2] });
+      pc.hline(4, 36, 14, paint.d); pc.hline(7, 35, 17, paint.d);
+      // gunwale (rim) all the way round
+      pc.hline(3, 32, 10, trim.b); pc.line(33, 10, 44, 5, trim.b);
+      pc.hline(3, 31, 2, trim.d); pc.line(32, 2, 44, 5, trim.d); pc.vline(2, 2, 10, trim.b);
+      pc.hline(4, 31, 3, floor.d);
+      // floor planks
+      pc.hline(5, 34, 6, floor.d);
+      // seats (thwarts) across the boat
+      for (const x of [11, 24]) { pc.rect(x, 3, 4, 7, wood.b); pc.vline(x, 3, 9, wood.l); pc.vline(x + 3, 3, 9, wood.d); }
+      // two oars stowed lengthwise, blades toward the stern
+      for (const y of [5, 8]) { pc.hline(8, 35, y, wood.b); pc.set(35, y, wood.d); pc.rect(4, y - 1, 5, 2, wood.l); pc.set(8, y, wood.d); }
+      // a lost yellow rubber boot lying in the bow
+      const boot = tone('#f2c43a', 0.28, 0.35);
+      pc.rect(28, 5, 3, 4, boot.b); pc.rect(31, 7, 3, 2, boot.b); pc.vline(28, 5, 8, boot.l); pc.hline(28, 33, 8, boot.d); pc.hline(28, 30, 4, '#5a4a3a');
+      // mooring rope trailing from the bow to a coil on the ground
+      pc.line(44, 6, 45, 12, '#c8b088'); pc.line(45, 12, 44, 19, '#c8b088');
+      const c = done(pc, [23, base - 1, 21, 2]);
+      return { frames: [o.flip ? flipC(c) : c], ax: 23, ay: base, col: [-20, -9, 40, 10] };
+    },
+  });
+
+const U_NOINK = '#00000000';
+
+// ---- lostpile variants ------------------------------------------------------
+function u_pileMixed(pc, base, heap) {
+  // kite leaning at the back
+  pc.pgon([[9, 1], [15, 8], [9, 17], [3, 8]], tone('#e84a52', 0.3, 0.3), { sd: [1, 1] });
+  pc.pgon([[9, 1], [15, 8], [9, 8]], tone('#f2d24a', 0.25, 0.3), { flat: true });
+  pc.pgon([[3, 8], [9, 8], [9, 17]], tone('#f2d24a', 0.25, 0.3), { flat: true });
+  pc.vline(9, 2, 16, '#8a5a3c'); pc.hline(4, 14, 8, '#8a5a3c');
+  // frisbee at the back right
+  pc.blob(32, 13, 7, 2.6, tone('#f08a3a', 0.3, 0.35), { sd: [1, 1] }); pc.hline(28, 36, 13, '#c8602a');
+  heap([[1, base], [5, 21], [12, 18], [22, 16], [32, 17], [38, 21], [41, base]]);
+  // striped sock
+  pc.pgon([[2, 21], [6, 20], [7, 25], [10, 25], [10, 27], [4, 27], [3, 24]], tone('#fffbe8', 0.2, 0.2), { flat: true });
+  for (const y of [21, 23]) pc.hline(2, 6, y, '#4a7ae8');
+  // red mitten
+  u_mitten(pc, 11, 17, '#d83a48', false);
+  // odd sneaker
+  u_sneaker(pc, 22, 25, '#4a7ae8');
+  // rubber duck, proudly on top
+  u_duck(pc, 21, 14);
+}
+
+function u_pileUmbrellas(pc, base, heap, seed) {
+  // one big striped umbrella standing open in the middle of the heap
+  const a = tone(seed & 1 ? '#e84a52' : '#d83a90', 0.3, 0.3), w = tone('#fffbe8', 0.2, 0.2);
+  const cx = 21, top = 2, rx = 13, ry = 8;
+  pc.ellipseFn(cx, top + ry, rx, ry, (x, y, nx, ny) => {
+    if (ny > 0) return null;
+    const seg = Math.floor((nx + 1) * 2.5) & 1, sh = nx > 0.35 || ny > -0.25;
+    return seg ? (sh ? w.d : w.b) : (sh ? a.d : a.b);
+  });
+  // scalloped hem
+  for (let x = cx - rx + 1; x < cx + rx; x++) { const k = ((x - (cx - rx)) % 5); if (k === 2) pc.set(x, top + ry, ((Math.floor((x - cx + rx) / 5)) & 1) ? w.d : a.d); }
+  pc.vline(cx, top - 2, top, '#5a4a3a');
+  pc.vline(cx, top + ry, top + ry + 6, '#5a4a3a');
+  // furled umbrellas stuck tip-down, J handles up
+  const furled = [[6, 9, '#3a3850'], [35, 8, '#4a64c8'], [29, 11, '#50a060']];
+  for (const [x, y, c] of furled) {
+    const t = tone(c, 0.3, 0.3), lean = x < cx ? 1 : -1;
+    pc.pgon([[x - 1.5, y], [x + 1.5, y], [x + 1 + lean * 3, y + 12], [x + lean * 3, y + 12]], t, { sd: [1, 0] });
+    pc.vline(x, y - 3, y - 1, '#6a4030'); pc.set(x - lean, y - 4, '#6a4030'); pc.set(x - 2 * lean, y - 3, '#6a4030');
+    pc.set(x, y + 2, t.l);
+  }
+  heap([[1, base], [5, 22], [13, 19], [27, 19], [36, 21], [41, base]]);
+  // a cocktail umbrella, for scale, and a rain boot
+  pc.hline(9, 13, 22, '#f2d24a'); pc.hline(10, 12, 21, '#f2d24a'); pc.vline(11, 23, 25, '#8a5a3c');
+  const boot = tone('#f2c43a', 0.28, 0.35);
+  pc.rect(29, 20, 4, 5, boot.b); pc.rect(29, 24, 7, 2, boot.b); pc.vline(29, 20, 25, boot.l); pc.hline(29, 35, 25, boot.d);
+}
+
+function u_pileMittens(pc, base, seed) {
+  // a mound made entirely of single mittens, each a different colour
+  pc.pgon([[2, base], [6, 20], [14, 15], [26, 15], [35, 19], [40, base]], tone('#8a6a5a', 0.3, 0.25), { sd: [2, 2] });
+  const cols = ['#d83a48', '#4a64c8', '#50a060', '#f2c43a', '#a678e8', '#e8963a', '#3ec8bc', '#f07aa8'];
+  const spots = [[3, 19], [12, 19], [21, 19], [30, 19], [8, 13], [17, 12], [26, 13], [13, 6], [21, 6]];
+  spots.forEach(([x, y], i) => u_mitten(pc, x, y, cols[(i * 3 + seed) % cols.length], (i + seed) & 1));
+  // one tiny lost-and-found tag on the top mitten
+  pc.rect(19, 1, 5, 3, '#fffbe8'); pc.hline(20, 22, 2, '#8a7a6a'); pc.set(18, 2, '#8a7a6a');
+}
+
+function u_pileFrisbees(pc, base, heap, seed) {
+  heap([[1, base], [6, 23], [18, 21], [30, 22], [41, base]]);
+  const cols = ['#f08a3a', '#4a7ae8', '#e84a52', '#50a060', '#f2d24a', '#a678e8', '#3ec8bc', '#fffbe8'];
+  // tall leaning tower
+  for (let i = 0; i < 8; i++) {
+    const t = tone(cols[(i + seed) % cols.length], 0.3, 0.35);
+    const x = 16 + Math.round(i * 0.55), y = 22 - i * 2.6;
+    pc.blob(x, y, 7, 2.4, t, { sd: [1, 1] });
+    pc.hline(Math.round(x - 5), Math.round(x + 5), Math.round(y + 1), t.d);
+  }
+  // short stack
+  for (let i = 0; i < 3; i++) {
+    const t = tone(cols[(i + seed + 4) % cols.length], 0.3, 0.35), y = 23 - i * 2.6;
+    pc.blob(32, y, 6, 2.2, t, { sd: [1, 1] }); pc.hline(28, 36, Math.round(y + 1), t.d);
+  }
+  // one rolling away on its edge
+  const t = tone('#e84a52', 0.3, 0.35);
+  pc.blob(5, 19, 2.4, 5, t, { sd: [1, 1] }); pc.vline(6, 16, 22, t.d);
+  // and a dog-chewed one with a bite out of it on top
+  pc.clear(21, 3); pc.clear(22, 3); pc.clear(22, 4);
+}
+
+function u_pileToys(pc, base, heap, seed) {
+  // toy truck at the back
+  const truck = tone('#e84a52', 0.3, 0.3);
+  pc.box(26, 9, 12, 6, truck); pc.box(33, 5, 5, 5, truck); pc.rect(34, 6, 3, 2, '#9ad0f4');
+  heap([[1, base], [5, 21], [14, 17], [26, 16], [36, 18], [41, base]]);
+  pc.ellipse(29, 16, 2, 2, '#2a2838'); pc.ellipse(36, 16, 2, 2, '#2a2838'); pc.set(29, 16, '#a8acc0'); pc.set(36, 16, '#a8acc0');
+  // building blocks
+  const bl = [['#4a64c8', 3, 21], ['#f2c43a', 8, 22], ['#50a060', 5, 17]];
+  for (const [c, x, y] of bl) { const t = tone(c, 0.3, 0.3); pc.box(x, y, 5, 5, t); pc.set(x + 2, y + 2, t.l); }
+  // teddy bear sitting on top, a bit lopsided
+  const bear = tone('#b8804a', 0.3, 0.3);
+  pc.blob(19, 15, 5, 5, bear, { sd: [1, 1] });
+  pc.blob(19, 8, 4, 3.6, bear, { sd: [1, 1] });
+  pc.blob(15.5, 5, 1.6, 1.6, bear, { flat: true }); pc.blob(22.5, 5, 1.6, 1.6, bear, { flat: true });
+  pc.rect(18, 9, 3, 2, '#e8c898'); pc.set(19, 9, INK);
+  pc.set(17, 7, INK); pc.set(21, 7, INK);
+  pc.rect(16, 13, 7, 1, '#d83a48'); // bow tie / ribbon
+  pc.blob(19, 16, 2.4, 2.4, tone('#e8c898', 0.25, 0.25), { flat: true });
+  pc.set(23, 12, bear.d); pc.set(24, 13, bear.b); // one arm waving
+  // a ball and a yo-yo in front
+  const ball = tone('#3ec8bc', 0.3, 0.35);
+  pc.blob(28, 23, 3.4, 3.4, ball, { sd: [1, 1], hi: true });
+  pc.blob(11, 25, 2, 2, tone('#a678e8', 0.3, 0.3), { flat: true }); pc.set(11, 24, '#fffbe8');
+  pc.line(12, 24, 15, 20, '#fffbe8');
+  pc.rect(34, 22, 4, 3, '#f2c43a'); pc.set(35, 21, '#f2c43a'); // rubber duck's cousin: a toy boat
+  pc.set(36, 20, '#fffbe8'); pc.set(36, 21, '#fffbe8');
+}
+
+function u_pileBike(pc, base, heap, seed) {
+  heap([[1, base], [5, 23], [16, 21], [30, 21], [41, base]]);
+  // a kid's bike lying tipped over on the heap
+  const frame = tone(seed & 1 ? '#4a7ae8' : '#e84a52', 0.3, 0.3);
+  const wheel = (cx, cy) => {
+    pc.ellipseFn(cx, cy, 6, 6, (x, y, nx, ny, d) => (d > 0.62 ? '#2a2838' : d > 0.5 ? '#a8acc0' : null));
+    pc.set(Math.round(cx), Math.round(cy), '#a8acc0');
+    pc.line(Math.round(cx - 3), Math.round(cy), Math.round(cx + 3), Math.round(cy), '#a8acc0');
+    pc.line(Math.round(cx), Math.round(cy - 3), Math.round(cx), Math.round(cy + 3), '#a8acc0');
+  };
+  wheel(10, 15); wheel(28, 15);
+  pc.line(10, 15, 18, 15, frame.b); pc.line(18, 15, 24, 8, frame.b); pc.line(10, 15, 15, 8, frame.b);
+  pc.line(15, 8, 24, 8, frame.b); pc.line(24, 8, 28, 15, frame.b); pc.line(11, 16, 18, 16, frame.d);
+  pc.line(24, 8, 26, 4, '#5a5a70'); pc.hline(24, 28, 4, '#5a5a70'); pc.set(28, 5, '#e84a52'); pc.set(24, 5, '#e84a52');
+  pc.rect(13, 6, 4, 2, '#2a2838');
+  // streamers on the handlebar
+  pc.set(29, 6, '#f2c43a'); pc.set(30, 7, '#f07aa8'); pc.set(29, 7, '#3ec8bc');
+  // balls: soccer, basket, beach
+  const bb = tone('#e8763a', 0.3, 0.3);
+  pc.blob(36, 22, 4, 4, bb, { sd: [1, 1] }); pc.vline(36, 18, 25, bb.dd); pc.hline(32, 39, 22, bb.dd);
+  pc.blob(5, 23, 3.6, 3.6, tone('#fffbe8', 0.25, 0.2), { sd: [1, 1] });
+  pc.rect(4, 22, 2, 2, '#2a2838'); pc.set(7, 21, '#2a2838'); pc.set(3, 25, '#2a2838');
+  pc.ellipseFn(20, 23, 4.2, 4.2, (x, y, nx, ny) => ['#e84a52', '#fffbe8', '#4a7ae8', '#f2d24a'][Math.floor((Math.atan2(ny, nx) + Math.PI) / (Math.PI / 2)) % 4]);
+  pc.set(20, 23, '#fffbe8');
+}
+
+// ---- small parts ------------------------------------------------------------
+function u_mitten(pc, x, y, c, flip) {
+  const t = tone(c, 0.3, 0.3), cuff = c === '#fffbe8' ? '#d83a48' : '#fffbe8';
+  const fx = (dx) => (flip ? x + 6 - dx : x + dx);
+  pc.pgon([[fx(0), y + 1], [fx(5), y], [fx(6), y + 6], [fx(1), y + 7]], t, { sd: [1, 1] });
+  pc.pgon([[fx(5), y + 2], [fx(8), y + 1], [fx(9), y + 3], [fx(6), y + 5]], t, { sd: [0, 1] });
+  pc.rect(Math.min(fx(1), fx(6)), y + 6, 6, 2, cuff); pc.hline(Math.min(fx(1), fx(6)), Math.min(fx(1), fx(6)) + 5, y + 7, mix(cuff, '#2a1846', 0.15));
+}
+function u_sneaker(pc, x, y, c) {
+  pc.pgon([[x, y], [x, y - 5], [x + 4, y - 6], [x + 7, y - 3], [x + 13, y - 2], [x + 14, y]], tone(c, 0.3, 0.3), { sd: [1, 0] });
+  pc.rect(x, y, 15, 2, '#fffbe8'); pc.hline(x, x + 14, y + 1, '#c8c4d0');
+  pc.set(x + 3, y - 4, '#fffbe8'); pc.set(x + 4, y - 3, '#fffbe8'); pc.set(x + 5, y - 4, '#fffbe8');
+}
+function u_duck(pc, x, y) {
+  const dk = tone('#f8d838', 0.25, 0.4);
+  pc.blob(x, y, 5, 3.4, dk, { sd: [1, 1] });
+  pc.blob(x + 2, y - 4.5, 2.8, 2.8, dk, { sd: [1, 1] });
+  pc.rect(x + 5, y - 5, 3, 2, '#f08a2a'); pc.set(x + 7, y - 4, '#c86020');
+  pc.set(x + 3, y - 6, INK); pc.pgon([[x - 5, y - 2], [x - 2, y - 1], [x - 5, y + 1]], dk, { flat: true });
+  pc.set(x - 3, y - 1, dk.d);
+}
+
+
+// ================================================================== OFFICE / WAREHOUSE / MALL
+  Object.assign(BUILD, {
+    // ============================================================== office / warehouse / mall
+    // grey filing cabinets, one per tile, w tiles (left-anchored, ax:0)
+    filing_cabinet(o) {
+      const w = Math.max(1, Math.min(12, Math.round(o.w || 1))), W = w * TS, pc = new Pix(W, 33), ay = 32;
+      const t = tone(typeof o.color === 'string' ? o.color : '#a8aebc', 0.28, 0.32);
+      const rnd = new RNG(o.seed || w * 31 + 5);
+      const open = w > 1 ? rnd.int(0, w - 1) : -1;
+      for (let k = 0; k < w; k++) {
+        const x0 = k * TS + 1, cw = TS - 2;
+        // top surface
+        pc.rect(x0, 1, cw, 4, t.l); pc.hline(x0, x0 + cw - 1, 4, t.b);
+        // front face + 3 drawers
+        pc.rect(x0, 5, cw, 26, t.b);
+        for (let d = 0; d < 3; d++) {
+          const y = 6 + d * 8;
+          pc.frame(x0 + 1, y, cw - 2, 8, t.d);
+          pc.hline(x0 + 2, x0 + cw - 3, y + 1, t.l);
+          pc.rect(x0 + 5, y + 2, 4, 2, '#f6f0e2'); pc.hline(x0 + 6, x0 + 7, y + 3, '#9a9aa8'); // label slot
+          pc.hline(x0 + 5, x0 + 8, y + 5, V_HANDLE.d); pc.set(x0 + 5, y + 5, V_HANDLE.l);    // handle
+        }
+        // one drawer left ajar with a paper poking out (it's always one)
+        if (k === open) {
+          const y = 6 + 8;
+          pc.rect(x0 + 1, y - 1, cw - 2, 1, t.l);
+          pc.rect(x0 + 3, y - 3, 5, 3, '#fffbe8'); pc.hline(x0 + 4, x0 + 6, y - 2, '#b8b4c0');
+        }
+        pc.vline(x0 + cw - 1, 5, 30, t.d); pc.hline(x0, x0 + cw - 1, 30, t.dd);
+        if (k > 0) pc.vline(x0 - 1, 1, 30, t.dd);
+      }
+      if (open === -1 && w === 1 && o.sticky !== false) { pc.rect(10, 8, 3, 3, '#f8e070'); pc.set(12, 10, '#d8c050'); }
+      return { frames: [done(pc)], ax: 0, ay, col: [0, -10, W, 10] };
+    },
+
+    // warehouse pallet rack: blue uprights, orange beams, boxes + wrapped pallets (left-anchored)
+    palletrack(o) {
+      const w = Math.max(1, Math.min(12, Math.round(o.w || 3))), W = w * TS, H = 48, ay = 47;
+      const pc = new Pix(W, H), up = tone('#4a64b8', 0.3, 0.3), bm = tone('#e8803a', 0.28, 0.32);
+      const card = tone('#c89a5a', 0.3, 0.3), wrap = tone('#d8e4ee', 0.22, 0.35), plt = tone('#b89870', 0.3, 0.28);
+      const rnd = new RNG(o.seed || w * 17 + 3);
+      const levels = [16, 31, 46]; // beam/floor lines (top of each beam)
+      // back shadow behind the rack
+      pc.rect(2, 3, W - 4, ay - 4, '#5a4e5a');
+      // goods on each level
+      for (let li = 0; li < levels.length; li++) {
+        const floor = levels[li] - (li === levels.length - 1 ? 1 : 0), top = li === 0 ? 3 : levels[li - 1] + 3;
+        let x = 4;
+        while (x < W - 5) {
+          const kind = rnd.next();
+          if (kind < 0.3 && W - 5 - x >= 12) { // shrink-wrapped pallet
+            const pw = Math.min(W - 5 - x, rnd.int(12, 15)), ph = Math.min(floor - top - 1, rnd.int(8, 11));
+            pc.rect(x, floor - 2, pw, 2, plt.b); pc.set(x + 2, floor - 1, '#3a2830'); pc.set(x + pw - 3, floor - 1, '#3a2830');
+            pc.rect(x, floor - 2 - ph, pw, ph, wrap.b); pc.hline(x, x + pw - 1, floor - 2 - ph, wrap.l);
+            pc.vline(x + pw - 1, floor - 1 - ph, floor - 3, wrap.d);
+            for (let yy = floor - ph; yy < floor - 3; yy += 3) pc.hline(x + 1, x + pw - 3, yy, wrap.l);
+            x += pw + 1;
+          } else if (kind < 0.85) { // stacked cardboard boxes
+            const bw = Math.min(W - 5 - x, rnd.int(6, 10));
+            if (bw < 4) break;
+            let y = floor;
+            const n = rnd.int(1, 2);
+            for (let s = 0; s < n; s++) {
+              const bh = rnd.int(5, 8); if (y - bh < top) break;
+              const sx = x + (s ? rnd.int(0, 1) : 0), sw = bw - (s ? rnd.int(0, 2) : 0);
+              pc.rect(sx, y - bh, sw, bh, card.b); pc.hline(sx, sx + sw - 1, y - bh, card.l);
+              pc.vline(sx + sw - 1, y - bh + 1, y - 1, card.d); pc.hline(sx, sx + sw - 1, y - 1, card.d);
+              pc.vline(sx + (sw >> 1), y - bh, y - bh + 2, '#e8d8a8'); // tape
+              if (rnd.chance(0.4)) { pc.set(sx + 1, y - 3, '#3a2830'); pc.set(sx + 2, y - 3, '#3a2830'); } // "THIS SIDE UP"
+              y -= bh;
+            }
+            x += bw + 1;
+          } else x += rnd.int(3, 5); // gap
+        }
+      }
+      // beams (front), then uprights over them
+      for (const y of levels.slice(0, 2)) { pc.rect(1, y, W - 2, 3, bm.b); pc.hline(1, W - 2, y, bm.l); pc.hline(1, W - 2, y + 2, bm.d); }
+      const posts = [1];
+      for (let x = 2 * TS - 2; x < W - 3; x += 2 * TS) posts.push(x);
+      posts.push(W - 3);
+      for (const x of posts) {
+        pc.rect(x, 1, 2, ay, up.b); pc.vline(x, 1, ay - 1, up.l); pc.vline(x + 1, 1, ay - 1, up.d);
+        for (let y = 4; y < ay - 2; y += 5) pc.set(x, y, up.dd); // punched holes
+        pc.rect(x - 1, ay - 1, 4, 1, up.d); // foot plate
+      }
+      return { frames: [done(pc)], ax: 0, ay, col: [0, -10, W, 10] };
+    },
+
+    // a BIG wheel valve on a pipe stub coming out of the floor
+    valve(o) {
+      const pc = new Pix(26, 30), ay = 28, cx = 13;
+      const wh = tone(typeof o.color === 'string' ? o.color : '#d8404a', 0.3, 0.3), pipe = tone('#8a94a8', 0.28, 0.32);
+      // pipe stub + floor flange
+      pc.box(cx - 4, 14, 8, ay - 14, pipe, { top: false }); pc.vline(cx - 3, 14, ay - 2, pipe.l);
+      pc.box(cx - 6, ay - 3, 12, 3, pipe);
+      for (const x of [cx - 5, cx + 3]) pc.set(x, ay - 2, pipe.dd);
+      pc.box(cx - 5, 16, 10, 2, pipe); // collar under the bonnet
+      // stem
+      pc.rect(cx - 1, 9, 2, 7, pipe.d);
+      // wheel rim (annulus), seen face-on
+      const R = 10.5, r = 8;
+      pc.ellipseFn(cx, 11, R, R * 0.92, (x, y, nx, ny) => {
+        const d = Math.hypot(x + 0.5 - cx, (y + 0.5 - 11) / 0.92);
+        if (d < r) return null;
+        return (nx + ny > 0.55) ? wh.d : (nx + ny < -0.6 ? wh.l : wh.b);
+      });
+      // spokes + hub
+      for (let k = 0; k < 6; k++) {
+        const a = k / 6 * Math.PI * 2 + 0.26;
+        pc.line(cx, 11, Math.round(cx + Math.cos(a) * (r + 0.5)), Math.round(11 + Math.sin(a) * (r + 0.5) * 0.92), k < 3 ? wh.d : wh.b);
+      }
+      const hub = M.YEL;
+      pc.rect(cx - 2, 9, 4, 4, hub.b); pc.set(cx - 2, 9, hub.l); pc.set(cx + 1, 12, hub.d);
+      // a tiny warning tag on a string
+      pc.line(cx + 7, 16, cx + 8, 19, '#5a5a70'); pc.rect(cx + 7, 19, 4, 5, '#f2d24a'); pc.hline(cx + 8, cx + 9, 21, '#2a2838');
+      return { frames: [done(pc, [cx, ay, 8, 1.5])], ax: cx, ay, col: [-6, -4, 12, 5] };
+    },
+
+    // mall escalator going UP the screen, h tiles long. Walk-on decal (flat:true): content
+    // should m.solid() the two side columns if the rails must block.
+    escalator(o) {
+      const h = Math.max(1, Math.min(16, Math.round(o.h || 4))), W = 32, L = h * TS, H = L + 4;
+      const frames = [], rail = tone('#3a3850', 0.3, 0.25), glass = tone('#a8d0e8', 0.2, 0.35), step = tone('#a8acc0', 0.28, 0.3);
+      for (let f = 0; f < 4; f++) {
+        const pc = new Pix(W, H), base = H - 1;
+        // step band
+        pc.rect(7, 1, 18, L + 1, step.b);
+        for (let y = 1; y <= L + 1; y++) {
+          const k = (y + f) % 4; // steps scroll upward
+          if (k === 0) pc.hline(7, 24, y, step.dd);
+          else if (k === 1) pc.hline(7, 24, y, step.l);
+          else for (let x = 8; x < 24; x += 2) pc.set(x, y, step.d); // grooves
+        }
+        // yellow safety edges along the step band
+        pc.vline(7, 1, L + 1, '#f2c43a'); pc.vline(24, 1, L + 1, '#f2c43a');
+        // comb plates at both ends
+        pc.rect(7, base - 2, 18, 3, M.METAL.b); pc.hline(7, 24, base - 2, M.METAL.l);
+        for (let x = 8; x < 24; x += 2) pc.set(x, base - 3, M.METAL.d);
+        pc.rect(7, 0, 18, 2, M.METAL.b); pc.hline(7, 24, 1, M.METAL.d);
+        // side balustrades: glass panel + black rubber handrail on top
+        for (const x0 of [1, 25]) {
+          pc.rect(x0, 0, 6, H, glass.b);
+          pc.vline(x0 + 5, 0, H - 1, glass.d);
+          for (let y = 3; y < H - 2; y += 9) { pc.set(x0 + 1, y, glass.l); pc.set(x0 + 2, y + 1, glass.l); }
+          pc.rect(x0 + (x0 === 1 ? 0 : 3), 0, 3, H, rail.b); pc.vline(x0 + (x0 === 1 ? 0 : 3), 0, H - 1, rail.l);
+          // handrail moves too: a little white arrow mark that travels
+          for (let y = (H - 1 - f * 2) % 8; y < H; y += 8) pc.set(x0 + (x0 === 1 ? 1 : 4), y, '#e8e8f0');
+          pc.rect(x0, H - 2, 6, 2, rail.d);
+        }
+        pc.outline(INK);
+        frames.push(pc.toCanvas());
+      }
+      return { frames, fps: 6, ax: 16, ay: H - 1, col: null, flat: true };
+    },
+
+    // plywood cutout reindeer on a stake, red nose. o.flip faces right.
+    reindeer(o) {
+      const pc = new Pix(24, 28), ay = 26;
+      const b = tone('#b07a44', 0.3, 0.28), bl = '#e8c890', ant = tone('#7a5236', 0.3, 0.25);
+      // legs
+      for (const [x, sp] of [[7, -1], [11, 0], [15, 0], [19, 1]]) { pc.line(x, 18, x + sp, 24, x === 11 || x === 19 ? b.d : b.b); pc.set(x + sp, 24, '#3a2830'); }
+      // body
+      pc.pgon([[6, 12], [20, 11], [21, 14], [20, 19], [6, 19], [5, 15]], b, { sd: [0, 1], rim: true });
+      pc.hline(8, 18, 18, bl); pc.hline(9, 17, 17, bl);
+      pc.rect(20, 12, 2, 2, '#fffbe8'); // tail
+      // neck + head (facing left)
+      pc.pgon([[6, 13], [9, 12], [7, 6], [4, 7]], b, { sd: [1, 0] });
+      pc.pgon([[1, 6], [3, 4], [8, 4], [9, 7], [6, 8], [2, 9]], b, { sd: [0, 1], rim: true });
+      pc.rect(0, 6, 2, 2, '#e8303a'); pc.set(0, 6, '#ffb0a0'); // the nose
+      pc.set(4, 5, INK); pc.set(5, 5, INK); // eye (closed, content)
+      pc.set(7, 3, b.d); pc.set(8, 3, b.b); // ear
+      // antlers
+      pc.line(6, 3, 6, 0, ant.b); pc.line(6, 1, 4, 0, ant.b); pc.line(7, 3, 10, 0, ant.b); pc.line(9, 1, 11, 1, ant.b);
+      // collar with a bell
+      pc.line(5, 10, 8, 9, '#d8404a'); pc.set(7, 11, '#f2c43a'); pc.set(7, 12, '#c89a28');
+      // stake + brace behind
+
+      // plywood edge seen at the bottom of the body
+      pc.hline(6, 19, 19, b.dd);
+      let c = done(pc, [12, ay, 9, 1.5]);
+      if (o.flip) c = flipC(c);
+      return { frames: [c], ax: 12, ay, col: [-8, -3, 16, 4] };
+    },
+
+    // Santa's mall throne: red velvet, gold frame, very fancy for a mall
+    throne(o) {
+      const pc = new Pix(30, 36), ay = 34, cx = 15;
+      const gold = tone('#e8b838', 0.3, 0.35), vel = tone(typeof o.color === 'string' ? o.color : '#c8283c', 0.32, 0.3);
+      // back: arched gold frame + velvet panel
+      pc.pgon([[4, 24], [4, 8], [7, 4], [11, 2], [15, 1], [19, 2], [23, 4], [26, 8], [26, 24]], gold, { sd: [1, 0], rim: true });
+      pc.pgon([[7, 22], [7, 9], [9, 6], [12, 5], [15, 4], [18, 5], [21, 6], [23, 9], [23, 22]], vel, { sd: [1, 1] });
+      for (let y = 9; y < 21; y += 4) for (let x = 10 + ((y >> 2) & 1) * 2; x < 22; x += 4) { pc.set(x, y, vel.d); pc.set(x, y - 1, vel.l); } // tufting
+      // star finial
+      pc.set(cx - 1, 0, gold.l); pc.set(cx, 0, gold.l); pc.hline(cx - 2, cx + 1, 1, gold.b);
+      // seat cushion
+      pc.rect(6, 22, 18, 4, vel.b); pc.hline(6, 23, 22, vel.l); pc.hline(6, 23, 25, vel.d);
+      // armrests: gold scrolls with velvet pads
+      for (const x of [1, 24]) {
+        pc.box(x, 18, 5, 10, gold);
+        pc.rect(x, 17, 5, 2, vel.b); pc.hline(x, x + 4, 17, vel.l);
+        pc.set(x + 2, 21, gold.d); pc.set(x + 2, 24, gold.d);
+      }
+      // front apron + feet
+      pc.rect(5, 26, 20, 4, gold.b); pc.hline(5, 24, 26, gold.l); pc.hline(5, 24, 29, gold.d);
+      for (let x = 7; x < 24; x += 4) pc.set(x, 28, gold.dd);
+      pc.box(5, 30, 3, 4, gold, { top: false }); pc.box(22, 30, 3, 4, gold, { top: false });
+      // a forgotten candy cane on the seat
+      pc.hline(17, 21, 23, '#fffbe8'); pc.set(18, 23, '#e8303a'); pc.set(20, 23, '#e8303a'); pc.set(21, 22, '#fffbe8'); pc.set(21, 21, '#e8303a');
+      return { frames: [done(pc, [cx, ay, 13, 2])], ax: cx, ay, col: [-12, -8, 24, 9] };
+    },
+
+    // shop mannequin striking a pose: sunglasses, outfit in o.color, price tag
+    mannequin(o) {
+      const pc = new Pix(19, 30), ay = 29, cx = 9;
+      const sk = tone('#e8dccc', 0.25, 0.3), sh = tone(typeof o.color === 'string' ? o.color : '#e04a50', 0.3, 0.3), pn = tone('#4a5a8a', 0.3, 0.3);
+      // stand
+      pc.rect(cx - 3, ay - 1, 7, 1, M.METAL.d); pc.hline(cx - 2, cx + 2, ay - 2, M.METAL.b);
+      pc.vline(cx, 23, ay - 3, M.METAL.d);
+      // legs (one hip popped)
+      pc.rect(cx - 2, 16, 2, 7, pn.b); pc.rect(cx + 1, 16, 2, 7, pn.b); pc.vline(cx + 2, 16, 22, pn.d); pc.hline(cx - 2, cx + 2, 16, pn.d);
+      pc.set(cx - 2, 23, sk.b); pc.set(cx + 2, 23, sk.b);
+      // torso: shirt
+      pc.pgon([[cx - 3, 9], [cx + 4, 9], [cx + 3, 16], [cx - 2, 16]], sh, { sd: [1, 0], rim: true });
+      pc.hline(cx - 1, cx + 1, 9, sk.b); // collar / neck
+      // arms: left hand on hip, right arm up in a jaunty wave
+      pc.rect(cx - 4, 10, 1, 4, sh.b); pc.set(cx - 4, 14, sk.b); pc.set(cx - 3, 15, sk.b);
+      pc.rect(cx + 4, 9, 2, 2, sh.b); pc.rect(cx + 5, 7, 2, 2, sh.d); // sleeve
+      pc.rect(cx + 6, 4, 2, 3, sk.b); pc.rect(cx + 6, 2, 3, 2, sk.b); pc.set(cx + 6, 2, sk.l); pc.set(cx + 8, 3, sk.d); // forearm + open hand
+      // head: blank egg + sunglasses
+      pc.rect(cx - 2, 3, 5, 6, sk.b); pc.hline(cx - 1, cx + 1, 2, sk.b); pc.vline(cx - 2, 4, 7, sk.l); pc.vline(cx + 2, 4, 8, sk.d);
+      pc.hline(cx - 2, cx + 2, 5, INK); pc.set(cx - 1, 6, INK); pc.set(cx + 1, 6, INK);
+      pc.rect(cx - 1, 8, 3, 1, sk.d); // neck
+      // price tag dangling from the waving arm
+      pc.set(cx - 4, 15, '#8a8aa0'); pc.set(cx - 5, 16, '#8a8aa0'); pc.rect(cx - 7, 17, 3, 4, '#fffbe8'); pc.set(cx - 6, 19, '#e04a50');
+      return { frames: [done(pc, [cx, ay, 5, 1.5])], ax: cx, ay, col: [-4, -3, 8, 4] };
+    },
+
+    // rolling clothes rack with hanging shirts, w tiles (left-anchored, ax:0)
+    clothesrack(o) {
+      const w = Math.max(1, Math.min(12, Math.round(o.w || 2))), W = w * TS, pc = new Pix(W, 30), ay = 28;
+      const chrome = tone('#c8ccd8', 0.3, 0.35), rnd = new RNG(o.seed || w * 13 + 1);
+      const cols = pal(o.colors, ['#e04a50', '#4a7ae8', '#f2c43a', '#50a060', '#a868d8', '#f4eee0', '#e88838', '#3a8a8a']);
+      // frame: two uprights, top bar, base with wheels
+      pc.rect(2, 3, 2, ay - 5, chrome.b); pc.vline(2, 3, ay - 3, chrome.l);
+      pc.rect(W - 4, 3, 2, ay - 5, chrome.b); pc.vline(W - 3, 3, ay - 3, chrome.d);
+      pc.rect(1, 3, W - 2, 2, chrome.b); pc.hline(1, W - 2, 3, chrome.l);
+      pc.rect(1, ay - 3, W - 2, 1, chrome.d);
+      for (const x of [2, W - 4]) { pc.rect(x - 1, ay - 2, 3, 2, '#2a2838'); pc.set(x, ay - 2, '#5a5a70'); }
+      // shirts, back to front
+      const n = Math.max(1, Math.floor((W - 12) / 6) + 1), step = n > 1 ? (W - 15) / (n - 1) : 0;
+      const c0 = rnd.int(0, 7);
+      for (let i = 0; i < n; i++) {
+        const xs = Math.round(n > 1 ? 7 + i * step : W / 2), c = tone(cols[(c0 + i * 3) % cols.length], 0.3, 0.3);
+        const len = rnd.int(11, 15), dress = rnd.chance(0.2);
+        pc.set(xs, 5, '#5a5a70'); pc.set(xs, 6, '#5a5a70'); // hanger hook
+        // shoulders + sleeves, then body (a dress flares at the hem)
+        pc.pgon([[xs - 5, 9], [xs - 3, 7], [xs + 3, 7], [xs + 5, 9], [xs + 5, 12], [xs + 3, 12], [xs + 3 + (dress ? 2 : 0), 7 + len], [xs - 3 - (dress ? 2 : 0), 7 + len], [xs - 3, 12], [xs - 5, 12]], c, { sd: [1, 0] });
+        pc.hline(xs - 3, xs + 3, 7, '#8a8aa0'); // hanger bar
+        pc.vline(xs - 5, 9, 11, c.dd); pc.vline(xs - 3 - (dress ? 1 : 0), 13, 6 + len, c.dd); // seam against the one behind
+        pc.set(xs - 1, 8, mix(c.b, '#fffbe8', 0.5)); pc.set(xs, 8, c.dd); pc.set(xs + 1, 8, mix(c.b, '#fffbe8', 0.5)); // collar
+        if (rnd.chance(0.35)) for (let y = 11; y < 7 + len; y += 3) pc.hline(xs - 2, xs + 2, y, c.l); // stripes
+        else if (rnd.chance(0.4)) { pc.set(xs + 1, 11, '#fffbe8'); pc.set(xs + 1, 12, c.l); } // a little logo
+      }
+      // the price tag nobody removed
+      pc.rect(W - 8, 14, 3, 4, '#fffbe8'); pc.set(W - 7, 16, '#e04a50');
+      return { frames: [done(pc)], ax: 0, ay, col: [0, -4, W, 5] };
+    },
+  });
+const V_HANDLE = tone('#5a5a70', 0.3, 0.45);
 
 BUILD.cattail = BUILD.reeds;
 BUILD.streetlight = () => BUILD.lamp({ lit: true });

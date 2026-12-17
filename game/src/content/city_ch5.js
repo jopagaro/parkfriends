@@ -1278,8 +1278,8 @@ defineMap('city_subway', {
     // ---- stairs down + platform (x2..47, y13..19); tracks y20..22; far wall y23
     m.rect(T.CONCRETE, 10, 13, 2, 2);
     room(m, 2, 13, 46, 7, T.CONCRETE, 'brick', [10, 11]);
-    m.rect(T.CROSSWALK, 2, 19, 46, 1);
-    m.rect(T.ROAD, 2, 20, 46, 3); m.rect(T.WOOD, 2, 21, 46, 1); m.solid(2, 20, 46, 3);
+    m.rect(T.SAND, 2, 19, 46, 1);
+    m.rect(T.ROAD, 2, 20, 46, 3); m.rect(T.CROSSWALK, 2, 21, 46, 1); m.solid(2, 20, 46, 3);
     m.rect(T.BRICK, 2, 23, 46, 1); m.solid(2, 23, 46, 1);
     m.check(10, 20, ex(['The tracks. The rails shine like nobody has used them in a while.', "Somebody has left a single flower on the tie. Out of respect for the train, maybe. Or out of hope."]), { w: 30 });
     for (const x of [7, 19, 31, 43]) P(m, 'streetlight', x, 15);
@@ -1356,8 +1356,8 @@ defineMap('city_subway', {
 
     // ---- old Bellwether Avenue station (x18..43, y31..41)
     room(m, 18, 31, 26, 11, T.TILE, 'plain');
-    m.rect(T.ROAD, 18, 40, 26, 2); m.rect(T.WOOD, 18, 40, 26, 1); m.solid(18, 40, 26, 2);
-    m.rect(T.CROSSWALK, 18, 39, 26, 1);
+    m.rect(T.ROAD, 18, 40, 26, 2); m.rect(T.CROSSWALK, 18, 40, 26, 1); m.solid(18, 40, 26, 2);
+    m.rect(T.SAND, 18, 39, 26, 1);
     m.check(27, 32, ex(['Old tile lettering: BELLWETHER AVE.', 'Somebody, a long time ago, wrote under it in chalk: "and yet." The chalk has been redone, recently. Somebody keeps it up.']), { w: 3 });
     m.check(36, 32, ex(['A poster from 1974: "THE FUTURE IS UNDERGROUND!"', "It's mostly right, as it turns out. Just not how they meant it."]));
     m.check(21, 32, ex(['A 1974 timetable. Every train is listed as "ON TIME."', 'It is very calming to read.']));
@@ -1368,7 +1368,6 @@ defineMap('city_subway', {
     P(m, 'lostpile', 20, 35, { solid: true });
     P(m, 'dirtpile', 26, 35, { solid: true }); P(m, 'cone', 25, 36); P(m, 'cone', 28, 36); P(m, 'crate', 42, 38, { stack: 2 });
     P(m, 'barrier', 42, 35); P(m, 'newsbox', 22, 33); P(m, 'bin', 34, 33); P(m, 'pipes', 40, 33, { solid: true });
-    P(m, 'stringlights', 24, 35, { solid: false });
     m.check(22, 33, ex(['A newspaper box from 1974. The last paper inside: "SUBWAY STATION TO CLOSE; COMMUTERS VOW TO WAIT ANYWAY."', 'Some of them did.']));
     m.check(26, 34, ex('A pile of rubble with a hand-lettered sign stuck in it: "RUBBLE (HISTORIC)."'));
     m.npc('ratfam', 23, 37, { ...critter('rat', 'pigeon'), wander: 2, talk: ex(['Squeak.', '(A rat pushing a tiny shopping cart made from a matchbox. It is full of crumbs. It is a big day for this rat.)']) });

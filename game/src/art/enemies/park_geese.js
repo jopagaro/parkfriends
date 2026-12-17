@@ -14,18 +14,20 @@ const GOOSE_C = {
 };
 
 // ------------------------------------------------------------ goose (overworld)
-// Facing right: tail up at the back, long S-neck, open hissing beak.
+// Facing right: tail up at the back, long S-neck (chest bulges forward, mid-neck
+// pulls back, small head thrust forward), open hissing beak.
 const GOOSE_OW_A = [
-  '.........AAA....',
-  '........AAAAA...',
-  '........AAokAOO.',
-  '........BAAAART.',
-  '.........BARRr..',
-  '.........AAB....',
+  '..........AAA...',
+  '.........AAokOO.',
+  '.........BAA#T..',
+  '..........BARRr.',
+  '..........AB....',
+  '.........AB.....',
   '........AAB.....',
-  'C.......AAB.....',
-  'CB......AAAB....',
-  'BBBAAAAAAAAAB...',
+  '........AAB.....',
+  'C.......AAAB....',
+  'CB......AAAAB...',
+  'BBBAAAAAAAAAAB..',
   'CBEEEEEEAAAAAB..',
   '.CFFoFFoEAAAAB..',
   '..CCFFFFFBBBB...',
@@ -33,24 +35,11 @@ const GOOSE_OW_A = [
   '.....r....R.....',
   '....rr...RR.....',
 ];
-// Frame B: neck dips forward a pixel (head bob) and the feet swap.
-const GOOSE_OW_B = [
-  '.........AAA....',
-  '........AAAAA...',
-  '........AAokAOO.',
-  '........BAAAART.',
-  '.........BARRr..',
-  '........AAB.....',
-  'C.......AAB.....',
-  'CB......AAAB....',
-  'BBBAAAAAAAAAB...',
-  'CBEEEEEEAAAAAB..',
-  '.CFFoFFoEAAAAB..',
-  '..CCFFFFFBBBB...',
-  '....CCCCCBBC....',
-  '.......rR.......',
-  '......rr.RR.....',
-].map(r => '.' + r.slice(0, -1));
+// Frame B: head and upper neck lunge forward a pixel (hiss), feet swap.
+const GOOSE_OW_B = patch(GOOSE_OW_A.map((r, i) => (i < 6 ? '.' + r.slice(0, -1) : r)), {
+  15: '.......rR.......',
+  16: '......rr.RR.....',
+});
 
 // ------------------------------------------------------------ goose (battle)
 // 3/4 view facing the party, long S-neck, wings held out in a threat display.
@@ -105,21 +94,21 @@ const GERALD_C = {
   J: '#7a98ee', P: '#ec7aa8',                 // crown jewels
 };
 
-// Overworld: big goose facing right, crooked crown, sash with medal.
+// Overworld: big goose facing right, S-neck, crooked crown, sash with medal.
 const GERALD_OW_A = [
-  '...........Y.Y.Y....',
-  '..........YYyYyYy...',
-  '..........zyJyPyz...',
+  '..........Y.Y.Y.....',
+  '.........YYyYyYy....',
+  '.........zyJyPyz....',
   '.........AAAAAAA....',
-  '........AAAAAAAAA...',
-  '........AAAoooAAA...',
-  '........AAAAokAAOOO.',
-  '........AAAAAAAOOOOO',
+  '........AAAoooAAOO..',
+  '........AAAAokAOOOO.',
   '........BAAAAAARRRr.',
-  '.........BAAAAA.....',
-  '.........AAAAAB.....',
-  '........AAAAAB......',
-  'C......AAAAAAB......',
+  '.........BAAAAB.....',
+  '...........AAB......',
+  '..........AAB.......',
+  '.........AAB........',
+  '.........AAAB.......',
+  'C.......AAAAAB......',
   'CB.....AAAAAAAB.....',
   'BBBAAAAAAAAsSAAB....',
   'CBEEEEEEAAsSAAAAB...',
@@ -199,36 +188,37 @@ const GERALD_BODY = pad([
   '..........OOOORRRRrOOOORRRRr',
 ]);
 
-// Raised far wing behind the body, primaries fanned like a hand mid-speech.
+// Raised far wing behind the body in an oratorical sweep: white coverts along the
+// arm, lavender flight feathers angled up-and-out, tips stepping down like stairs.
 const GERALD_WING = [
-  '.....................FF',
-  '..................EEEF.',
-  '...............EEEEEE..',
-  '.............EEEEEEEo..',
-  '............EEEEEEEoGG.',
-  '..........AEEEEEEEoFGG.',
-  '.........AAAEEEEEoFFG..',
-  '........AAAAAEEEoFFF...',
-  '.......AAAAAABEoFFFo...',
-  '......AAAAAAABoFFFoGG..',
-  '......AAAAAAAoEEFoFGG..',
-  '.....AAAAAAABEEEoFFG...',
-  '....AAAAAAABABEoFFF....',
-  '....AAAAAABAABoFFFo....',
-  '...AAAAAAAAAAoEEFoGG...',
-  '...AAAAAAAAABEEEoFGG...',
-  '...AAAAAAAABABEoFFG....',
-  '..AAAAAAAABAABoFFF.....',
-  '..AAAAAAAAAAAoEEFo.....',
-  '..AAAAAAAAAABEEEoGG....',
-  '.AAAAAAAAAABABEoFGG....',
-  '.AAAAAAAAABAABoFFG.....',
-  '.AAAAAAAAAAAAoEEF......',
-  '.AAAAAAAAAAABEEEo......',
-  '.AAAAAAAAAABABEoGG.....',
-  '.AAAAAAAAABAABoFGG.....',
-  '.AAAAAAAAAAAAoEEG......',
-  '.AAAAAAAAAAABEEE.......',
+  '....................EF',
+  '................EEEEE.',
+  '..............EEEEEE..',
+  '............EEEEEEEoG.',
+  '..........EEEEEEEEoGGG',
+  '.........BEEEEEEEoFFGG',
+  '........AABEEEEEoFFFG.',
+  '.......AAAABEEEoFFFF..',
+  '......AAAAAABEoFFFF...',
+  '.....AAAAAAAAoFFFFoG..',
+  '.....AAAAAAAoFFFFoGGG.',
+  '....AAAAAAAoFFFFoFFGG.',
+  '....AAAAAAoEEFFoFFFG..',
+  '...AAAAAAABEEEoFFFF...',
+  '...AAAAAAAABEoFFFF....',
+  '..AAAAAAAAAAoFFFFoG...',
+  '..AAAAAAAAAoFFFFoGGG..',
+  '..AAAAAAAAoEFFFoFFGG..',
+  '..AAAAAAABEEEFoFFFG...',
+  '.AAAAAAAAABEEoFFFF....',
+  '.AAAAAAAAAABoFFFF.....',
+  '.AAAAAAAAAAoFFFFoG....',
+  '.AAAAAAAAAoEFFFoGGG...',
+  '.AAAAAAAABEEEFoFFGG...',
+  '.AAAAAAAAABEEoFFFG....',
+  'AAAAAAAAAAABoFFFF.....',
+  'AAAAAAAAAAAoFFFF......',
+  'AAAAAAAAAAoEEFF.......',
 ];
 
 // Folded near wing on the flank, stepped tips trailing to the tail.
@@ -298,8 +288,24 @@ const GERALD_CROWN = [
 // Drop fully transparent rows from the top so the sprite box is tight.
 const trimTop = rows => { let i = 0; while (i < rows.length - 1 && /^\.*$/.test(rows[i])) i++; return rows.slice(i); };
 
+// Stamp `over` like stamp(), but ink the pixels of `under` that it borders, so a
+// white body standing in front of the white wing still reads as two shapes.
+const stampInked = (under, over, dx = 0, dy = 0) => {
+  const out = stamp(under, over, dx, dy).map(r => r.split(''));
+  const op = (rows, x, y) => y >= 0 && y < rows.length && x >= 0 && rows[y][x] && rows[y][x] !== '.';
+  over.forEach((r, j) => [...r].forEach((ch, i) => {
+    if (ch === '.') return;
+    for (const [nx, ny] of [[i + 1, j], [i, j - 1]]) {
+      if (op(over, nx, ny)) continue;
+      const X = nx + dx, Y = ny + dy;
+      if (op(under, X, Y)) out[Y][X] = 'o';
+    }
+  }));
+  return out.map(r => r.join(''));
+};
+
 const GERALD_BATTLE = trimTop(pad(
-  stamp(stamp(stamp(stamp(stamp(stamp(
+  stamp(stamp(stamp(stamp(stampInked(stamp(
     [...Array(61)].map(() => '.'.repeat(56)),
     GERALD_WING, 31, 7),
     GERALD_BODY, 0, 0),

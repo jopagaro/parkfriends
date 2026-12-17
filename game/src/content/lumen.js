@@ -185,19 +185,21 @@ defineMap('lumen_lobby', {
     const inv = [
       ['lumen_inv1', 2, 15, 'right', LOOK.worker1,
         [['We\'re here for the site tour. The tour is of a hole. We\'re very excited about the hole.'],
-          ['I asked what the ROI on a park was. They said "immeasurable." I said that\'s my favorite number.']]],
+          ['I asked what the ROI on a park was. They said "immeasurable." I said that\'s my favorite number.']],
+        ['The groundbreaking\'s "under review." Mr. Lumen went down to "personally oversee." We were told to bring hard hats and an open mind.', 'I brought the hard hat.'],
+        'We\'re investing in the community garden. Returns are measured in tomatoes. I\'ve never been so nervous. Or so... is this what "fulfilled" feels like?'],
       ['lumen_inv2', 3, 16, 'up', LOOK.janet,
         [['Do the animals come with the property? Is the turtle included?', '...She\'s looking at me. I take it back. I take all of it back.'],
-          ['We flew in for the groundbreaking. They gave us golden shovels. Mine is too heavy to lift. I think that\'s the point.']]],
+          ['We flew in for the groundbreaking. They gave us golden shovels. Mine is too heavy to lift. I think that\'s the point.']],
+        'They took the golden shovels back. "For the garden," they said. A gold shovel is a terrible shovel. Someone will find that out tomorrow.',
+        'I bought a plot in the community garden. Four by eight feet. It\'s the smallest thing I\'ve ever owned. I check on it twice a day.'],
       ['lumen_inv3', 4, 15, 'left', LOOK.brett,
         [['I invest in "disruption." This is the first time something has disrupted me back. The hamster gave me a business card. It\'s a crumb.'],
-          ['I sat on the couch and felt better. Physically. Is that a feature? Can we monetize the couch?']]],
+          ['I sat on that couch and felt better. Physically. Is that a feature? Can we monetize the couch?']],
+        'The hamster has pitched me four businesses since you got here. Two were the same business. I said yes to both. I don\'t know what I\'m doing anymore.',
+        'The hamster\'s Mystery Bag business went public. Very public. He sells them at the parade. I hold a ten percent stake in a bag.'],
     ];
-    for (const [id, x, y, dir, look, lines] of inv) worker(m, id, x, y, {
-      look, name: 'Investor', dir, lines,
-      post7: ['The groundbreaking\'s "under review." Mr. Lumen went down to "personally oversee." We were told to bring hard hats and an open mind.', 'I brought the hard hat.'],
-      post8: 'We\'re investing in the community garden. Returns are measured in tomatoes. I\'ve never been so nervous. Or so... is this what "fulfilled" is?',
-    });
+    for (const [id, x, y, dir, look, lines, p7, p8] of inv) worker(m, id, x, y, { look, name: 'Investor', dir, lines, post7: p7, post8: p8 });
 
     // ---- the statue
     m.rect(T.PLAZA, 6, 16, 2, 1);
