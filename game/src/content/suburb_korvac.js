@@ -7,24 +7,38 @@
 // Flags set here: lab.entered, lab.log + conspiracy.lab (the batch log), lab.brineMet, boss.brine.
 // Flags read: ch5.tip / ch5.done (objectives), ch8.done. Also here, run from suburb_thorne's onEnter: Grumble
 //   collects Brine in Thorne's garage (grumbleCollectsBrine) and sets ch5.done + lab.grumble (step 7).
-// Key item given: k7_jar.  Three looks of the place:
+// Key item given: k7_jar.  The looks of the place:
 //   RUNNING  before the boss: volunteers in paper hats ("Sounds good!"), lab techs, visible foes
-//   BUSTED   boss beaten, before Ch8: people waking up, a police officer taking statements
+//   CAUGHT   Brine beaten (boss.brine), Grumble not told yet: the office is a mess, the foes have fled,
+//            everyone else is still in a paper-hat daze. NO police yet (they come with Grumble).
+//   BUSTED   Grumble has Brine (lab.grumble), before Ch8: people waking up, police taking statements
 //   SEALED   after Ch8: police tape, EXHIBIT stickers, the vats drained, one happy cleaner
+// Text lists are [before the police, police here, sealed] (ls); the office's fight-damage lists go by
+// boss.brine instead (ps), and their middle entry never mentions the police.
 // "D." on the batch log stays a mystery here (Dale is Chapter 7's reveal).
 import { defineMap } from '../world/map.js';
+import { game } from '../main.js';
 import { T } from '../art/terrain.js';
 import { NAMED_LOOKS } from '../art/characters.js';
 import { P, room, exitDoor, restScript, aside } from './suburb_kit.js';
 
 const SH = 'Shelly';
-const RUNNING = s => !s.flag('boss.brine') && !s.flag('ch8.done');
-const BUSTED = s => s.flag('boss.brine') && !s.flag('ch8.done');
+const RUNNING = s => !s.flag('boss.brine') && !s.flag('ch8.done');                         // foes, Brine, lift locked
+const CAUGHT = s => s.flag('boss.brine') && !s.flag('lab.grumble') && !s.flag('ch8.done');  // Brine waiting to be taken up
+const PRE = s => !s.flag('lab.grumble') && !s.flag('ch8.done');                             // the dazed staff, before the police
+const BUSTED = s => s.flag('lab.grumble') && !s.flag('ch8.done');                           // police downstairs
+const AFTER = s => s.flag('boss.brine') && !s.flag('ch8.done');                             // the fight's mess, until Ch8
 const SEALED = s => s.flag('ch8.done');
-const ls = g => (g.flag('ch8.done') ? 2 : g.flag('boss.brine') ? 1 : 0);
-// pick [running, busted, sealed] text by the lab's state
+const ls = g => (g.flag('ch8.done') ? 2 : g.flag('lab.grumble') ? 1 : 0);
+const ps = g => (g.flag('ch8.done') ? 2 : g.flag('boss.brine') ? 1 : 0);
+// pick [before the police, police here, sealed] text (by / ex), or [before the fight, after it, sealed] (byP / exP)
 const by = (g, list) => list[Math.min(ls(g), list.length - 1)];
+const byP = (g, list) => list[Math.min(ps(g), list.length - 1)];
 const ex = list => function* (g) { const t = by(g, list); if (t) yield g.say(null, t); };
+const exP = list => function* (g) { const t = byP(g, list); if (t) yield g.say(null, t); };
+// onEnter scripts start while the warp's fade is still black (a wait/say on top freezes the fade-in):
+// wait for the transition to finish before the first line.
+const settled = () => new Promise(res => { const t = () => ((game?.scenes || []).some(sc => sc.name === 'transition') ? setTimeout(t, 40) : res()); t(); });
 const rug = (m, x, y, w, h, color, o = {}) => P(m, 'rug', x, y, { w, h, color, dx: -8, dy: -16, solid: false, ...o });
 const left = (m, names, x, y, o = {}) => P(m, names, x, y, { dx: -8, ...o });
 const sticker = (m, x, y) => P(m, 'sign', x, y, { color: '#3a3a4a', face: '#f2d24a', when: SEALED, solid: false });
@@ -34,7 +48,7 @@ const tape = (m, x, y) => P(m, 'barrier', x, y, { color: '#f2d24a', when: SEALED
 export function labObjective(g) {
   if (g.flag('ch5.done')) return null;
   if (g.flag('boss.brine')) return "Take Dr. Brine up to Thorne's garage. The goods lift in the Vat Room goes straight up.";
-  if (g.flag('lab.entered')) return g.flag('lab.log') ? "Find whoever runs the Test Kitchen. Dr. Brine's office is through the Vat Room." : "Search the Test Kitchen under Thorne's house. Who is making the orange powder?";
+  if (g.flag('lab.entered')) return g.flag('lab.log') ? "Find whoever runs the Test Kitchen. Dr. Brine's office is the red door on the Vat Room's north wall." : "Search the Test Kitchen under Thorne's house. Who is making the orange powder?";
   if (g.flag('lab.hatchOpen')) return "Climb down the open hatch in Thorne's garage.";
   if (g.flag('lab.key')) return "Open the hatch in Thorne's garage floor with Meatloaf's Key.";
   if (g.flag('ch5.tip')) return "Go back to Thorne's house in Green Shire (north through the park, Hedgerow Court). Something is under the garage.";
@@ -54,8 +68,8 @@ const L = {
   annAwake: vol({ skin: 'c', hair: '#2a1a1a', hairStyle: 'bun', shirt: '#e8a8c8', pants: '#5a4a6a' }, true),
   doreen: vol({ skin: 'a', hair: '#d8d8e0', hairStyle: 'curly', shirt: '#8ac88a', pants: '#5a5a6a', old: true }),
   doreenAwake: vol({ skin: 'a', hair: '#d8d8e0', hairStyle: 'curly', shirt: '#8ac88a', pants: '#5a5a6a', old: true }, true),
-  teddy: vol({ skin: 'b', hair: '#c86a3a', hairStyle: 'wild', shirt: '#f2d24a', pants: '#3a4a7a' }),
-  teddyAwake: vol({ skin: 'b', hair: '#c86a3a', hairStyle: 'wild', shirt: '#f2d24a', pants: '#3a4a7a' }, true),
+  teddy: vol({ skin: 'b', hair: '#c86a3a', hairStyle: 'wild', shirt: '#f2d24a', pants: '#3a4a7a', beard: 'full' }),
+  teddyAwake: vol({ skin: 'b', hair: '#c86a3a', hairStyle: 'wild', shirt: '#f2d24a', pants: '#3a4a7a', beard: 'full' }, true),
   lois: vol({ skin: 'd', hair: '#5a3a2a', hairStyle: 'long', shirt: '#a87ad8', pants: '#3a3a4a' }),
   stan: vol({ skin: 'a', hair: '#3a2a1a', hairStyle: 'bald', shirt: '#e8e0c8', pants: '#6a5a4a', beard: 'full' }),
   june: vol({ skin: 'b', hair: '#e0b040', hairStyle: 'ponytail', shirt: '#6ab8a8', pants: '#4a4a6a' }),
@@ -79,6 +93,7 @@ function* enterLab(g) {
   if (g.flag('lab.entered')) return;
   g.set('lab.entered');
   if (!RUNNING(g.state)) return;
+  yield settled();
   yield g.wait(0.3);
   yield g.say(null, [
     'The ladder ends in a bright, clean, humming room. It smells like a bag of chips left in a hot car.',
@@ -214,7 +229,7 @@ function* hal(g) {
 }
 function* bert(g) {
   yield g.say('Bert (Logistics)', ["Drums. I count drums. Forty drums a night go up the lift to the garage. At two a.m., the van comes.", "Where do they go? Says on the log. I don't read the log. I write the log. Reading it's a different department."]);
-  yield* aside(g, 'hazel', "THE LOG! Shelly, there's a LOG! On the DESK! Logs are where it SAYS things!");
+  if (!g.flag('lab.log')) yield* aside(g, 'hazel', "THE LOG! Shelly, there's a LOG! On the DESK! Logs are where it SAYS things!");
 }
 function* lonnie(g) {
   const s = ls(g);
@@ -350,25 +365,25 @@ function* brineAfter(g) {
   yield g.say('Dr. Brine', ["I'll be right behind you. Quietly. Very, very quietly.", 'You lead. I follow. That sounds... (he thinks about it, which takes a while) ...good.']);
 }
 function* brineDesk(g) {
-  yield g.say(null, by(g, [
+  yield g.say(null, byP(g, [
     ["Dr. Brine's desk. A red telephone with one speed-dial button. The label just says: D.", 'Under the blotter, a memo: "BATCH 41 — PROCEED. AGREEMENT TARGET: 100%. — D." Neat handwriting. Expensive pen.'],
     ['The red telephone is ringing. The label on the speed dial says D. Nobody picks up.', 'After a while it stops. It does not ring again.'],
     'The desk. The red telephone has been taken away. An EXHIBIT sticker sits where it was, in exactly its shape, like a chalk outline for a phone.',
   ]));
-  if (ls(g) === 1) yield* aside(g, 'spike', 'Whoever D is, they just learned something. And they learned it from a phone nobody answered.');
+  if (ps(g) === 1) yield* aside(g, 'spike', 'Whoever D is, they just learned something. And they learned it from a phone nobody answered.');
 }
 function* tumbler(g) {
-  yield g.say(null, by(g, [
+  yield g.say(null, byP(g, [
     ['THE SEASONING TUMBLER (PROTOTYPE). A big steel drum on a stand, turning slowly. A hopper on top is full of orange powder.', 'A plaque: "Plain chips in. Agreeable chips out. — L.B." A second plaque: "Production model: Warehouse B."'],
     ['The tumbler, burst at the seams and stopped dead, like it is embarrassed. Everything within six feet is orange.', 'The plaque still says "Production model: Warehouse B."'],
     'The tumbler, switched off, tagged EXHIBIT B and wrapped in police tape like a very large present nobody wants.',
   ]));
-  if (ls(g) < 2) yield* aside(g, 'pip', 'Warehouse B. Again. Every road in this basement goes to Warehouse B.');
+  if (ps(g) < 2) yield* aside(g, 'pip', 'Warehouse B. Again. Every road in this basement goes to Warehouse B.');
 }
 function* jarShelf(g) {
-  if (ls(g) === 0) {
+  if (ps(g) === 0) {
     yield g.say(null, 'A shelf of sealed sample jars. ZESTY (K) — ADDITIVE K-7 — DO NOT LICK. Somebody has added, in pen: "SERIOUSLY, BERT."');
-  } else if (ls(g) === 1) {
+  } else if (ps(g) === 1) {
     yield g.say(null, 'The jar shelf, one jar short. A clean ring in the dust where Shelly took it.');
     if (g.has('k7_jar') && !g.flag('plumb.k7')) yield* aside(g, 'spike', "Professor Plumb would want to see that jar. He likes anything with a lid and a mystery in it.");
   } else {
@@ -377,70 +392,76 @@ function* jarShelf(g) {
 }
 
 // ------------------------------------------------------------------ Ch5 end (TEST_KITCHEN.md step 7)
-// Back up in Thorne's garage (suburb_thorne onEnter): Dr. Brine climbs out of the hatch behind the party, Grumble
-// knocks, Brine invites him in, Grumble takes him and radios Site One. Sets ch5.done (unless an old save already
-// had it: then no radio call) and lab.grumble. hatch = [x, y] of the garage hatch tile.
+// Back up in Thorne's garage (suburb_thorne onEnter). Dr. Brine came up behind the party: on the goods lift (they
+// arrive on the lift plate) or up the ladder (he climbs out of the hatch). Grumble knocks, Brine invites him in,
+// Grumble takes him and radios Site One. Sets ch5.done (unless an old save already had it: then no radio call) and
+// lab.grumble. hatch = [x, y] of the garage hatch tile.
 const GRUMBLE = { skin: 'a', hair: '#6a4a3a', shirt: '#3a5aa8', pants: '#2a3a6a', hat: 'police', hatColor: '#2a3a6a', accent: '#f2d24a', accentStyle: 'badge' };
 export function* grumbleCollectsBrine(g, hatch = [5, 10]) {
   if (!g.flag('boss.brine') || g.flag('lab.grumble') || g.flag('ch8.done')) return;
   const late = g.flag('ch5.done');   // an old save: Grumble opened the site gate back in Ch5, so no radio call
   const [hx, hy] = hatch;
-  yield g.wait(0.4);
-  yield g.say(null, 'Clank. Clank. Clank. Something is coming up the ladder behind them, one polite rung at a time.');
-  g.spawnNpc('brine_up', hx, hy, { look: BRINE_DUSTED, dir: 'down' });
-  yield g.walk('brine_up', [[hx - 1, hy]]);
   const l = g.player();
-  if (l) yield g.face('player', l.y < (hy - 1) * 16 ? 'down' : l.x < hx * 16 ? 'right' : 'left');
-  yield g.emote('player', '!');
-  yield g.say(null, 'Dr. Brine climbs out of the hatch, orange from head to toe, and stands politely in the garage. He was asked to come quietly. He came very quietly. All the way up.');
+  const lift = !!l && l.y < (hy - 3) * 16;   // arrived on the lift plate (north-west corner), not at the hatch
+  yield settled();
+  yield g.wait(0.3);
+  let out;   // Brine's walk out to the front door
+  if (lift) {
+    g.spawnNpc('brine_up', 3, 4, { look: BRINE_DUSTED, dir: 'down' });
+    yield g.face('player', 'up');
+    yield g.emote('player', '!');
+    yield g.say(null, 'The lift settles with a clunk. Dr. Brine is standing at the back of it, orange from head to toe. He rode up with you. He stood very still. Nobody counted him.');
+    yield g.walk('brine_up', [[4, 4], [4, 5]]);
+    yield g.face('brine_up', 'left');
+    yield g.face('player', 'right');
+    out = [[4, 8], [8, 8], [15, 8], [15, 11]];
+  } else {
+    yield g.say(null, 'Clank. Clank. Clank. Something is coming up the ladder behind them, one polite rung at a time.');
+    g.spawnNpc('brine_up', hx, hy, { look: BRINE_DUSTED, dir: 'down' });
+    yield g.walk('brine_up', [[hx - 1, hy]]);
+    if (l) yield g.face('player', l.y < (hy - 1) * 16 ? 'down' : l.x < hx * 16 ? 'right' : 'left');
+    yield g.emote('player', '!');
+    yield g.say(null, 'Dr. Brine climbs out of the hatch, orange from head to toe. He was asked to come quietly. He came very quietly. All the way up.');
+    out = [[8, 8], [15, 8], [15, 11]];
+  }
   yield* aside(g, 'hazel', 'HOW LONG HAS HE BEEN BEHIND US?!');
   yield g.say('Dr. Brine', 'The whole way. You said quietly. I was quiet. It sounded good.');
-  yield* aside(g, 'pip', "I heard breathing on the ladder. I assumed it was me. I'm going to start counting my own breathing.");
+  if (!lift) yield* aside(g, 'pip', "I heard breathing on the ladder. I assumed it was me. I'm going to start counting my own breathing.");
   g.sfx('bump'); yield g.wait(0.35); g.sfx('bump'); yield g.wait(0.35); g.sfx('bump');
   yield g.say(null, 'Knock. Knock. Knock. Slow, official knocks, from the front door.');
-  yield g.say('Officer Grumble', [
-    "Bellwether Police. Officer Grumble. Off duty. Mostly.",
-    "I'm not coming in. I don't have a warrant. I'm just a man, standing on a driveway, for no reason at all.",
-  ]);
+  yield g.say('Officer Grumble', "Bellwether Police. Off duty. I don't have a warrant, so I'm not coming in. I'm just a man, standing on a driveway, for no reason at all.");
   yield g.say('Dr. Brine', 'Oh! A guest! Come in!');
   yield g.wait(0.7);
   g.sfx('door');
   g.spawnNpc('grumble_up', 15, 11, { look: GRUMBLE, dir: 'up' });
   yield g.walk('grumble_up', [[15, 8], [10, 8]]);
   yield g.face('grumble_up', 'left');
-  yield g.say('Officer Grumble', ['...He invited me in.', "No warrant needed. He invited me in. He said 'Sounds good.'"]);
-  yield g.say(null, 'Grumble looks at the open hatch. He looks down the ladder. He looks at Dr. Brine, who is orange. He takes out the small notebook and writes for a long time. He underlines something three times.');
+  yield g.say('Officer Grumble', "...He invited me in. No warrant needed. He said 'Sounds good.'");
+  yield g.say(null, 'Grumble looks at the open hatch, then at Dr. Brine, who is orange. He writes in his small notebook for a long time and underlines something three times.');
   if (g.flag('lab.log')) {
     yield g.say(SH, 'There is a book downstairs. The drums go to Warehouse B. Every batch is signed "D."');
     yield g.say('Officer Grumble', [
-      'Warehouse B. Site One. My gate.',
-      "Two nights a week I've been guarding the mailbox of a chip factory. Waving the van through. Lonnie always waves back.",
+      "Warehouse B. Site One. My gate. Two nights a week I've been waving that van through. Lonnie always waves back.",
       "...And 'D.' I know a lot of D's. I'll get to all of them. I've got a notebook.",
     ]);
   } else {
     yield g.say(SH, 'The orange powder goes in the chips.');
     yield g.say('Officer Grumble', ["And the chips go everywhere.", "There'll be a ledger down there. There's always a ledger. My people will find it. My people love a ledger."]);
   }
-  yield g.say('Officer Grumble', 'Dr. Lyle Brine. You are coming with me.');
-  yield g.say('Dr. Brine', 'Sounds good.');
-  yield g.say('Officer Grumble', 'You have the right to remain silent. Do you understand?');
+  yield g.say('Officer Grumble', 'Dr. Lyle Brine, you are coming with me. You have the right to remain silent. Do you understand?');
   yield g.say('Dr. Brine', 'Sounds good.');
   yield g.say('Officer Grumble', "...I'm going to need a different form for this.");
   if (!late) {
-    yield g.say(null, 'He picks up his radio.');
-    yield g.say('Officer Grumble', [
-      'Site One, this is Grumble. Open the west gate. Four visitors coming through. Same four.',
-      "...Yes. Them. No, I don't like it. I'm starting to respect it, though. Grumble out.",
-    ]);
+    yield g.say('Officer Grumble', "(into his radio) Site One, Grumble. Open the west gate. Four visitors. Same four. ...Yes. Them. I'm starting to respect it. Grumble out.");
     g.set('ch5.done');
-    yield g.say('Officer Grumble', ["Gate's open. Go find your duck.", '...And turtle. Thanks for filling out a basement correctly. Nobody ever does.']);
+    yield g.say('Officer Grumble', "Gate's open. Go find your duck. ...And turtle. Thanks for filling out a basement correctly. Nobody ever does.");
   } else {
     yield g.say('Officer Grumble', "The site gate's already open for you. I keep forgetting I did that. It was a weird day. They're all weird days.");
   }
   g.set('lab.grumble');
   yield g.walk('grumble_up', [[15, 8], [15, 11]]);
   g.removeNpc('grumble_up');
-  yield g.walk('brine_up', [[8, 8], [15, 8], [15, 11]]);
+  yield g.walk('brine_up', out);
   yield g.say('Dr. Brine', 'Goodbye! This was lovely! ...Was it? Sounds good.');
   g.removeNpc('brine_up');
   g.sfx('door');
@@ -567,15 +588,15 @@ defineMap('suburb_korvac_lab', {
     });
     rug(m, 8, 5, 15, 9, '#d8dce8');
     // volunteers and techs at the booths (running), and the ones waking up (busted)
-    m.npc('vol_marv', 8, 7, { look: L.marv, dir: 'right', when: RUNNING, talk: marv });
-    m.npc('vol_ann', 13, 7, { look: L.ann, dir: 'right', when: RUNNING, talk: ann });
+    m.npc('vol_marv', 8, 7, { look: L.marv, dir: 'right', when: PRE, talk: marv });
+    m.npc('vol_ann', 13, 7, { look: L.ann, dir: 'right', when: PRE, talk: ann });
     m.npc('ann_awake', 13, 7, { look: L.annAwake, dir: 'right', when: BUSTED, talk: ann });
-    m.npc('vol_doreen', 18, 7, { look: L.doreen, dir: 'right', when: RUNNING, talk: doreen });
-    m.npc('vol_teddy', 8, 11, { look: L.teddy, dir: 'right', when: RUNNING, talk: teddy });
+    m.npc('vol_doreen', 18, 7, { look: L.doreen, dir: 'right', when: PRE, talk: doreen });
+    m.npc('vol_teddy', 8, 11, { look: L.teddy, dir: 'right', when: PRE, talk: teddy });
     m.npc('teddy_awake', 8, 11, { look: L.teddyAwake, dir: 'right', when: BUSTED, talk: teddy });
-    m.npc('tech_dana', 13, 11, { look: L.dana, dir: 'right', when: RUNNING, talk: dana });
-    m.npc('cop_dunn', 13, 11, { look: L.dunn, dir: 'right', when: s => !RUNNING(s), talk: dana });
-    m.npc('vol_lois', 18, 11, { look: L.lois, dir: 'right', when: RUNNING, talk: lois });
+    m.npc('tech_dana', 13, 11, { look: L.dana, dir: 'right', when: PRE, talk: dana });
+    m.npc('cop_dunn', 13, 11, { look: L.dunn, dir: 'right', when: s => !PRE(s), talk: dana });
+    m.npc('vol_lois', 18, 11, { look: L.lois, dir: 'right', when: PRE, talk: lois });
 
     // ---------------------------------------------------- observation post (east)
     P(m, 'desk', 26, 7, { color: '#8a8aa0' });
@@ -585,7 +606,7 @@ defineMap('suburb_korvac_lab', {
       'The observation desk. The monitors show six empty booths. One shows Doreen, looking for her handbag. She is getting warm.',
       'The observation desk, cleared. One monitor left, switched off, with a sticky note: "WATCHING NOTHING NOW. FEELS GOOD."',
     ]), { w: 3 });
-    m.npc('tech_priya', 28, 7, { look: L.priya, dir: 'left', when: RUNNING, talk: priya });
+    m.npc('tech_priya', 28, 7, { look: L.priya, dir: 'left', when: PRE, talk: priya });
     P(m, 'printer', 30, 7);
     m.check(30, 7, ex(['A printer, printing consent forms. They come out already signed. The printer has really streamlined things.', 'The printer has a jam. Officer Dunn says the jam is "the first honest thing it\'s done."', 'The printer, unplugged, EXHIBIT L. It still smells faintly of toner and lies.']));
     left(m, 'filing_cabinet', 32, 9);
@@ -637,10 +658,10 @@ defineMap('suburb_korvac_lab', {
     m.check(12, 20, ex(['Three empty chairs with name cards: ANIMAL TRIAL 1, 2 AND 3. There are four of you. They did not plan for a hedgehog.', 'The animal trial chairs. Someone has written on the cards, "CANCELLED."', 'Three chairs, stacked. EXHIBIT R. Kyle sits on them sometimes, on Saturdays, to think.']), { w: 5 });
     P(m, 'noticeboard', 19, 17);
     m.check(18, 17, ex(['A flip chart: FOCUS GROUP B. "Q1: DO YOU LIKE IT?" — 12 YES. "Q2: DO YOU LIKE IT MORE?" — 12 SOUNDS GOOD. "Q3: (picture of a chip)" — 12 TEARS.', 'The flip chart, turned to a fresh page. Somebody has written "Q4: WHAT HAPPENED?" Nobody has answered yet. They\'re all thinking.', 'The flip chart, EXHIBIT S. The last page says "Q5: NEVER AGAIN?" and twelve people have signed YES.']), { w: 3 });
-    m.npc('vol_stan', 10, 18, { look: L.stan, dir: 'right', when: RUNNING, talk: stan });
-    m.npc('vol_june', 17, 18, { look: L.june, dir: 'left', when: RUNNING, talk: june });
+    m.npc('vol_stan', 10, 18, { look: L.stan, dir: 'right', when: PRE, talk: stan });
+    m.npc('vol_june', 17, 18, { look: L.june, dir: 'left', when: PRE, talk: june });
     m.npc('doreen_awake', 17, 18, { look: L.doreenAwake, dir: 'left', when: BUSTED, talk: doreen });
-    m.npc('tech_reggie', 19, 19, { look: L.reggie, dir: 'left', when: RUNNING, talk: reggie });
+    m.npc('tech_reggie', 19, 19, { look: L.reggie, dir: 'left', when: PRE, talk: reggie });
 
     // ---------------------------------------------------- the break room (south-east)
     P(m, 'cubicle', 23, 13, { w: 4, dx: -8, color: '#c8ccd8' });
@@ -827,15 +848,15 @@ defineMap('suburb_korvac_vats', {
     P(m, 'trashcan', 32, 22, { color: '#e8582a' });
 
     // ---------------------------------------------------- people
-    m.npc('vol_gladys', 9, 7, { look: L.gladys, dir: 'left', when: RUNNING, talk: gladys });
+    m.npc('vol_gladys', 9, 7, { look: L.gladys, dir: 'left', when: PRE, talk: gladys });
     m.npc('gladys_awake', 9, 7, { look: L.gladysAwake, dir: 'down', when: BUSTED, talk: gladys });
-    m.npc('tech_hal', 23, 7, { look: L.hal, dir: 'up', when: RUNNING, talk: hal });
+    m.npc('tech_hal', 23, 7, { look: L.hal, dir: 'up', when: PRE, talk: hal });
     m.npc('tech_bert', 7, 18, { look: L.bert, dir: 'left', when: s => !SEALED(s), talk: function* (g) {
       if (ls(g) === 0) return yield* bert(g);
       yield g.say('Bert (Logistics)', ["I counted the drums for the officer. Forty. Then I counted them again, for fun.", "Turns out I like counting when nobody's going to drive it away at two in the morning."]);
     } });
     m.npc('lonnie', 29, 9, { look: L.lonnie, dir: 'left', when: s => !SEALED(s), talk: lonnie });
-    m.npc('tech_gus', 28, 19, { look: L.gus, dir: 'up', when: RUNNING, talk: gus });
+    m.npc('tech_gus', 28, 19, { look: L.gus, dir: 'up', when: PRE, talk: gus });
     m.npc('cop_reyes', 17, 8, { look: L.reyes, dir: 'down', when: BUSTED, talk: reyes });
     m.npc('wendell', 14, 13, { look: L.wendell, dir: 'down', when: SEALED, talk: wendell });
     m.npc('raccoon_auditor', 3, 12, { enemyArt: 'raccoon', dir: 'right', when: SEALED, talk: raccoon });
@@ -867,7 +888,7 @@ defineMap('suburb_korvac_office', {
     // ---------------------------------------------------- back wall
     P(m, 'bookshelf', 2, 2, { seed: 5 });
     P(m, 'bookshelf', 4, 2, { seed: 9 });
-    m.check(1, 2, ex([
+    m.check(1, 2, exP([
       'Books: "THE FLAVOR OF YES" by Dr. L. Brine. "THE FLAVOR OF YES: SECOND HELPINGS" by Dr. L. Brine. "SALT: A LOVE STORY" by Dr. L. Brine. A copy of "HOW TO WIN FRIENDS," heavily annotated.',
       'The books, knocked about. The annotated "HOW TO WIN FRIENDS" lies open at a page where Brine has written "OR: SEASON THEM."',
       'Empty shelves. EXHIBIT BB. The police took the books. The police are reading them on breaks. The police are horrified.',
@@ -881,19 +902,19 @@ defineMap('suburb_korvac_office', {
     P(m, 'sign', 11, 2, { color: '#d8b84a', face: '#f6ead2' });
     m.check(11, 2, ex(['A plaque: KORVAC EMPLOYEE OF THE MONTH — DR. L. BRINE. There are fourteen of them. The other employees never got a month.', 'The plaques have been turned to face the wall. Kyle did it. He feels great about it.', 'A pale rectangle where fourteen plaques hung. EXHIBIT CC through EXHIBIT CC-14.']));
     P(m, 'sign', 13, 2, { color: '#6a4a2a', face: '#e8e0f0' });
-    m.check(13, 2, ex([
+    m.check(13, 2, exP([
       ['A framed photo: Dr. Brine shaking hands with a man in a very good suit. The man\'s head is just out of the frame. Only his cufflinks show. They are shaped like a little D.'],
       'The framed photo, on the floor, glass cracked right across the cufflinks.',
       'The photo is gone to evidence. The nail it hung on has an EXHIBIT sticker. Grumble is nothing if not thorough.',
     ]));
     P(m, 'labmachine', 16, 2, { seed: 13 });
-    m.check(15, 2, ex(['A flavor spectrometer. It reads a sample and says how agreeable it is on a scale from 1 to YES. It is currently reading "YES!!"', 'The spectrometer, reading the orange cloud still hanging in the air: "YES?" It has started to doubt.', 'The spectrometer, switched off. A sticky note on the screen: "NO." Just that. Satisfying.']), { w: 2 });
+    m.check(15, 2, exP(['A flavor spectrometer. It reads a sample and says how agreeable it is on a scale from 1 to YES. It is currently reading "YES!!"', 'The spectrometer, reading the orange cloud still hanging in the air: "YES?" It has started to doubt.', 'The spectrometer, switched off. A sticky note on the screen: "NO." Just that. Satisfying.']), { w: 2 });
     P(m, 'fridge', 18, 2);
     m.check(18, 2, ex(['A mini fridge: CONTROL GROUP. Inside: plain Korvac Krisps, bought from a shop, with the receipt taped on. Dr. Brine never eats the free ones.', 'The control-group fridge. One shop-bought bag, a receipt, and a sticky note in Grumble\'s writing: "INTERESTING."', 'An empty fridge. The receipt went to evidence. It turns out it was the most important receipt in Bellwether.']));
 
     // ---------------------------------------------------- the tasting table, the test hob, the chaise
     P(m, 'table', 9, 5, { cloth: '#f4f4f0' });
-    m.check(8, 5, ex([
+    m.check(8, 5, exP([
       ['A small tasting table laid like a fancy dinner: twelve tiny spoons, each with a tiny label. YES. YES. YES (CRUNCHY). YES (SALT). YES (FINAL).'],
       'The tasting table, overturned. Twelve tiny spoons on the carpet, all pointing at the door, like they want to leave too.',
       'The tasting table, EXHIBIT DD. The twelve spoons are in twelve tiny evidence bags. Somebody did that by hand. Somebody had a long night.',
@@ -917,14 +938,14 @@ defineMap('suburb_korvac_office', {
     P(m, ['seasoning_tumbler', 'cementmixer'], 14, 7, { color: '#c8ccd8', burst: true, when: s => !RUNNING(s) });
     m.solid(13, 7, 3, 1);
     m.check(13, 7, tumbler, { w: 3 });
-    for (const [x, y, k] of [[11, 8, 1], [13, 8, 2], [15, 8, 3], [12, 9, 4], [16, 9, 5], [17, 6, 6]]) P(m, 'leaves', x, y, { color: '#f0902a', seed: k, solid: false, when: BUSTED });
+    for (const [x, y, k] of [[11, 8, 1], [13, 8, 2], [15, 8, 3], [12, 9, 4], [16, 9, 5], [17, 6, 6]]) P(m, 'leaves', x, y, { color: '#f0902a', seed: k, solid: false, when: AFTER });
     left(m, 'shelf', 16, 10, { w: 2, color: '#a87a5a' });
     m.check(16, 10, jarShelf, { w: 2 });
     P(m, 'bucket', 16, 7, { kind: 'mop' });
     m.check(16, 7, function* (g) {
-      yield g.say(null, by(g, ['A mop, leaning on the tumbler. A sticker on the handle: KORVAC TEST KITCHEN — JANITORIAL.', 'THE mop. Pip is not looking at it. Pip is very carefully not looking at it.', 'The mop, gone to evidence, which means somewhere in Bellwether there is a mop in a little bag, with a number.']));
-      if (ls(g) === 0) yield* aside(g, 'pip', 'Something about that mop. Something familiar. ...Something about its HANDLE.');
-      else if (ls(g) === 1) yield* aside(g, 'pip', "We're not talking about it. We had a thing. It's over. I've moved on. ...Has it moved on? Don't tell me.");
+      yield g.say(null, byP(g, ['A mop, leaning on the tumbler. A sticker on the handle: KORVAC TEST KITCHEN — JANITORIAL.', 'THE mop. Pip is not looking at it. Pip is very carefully not looking at it.', 'The mop, gone to evidence, which means somewhere in Bellwether there is a mop in a little bag, with a number.']));
+      if (ps(g) === 0) yield* aside(g, 'pip', 'Something about that mop. Something familiar. ...Something about its HANDLE.');
+      else if (ps(g) === 1) yield* aside(g, 'pip', "We're not talking about it. We had a thing. It's over. I've moved on. ...Has it moved on? Don't tell me.");
     });
     P(m, 'plant', 1, 12, { seed: 2 });
     P(m, 'plant', 18, 12, { seed: 6 });
@@ -934,10 +955,10 @@ defineMap('suburb_korvac_office', {
 
     // ---------------------------------------------------- Dr. Brine
     m.npc('brine', 12, 7, { look: 'brine', dir: 'right', when: RUNNING, talk: brineBoss });
-    m.npc('brine_dusted', 12, 7, { look: BRINE_DUSTED, dir: 'down', when: s => BUSTED(s) && !s.flag('lab.grumble'), talk: brineAfter });
+    m.npc('brine_dusted', 12, 7, { look: BRINE_DUSTED, dir: 'down', when: CAUGHT, talk: brineAfter });
     m.trigger(4, 9, 13, 2, brineBoss, { when: RUNNING });
     m.npc('office_mouse', 8, 12, { critter: 'mouse', wander: 1, when: s => !RUNNING(s), talk: function* (g) {
-      const t = by(g, [null,
+      const t = byP(g, [null,
         "Squeak! (Orange snow! In an office! I'm going to tell my grandchildren, and they're going to agree with me, because it really happened.)",
         "Squeak. (I'm the office mouse now. It's a big office. I've put a crumb on every chair. It's called delegating.)",
       ]);

@@ -97,7 +97,10 @@ export function startDebug(p) {
   const give = (id, n = 1) => { if (ITEMS[id]) st.give(id, n); };
   give('cookie', 3); give('pbj', 2); give('crumbs', 3); give('juice', 1);
   if (ch >= 2) give('steven');
-  if (ch >= 3) give('rootphone');
+  if (ch >= 3) {   // Ch2's visit to Professor Plumb (suburb_rooms.js): password, Rootphone, hand cream
+    give('rootphone'); give('suburb_handcream');
+    for (const f of ['suburb.spikePassword', 'ch2.rootphone', 'suburb.handcream']) st.set(f);
+  }
   if (ch >= 5) give('quack_tag');
   if (ch >= 6) give('permit');
   // Ch5 part 2 (the Test Kitchen under Thorne's garage, docs/TEST_KITCHEN.md) is done by Ch6

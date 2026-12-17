@@ -270,7 +270,8 @@ function* keyScene(g) {
     : "Shelly rubbed the belly. Meatloaf's back leg went like a sewing machine, then like two sewing machines.");
   yield g.say(null, 'The key slid off the collar. It was warm, and slightly damp.');
   g.set('lab.key');
-  yield g.give('thorne_hatchkey');
+  yield g.give('thorne_hatchkey', 1, { silent: true });   // "got the Meatloaf's Key" reads wrong: name it ourselves
+  yield g.say(null, `${g.name(g.state.party[0])} got Meatloaf's Key!`);
   yield g.say('Meatloaf', [
     'Woof. (The vans come at two. Beep, beep, beep. Men carry drums up out of the garage floor. I bark once, for the record.)',
     'Woof. (Nobody reads the record.)',
