@@ -150,4 +150,7 @@ register(ITEMS, {
   splinter: { name: 'Heartroot Splinter', kind: 'key', desc: 'A glowing chip of the Heartroot. It\'s warm. It\'s saying something.' },
   keycard: { name: 'Lumen Keycard', kind: 'key', desc: 'Access: EXECUTIVE. Photo: an intern making a face.' },
   site_pass: { name: 'Site Pass', kind: 'key', desc: 'Hard hat area. Grants access to the construction site. Name on the pass: HAL. Close enough.' },
+  // the Test Kitchen (docs/TEST_KITCHEN.md)
+  thorne_hatchkey: { name: 'Meatloaf\'s Key', kind: 'key', desc: 'Was on Meatloaf\'s collar. It\'s warm and slightly damp.' },
+  k7_jar: { name: 'Jar of ZESTY (K)', kind: 'key', desc: 'Orange powder. Additive K-7. Do not lick. Pip already asked.' },
 });

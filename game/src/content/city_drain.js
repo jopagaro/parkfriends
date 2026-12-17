@@ -124,41 +124,49 @@ function* bossScene(g) {
   if (ltx < 13 || ltx > 16) yield g.walk('player', [[ltx, 9], [14, 9]]);
   else yield g.walk('player', [[14, 9]]);
   yield g.face('player', 'up');
-  yield g.shake(0.2, 1);
-  yield g.say(null, 'BANG. BANG. BANG.');
-  yield g.say('Bailiff', 'ALL RISE for the Honorable Mayor of the Raccoon Municipal Government, the Mayor, Mayor Trashley, the Honorable!');
-  yield g.camera(15, 5, { speed: 80 });
-  yield g.emote('trashley', '!');
-  yield g.say(null, '(The Mayor adjusts his tie. It is a bread bag. It is a very good bread bag.)');
-  yield g.say('Mayor Trashley', 'This emergency session of the Raccoon Municipal Government is called to order. Clerk. Read the agenda.');
-  yield g.say('Clerk', [
-    'Item one. The hamster. Forty coins in unpaid trash taxes, on a business that sells bags. Of nothing. For money.',
-    'Item two. The hamster\'s associates. A turtle, a squirrel and a hedgehog, who entered the drain without filling out a form.',
-    'Item three. Snacks.',
-  ]);
-  yield* chime(g, 'hazel', 'Can we do item three first.');
-  yield g.say('Mayor Trashley', 'We never get to item three. That is what makes it special.');
-  yield g.say('Pip', 'I object!');
-  yield g.say('Mayor Trashley', 'On what grounds?');
-  yield g.say('Pip', 'On the grounds that I\'m here. Voluntarily. Mostly. I came to settle my account.');
-  yield g.say('Mayor Trashley', 'Wonderful. Forty coins.');
-  yield g.say('Pip', 'I meant emotionally.');
-  yield g.say('Shelly', 'Why are you taxing a hamster.');
-  yield g.say('Mayor Trashley', [
-    '...A fair question. From the floor. Let the record show the turtle asked a fair question.',
-    'Nine days ago, the ground started humming. All of it. Every pipe, every grate.',
-    'And the hum said one thing to every raccoon in Bellwether. PROTECT.',
-    'Protect what? Protect how? We are raccoons. We had never protected anything but a sandwich.',
-    'So we looked up. Through the grates. At what the humans do when they want to keep something safe.',
-    'And what we saw was government. Taxes. Forms. Sessions. A man in a hat who says no.',
-    'We already had a council. It met about lids. So we made it a government. Taxes. Tolls. A tax code, written in one night, on a pizza box. Out of everything that fell in.',
-  ]);
-  yield* chime(g, 'spike', 'A government made of fear and bottle caps.');
-  yield g.say('Mayor Trashley', 'And excellent attendance.');
-  yield* chime(g, 'hazel', 'That\'s — that\'s actually kind of sad? I don\'t like it. I don\'t like how sad it is. Somebody say something mean so I can be mad instead.');
-  yield g.say('Mayor Trashley', 'The Chair moves that the hamster and his associates be ASSESSED. All in favor?');
-  yield g.say(null, 'Every raccoon in the room raises a tiny hand. Several rats in the gallery raise theirs too, to feel included.');
-  yield g.say('Mayor Trashley', 'The motion carries. Bailiff! Council! ASSESS THEM!');
+  if (!g.flag('ch4.hearing')) {   // first time: the full session
+    yield g.shake(0.2, 1);
+    yield g.say(null, 'BANG. BANG. BANG.');
+    yield g.say('Bailiff', 'ALL RISE for the Honorable Mayor of the Raccoon Municipal Government, the Mayor, Mayor Trashley, the Honorable!');
+    yield g.camera(15, 5, { speed: 80 });
+    yield g.emote('trashley', '!');
+    yield g.say(null, '(The Mayor adjusts his tie. It is a bread bag. It is a very good bread bag.)');
+    yield g.say('Mayor Trashley', 'This emergency session of the Raccoon Municipal Government is called to order. Clerk. Read the agenda.');
+    yield g.say('Clerk', [
+      'Item one. The hamster. Forty coins in unpaid trash taxes, on a business that sells bags. Of nothing. For money.',
+      'Item two. The hamster\'s associates. A turtle, a squirrel and a hedgehog, who entered the drain without filling out a form.',
+      'Item three. Snacks.',
+    ]);
+    yield* chime(g, 'hazel', 'Can we do item three first.');
+    yield g.say('Mayor Trashley', 'We never get to item three. That is what makes it special.');
+    yield g.say('Pip', 'I object!');
+    yield g.say('Mayor Trashley', 'On what grounds?');
+    yield g.say('Pip', 'On the grounds that I\'m here. Voluntarily. Mostly. I came to settle my account.');
+    yield g.say('Mayor Trashley', 'Wonderful. Forty coins.');
+    yield g.say('Pip', 'I meant emotionally.');
+    const q = yield g.ask('Mayor Trashley', 'Does the turtle wish to address the council?', ['Why tax a hamster?', 'Nice tie.']);
+    if (q === 1) {
+      yield g.say('Mayor Trashley', '...Thank you. It is a bread bag. Nobody ever mentions the tie.');
+      yield g.say('Shelly', 'Also. Why are you taxing a hamster.');
+    } else yield g.say('Shelly', 'Why are you taxing a hamster.');
+    yield g.say('Mayor Trashley', [
+      '...A fair question. From the floor. Let the record show the turtle asked a fair question.',
+      'Nine days ago, the ground started humming. All of it. Every pipe, every grate. And it said one thing to every raccoon in Bellwether. PROTECT.',
+      'Protect what? Protect how? We are raccoons. We had never protected anything but a sandwich.',
+      'So we looked up through the grates, at what humans do to keep something safe. Taxes. Forms. Sessions. A man in a hat who says no.',
+      'We already had a council. It met about lids. So we made it a government. Taxes. Tolls. A tax code, written in one night, on a pizza box. Out of everything that fell in.',
+    ]);
+    yield* chime(g, 'spike', 'A government made of fear and bottle caps.');
+    yield g.say('Mayor Trashley', 'And excellent attendance.');
+    yield* chime(g, 'hazel', 'That\'s — that\'s actually kind of sad? I don\'t like it. I don\'t like how sad it is. Somebody say something mean so I can be mad instead.');
+    yield g.say('Mayor Trashley', 'The Chair moves that the hamster and his associates be ASSESSED. All in favor?');
+    yield g.say(null, 'Every raccoon in the room raises a tiny hand. Several rats in the gallery raise theirs too, to feel included.');
+    yield g.say('Mayor Trashley', 'The motion carries. Bailiff! Council! ASSESS THEM!');
+    g.set('ch4.hearing');
+  } else {                          // rematch after a recess: straight back to the vote
+    yield g.camera(15, 5, { speed: 80 });
+    yield g.say('Mayor Trashley', 'The session resumes. Where were we. Ah, yes. ASSESS THEM!');
+  }
   if (!g.flag('ch4.pipBack')) {   // Pip vaults the defendant's rail and rejoins (record intact) for the fight
     if (pipOnTrial) {
       yield g.say('Pip', "Assess THEM? Then assess ME. We're partners. That's how partnerships work. I read it on a napkin.");
@@ -166,8 +174,15 @@ function* bossScene(g) {
     }
     yield* rejoinPip(g, 'h_pip');
   }
-  const r = yield g.battle('trashley');
-  if (r === 'lose') return;
+  const r = yield g.battle('trashley', { canLose: true });
+  if (r !== 'win') {   // like the other story bosses: heal, regroup, walk back up for the rematch
+    g.heal();
+    yield g.say('Mayor Trashley', ['The motion... is CONTINUED. To a later session.', 'Clerk, note that the turtle and associates have been granted a recess. Snacks will not be served.']);
+    yield* chime(g, 'pip', 'Recess. I love a recess. Regroup, partners. Then we go back up there and get ASSESSED properly.');
+    yield g.walk('player', [[14, 11]]);   // step back off the trigger row: walking up again is the rematch
+    yield g.cameraFollow({ speed: 120 });
+    return;
+  }
   yield g.say(null, 'The scuffle winds down. One by one, the council lower their tiny hands. Their arms are tired. Historically, this is how most motions fail.');
   yield g.say(null, 'Mayor Trashley sits down on his bucket, very slowly, the way you sit down when the paperwork has turned against you.');
   yield g.say('Mayor Trashley', 'The motion... has failed. I\'ve never had a motion fail. We only make motions we know will pass. That is the secret of government.');

@@ -908,6 +908,10 @@ export const NAMED_LOOKS = {
   // Professor Percival Plumb: old man, bald with a white fringe, big white mustache, round glasses, lab coat, lavender tie, cane
   plumb: { skin: 'a', hair: '#eeecf4', hairStyle: 'bald', beard: 'stache', glasses: true, old: true,
     shirt: '#f6f6fa', coat: true, pants: '#7a5aa8', accent: '#b48ad8', accentStyle: 'tie', shoes: '#4a3a5a' },
+  // Dr. Lyle Brine, Korvac's Head of Flavor Science (invented Additive K-7): slick black hair, goatee,
+  // round glasses, lab coat over black, Korvac-red ID badge
+  brine: { skin: 'a', hair: '#1e1a24', hairStyle: 'swoop', beard: 'goatee', glasses: true,
+    shirt: '#f4f4f8', coat: true, pants: '#26222e', accent: '#e8582a', accentStyle: 'badge', shoes: '#1a1418' },
 };
 export function humanSprite(look) {
   if (typeof look === 'string') look = NAMED_LOOKS[look] || {};

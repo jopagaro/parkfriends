@@ -907,6 +907,63 @@ register(ENEMIES, {
     defeat: '{user} looked around for a camera. There wasn\'t one. He sat on the reviewing stand steps and loosened his sash.',
     boss: true, bg: 'synergy', music: 'boss',
   },
+
+  // ── Ch5 part 2: the Test Kitchen under Thorne's house (docs/TEST_KITCHEN.md) ──
+  // Lab regulars sit between the Ch5 city foes (Lv12-13) and the construction site (Lv15-17).
+  lab_tech: {
+    name: 'Lab Tech', art: 'lab_tech',
+    lv: 15, hp: 138, pp: 0, off: 33, def: 27, spd: 19, guts: 10, luck: 6,
+    exp: 262, coins: 26,
+    moves: [
+      { w: 3, name: 'Clipboard Shuffle', text: '{user} shuffled the clipboard at {target}. A staple came loose and found {target}.', kind: 'damage', power: 1.1, target: 'one' },
+      { w: 2, name: 'Write You Up', text: '{user} wrote {target} up for Unauthorized Presence In A Clean Room. Twice, for neatness.', kind: 'status', status: 'embarrassed', chance: 0.5, target: 'one' },
+      { w: 1, name: 'Hairnet Check', text: '{user} made {target} put on a hairnet. {target} felt less protected, somehow.', kind: 'debuff', stat: 'def', amount: 1, max: 2, target: 'one' },
+      { w: 1, name: 'Goggles Down', text: '{user} lowered the safety goggles. Safety first. Safety, frankly, only.', kind: 'buff', stat: 'def', amount: 1, max: 1, target: 'self' },
+      { w: 1, name: 'Next Volunteer', text: '{user} called "Next volunteer, please!" Someone in a paper hat shuffled in.', kind: 'call', call: 'taste_tester' },
+      { w: 1, name: 'Check Box', text: '{user} checked a box. Nobody saw which one.', kind: 'nothing' },
+    ],
+    drops: [{ item: 'mint', chance: 0.12 }, { item: 'coffee', chance: 0.08 }],
+    flavor: 'Hairnet, safety goggles, clipboard. Has signed a non-disclosure agreement about the non-disclosure agreement.',
+    defeat: '{user} clicked the pen, said "I\'m going to need to talk to my supervisor," and went to find one.',
+    bg: 'office',
+  },
+  // a dosed volunteer: a person, so never befriendable; calming them wears the K-7 off
+  taste_tester: {
+    name: 'Taste Tester', art: 'taste_tester',
+    lv: 15, hp: 124, pp: 0, off: 30, def: 23, spd: 14, guts: 9, luck: 7,
+    exp: 244, coins: 14,
+    moves: [
+      { w: 3, name: 'Enthusiastic Nod', text: '{user} nodded at {target} so hard it counted as a headbutt.', kind: 'damage', power: 1.05, target: 'one' },
+      { w: 2, name: 'Sounds Good!', text: '{user} said "Sounds good!" to {target}. {target} almost said it back.', kind: 'status', status: 'agreeable', chance: 0.35, target: 'one' },
+      { w: 1, name: 'Share A Chip', text: '{user} offered everyone a chip from the bowl. It was very orange.', kind: 'status', status: 'agreeable', chance: 0.15, target: 'all' },
+      { w: 1, name: 'Rate It Ten', text: '{user} rated the room a ten. Then the floor. Then the ceiling.', kind: 'nothing' },
+    ],
+    drops: [{ item: 'korvac_krisps', chance: 0.3 }, { item: 'juice', chance: 0.1 }],
+    flavor: 'Signed up for a free lunch. Has been "tasting" since March. Answers every question the same way.',
+    defeat: '{user} blinked. "Why am I wearing a paper hat." They went to look for their car.',
+    bg: 'office',
+  },
+  // the boss: Korvac's Head of Flavor Science, inventor of Additive K-7 (between Grumble, Lv15, and Rex, Lv19)
+  dr_brine: {
+    name: 'Dr. Brine', the: false, art: 'dr_brine',
+    lv: 17, hp: 1560, pp: 20, off: 56, def: 34, spd: 23, guts: 16, luck: 10,
+    exp: 2300, coins: 270,
+    moves: [
+      { w: 3, name: 'Flavor Profile', text: '{user} read {target}\'s flavor profile aloud. Notes of panic. A long, nervous finish.', kind: 'damage', power: 1.35, target: 'one' },
+      { w: 2, name: 'Taste Test', text: '{user} held out a little spoon of orange powder. {target} tasted it before deciding to.', kind: 'status', status: 'agreeable', chance: 0.6, target: 'one' },
+      { w: 2, name: 'Palate Alignment', text: '{user} wafted a beaker under everyone\'s noses. "There. Now we all like the same things."', kind: 'debuff', stat: 'off', amount: 1, max: 1, target: 'all' },
+      { w: 1, name: 'Season To Taste', text: '{user} seasoned himself to taste. A pinch of confidence. Then a much bigger pinch.', kind: 'buff', stat: 'off', amount: 1, max: 2, target: 'self' },
+      { w: 1, name: 'Sample Mist', text: '{user} misted the room with ZESTY (K). Everyone tasted it with their eyes.', kind: 'damage', power: 0.85, target: 'all', status: 'agreeable', chance: 0.15 },
+      // below 40% HP he goes for the drawer: telegraphed one turn ahead, at most twice (PP)
+      { w: 4, lowHp: 0.4, pp: 10, name: 'The Drawer', text: '{user} unlocked a drawer marked PROPRIETARY and measured very, very carefully. (Something BIG is coming next turn!)', kind: 'charge', then: 'Proprietary Blend' },
+      { name: 'Proprietary Blend', charged: true, text: '{user} flung a whole fistful of his Proprietary Blend. It got into everything, including opinions.', kind: 'damage', power: 1.35, target: 'all', status: 'agreeable', chance: 0.25 },
+    ],
+    drops: [{ item: 'burrito', chance: 1.0 }, { item: 'energy', chance: 0.3 }],
+    flavor: 'Dr. Lyle Brine, Korvac\'s Head of Flavor Science. Invented Additive K-7. Has never eaten a free sample.',
+    intro: 'Dr. Brine pushed his round glasses up his nose. "It isn\'t mind control. It\'s palate alignment."',
+    defeat: '{user} backed away from you, one careful step at a time, until he bumped into his own tumbler.',
+    boss: true, bg: 'boss', music: 'boss',
+  },
 });
 
 register(ENCOUNTERS, {
@@ -916,6 +973,10 @@ register(ENCOUNTERS, {
   mayor_johnson: { enemies: ['mayor_johnson'], bg: 'synergy', music: 'boss', boss: true, canRun: false },
   free_sample: { enemies: ['free_sample_rep'], bg: 'city' },
   free_sample2: { enemies: ['free_sample_rep', 'free_sample_rep'], bg: 'city' },
+  // the Test Kitchen (Ch5 part 2): Tasting Room, Vat Room, Dr. Brine's office
+  korvac_lab: { enemies: ['taste_tester', 'lab_tech', 'taste_tester'], bg: 'office' },
+  korvac_vats: { enemies: ['lab_tech', 'taste_tester', 'lab_tech'], bg: 'office' },
+  brine: { enemies: ['dr_brine'], bg: 'boss', music: 'boss', boss: true, canRun: false },
 
   // ── bosses ──
   crewchief: { maxCalls: 1, enemies: ['pigeon', 'crewchief'], bg: 'park', music: 'boss', boss: true, canRun: false },

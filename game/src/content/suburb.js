@@ -93,7 +93,8 @@ function* intro(g) {
   yield g.shake(0.3, 1);
   yield g.say(null, 'Somewhere nearby, a sprinkler hissed with intent.');
   if (!g.flag('pip.rescued')) {
-    yield g.say('Hazel', ["And the hamster! Chief Thorne carried a hamster home in a shoebox. 'As evidence.' His house is right here, on Hedgerow Court. Park end.", "Lavender second. Hamster first. Nobody should be evidence."]);
+    if (g.flag('park.ch1.tipoff')) yield g.say('Hazel', ["And the hamster! Chief Thorne carried a hamster home in a shoebox. 'As evidence.' His house is on Hedgerow Court. West end.", "Lavender second. Hamster first. Nobody should be evidence."]);
+    else yield g.say('Hazel', ["Also -- the squirrel network just pinged me. Chief Thorne carried a hamster home in a shoebox. 'As evidence.' His house is on Hedgerow Court. West end.", "Lavender second. Hamster first. Nobody should be evidence."]);
     yield g.say('Shelly', 'A shoebox.');
     yield g.objective(THORNE_OBJ);
     return;

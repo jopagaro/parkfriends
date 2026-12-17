@@ -538,6 +538,9 @@ class BattleScene {
   }
 
   allOut() { return this.party.every(f => f.out); }
+  // the fight is decided: nobody left, or the boss is down and its backup is about to go home.
+  // Freezing the HP odometers here gives photo-finish wins the usual mercy (finalizeHP keeps whatever is left).
+  wonNow() { const live = this.liveEnemies(); return !live.length || (this.enemies.some(e => e.def.boss) && !live.some(e => e.def.boss)); }
 
   async flushFaints() {
     // the roll might still be going; faints are announced as they happen
@@ -574,6 +577,7 @@ class BattleScene {
     if (this.enemies.some(e => e.def.boss) && !this.liveEnemies().some(e => e.def.boss)) {
       const rest = this.liveEnemies();
       if (rest.length) {
+        this.frozen = true;
         for (const e of rest) { e.dying = 0.001; const c = this.enemyCenter(e); this.bigFx('calm', c.x, c.y, { side: 'enemy', ...this.boxOf(e) }); }
         await this.say(rest.length === 1 ? `${nameOf(rest[0], true)} lost interest and went home.` : 'Everyone else lost interest and went home.');
         for (const e of rest) { e.gone = true; this.pool.exp += e.def.exp || 0; this.pool.coins += e.def.coins || 0; }
@@ -904,7 +908,7 @@ class BattleScene {
     this.pop(c.x, t.y - 2, dmg);
     if (opts.anim !== 'smash') sfx.hit?.();
     if (t.st.dozing && Math.random() < 0.5) delete t.st.dozing;
-    if (this.liveEnemies().length === 0) this.frozen = true;
+    if (this.wonNow()) this.frozen = true;
     if (!opts.quiet) await this.say(`${nameOf(t, true)} took ${dmg} damage!`, { append: true, hold: 0.35 });
     if (linger) await this.say(`${nameOf(t, true)} is tuckered out... and is eyeing your snacks.`, { append: true, hold: 0.6 });
     else if (!t.tiredSaid && this.tuckered(t)) {
@@ -1295,7 +1299,7 @@ class BattleScene {
     await this.wait(0.3);
     if (Math.random() < ch) {
       t.befriended = true; t.friend = 0.001;
-      this.frozen = this.liveEnemies().length === 0 || this.frozen;
+      this.frozen = this.wonNow() || this.frozen;
       const c = this.enemyCenter(t);
       this.fx('heart', c.x, c.y);
       this.bigFx('befriendHeart', c.x, c.y, { side: 'enemy', ...this.boxOf(t) });
@@ -1385,6 +1389,8 @@ class BattleScene {
     moves = moves.filter(m => m.kind !== 'dispel' || this.liveParty().some(p => Object.values(p.buffs).some(v => v > 0)));
     // don't call for backup while that backup is still standing
     moves = moves.filter(m => m.kind !== 'call' || !this.liveEnemies().some(x => x !== e && x.id === m.call));
+    // desperation moves (mv.lowHp = fraction): only once this enemy is at or below that share of its HP
+    moves = moves.filter(m => m.lowHp == null || e.hp <= e.maxhp * m.lowHp);
     if (!moves.length) moves = [{ w: 1, name: 'Attack', text: '{user} lunged at {target}!', kind: 'damage', power: 1, target: 'one' }];
     let tot = moves.reduce((a, m) => a + (m.w || 1), 0), r = Math.random() * tot, mv = moves[0];
     for (const m of moves) { r -= (m.w || 1); if (r <= 0) { mv = m; break; } }

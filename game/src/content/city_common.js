@@ -92,7 +92,7 @@ export function ensurePip(g) {
   if (!s.flag('ch3.done') || s.party.includes('pip') || pipHeld(s)) return;
   if (restorePip(s)) g.game.overworld?.rebuildParty();
 }
-// The Drain Hall rejoin: custom line instead of a second "Pip joined the party!".
+// The Drain Hall rejoin: g.join keeps his record (and plays the usual "Pip joined the party!"), then back to slot 3.
 export function* rejoinPip(g, npcId) {
   const s = g.state;
   if (npcId) g.npc(npcId).hide();

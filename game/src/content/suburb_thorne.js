@@ -30,14 +30,19 @@ function* enterHouse(g) {
 function* meatloafScene(g) {
   if (!GUARD(g.state)) return;
   yield g.emote('meatloaf', '!');
-  yield g.say(null, 'A basset hound lies across the floor in front of the cage like a draft stopper. His tag says MEATLOAF. His eyes say THE JOB.');
-  yield g.say('Meatloaf', ['Woof. (Halt.)', 'Woof woof. (The Chief said: watch the evidence. I am watching the evidence. I have watched it since Tuesday. I have not blinked. I have blinked twice.)']);
-  yield* aside(g, 'hazel', "He's guarding the hamster! Shelly, he's guarding a HAMSTER. That's like guarding a muffin!");
-  yield g.say('Small Voice', 'I can HEAR you calling me a muffin.');
-  const r = yield g.ask('Meatloaf', 'Woof? (State your business.)', ["We're here for the hamster.", 'Good boy?']);
-  if (r === 1) yield g.say('Meatloaf', 'Woof. (I AM a good boy. That is why I cannot let you pass. Good boys finish the job.)');
-  else yield g.say('Meatloaf', 'Woof. (Then we have a problem. I do not like problems. I like the job.)');
-  yield g.say(null, 'Meatloaf stood up. It took a while. There was a lot of him to organize.');
+  if (g.flag('thorne.meatloafFought')) {
+    yield g.say('Meatloaf', 'Woof. (You again. I have reviewed the footage. I am ready.)');
+  } else {
+    g.set('thorne.meatloafFought');
+    yield g.say(null, 'A basset hound lies across the floor in front of the cage like a draft stopper. His tag says MEATLOAF. His eyes say THE JOB.');
+    yield g.say('Meatloaf', ['Woof. (Halt.)', 'Woof woof. (The Chief said: watch the evidence. I am watching the evidence. I have watched it since Tuesday. I have not blinked. I have blinked twice.)']);
+    yield* aside(g, 'hazel', "He's guarding the hamster! Shelly, he's guarding a HAMSTER. That's like guarding a muffin!");
+    yield g.say('Small Voice', 'I can HEAR you calling me a muffin.');
+    const r = yield g.ask('Meatloaf', 'Woof? (State your business.)', ["We're here for the hamster.", 'Good boy?']);
+    if (r === 1) yield g.say('Meatloaf', 'Woof. (I AM a good boy. That is why I cannot let you pass. Good boys finish the job.)');
+    else yield g.say('Meatloaf', 'Woof. (Then we have a problem. I do not like problems. I like the job.)');
+    yield g.say(null, 'Meatloaf stood up. It took a while. There was a lot of him to organize.');
+  }
   const res = yield g.battle('meatloaf', { canLose: true });
   if (res !== 'win') {
     g.heal();
@@ -88,6 +93,8 @@ function* pipScene(g) {
   const r = yield g.ask('Open the cage?', ['Open it.', 'Ask him to say please.']);
   if (r === 1) yield g.say('Pip', "...Please. ...Huh. Nobody ever asks the hamster for manners. That felt nice. Thank you.");
   yield g.say(null, 'Shelly lifted the latch. It took a while. Pip did not wait; he was out before it finished lifting.');
+  g.heal();
+  yield g.say(null, 'Pip shared his emergency sunflower seeds. Everyone felt much better. (HP and PP restored.)');
   g.set('pip.rescued');
   g.refresh();
   yield g.say('Pip', ["Okay. Okay okay okay. Here's the plan. We expose them. Big hair, sunglasses, big hands. All three.", "I don't know how yet. That's the fun part. It's definitely going to work."]);

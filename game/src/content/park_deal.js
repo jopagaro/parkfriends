@@ -7,7 +7,7 @@
 import { P, stage, talk, chime, pick, LOOK, DEAL_ON } from './park_common.js';
 
 const THORNE_OBJ = "Rescue the hamster from Chief Ranger Thorne's house in Green Shire (Hedgerow Court, west end). Then find Professor Plumb's house.";
-const tileOf = a => [Math.min(41, Math.max(39, Math.floor((a?.x || 0) / 16))), Math.min(12, Math.max(6, Math.floor((a?.y || 0) / 16)))];
+const tileOf = a => [Math.min(41, Math.max(39, Math.round(((a?.x || 0) - 8) / 16))), Math.min(12, Math.max(3, Math.floor((a?.y || 0) / 16)))];   // nearest tile (the leader can stand between two)
 // the end-of-Ch1 beat: after the feather, before Green Shire (suburb intro sets ch2.started)
 const TIP_WINDOW = s => !!s.flag('ch1.done') && !s.flag('ch2.started') && !s.flag('ch2.done') && !s.flag('pip.rescued');
 
@@ -97,9 +97,10 @@ function* bevTip(g, walkIn) {
   const b = g.npc('bev_tip'), p = g.player();
   if (walkIn && p && b.exists) {
     const [tx, ty] = tileOf(p);
-    b.setPos(tx, ty + 5); b.show();
-    yield g.walk('bev_tip', [[tx, ty + 1]], { speed: 120 });
-    yield g.face('bev_tip', 'up');
+    const bx = Math.min(42, Math.ceil((p.x + 14 - 8) / 16));   // first tile centre >= 14px right of the leader (the tile below is Hazel's)
+    b.setPos(bx, ty + 5); b.show();
+    yield g.walk('bev_tip', [[bx, ty]], { speed: 120 });
+    yield g.face('bev_tip', 'left');
   }
   yield g.say('Ranger Bev', ['Shelly! Hold up.', 'Was that the CHIEF? He just walked past me and said "Bev." Just "Bev." Like a diagnosis.']);
   yield g.say('Ranger Bev', ["Listen. Something's wrong at the station.",
@@ -155,5 +156,6 @@ export function build(m) {
       if (!g.flag('park.ch1.tipoff')) { yield* bevTip(g, false); return; }
       yield g.say('Ranger Bev', ['Hedgerow Court. West end. Be polite to the dog.', "And Shelly? If the Chief asks, you were never here. If anybody else asks, you were ALWAYS here. That's just true."]);
     } });
-  m.trigger(37, 7, 7, 5, northGate, { when: s => TIP_WINDOW(s) && !s.flag('park.ch1.tipoff') });
+  m.trigger(37, 7, 7, 5, northGate, { when: s => TIP_WINDOW(s) && !s.flag('park.ch1.tipoff') });   // the bridge
+  m.trigger(36, 1, 9, 3, northGate, { when: s => TIP_WINDOW(s) && !s.flag('park.ch1.tipoff') });   // the last rows before the exit (north lawn route)
 }

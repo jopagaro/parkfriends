@@ -339,6 +339,12 @@ function* geraldThrone(g) {
     yield g.say('Grand Goose Gerald', ["(He does not look at you. He looks at you a little. He goes back to not looking at you.)", "The Sovereign is not receiving petitioners who have not been announced by the Guard.", "Also you smell like no bread at all. HONK."]);
     return;
   }
+  if (g.flag('park.ch3.geraldFought')) {
+    yield g.say('Grand Goose Gerald', ["You return. Less floppy. The baguette has been digested. The Crown is ready.", "ROYAL GUARD!"]);
+    yield g.say('Royal Guard', '(crunch) HONK. SOUNDS GOOD AGAIN.');
+    yield* geraldBattle(g);
+    return;
+  }
   yield g.say('Grand Goose Gerald', ["Approach.", "So. You are the ones who have been... walking around. Freely. In MY park."]);
   yield* chime(g, 'hazel', "It's not YOUR park!");
   yield g.say('Grand Goose Gerald', 'I am WEARING A SASH.');
@@ -356,6 +362,10 @@ function* geraldThrone(g) {
   yield* chime(g, 'spike', "Unfortunately, that is exactly how it works. I live in Green Shire.");
   yield g.say('Grand Goose Gerald', ["...", "HONK. Then I shall protect you from YOURSELVES! ROYAL GUARD!"]);
   yield g.say('Royal Guard', '(crunch crunch) HONK. SOUNDS GOOD.');
+  g.set('park.ch3.geraldFought');
+  yield* geraldBattle(g);
+}
+function* geraldBattle(g) {
   const r = yield g.battle('gerald', { canLose: true });
   if (r !== 'win') { yield* regroup(g, 'Grand Goose Gerald', 'HONK. The Crown is merciful. Go sit on a bench. Return when you are less... floppy.'); return; }
   g.set('park.geraldBeaten');

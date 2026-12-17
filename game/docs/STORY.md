@@ -94,6 +94,26 @@ Three people in town are in on it, plus one company:
   nobody protests the closure, nobody reads what they sign. Animals who eat dropped bags
   go along with whoever is loudest (Gerald's court, the pigeon crew).
 
+**How the drug gets into the chips (canon, added 2026-12-17).** Each conspirator hides one
+step, so no single place gives the whole thing away:
+1. **Made.** **Dr. Lyle Brine**, Korvac's Head of Flavor Science, invented **Additive K-7**
+   and brews it as an orange seasoning powder, labelled "ZESTY (K)", in the **Test
+   Kitchen**: a secret Korvac lab dug under **Chief Thorne's house** in Green Shire. Its only
+   way in is a padlocked hatch in Thorne's garage floor. Nobody searches a Chief Ranger's
+   garage. (Thorne's cut of the hiding job: the lab pays his mortgage.)
+2. **Moved.** At 2 a.m. Korvac vans load drums of the powder out of Thorne's garage and
+   drive them to **Warehouse B** at the construction site. The site is fenced and closed to
+   the public, and Rex rents the warehouse to Korvac. That's his part.
+3. **Put on the chips.** In Warehouse B, plain Korvac Krisps from the factory (out of town,
+   never seen) go through a big **seasoning tumbler**. They get dusted with the K-7 powder
+   and sealed into **FREE SAMPLE! Just Go Along With It.** bags. **That's the secret: only
+   the free bags are dosed.** Krisps sold in shops are ordinary. The fine print says
+   "compliance blend (proprietary)".
+4. **Handed out.** Crates go to the ranger station (Thorne leaves bags by the park benches),
+   the City Hall lobby (Johnson's free-sample table), and the sample reps' stands downtown.
+**Dale** signs off on every batch ("Approved. — D.") and pays for it all through Korvac.
+The conspirators never eat a free bag.
+
 **Victor Lumen** asked the Mayor to "make it easy" and never asked how. He did not know
 about the chips and is appalled in Ch7. **Dale** wired it all together; the Synergy Signal
 only works on a town already full of Korvac Krisps.
@@ -107,12 +127,16 @@ only works on a town already full of Korvac Krisps.
    STATION, ATTN: CHIEF THORNE).
 4. Ch5: City Hall records: the rezoning order, signed by Mayor Johnson and dated BEFORE
    Thorne's safety review was filed. Grumble notices the dates.
-5. Ch6: Rex's clipboard: CLOSE IT (Thorne) / REZONE IT (Johnson) / DIG IT (Rex).
+4b. Ch5 (part 2): the Test Kitchen under Thorne's house: Dr. Brine, the K-7 vats, a jar of
+   the powder, and the batch log "DRUMS → WAREHOUSE B", every batch signed "Approved. — D."
+5. Ch6: Rex's clipboard: CLOSE IT (Thorne) / REZONE IT (Johnson) / DIG IT (Rex). Warehouse
+   B's seasoning tumbler, where the free bags get dosed.
 6. Ch7: Dale's floor: Korvac belongs to Lumen, the additive spec, SYNERGY SIGNAL — PILOT.
 7. Ch8: Thorne confronts the party at the dig shaft. Parade: Johnson at the reviewing stand.
 
 **Ending.** Officer Grumble, on his day off, arrests Mayor Johnson, Chief Ranger Thorne and
-Foreman Rex (he has the paperwork; he always has the paperwork). Korvac recalls every bag.
+Foreman Rex (he has the paperwork; he always has the paperwork). Dr. Brine was already in
+custody: Grumble picked him up at Thorne's house the night of the Test Kitchen. Korvac recalls every bag.
 The park becomes protected green space. Rex does his community service in a gardening
 club and turns out to love it. Gerald keeps the sash. **Councilwoman Ashby** (Ch5) becomes
 acting mayor and gives the parade speech. Meatloaf is adopted by Ranger Bev.
@@ -166,7 +190,8 @@ North of the park the suburb is under HOA lockdown. Sprinklers enforce lawn byla
 the lawn gnomes have walked off their lawns and are picketing Professor Plumb's house.
 **First, the rescue.** Chief Ranger Thorne's house is at the park end of Green Shire (the
 lab is at the far end). Thorne is at work. Inside: Korvac crates in the garage, a den full
-of plaques he awarded himself, and **Pip**, in a hamster cage, guarded by **Meatloaf** the
+of plaques he awarded himself, a padlocked hatch in the garage floor (warm, humming; it
+pays off in Ch5), and **Pip**, in a hamster cage, guarded by **Meatloaf** the
 basset hound (mini-boss; Meatloaf is not mean, just very committed to the job, and calms
 down for a belly rub). Pip tells them about the handshake. **Pip joins (third member).**
 Then on through the suburb to the gnome strike and the lab at the far end.
@@ -204,11 +229,33 @@ In the records, the party finds the rezoning order for the park, signed by **May
 Johnson** and dated *before* Chief Thorne's safety review was filed. Grumble, reading
 over their shoulders, notices the dates. He says nothing. He writes it down.
 
+**Part 2: The Test Kitchen (Green Shire).** Grumble flips his notebook to another page,
+off the record: Korvac vans, every night at two, drive from the Chief Ranger's house on
+Hedgerow Court to Site One. In heavy, out heavy. He can't search a Chief Ranger's house
+without a warrant. "Animals don't need a warrant." The site gate stays shut until he's
+heard what's in that garage. The party walks back north through the park to Thorne's
+house. In Ch2 they saw the padlocked hatch in the garage floor (warm, humming, smells like
+vinegar). Meatloaf, their friend now, has the key on his collar; it costs a belly rub.
+Down the ladder: the **Test Kitchen**, a secret Korvac lab under Green Shire:
+- the **Tasting Room**: volunteers in paper hats eating samples and answering every
+  question "Sounds good!", lab techs in hairnets with clipboards;
+- the **Vat Room**: bubbling orange vats of Additive K-7, drums stencilled ZESTY (K), the
+  goods lift up to Thorne's garage, the batch log ("DRUMS → WAREHOUSE B", "Approved. — D.");
+- **Dr. Brine's office**, where he invented it. Boss: **Dr. Lyle Brine**, Korvac's Head of
+  Flavor Science ("It isn't mind control. It's palate alignment."). Beaten, he backs into
+  his own tumbler, it bursts, he gets a face full of K-7, and when Shelly asks if he'll
+  come quietly he says "...Sounds good." Pip: "This is where my mop came from."
+The party takes a jar of the powder (key item). Optionally, Professor Plumb, at the other
+end of Green Shire, tests it: "It doesn't make you obedient. It makes you agreeable. Which
+is worse." Grumble collects Brine from Thorne's driveway ("No warrant needed. He invited
+me in. He said 'Sounds good.'") and opens the site gate. Chapter 5 ends here.
+
 ### Chapter 6 — Hard Hats (Construction Site)
 Boss: **Foreman Rex**, on his third shift of overtime, and in on the deal. Beaten, he sits
 down and tells them the corner used to be a park, before that a forest, before that
 "something older." He hands over his clipboard: CLOSE IT (Thorne) / REZONE IT (Johnson) /
-DIG IT (Rex). Warehouse B is Korvac's distribution depot, stacked with Krisps. Behind the
+DIG IT (Rex). Warehouse B is Korvac's distribution depot, stacked with Krisps, and its
+seasoning tumbler is where the K-7 powder from the Test Kitchen goes onto the free bags. Behind the
 old crane in the warehouse: **Quack**, alive, hiding, holding a glowing splinter the drill chipped off the
 Heartroot. With the splinter in the Rootphone the park finally speaks in sentences:
 *"ow. stop. please. they want to take out my heart."* Lumen's groundbreaking ceremony is
