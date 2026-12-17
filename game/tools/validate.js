@@ -141,7 +141,7 @@ const hint = (id, pool) => { const s = L.suggest(String(id), pool); return s.len
 // ------------------------------------------------------------------ flag bookkeeping
 const SETS = new Map(), READS = new Map(), DYNSET = [];
 // audit recorder (tools/validate_audit.js): what scripts give/battle/shop/say, and from where
-const AUD = { cur: null, battles: [], gives: [], shops: [], music: [], warps: [], text: new Map(), itemUse: new Map() };
+const AUD = { cur: null, battles: [], gives: [], shops: [], music: [], warps: [], palGrants: [], text: new Map(), itemUse: new Map() };
 const audRec = (list, o) => { if (AUD.cur) list.push({ ...AUD.cur, ...o }); };
 const addLoc = (M, k, loc) => { if (!M.has(k)) M.set(k, new Set()); if (loc) M.get(k).add(loc); };
 
@@ -170,7 +170,9 @@ for (const [id, it] of Object.entries(ITEMS)) {
 }
 for (const [id, p] of Object.entries(PALS)) {
   const f = regFile('PALS', id);
-  if (!artOk(p.art || id)) E(f, 'art', `PALS.${id} art '${p.art || id}' not in ENEMY_ART_IDS${hint(p.art || id, ENEMY_ART_IDS)}`);
+  // critter:true pals (quest friends, no enemy) are drawn from art/critters.js by menus.js palSprite and battle.js doPal
+  if (p.critter) { if (!CRITTER_IDS) I(f, 'art', `PALS.${id} is a critter pal but art/critters.js did not load; art not checked`); else if (!CRITTER_IDS.includes(p.art || id)) E(f, 'art', `PALS.${id} (critter pal) art '${p.art || id}' not in CRITTER_IDS${hint(p.art || id, CRITTER_IDS)}`); }
+  else if (!artOk(p.art || id)) E(f, 'art', `PALS.${id} art '${p.art || id}' not in ENEMY_ART_IDS${hint(p.art || id, ENEMY_ART_IDS)}`);
   if (!p.assist) W(f, 'data', `PALS.${id} has no assist move`);
 }
 const palRefs = new Set();
@@ -186,7 +188,7 @@ for (const [id, e] of Object.entries(ENEMIES)) {
   for (const k of ['hp', 'off', 'def', 'spd', 'exp', 'lv']) if (typeof e[k] !== 'number' || isNaN(e[k])) E(f, 'data', `ENEMIES.${id}.${k} is not a number (${e[k]})`);
   if (e.music && !MUSIC_OK(e.music)) W(f, 'music', `ENEMIES.${id}.music '${e.music}' not in MUSIC`);
 }
-for (const id of Object.keys(PALS)) if (!palRefs.has(id)) I(regFile('PALS', id), 'data', `PALS.${id} is not referenced by any ENEMIES.pal (cannot be befriended)`);
+for (const id of Object.keys(PALS)) if (!palRefs.has(id) && !PALS[id].critter) I(regFile('PALS', id), 'data', `PALS.${id} is not referenced by any ENEMIES.pal (cannot be befriended)`);
 for (const [id, enc] of Object.entries(ENCOUNTERS)) {
   const f = regFile('ENCOUNTERS', id);
   if (!Array.isArray(enc.enemies) || !enc.enemies.length) { E(f, 'data', `ENCOUNTERS.${id} has no enemies list`); continue; }
@@ -208,6 +210,8 @@ function makeState(late, ctxRef) {
   try { st.addMember('shelly', late ? 30 : 1); } catch {}
   if (late) for (const id of Object.keys(MEMBERS)) { try { st.addMember(id, 30); } catch {} }
   st.coins = late ? 9999 : 0; st.chapter = late ? 9 : 0;
+  // record scripted Friend Book grants (state.pals[id] = true) for the pal audit
+  st.pals = new Proxy({}, { set(t, k, v) { if (v && typeof k === 'string') audRec(AUD.palGrants, { pal: k, map: AUD.cur?.home }); t[k] = v; return true; } });
   const of = st.flag.bind(st), os = st.set.bind(st);
   st.flag = n => { addLoc(READS, n, ctxRef.loc()); if (typeof n !== 'string') W(ctxRef.file(), 'flag', `flag() called with non-string ${String(n)} in ${ctxRef.label()}`); return late ? (VALUED.has(n) ? (st.flags[n] ?? 1) : true) : of(n); };
   st.set = (n, v) => { addLoc(SETS, n, ctxRef.loc()); os(n, v); };
@@ -643,11 +647,17 @@ function mockG(st, ctx, variant) {
     get(t, k) {
       if (k in t) return t[k];
       if (typeof k === 'symbol') return undefined;
+      if (REAL_API.has(k)) return L.ABSORB;
       dyn('error', ctx, 'api', k, `g.${String(k)} is not part of the script API (would be undefined at runtime)`);
       return L.ABSORB;
     },
   });
 }
+// every key of the real script API (src/game/script.js `export const api = {`), read from source so new engine
+// calls (camera, cameraFollow, …) are accepted without editing this stub; they get an absorbing no-op here.
+const REAL_API = new Set();
+{ const t = SRCTEXT['src/game/script.js'] || ''; const a = t.indexOf('export const api = {');
+  if (a >= 0) for (const line of t.slice(a).split('\n').slice(1)) { if (/^\};?/.test(line)) break; const m = line.match(/^  (?:async\s+|get\s+)?\*?\s*([A-Za-z_$][\w$]*)\s*(\(|:)/); if (m && !/^(if|for|while|switch|return|const|let|var|try|catch|else|do|ow|game)$/.test(m[1]) && !/;\s*$/.test(line)) REAL_API.add(m[1]); } }
 const VARIANTS = [];
 for (const late of [false, true]) for (const k of [0, 1, 2, 3, 4, 5, 'last']) VARIANTS.push({ late, askLast: k === 'last', askIdx: k === 'last' ? 0 : k });
 function audText(ctx, tx) {
@@ -833,7 +843,7 @@ const counts = Object.fromEntries(SEV.map(s => [s, ISSUES.filter(i => i.sev === 
 const stamp = new Date().toLocaleTimeString();
 const elapsed = ((performance.now() - T0) / 1000).toFixed(1);
 const byFile = sev => { const o = {}; for (const i of ISSUES.filter(i => i.sev === sev)) (o[i.file] ||= []).push(i); return Object.entries(o).sort((a, b) => a[0].localeCompare(b[0])); };
-const counts2 = { maps: Object.keys(MAPS).length, built: Object.keys(BUILT).length, members: Object.keys(MEMBERS).length, skills: Object.keys(SKILLS).length, items: Object.keys(ITEMS).length, enemies: Object.keys(ENEMIES).length, pals: Object.keys(PALS).length, shops: Object.keys(SHOPS).length, encounters: Object.keys(ENCOUNTERS).length, music: Object.keys(MUSIC).length, flagsSet: SETS.size, flagsRead: READS.size, smokeRuns, smokeFails, files: Object.entries(loaded).map(([f, ok]) => `${f}:${ok ? 'ok' : 'NO'}`).join(' ') };
+const counts2 = { maps: Object.keys(MAPS).length, built: Object.keys(BUILT).length, members: Object.keys(MEMBERS).length, skills: Object.keys(SKILLS).length, items: Object.keys(ITEMS).length, enemies: Object.keys(ENEMIES).length, pals: Object.keys(PALS).length, shops: Object.keys(SHOPS).length, encounters: Object.keys(ENCOUNTERS).length, music: Object.keys(MUSIC).length, flagsSet: SETS.size, flagsRead: READS.size, smokeRuns, smokeFails, apiKeys: REAL_API.size, files: Object.entries(loaded).map(([f, ok]) => `${f}:${ok ? 'ok' : 'NO'}`).join(' ') };
 
 let txt = `PARK FRIENDS VALIDATION @ ${stamp} (${elapsed}s)\n`;
 txt += `errors ${counts.error}  warnings ${counts.warn}  info ${counts.info}\n`;

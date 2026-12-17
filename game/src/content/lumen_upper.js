@@ -157,7 +157,7 @@ defineMap('lumen_lab', {
       lines: ["IT. Nikhil. Server room's kept at 61 degrees. I wear two hoodies. One's for me. One's for the servers, emotionally.",
         "You know what's weird? After hours, when the building's empty, the servers hum. Low. And it's not the fans. I've checked the fans. I've replaced the fans.",
         "It's the same hum you hear standing in the park at night. Under your feet. Like the ground is thinking about something and doesn't want to bother you with it."],
-      post7: ["The hum stopped for a second when the private elevator went down. Then it came back louder.", "I put on a third hoodie. It didn't help. It's not a cold-type problem."],
+      post7: ["The hum stopped the second the private elevator went down. Up here, anyway. Put your ear to the basement floor and it's still going down there. Louder.", "I put on a third hoodie. It didn't help. It's not a cold-type problem."],
       post8: ["Hum's different now. Softer. Like a cat that's decided you're okay.", "I've stopped wearing hoodies. Well. I wear one. For the servers."],
       extra: function* (g) {
         const s = g.state;
@@ -321,7 +321,7 @@ defineMap('lumen_lab', {
     worker(m, 'lumen_comp1', 12, 14, {
       look: LOOK.worker1, name: 'Compliance Associate', dir: 'right',
       lines: ["Compliance. I check that people have checked things.", "Somebody checks me. I've never met them. I assume it's Dale. It might be a box."],
-      mid: { when: s => s.flag('lumen.daleBeaten'), text: "Dale left his lanyard on the desk. Without a lanyard he's technically a visitor, so I signed him out. He thanked me. Very formally. I think he'd been waiting years for someone to sign him out." },
+      mid: { when: s => s.flag('lumen.daleBeaten'), text: "Dale gave his lanyard away. Without a lanyard he's technically a visitor, so I signed him out. He thanked me. Very formally. I think he'd been waiting years for someone to sign him out." },
       post8: "New initiative: we make sure the frogs in the lobby fountain are happy. They are. They comply completely. Best department I've ever worked in.",
     });
     m.present(13, 15, 'lumen_ergo_cushion', 'lumen.present.ergo');
@@ -392,7 +392,8 @@ defineMap('lumen_lab', {
       const s = g.state;
       if (post8(s)) return yield g.say(null, ['Dale\'s private server. The sign now reads: "PLEASE FEED THE AI (vegetables only)."', 'Someone has left it a radish. The lights blink in a way that might be gratitude.']);
       yield g.say(null, ['Dale\'s private server rack. A laminated sign: "DO NOT FEED THE AI."',
-        'Below that: "THE AI IS NOT HUNGRY. THE AI DOES NOT GET HUNGRY. IF THE AI ASKS FOR A SANDWICH, REPORT IT TO COMPLIANCE."', 'Below that, much smaller: "it asked again."']);
+        'Below that: "THE AI IS NOT HUNGRY. THE AI DOES NOT GET HUNGRY. IF THE AI ASKS FOR A SANDWICH, REPORT IT TO COMPLIANCE."', 'Below that, much smaller: "it asked again."',
+        'A thick cable runs from the rack up into the ceiling. Its tag: "SYNERGY SIGNAL — PILOT. FOR CHANGE MANAGEMENT EMERGENCIES ONLY. — D."']);
     }, { w: 2 });
     P(m, 'papers', 24, 19, { solid: false });
     PA(m, ['chair'], 24, 22, { color: '#5a6a8a' });
@@ -402,7 +403,7 @@ defineMap('lumen_lab', {
       look: LOOK.dale, dir: 'left', when: s => !s.flag('lumen.daleBeaten') || s.flag('ch8.done'),
       talk: function* (g) {
         const s = g.state;
-        if (post8(s)) return yield g.say('Dale', ['Kendall has me reviewing frog compliance for the lobby fountain.',
+        if (post8(s)) return yield g.say('Dale', ['I have been reassigned to Community Joy. I kept the towel. Kendall has me reviewing frog compliance for the lobby fountain. Joyfully.',
           'Frogs are extremely compliant. They sit exactly where you put them. Then they don\'t.', 'I\'ve made my peace with it. I\'ve made a form for making peace with it. It\'s mostly a picture of a frog.']);
         if (!s.flag('lumen.daleBeaten')) return yield* daleBoss(g);
       },
@@ -492,7 +493,7 @@ function* daleBoss(g) {
   yield g.face('lumen_dale', 'up');
   yield g.say(null, 'Dale unlocks the drawer marked CONCERNS. All three locks. It takes a while.');
   yield g.say('Dale', ['Every concern about the dig. Kendall\'s memo. Janet\'s forwards. The geologist. A crayon drawing of a sad tree that came in the mail, addressed to "THE BUILDING."',
-    'And mine. I flagged Root Remediation myself. I wrote: "Risk: unknown. Possibly: everything."',
+    'And mine. The form has a box for risk. I wrote: "Risk: unknown. Possibly: everything." Then I approved it. The form does not have a box for "stop."',
     'Then I filed it. Because that\'s where concerns go. Into the folder. I own the folder.',
     'I thought if I filed it carefully enough, somebody would read it.']);
   yield g.say('Shelly', 'We read it.');
@@ -506,7 +507,8 @@ function* daleBoss(g) {
   s.set('lumen.keycard');
   yield g.give('keycard');
   yield g.say('Dale', ['Executive keycard. Floor 30. He\'ll see you. He sees everyone, eventually. He just doesn\'t look up.',
-    'I am going to go sit in my car now. It\'s a very orderly car. Everything in it is exactly where I put it.', '...I think I\'d like that, for a bit.']);
+    'I am going to go sit in my car now. It\'s a very orderly car. Everything in it is exactly where I put it.', '...I think I\'d like that, for a bit.',
+    'But understand. Whatever he decides up there goes through change management. Change without a process is just things moving while nobody is looking. I will not allow that.']);
   yield g.walk('lumen_dale', [[27, 20], [23, 20], [21, 20], [21, 18]]);
   g.npc('lumen_dale')?.hide();
   g.refresh();
@@ -588,7 +590,7 @@ defineMap('lumen_exec', {
         "New budget line: \"Trees (keep).\" The value is now \"yes.\" I've never written \"yes\" in a cell before. My hands were shaking."],
       ['lumen_ex_coo', 6, 15, 'left', 'COO', LOOK.janet,
         ["Operations. Tomorrow at 9 a.m. the excavator goes in, the band plays, the mayor cuts a ribbon, the ribbon is biodegradable.", "I've planned every minute. I didn't plan for a turtle. Nobody plans for a turtle."],
-        "Victor took the private elevator. Down. He hasn't been down in thirty years. I've rescheduled everything to \"pending turtle.\"",
+        "Victor took the private elevator. Down. Thirty years of plans and he's never once been down. I've rescheduled everything to \"pending turtle.\"",
         "I've planned the next quarter: planting days. Every Thursday. Attendance optional. Fourteen people came to the first one. Fourteen! Voluntarily!"],
       ['lumen_ex_cmo', 4, 14, 'down', 'CMO', LOOK.skyler,
         ["Marketing. The tagline for Bellwether Heights is \"Above It All.\"", "Focus groups loved it. One man in the focus group cried and said \"but I like being in it.\" We had him leave. I think about him every day."],
@@ -878,7 +880,7 @@ function* victorScene(g) {
   yield g.say('Victor', 'Margaret, I said no more—');
   yield g.face('lumen_victor', 'down');
   yield g.emote('lumen_victor', '?');
-  yield g.say('Victor', ['Oh. You\'re the animals.', 'Dale called. From his car. He sounded... well, actually. He said you were "extraordinarily compliant."',
+  yield g.say('Victor', ['Oh. You\'re the animals.', 'Dale called. From his car. He said you were "extraordinarily compliant." Then he asked who signs off on a radio tower for the company parade float. I said nobody signs off on that. We talked about it for some time. He said "understood." I didn\'t love how he said it.',
     'Please, sit, if— the chairs are too tall. Nobody\'s ever brought a turtle up here. I\'ll have Margaret put that in a memo. "Get chairs for turtles."']);
   yield g.wait(0.4);
   yield g.say('Shelly', ['...', 'I know you.']);
@@ -932,7 +934,7 @@ function* victorScene(g) {
   yield g.wait(0.5);
   if (g.has('rootphone')) {
     yield g.shake(0.3, 1);
-    yield g.say(null, 'In Pip\'s bag, the Rootphone crackles. With the splinter in it, it is loud enough for the whole office.');
+    yield g.say(null, 'In Shelly\'s bag, the Rootphone crackles. With the splinter in it, it is loud enough for the whole office.');
     yield g.say('Rootphone', '"ow."');
   } else {
     yield g.shake(0.3, 1);
@@ -957,7 +959,7 @@ function* victorScene(g) {
   const b = yield g.ask('What do you say?', ['It\'s not too late.', 'Go and listen to it.']);
   if (b === 0) {
     yield g.say('Shelly', 'It is not too late.');
-    yield g.say('Victor', ['You\'re sixty-two, and you\'re a turtle. You\'ve never been early for anything in your life. And you\'re still here.', '...I suppose that\'s your point.']);
+    yield g.say('Victor', ['You\'re a turtle. You\'ve never been early for anything in your life. And you\'re still here.', '...I suppose that\'s your point.']);
   } else {
     yield g.say('Shelly', 'Go and listen to it.');
     yield g.say('Victor', 'Listen. Thirty years, and I never once just... went down there and listened.');

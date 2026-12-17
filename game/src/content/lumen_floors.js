@@ -83,7 +83,7 @@ defineMap('lumen_office', {
       { id: 'lumen_lanyard_guy', name: 'Curtis', look: LOOK.worker1,
         lines: [['I collect lanyards. Every conference. Every offsite. I have two hundred and six.', 'I\'ve never been to a conference. I buy them from other people. It\'s a whole market.'],
           ['Your badge is on one of those flimsy clip things. That\'s fine. That\'s fine. (It\'s not fine.)']],
-        post7: 'Dale left his lanyard on the elevator. The executive navy. Do you know what that\'s worth? I\'m not going to take it. I\'m going to look at it a lot.',
+        post7: 'Dale gave his lanyard to a turtle. The executive navy. To a TURTLE. Do you know what that\'s worth? I\'m going to think about it a lot.',
         post8: 'I made a lanyard out of grass. From the park. It isn\'t holding anything. It\'s the best one I own.' },
     ], 2);
     pod(m, 24, 5, [
@@ -775,7 +775,7 @@ function* allHands(g) {
     yield g.say(null, 'Silence. Forty employees turn around in their chairs at the same time, very slowly, like sunflowers.');
     yield g.say('Dale', ['That is... not a question for this forum. Please take it offline.', 'Please take it very far offline.']);
   } else {
-    yield g.say(null, 'Shelly stays quiet. But the Rootphone in Pip\'s bag picks that exact moment to crackle, loudly, across the whole Town Hall:');
+    yield g.say(null, 'Shelly stays quiet. But the Rootphone in Shelly\'s bag picks that exact moment to crackle, loudly, across the whole Town Hall:');
     yield g.say('Rootphone', '"ow. stop. please."');
     yield g.say('Dale', 'Whose phone is that. Phones were to be silenced. I said that. It was item zero.');
   }

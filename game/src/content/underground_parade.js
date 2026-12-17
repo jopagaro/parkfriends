@@ -58,15 +58,15 @@ defineMap('parade', {
     P(m, ['lumen_banner', 'flagpole'], 59, 4, { text: 'ALL-HANDS', colors: LUMEN, when: s => !cleared(s) }); P(m, ['lumen_banner', 'flagpole'], 67, 4, { text: 'MANDATORY', colors: LUMEN, when: s => !cleared(s) });
     for (let k = 0; k < 4; k++) P(m, ['stringlights'], 59, 2 + k, { w: 7, sag: 5 - k, solid: false, dx: 9, colors: [BUNTING[k], BUNTING[k + 1], BUNTING[k + 2]], when: cleared });
     for (let k = 0; k < 2; k++) P(m, ['stringlights'], 59, 2 + k, { w: 7, sag: 3 - k, solid: false, dx: 9, colors: LUMEN, when: s => !cleared(s) });
-    P(m, ['balloons'], 58, 5); P(m, ['balloons'], 68, 5, { colors: ['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230'] });
+    P(m, ['balloons'], 58, 5, { colors: ['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230'] }); P(m, ['balloons'], 68, 5, { colors: ['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230'] });
     m.check(63, 3, function* (g) {
       if (!cleared(g.state)) { yield g.say(null, 'A gray banner over the arch: "BELLWETHER DAY IS NOW A SYNERGY EVENT. ATTENDANCE IS ALIGNMENT." Under it, the old banner peeks out: "...EVERYBODY WELCOME (GEESE TOO)."'); return; }
       yield g.say(null, 'A banner over the arch: HAPPY BELLWETHER DAY — EVERYBODY WELCOME (GEESE TOO) (ESPECIALLY GEESE, BY ROYAL REQUEST). Someone has taped a towel to one corner. Just in case.');
     }, { w: 2 });
     // balloon clusters (spec: x 20, 50, 80, 110) + extras
     for (const [x, y, c] of [[20, 7, 0], [52, 7, 1], [82, 7, 2], [110, 7, 3], [14, 15, 1], [36, 15, 2], [66, 15, 0], [96, 15, 3], [124, 15, 1], [44, 3, 2], [102, 3, 0]]) {
-      const sets = [null, ['#f4a6c4', '#5ac8f0', '#ffffff', '#f2d24a'], ['#a868d8', '#4ac87a', '#f08a3a', '#e84a52'], ['#4a7ae8', '#f2d24a', '#e84a52', '#ffffff']];
-      P(m, ['balloons', 'parade_balloons', 'flowers'], x, y, sets[c] ? { colors: sets[c] } : {});
+      const sets = [['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230'], ['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230'], ['#3a6ad8', '#f2c230', '#f4f0e0', '#d83a3a'], ['#d83a3a', '#f2c230', '#f4f0e0', '#3a6ad8']];
+      P(m, ['balloons', 'parade_balloons', 'flowers'], x, y, { colors: sets[c] });
     }
     // vendor tents (spec: far-left)
     P(m, ['tent', 'tent_white'], 4, 6, { color: '#f4f0f8' });
@@ -82,7 +82,7 @@ defineMap('parade', {
     const deck = { solid: false, dy: -14 };  // riders below stand on the deck (inside the float's collision, on purpose)
     P(m, ['balloons'], 25, 10, { ...deck, colors: ['#f2d24a', '#f2c43a', '#ffffff', '#e8b830'] }); P(m, ['balloons'], 30, 10, { ...deck, colors: ['#f2d24a', '#e84a52', '#ffffff', '#f2c43a'] });
     m.npc('p_fl_goose1', 25, 9, { ...art('goose'), dir: 'right', text: 'HONK. (Float duty. Royal Wave Division. Wave, wave, honk.)' });
-    m.npc('p_fl_goose2', 29, 9, { ...art('goose'), dir: 'left', text: 'HONK. (I am the official Crown Bearer. There is no crown. Gerald is wearing it. I bear the idea of it.)' });
+    m.npc('p_fl_goose2', 29, 9, { ...art('goose'), dir: 'left', text: 'HONK. (I am the official Crown Bearer. There is no crown anymore. His Majesty kept only the sash. I bear the idea of a crown.)' });
     P(m, ['trashcan'], 45, 10, deck); P(m, ['trash'], 49, 10, { ...deck, seed: 4 });
     m.npc('p_fl_raccoon1', 46, 9, { ...art('raccoon'), name: 'Councilmember Lids', dir: 'right', text: 'Waving from the municipal float! The goose is temporary. The trash can is permanent. That\'s our platform.' });
     m.npc('p_fl_raccoon2', 50, 9, { ...art('raccoon'), name: 'Raccoon', dir: 'left', text: 'I\'m throwing candy. Well. I\'m throwing candy WRAPPERS. The candy is for the council. It\'s a budget thing.' });
@@ -154,7 +154,7 @@ defineMap('parade', {
     fan('p_fan5', 42, 1, { critter: 'dog_small' }, 'Dog', 'BARK! (Is that the frisbee?! From UNDERGROUND?! It came BACK?! I KNEW it would come back!)');
     fan('p_fan6', 50, 1, { look: { ...LOOK.jogger, shirt: '#5ac8f0' } }, 'Lawn Owner', 'A sprinkler gave me a citation last week. Today the same sprinkler misted me. On purpose. Gently. I think we\'re friends now.');
     fan('p_fan7', 74, 1, { critter: 'duck' }, 'Pond Duck', 'Quack! (Quack is back! Everybody at the pond has been saying good morning to the empty log all week. Just in case.)');
-    fan('p_fan8', 78, 1, { look: LOOK.kidB }, 'Kid', 'I can see EVERYTHING from the curb! A goose in a crown! A vending machine in a party hat! A turtle! A REGULAR turtle! The best one!');
+    fan('p_fan8', 78, 1, { look: LOOK.kidB }, 'Kid', 'I can see EVERYTHING from the curb! A goose in a sash! A vending machine in a party hat! A turtle! A REGULAR turtle! The best one!');
     fan('p_fan9', 90, 1, { look: { ...LOOK.hoa, shirt: '#b8e0a0' } }, 'Gnome Owner', 'My gnome came back to the lawn with a little dental card in his pocket. I don\'t know what to do with it. I put it on the fridge.');
     fan('p_fan10', 102, 1, { critter: 'cat_orange' }, 'Cat', 'Mrrp. (I am not watching the parade. I am watching one specific pigeon. Do not make this weird.)');
     fan('p_fan11', 10, 18, { look: LOOK.oldlady }, 'Grandma', 'I brought soup for the whole parade. Nobody asked. A tortoise from Florida called and told me to. I don\'t know how she got my number.');
@@ -197,7 +197,7 @@ defineMap('parade', {
       talk: function* (g) {
         yield g.say('Ranger Bev', [
           'Happy Bellwether Day! I\'ve posted some official notices. Effective today: geese may wear clothing.',
-          'It was always allowed. I just wanted it written down somewhere. In case it comes up again.',
+          'It was never really a rule. I just had a lot of nails. Now it\'s written down. In case it comes up again.',
         ]);
         if (!g.flag('parade.bevGift')) {
           yield g.say('Ranger Bev', 'Also, the Parks Department has authorized me to present you with this. It\'s a lettuce. The budget is what it is.');
@@ -217,7 +217,7 @@ defineMap('parade', {
     m.npc('p_painter', 11, 8, {
       look: LOOK.painter, dir: 'down',
       talk: function* (g) {
-        const i = yield g.ask('Face Painter', 'Face painting! Butterflies, tigers, rainbows. Turtles get a free shell.', ['Paint Shelly\'s shell', 'Maybe later']);
+        const i = yield g.ask('Face Painter', 'Face painting! Butterflies, tigers, little suns. Turtles get a free shell.', ['Paint Shelly\'s shell', 'Maybe later']);
         if (i === 0) {
           yield g.say(null, 'The face painter paints a tiny gold sun on the top of Shelly\'s shell.');
           yield g.say(K, 'Gold. Like a ribbon. ...It suits you. I\'d know.');
@@ -316,7 +316,7 @@ defineMap('parade', {
       look: LOOK.judge, dir: 'left',
       talk: function* (g) {
         if (!g.flag('parade.judgeTowel')) { g.set('parade.judgeTowel'); yield g.say('Dog Show Judge', 'Forty years I have judged appearances. Today I appeared in front of the whole town in a censor bar. I have no notes. I give myself no ribbon.'); }
-        yield g.say('Dog Show Judge', 'Is that... SPIKE? Three-time Best In Show? Retired at the height of his powers? I judged you in \'19! Your quill alignment was unspeakable!');
+        yield g.say('Dog Show Judge', 'Is that... SPIKE? Three-time Best In Show? Retired at the height of his powers? I judged you in \'17! Your quill alignment was unspeakable!');
         yield g.say(K, '...You remember.');
         yield g.say('Dog Show Judge', 'Remember? I named my cat after you. She is not a hedgehog. She is not spiky. It\'s about the spirit.');
         yield g.say(K, 'Unspeakable. ...She said UNSPEAKABLE. Bev! Ranger Bev! Write that down!');
@@ -342,7 +342,7 @@ defineMap('parade', {
         yield g.say('Officer Grumble', 'Day off. Hawaiian shirt. Hot dog. I\'m not on duty. If a goose commits a crime in front of me today, I am going to say "good for you."');
         yield g.say('Officer Grumble', 'I only ever wanted one day where nothing weird happened.');
         yield g.say('Officer Grumble', '...Turns out I wanted one day where everything weird happened, but nicely. Who knew. Not me. Pass the mustard.');
-        yield g.say('Officer Grumble', 'I framed your permit. Form 27B/6. Three stamps, one feathered. It\'s on my fridge. I still don\'t like it. I look at it every morning.');
+        yield g.say('Officer Grumble', 'I framed a copy of your permit. Form 27B/6. Three stamps, one feathered. It\'s on my fridge. I still don\'t like it. I look at it every morning.');
       },
     });
     m.npc('p_notary', 57, 3, {
@@ -360,7 +360,7 @@ defineMap('parade', {
       talk: function* (g) {
         if (g.has('under_buttons') && !g.flag('parade.buttons')) {
           g.set('parade.buttons');
-          yield g.say('Professor Plumb', 'Quack! There you are, sweet thing. I brought peas. Ducks shouldn\'t have bread, I\'ve been very wrong for nine years and I\'m correcting it.');
+          yield g.say('Professor Plumb', 'Quack! There you are, sweet thing. I brought peas. Ducks shouldn\'t have bread, I\'ve been saying so for nine years. I\'ll say it at a parade.');
           yield g.say(Q, 'Professor. We found someone. He\'s been looking for you.');
           yield g.say(null, 'Shelly takes Mr. Buttons out of the bag and holds him up.');
           yield g.wait(0.6);
@@ -376,8 +376,8 @@ defineMap('parade', {
           yield g.give('feast');
           return;
         }
-        yield g.say('Professor Plumb', 'Quack! Sweet thing. I brought peas. Ducks shouldn\'t have bread. I\'ve been very wrong for nine years and I\'m correcting it.');
-        yield g.say('Professor Plumb', 'The Rootphone\'s been quiet since you came up. Well, not quiet. Every now and then it says "hm." Contentedly. I\'ve been sleeping with it on.');
+        yield g.say('Professor Plumb', 'Quack! Sweet thing. I brought peas. Ducks shouldn\'t have bread. I\'ve been saying so for nine years. I\'ll say it at a parade.');
+        yield g.say('Professor Plumb', 'My spare Rootphone\'s been quiet since you came up. Well, not quiet. Every now and then it says "hm." Contentedly. I\'ve been sleeping with it on.');
         yield g.say(Q, '...Peas?');
         yield g.say('Professor Plumb', 'Peas.');
       },
@@ -531,7 +531,7 @@ defineMap('parade', {
     m.npc('p_couple1', 33, 15, { look: LOOK.couple1, dir: 'right', talk: function* (g) { yield g.say('Parade-goer', 'We had our first date at the fountain. Then it cracked. We had our second date at the second fountain. Then it cracked. We\'re hoping for a fifth.'); } });
     m.npc('p_couple2', 34, 15, { look: LOOK.couple2, dir: 'left', talk: function* (g) { yield g.say('Parade-goer', 'Our whole relationship is just us outliving fountains. It\'s very romantic. Don\'t tell her I said "outliving."'); } });
     m.npc('p_oldlady', 60, 15, { look: LOOK.oldlady, dir: 'up', talk: function* (g) { yield g.say('Old Woman', 'Eighty-one Bellwether Days, and this is the first one where the geese marched in formation. Mostly. That one in the back is doing his own thing. Good for him.'); } });
-    m.npc('p_oldman', 86, 15, { look: LOOK.oldman, dir: 'left', talk: function* (g) { yield g.say('Old Man', 'My hedges stood up straight last Tuesday. All at once. Like they heard the national anthem. I didn\'t mind. I stood up straight too.'); } });
+    m.npc('p_oldman', 86, 15, { look: LOOK.oldman, dir: 'left', talk: function* (g) { yield g.say('Old Man', 'My hedges stood up straight this morning. All at once, right when the humming stopped. Like they heard the national anthem. I didn\'t mind. I stood up straight too.'); } });
     m.npc('p_jogger', 40, 12, { look: LOOK.jogger, dir: 'right', wander: 4, talk: function* (g) { yield g.say('Jogger', 'Jogging the parade route against the flow. In a towel. I\'ve decided the towel is athletic now. Several people have tried to stop me.'); } });
     m.npc('p_dog', 67, 15, { ...art('chihuahua'), dir: 'left', wander: 2, talk: function* (g) { yield g.say('Chihuahua', 'YIP. YIP YIP. (I threw the frisbee. Did you see. Did EVERYONE see. I am very small and I threw it SO far.)'); } });
     m.npc('p_skater', 84, 12, { ...art('skater'), dir: 'right', wander: 5, talk: function* (g) { yield g.say('Skater', 'Dude, the street\'s totally smooth now. No root bumps anywhere. I kinda miss them? They were like... nature ramps.'); } });
@@ -571,7 +571,7 @@ defineMap('parade', {
     });
     // --- the gnomes' safety board
     thing(m, ['noticeboard', 'sign'], 87, 1, function* (g) {
-      yield g.say(null, 'A hand-lettered board, propped up by the gnomes: "_7_ DAYS SINCE THE GROUND MADE A NOISE." Underneath, smaller: "(It said \'hm.\' We\'re counting it as zero.)"');
+      yield g.say(null, 'A hand-lettered board, propped up by the gnomes: "_0_ DAYS SINCE THE GROUND MADE A NOISE." Underneath, smaller: "(It said \'hm.\' That one counts. We like that one.)"');
     });
 
     // --- the Ow, now small
@@ -587,9 +587,9 @@ defineMap('parade', {
       },
     });
     // --- bandstand + the Mayor of Bellwether
-    P(m, ['counter', 'stage', 'picnic'], 120, 9, { w: 5, color: '#a868d8', top: '#f4a6c4' });
-    P(m, ['stringlights'], 119, 4, { w: 7, sag: 4, solid: false });
-    P(m, ['balloons'], 119, 9); P(m, ['balloons'], 126, 9, { colors: ['#f4a6c4', '#5ac8f0', '#ffffff', '#f2d24a'] });
+    P(m, ['counter', 'stage', 'picnic'], 120, 9, { w: 5, color: '#d83a3a', top: '#f4f0e0' });
+    P(m, ['stringlights'], 119, 4, { w: 7, sag: 4, solid: false, colors: ['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230'] });
+    P(m, ['balloons'], 119, 9, { colors: ['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230'] }); P(m, ['balloons'], 126, 9, { colors: ['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230'] });
     m.npc('p_dj', 122, 7, {
       look: LOOK.dj, dir: 'down',
       talk: function* (g) { yield g.say('DJ Root Beer', 'This is DJ Root Beer on the bandstand! Next up, by request of a goose: "Honk If You\'re Happy (Extended Mix)!"'); },
@@ -620,7 +620,7 @@ defineMap('parade', {
         yield g.wait(0.3);
         yield g.chapter('Epilogue', 'Bellwether Day');
         g.state.chapter = 9;
-        yield g.say(null, 'The next morning.');
+        yield g.say(null, 'Up top. Bellwether Day. The parade should have started an hour ago.');
         if (!cleared(g.state)) { yield* synergyAmbience(g); yield* synergyArrive(g); return; }
         yield g.say(null, 'The Bellwether Day Parade goes on. Lumen\'s groundbreaking ceremony does not. Somebody has taped a note over the ceremony sign: "RESCHEDULED: NEVER. COME TO THE PARADE INSTEAD."');
         yield g.say(H, 'Everybody came. EVERYBODY came. Look at all of them!');
@@ -668,7 +668,7 @@ const CREDIT_CARDS = [
   ['THE LOST & FOUND', 'Mitts, Lefty and Righty, Skye, Disco, Gloria, Car Keys, Shades, Homework, and 4,118,203 others. Still waiting. Less lonely.'],
   ['UNDERGROUND', 'Mackenzie (intern) and Deborah (mushroom) — Dirk Molesworth (realtor) — Linda (worm) — Hector (a vibe) — Clarence (has never seen any of this, and is doing great).'],
   ['ALSO STARRING', 'The Town of Bellwether, as itself, in towels. Four hundred and twelve towels. Mr. Pell had six.'],
-  ['WITH', 'Mom, calling from Florida, who never once asked about the plot.'],
+  ['WITH', 'Mom, calling from Florida, who asked about the plot exactly once. Okay, twice.'],
   ['AND', 'The Park, who was only ever trying to say "ow."'],
   ['Thank you for listening.'],
 ];
@@ -707,6 +707,7 @@ function* credits(g) {
   yield g.say(S, '...Good morning, Quack.');
   yield g.wait(0.8);
   yield g.say(null, 'THE END');
+  yield g.warp('park', 'newgame');   // the save lands on Shelly's log, not the exitless parade route
   g.set('epilogue.done');
   if (g.end) yield g.end();
 }

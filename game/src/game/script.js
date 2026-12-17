@@ -45,6 +45,17 @@ export function runScript(fn, opts = {}) {
   })();
 }
 
+// English plural for item names: ITEMS[id].plural wins; "Cup of Coffee" -> "Cups of Coffee";
+// names already ending in s ("Bread Crumbs") stay as they are.
+export function plural(name, it) {
+  if (it?.plural) return it.plural;
+  const m = /^(.*?)(\b\w+)(\s+of\s+.*)$/i.exec(name);
+  if (m) return m[1] + plural(m[2]) + m[3];
+  if (/s$/i.test(name)) return name;
+  if (/(sh|ch|x|z)$/i.test(name)) return name + 'es';
+  if (/[^aeiou]y$/i.test(name)) return name.slice(0, -1) + 'ies';
+  return name + 's';
+}
 function nameOf(id) { return game.state.members[id]?.name || MEMBERS[id]?.name || id; }
 function voiceFor(speaker) {
   if (!speaker) return 1;
@@ -140,7 +151,7 @@ export const api = {
     const itemName = it ? it.name : id;
     sfx.item?.();
     if (!opts.silent) {
-      if (ok) await say(null, `${who} got ${n > 1 ? n + ' ' : 'the '}${itemName}!` + (over ? ' (The bag is overstuffed. Eat or sell something soon.)' : ''));
+      if (ok) await say(null, `${who} got ${n > 1 ? n + ' ' + plural(itemName, it) : 'the ' + itemName}!` + (over ? ' (The bag is overstuffed. Eat or sell something soon.)' : ''));
       else await say(null, `${who} found the ${itemName}... but the bag is full. (Make some room and come back.)`);
     }
     return ok;

@@ -23,7 +23,7 @@ register(ITEMS, {
 });
 const known = ids => ids.filter(id => !Object.keys(ITEMS).length || ITEMS[id]);
 register(SHOPS, {
-  park_snackcart: { name: "Marge's Snack Cart", greeting: 'Snacks for creatures of all sizes! Exact change appreciated. Inexact change also appreciated.',
+  park_snackcart: { name: "Peggy's Snack Cart", greeting: 'Snacks for creatures of all sizes! Exact change appreciated. Inexact change also appreciated.',
     items: known(['cookie', 'pbj', 'hotdog', 'juice', 'coffee', 'crumbs', 'birdseed', 'crackers', 'lettuce', 'bandaid']) },
   park_rangershop: { name: 'Ranger Station Gift Counter', greeting: 'Everything here is either useful or has a moose on it. Sometimes both.',
     items: known(['bandaid', 'trailmix', 'waterballoon', 'whistle', 'slingshot', 'bucket_hat', 'sweatband', 'rain_boots', 'crumbs', 'birdseed']) },
@@ -93,7 +93,7 @@ function terrain(m) {
   m.ellipse(T.DEEP, 19.5, 16, 3.5, 2);
   m.ellipse(T.DEEP, 15, 24.5, 3, 2.5);
   m.path(T.WATER, [[87, 0], [87, 7], [76, 8], [62, 8], [50, 8], [42, 8], [34, 10], [30, 12]], 2);
-  m.ellipse(T.WATER, 66, 40, 2, 1);        // puddle-pond by the fountain path (not really)
+  m.ellipse(T.WATER, 70, 40, 2, 1);        // puddle-pond by the fountain path (not really)
   // bridges & dock (hard wood over water)
   for (let y = 5; y <= 12; y++) for (let x = 38; x <= 42; x++) if (isWater(m, x, y)) m.set(T.WOOD, x, y);
   for (let y = 2; y <= 6; y++) for (let x = 84; x <= 90; x++) if (isWater(m, x, y) && y >= 4 && y <= 5) m.set(T.WOOD, x, y);
@@ -217,9 +217,9 @@ function links(m) {
   const north = m.warp(38, 0, 5, 1, 'suburb', 'fromPark');
   north.when = s => !!s.flag('ch1.done');
   north.blocked = function* (g) {
-    if (!g.flag('ch1.started')) yield g.say('Shelly', ["Quack never leaves the park.", "...Quack never leaves the pond, actually.", "I should look here first."]);
+    if (!g.flag('ch1.started')) yield g.say('Shelly', ["Quack never leaves the park.", "...Quack never leaves the pond, actually.", "Quack barely leaves the dock.", "I will start small."]);
     else if (!g.flag('park.crewBeaten')) yield g.say(g.inParty('hazel') ? 'Hazel' : 'Shelly', g.inParty('hazel') ? "We are NOT leaving while Steven is in enemy hands. Trash cans! South-east!" : "Hazel needs help. A squirrel without her acorn is a very loud squirrel.");
-    else yield g.say('Hazel', "The reeds first! By the dock! My nose is never wrong. It was wrong once. It was a different nose.");
+    else yield g.say('Hazel', "The reeds first! By the dock! My nose is never wrong. It was wrong once. We don't talk about the pinecone.");
   };
   const south = m.warp(38, 70, 5, 2, 'city', 'fromPark');
   south.when = s => !!s.flag('ch3.done');
@@ -234,7 +234,7 @@ function* prologueOpening(g) {
   g.set('prologue.started');
   yield g.chapter(0, 'A Normal Tuesday');
   yield g.say(null, ['Bellwether Park. 6:14 in the morning.',
-    'The pond is the color of weak tea. The fountain is on its fifth life. The ducks are asleep, mostly.',
+    'The pond is the color of weak tea. The fountain is on its fourth attempt. The ducks are asleep, mostly.',
     'Under a log by the water, a box turtle named Shelly is waking up. This takes a while.']);
   yield g.wait(0.8);
   yield g.emote('player', '...', 1.2);

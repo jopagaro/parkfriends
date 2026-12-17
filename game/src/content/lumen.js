@@ -232,7 +232,7 @@ defineMap('lumen_lobby', {
       ['lumen_inv2', 3, 16, 'up', LOOK.janet,
         [['Do the animals come with the property? Is the turtle included?', '...She\'s looking at me. I take it back. I take all of it back.'],
           ['We flew in for the groundbreaking. They gave us golden shovels. Mine is too heavy to lift. I think that\'s the point.']],
-        'They took the golden shovels back. "For the garden," they said. A gold shovel is a terrible shovel. Someone will find that out tomorrow.',
+        'They took the golden shovels back. "Pending review," they said. Nobody has ever reviewed a shovel. I\'m nervous for it.',
         'I bought a plot in the community garden. Four by eight feet. It\'s the smallest thing I\'ve ever owned. I check on it twice a day.'],
       ['lumen_inv3', 4, 15, 'left', LOOK.brett,
         [['I invest in "disruption." This is the first time something has disrupted me back. The hamster gave me a business card. It\'s a crumb.'],
@@ -329,7 +329,7 @@ defineMap('lumen_lobby', {
       look: LOOK.janitor, name: 'Earl', wander: 1, dir: 'down',
       lines: [['Thirty-one years mopping this lobby. Floor\'s never been cleaner. Floor\'s never been dirtier. It\'s the same floor.'],
         ['Every morning there\'s a little dirt by the fountain. No footprints. Just dirt.', 'Like the ground came up in the night to see how we were doing.']],
-      post7: 'Mr. Lumen tracked mud through here last night. First time in thirty years. I didn\'t mop it right away. Felt rude.',
+      post7: 'The floor hummed last night when Mr. Lumen\'s elevator went down. First time in thirty years. I stopped mopping. Felt rude.',
       post8: 'They asked me to stop mopping the dirt by the fountain. They\'re calling it "a feature." First time anything I did was a feature.',
     });
 

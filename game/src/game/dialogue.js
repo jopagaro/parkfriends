@@ -33,7 +33,12 @@ export class DialogueScene {
     for (const p of this.raw) {
       const lines = [];
       for (const para of p.split('\n')) lines.push(...wrapText(para, w - 22));
-      for (let i = 0; i < lines.length; i += LINES) this.pages.push(lines.slice(i, i + LINES));
+      const pg = [];
+      for (let i = 0; i < lines.length; i += LINES) pg.push(lines.slice(i, i + LINES));
+      // no orphan pages: if the last page is a lone word or two, pull a line down from the page before
+      const lastP = pg[pg.length - 1], prevP = pg[pg.length - 2];
+      if (prevP && prevP.length > 1 && lastP.length === 1 && lastP[0].trim().split(/\s+/).length <= 2) lastP.unshift(prevP.pop());
+      this.pages.push(...pg);
     }
     if (!this.pages.length) this.pages.push(['']);
   }

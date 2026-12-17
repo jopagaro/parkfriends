@@ -209,7 +209,7 @@ const JO = {
     yield g.say('Jo', g.random([
       ["Have you seen the white duck? Quack? She does laps of the pond at 6:15. Same as me.", "I did my laps alone this morning. It's a lot more laps, alone."],
       "Forty laps a day! I'm training for something. I don't know what. Probably this loop.",
-      "The ground's been humming since last night. I thought it was my headphones. I'm not wearing headphones.",
+      "The ground's been humming all week. I thought it was my headphones. I'm not wearing headphones. I checked. Daily.",
     ]));
   },
   1: conv(['ME', 'Happy Wednesday.'], ['Jo', "It's Saturday."], ['ME', '...I was close.'], ['Jo', 'You were three days away!'], ['ME', "That's close. For me."]),
@@ -231,7 +231,7 @@ const LANCE = {
     "I'm going to start jogging. Today, probably. I've been stretching since 2019.", "Hamstrings are a journey, not a destination."],
   1: "Stretching update: I can almost touch my knees. Not my toes. My knees. The toes are a five-year plan.",
   2: "A goose inspected my lunge and called it \"treasonous.\" I've held this lunge for four years. Nobody has ever called it treason. I feel seen.",
-  3: "I almost went jogging yesterday. Shoes on, laces tied. Then I thought: what if I stretch a little more. That was yesterday. Still doing that.",
+  3: "I almost went jogging yesterday. Shoes on. Laces tied. Stood up. Felt a breeze. Sat back down. You don't jog into a headwind. That's how they get you.",
   4: "I got a jogging permit. You don't need one. I just wanted to feel ready. The vending machine notarized it. I have never felt more ready.",
   5: "Big parade tomorrow. Big route. I could run it. I won't. But I COULD. That's the important part. The could.",
   6: "Read a book about efficiency. It said: stop preparing, start doing. So I'm stretching to get ready to start doing. It's a two-step process.",
@@ -344,7 +344,7 @@ const CLIFFORD = {
   4: "Log entry: pigeons, unionized. They took a fifteen-minute break in a perfect line on the wire. Same time every day. I've started taking mine with them. Solidarity.",
   5: "Log entry: no birds this morning. They all flew south-west at dawn. Toward the construction site. Like a crowd going to look at something. Or a vigil.",
   6: "Log entry: a crow brought me a business card. VICTOR LUMEN, LUMEN DEVELOPMENT CORP. I don't know where it got it. Crows have their sources. I have decided not to ask.",
-  7: ["Log entry: (blank).", "No birds. No hum. The whole park's holding its breath. I wrote \"blank\" so the page wouldn't feel lonely."],
+  7: ["Log entry: (blank).", "No birds. No hum. I wrote \"blank\" so the page wouldn't feel lonely."],
   8: ["Log entry, parade day: Every bird. All of them. Ducks, geese, pigeons, one owl in a little hat. Flying over the parade route in formation.",
     "I don't know which one to write down first. I'm writing down \"everyone.\""],
 };
@@ -355,7 +355,7 @@ const STANLEY = {
   1: "The sprinklers in Green Shire popped three of my balloons. For \"unauthorized ornamentation.\" Forty years a balloon man. Never been called ornamentation.",
   2: "The geese tried to tax my balloons. I said they're full of air. They taxed the air. I paid them in air. They accepted. Geese don't check.",
   3: "City folks are back. A raccoon bought a balloon and asked for a receipt \"for the municipal budget.\" Line item: MORALE. Forty years, I've never been a line item. I feel important.",
-  4: "The pigeon union says my balloons are a \"low-flying hazard.\" I've been negotiating. We're at one balloon per pigeon per day. They drive a hard bargain. With their feet.",
+  4: "The pigeon union says my balloons are a \"low-flying hazard.\" I've been negotiating. We settled on one balloon per pigeon per day. They can't hold a balloon. They just like being offered one.",
   5: "Tomorrow's the parade! Biggest day of the year for balloons. Also a groundbreaking. Biggest day of the year for... holes, I guess. I don't like a hole. You can't sell a hole.",
   6: "Lumen wants five hundred balloons for the groundbreaking. Silver. With the logo. I said I only do red. They offered double. I said I only do red. I don't know where this spine came from.",
   7: "I let one go this morning. Just to see. It went up. Up's still there. Good. Down's been weird.",
@@ -394,17 +394,17 @@ const ROSEMARY = {
       return;
     }
     yield g.say('Rosemary', ["I'm Rosemary. Hazel's aunt. You've seen her? Loud, fast, names everything?",
-      "She lost Steven. Her reserve acorn. To PIGEONS. Posted up by the trash cans like they pay rent.",
+      "She lost Steven. Her reserve acorn. To PIGEONS. She's been holding a press conference about it since five. Nobody's come.",
       "In my day you didn't name acorns. You named ONE acorn. Mine was called \"Winter.\" We didn't joke around."]);
   },
-  1: "Hazel's gone north with a turtle and a hedgehog? Good. A squirrel should see the world. Not too much of it. Just the parts with trees.",
+  1: "Hazel! Going north with the turtle? Good. A squirrel should see the world. Not too much of it. Just the parts with trees.",
   2: "The geese wanted my oak declared a Royal Forest. I told them it was a royal forest when their great-great-grandmothers were eggs. They left. Geese respect seniority.",
-  3: "Hazel, in the CITY. With a hamster, she says. Hamsters don't even bury things. They keep everything in their cheeks. Like animals.",
+  3: "Hazel. The CITY. I hear there's a hamster down there who saw the duck. Hamsters don't even bury things. They keep everything in their cheeks. Like animals.",
   5: "The oak's been shaking at night. Not wind. From the bottom. I sleep at the top. I've started sleeping in the middle.",
-  7: "The oak's so quiet. I've lived in it since I was a kit. It's never been this quiet. ...Bring her home, turtle. Bring them all home.",
+  7: "The oak's so quiet. I've lived in it since I was a kit. It's never been this quiet. ...Hazel, you listen to the turtle. Turtle, bring them all home.",
   8: function* (g) {
     yield g.say('Rosemary', ["There's a sprout. By the roots. I heard Hazel planted it. I heard it's STEVEN.",
-      "My niece planted her acorn. ...I'm not crying. Squirrels don't cry. We just get very busy."]);
+      "My niece planted her reserve acorn. In my day we ATE the reserve. ...I'm so proud I could bury something."]);
     if (g.inParty('hazel')) yield g.say('Hazel', "He's going to be an OAK, Aunt Rosemary. Steven's going to be an OAK.");
   },
 };
@@ -422,22 +422,23 @@ const BURT = {
   2: "The geese declared the pond Royal Water. I've been demoted to Royal Damp. I live in a log. I've always been damp. It's just paperwork now.",
   3: ["Going to the city, Shelly? I went once. 1994. Got as far as the storm drain, had a lovely chat with a rat, came home.",
     "That's the trip. I still talk about it. ...I'm talking about it now. Bring a sweater."],
-  5: function* (g) {
-    if (g.inParty('quack')) {
-      yield g.say('Burt', ["QUACK.", "...You came back.", "...Good morning. It's the afternoon. I don't care. Good morning."]);
+  5: ["Somebody saw a white duck near that construction site. I'd go look. But.", "(He holds his arms a little apart.)", "Range."],
+  6: function* (g) {
+    if (!g.flag('park.folk.burtQuack') && g.inParty('quack')) {
+      g.set('park.folk.burtQuack');
+      yield g.say('Burt', ["QUACK.", "...You came back.", "...Good morning. It's not morning. I don't care. Good morning."]);
       yield g.say('Quack', '...Good morning, Burt.');
       return;
     }
-    yield g.say('Burt', ["Somebody saw a white duck near that construction site. I'd go look. But.", "(He holds his arms a little apart.)", "Range."]);
+    yield g.say('Burt', "Tomorrow. 6:15. I'm practicing my \"good morning.\" Frogs only get the one.");
   },
-  6: "Mornings are mornings again. 6:15: \"Good morning.\" I cried. Frogs cry all the time. Nobody notices. We're wet.",
   7: "Ground's quiet, Shelly. Pond's quiet. Even the mud's holding still. Whatever you're doing down there, do it slow. You're good at slow.",
   8: "Good morning, Shelly. ...Just practicing. I'm going to say it every day now. Whether anyone says it back or not. ...They do, though. They do.",
 };
 // ---- Reggie the angler (north shore; the dock belongs to the story)
 const REGGIE = {
   0: ["Fishing. Not catching. Fishing. There's a difference, and the difference is the whole point.",
-    "Pond's been strange since last night. Little rings on the water. No wind. Like something's tapping the bottom from underneath."],
+    "Pond's been strange all week. Little rings on the water. No wind. Like something's tapping the bottom from underneath."],
   1: "Caught a boot. Rubber, size nine. Last week I caught the left one. At this rate the pond's going to dress me by spring. I'm hoping for a hat.",
   2: "Got my fishing license from a goose. Costs one fish. I haven't caught a fish in eleven years. I'm an outlaw now. Feels good. Feels young.",
   3: "Caught a fish! First in eleven years! ...It was wearing a tiny crown. I threw it back. Didn't want to start anything.",
@@ -448,12 +449,12 @@ const REGGIE = {
 };
 const SAFFRON = {
   0: ["Shh. Grounding. You put your palms flat on the earth and feel its energy.",
-    "...Today the earth's energy is... humming? Like a fridge? That's new. I'm a little scared, honestly. Namaste."],
+    "...Lately the earth's energy is... humming? Like a fridge? Nine days now. I'm a little scared, honestly. Namaste."],
   1: "Today's practice is Downward Gnome. You hold a picket sign over your head for six hours. In solidarity. My arms are now also on strike.",
   2: "The geese said Downward Dog is \"illegal canine imagery.\" So now it's Downward Goose. It's mostly hissing. Very freeing.",
   3: "I've been listening to the ground all week. It says the same thing over and over. I thought it was \"om.\" ...It's not \"om.\"",
   5: "Three hours of Tree Pose. In solidarity with the trees. They're scared. They can't run. So I'm not running either. That's the pose.",
-  7: "Total silence today. No hum. Savasana is supposed to feel like this. It doesn't. It feels like a held breath.",
+  7: "Total silence today. No hum. Savasana is supposed to feel like this. It doesn't. It feels like a waiting room.",
   8: "Today's class: lie on the grass and feel it hum. That's it. That's the whole class. Forty coins.",
 };
 const ROWAN = {
@@ -531,7 +532,7 @@ const FELIX = {
     ['Anika', "It's a DRAIN, Felix."], ['Felix', 'A drain is just a field that went underground to think.']),
   5: conv(['Felix', "My pocket is still warm. I think the soil is... alive? Is that geology?"], ['Anika', "That's biology, Felix."], ['Felix', "Ugh. Biology."]),
   7: conv(['Felix', "I don't like the quiet. Rocks are quiet. The ground's not supposed to be a rock."], ['Anika', "...That's the smartest thing you've ever said."]),
-  8: conv(['Felix', 'Eleven pages. Anika wrote four words. Same grade.'], ['Anika', "It's not about length, Felix."], ['Felix', "In geology it's ALWAYS about length."]),
+  8: conv(['Felix', 'Eleven pages. Anika wrote four words. Same grade.'], ['Anika', "It's not about how much you write, Felix."], ['Felix', "In geology it's ALWAYS about how much. It's LAYERS, Anika."]),
 };
 // ---- the centre lawn: a picnic, a kite, frisbee
 const CORALIE = {
@@ -627,7 +628,7 @@ const RUDY = {
 };
 // ---- more folk
 const KWAME = {
-  0: "Morning! My running watch says I'm in the middle of the pond. GPS has been weird since last night. It says the whole park is moving. Slowly. In and out. Like breathing.",
+  0: "Morning! My running watch says I'm in the middle of the pond. GPS has been weird all week. It says the whole park is moving. Slowly. In and out. Like breathing.",
   1: "GPS says the whole park shifted four inches north overnight. Toward Green Shire. Like it's leaning over to listen to the strike. I logged it as a hill workout.",
   2: "Goose checkpoint on my route. I show them a Royal Jogging Pass I made from a cereal box. It still says FROSTED on it. They salute it. Every lap.",
   3: "Gate's open! I ran downtown. Got lapped by a raccoon carrying a whole pizza. I've never been so motivated in my life.",
@@ -639,7 +640,7 @@ const LIONEL = {
   0: ["I'm on vacation! I came to see the famous Bellwether fountain. ...That's the fountain? Oh. It's very. It's a fountain.",
     "I've taken ninety pictures of this statue. He's pointing at something. Nobody knows what. I'm going to stand where he's pointing and find out."],
   1: "Day four of my vacation. I've seen the fountain sixty times. I've started giving tours of it. To other tourists. I'm not qualified. They tip anyway. I've made back the flight.",
-  2: "I've been trapped in this park for nine days. The geese won't let anyone out. Honestly? Best vacation I've ever had. I've been knighted twice.",
+  2: "I've been trapped in this park since Saturday. The geese won't let anyone out. Honestly? Best vacation I've ever had. I've been knighted twice.",
   3: "Gate's open. I could go home. ...I extended my trip. I'm a regular now. The bench remembers me.",
   5: "I followed the statue's finger. Walked and walked. Ended up at the Old Oak. Stood there an hour. The ground hummed at me. I've never been hummed at. I'm moving here.",
   8: "I MOVED HERE! I have a library card and a favorite bench! I'm IN the parade! As a tourist! It's my float! It's just me, taking pictures of everyone else's floats!",
@@ -665,7 +666,7 @@ const DUCHESS = {
   8: "(Duchess is wearing a homemade ribbon that says BEST IN PARADE. She has never looked more like a duchess.)",
 };
 const HOTDOG = {
-  0: "(A person in a hot dog costume hands you a flyer: FRANKIE'S FRANKS — DOWNTOWN. Then points at the chained South Gate. Then does a very long shrug, for a hot dog.)",
+  0: "(A person in a hot dog costume hands you a flyer: FRANK'S FRANKS — DOWNTOWN. Then points at the chained South Gate. Then does a very long shrug, for a hot dog.)",
   1: "(The hot dog is carrying a picket sign: HOT DOGS FOR GNOME DENTAL. It is not a gnome. It is not on strike. It just loves a cause.)",
   2: "(The hot dog has been knighted by the geese. Sir Frank. It bows. Mustard everywhere.)",
   3: "(The gate's open. The hot dog is so happy it does a little dance. Its bun comes loose. It fixes the bun with enormous dignity.)",
@@ -685,7 +686,7 @@ const IGNATIUS = {
     "A rowboat. That one, over on the west bank. The S.S. Maybe Tomorrow. Very nice rowboat. I'd have abdicated too."],
   3: "Old Ezekiel's statue? My grandfather said Ezekiel was pointing at the oak. \"Build around THAT,\" he said. So the city built around everything else instead.",
   4: "They want a form to dig, a form to plant, a form to sit. I've sat on this bench since 1961 without a form. Don't tell anyone. I'm an outlaw. A very slow one.",
-  5: ["My father said there was an old fountain under this park. From 1891. Buried when they built the new one.",
+  5: ["My father said there was an old fountain under this park. From 1893. Buried when they built the new one.",
     "He said if you put your ear to the grass by the statue you could hear it still running. I never could. I've been trying for seventy years."],
   6: ["Lumen... Victor Lumen. I remember a young fellow with a tape measure who sat on this bench and cried, once. Thirty-odd years ago.",
     "Said the park was perfect, and it wouldn't stay that way. I told him nothing does. He didn't like that answer. I didn't either, back then."],
@@ -703,13 +704,13 @@ const RUFUS = {
 };
 const OSGOOD = {
   0: ["Metal detecting. Forty-one bottle caps, two keys and a wedding ring so far. Gave the ring back. Kept the caps. I trade them to a fella by the pond.",
-    "Since last night the detector beeps at everything. Grass. Dirt. Nothing. Like the whole park's full of something it doesn't have a word for."],
+    "All week the detector's beeped at everything. Grass. Dirt. Nothing. Like the whole park's full of something it doesn't have a word for."],
   1: "Found a little red pointy hat in the hedge. Gnome-sized. A note inside: BACK AFTER DENTAL. I'm keeping it safe for him. Lost things like to be held onto by somebody.",
   2: "The geese made me Royal Treasurer, on account of the caps. I'm in charge of the Crown's bottle caps now. There are nine. I've counted them eleven times.",
   3: "Found a raccoon tax token. They mint their own money now. It's a flattened can. It's worth one (1) trash.",
   5: "Swept the ground by the oak and the needle went all the way over. Then the detector got warm. Then it made a sound that wasn't a beep. I put it down. I'm not picking it back up.",
   7: "It stopped beeping. Not at anything. I keep checking the batteries. The batteries are fine. Everything's fine. Nothing's beeping.",
-  8: "Dug up a little brass plate this morning: BELLWETHER FOUNTAIN, 1891. Giving it to the city. Some things are better found than kept.",
+  8: "Dug up a little brass plate this morning: BELLWETHER PUBLIC FOUNTAIN, 1893. Giving it to the city. Some things are better found than kept.",
 };
 const PERPETUA = {
   3: "I'm throwing coins in the fountain. I wished the park would be okay. Then I wished I'd wished bigger. Then I ran out of coins.",
@@ -734,9 +735,9 @@ const HOLLIS = {
   4: "There's a cloud over City Hall that hasn't moved in three days. It's waiting for a stamp. I gave it two stars and a pamphlet about Form 27B/6.",
   5: "Every cloud today looks like a shovel. I don't make the clouds. I just review them. ...Zero stars, all of them. I'm sorry, sky. You know I don't enjoy this.",
   6: "The Lumen tower has its own clouds now. Square ones. A man in a suit asked me to review them. I said those aren't clouds, they're a logo that got lost.",
-  7: "No clouds today. Not one. The sky is holding still like everybody else. I wrote a review of nothing. It's nine pages. It's my best work. I hate it.",
+  7: "No clouds today. Not one. Just blue, standing there, waiting for notes. I have none. First time in my career.",
   8: ["That one. Over the oak. Look. It's a duck. White. Blue at the tips of the wings.",
-    "...Five stars. Five stars. I'm not crying. I'm a critic. We're just very moved, professionally."],
+    "...Five stars. I've never given five stars. I need to lie down. I'm already lying down. I need to lie down more."],
 };
 // ---- a mole (north-east of the fountain ring; non-solid). The only one who's been down there.
 const MOLE = {
@@ -756,7 +757,7 @@ const PARROT = {
   4: '"IN TRIPLICATE! NEXT WINDOW! IN TRIPLICATE!" (The parrot has been to City Hall. It looks tired in a way birds usually don\'t.)',
   5: '"BREAKING GROUND! BREAKING GROUND!" (Then, much quieter, in a voice that isn\'t anybody\'s:) "...ow."',
   6: '"SYNERGY! CIRCLE BACK! LEVERAGE!" (The parrot shudders, fluffs every feather it has, and eats a seed to get the taste out.)',
-  7: '(The parrot is silent. Nobody in the park has said anything for days, so it has nothing to repeat. It watches your mouth, hopefully.)',
+  7: '(The parrot is silent. Nobody in the park has said a word all evening, so it has nothing to repeat. It watches your mouth, hopefully.)',
   8: '"GOOD MORNING! GOOD MORNING! GOOD MORNING!" (It\'s the afternoon. The parrot does not care. Neither does anybody else.)',
 };
 // ---- a sheet of homework, blowing around the east lawn (Anika & Felix's class)
@@ -975,7 +976,7 @@ function critters(K) {
   for (const [i, x] of [[1, 24], [2, 25], [3, 26]]) c('pf_duckling' + i, x, 28, 'duckling', { 0: ['(A duckling. It peeps.)', "(It has decided you're part of the line now. You are a turtle. It does not care.)"] }, { dir: 'left', solid: false });
   c('pf_turtle', 10, 20, 'turtle_small', { 0: '(A small turtle, sunning herself at the water\'s edge. A distant cousin. You nod. She nods. Turtles don\'t need more than that.)', 8: '(The small turtle nods at you. Then she nods again. Two nods. From a turtle, that\'s a parade.)' }, { water: true, dir: 'right' });
   c('pf_lilyfrog', 21, 11, 'frog', '(A frog on a lily pad, much too far out to talk to. It ribbits once, slowly, like it\'s closing a meeting.)', { water: true, solid: false, talk: undefined });  // decorative: too far out to talk to
-  c('pf_koi', 66, 40, 'koi', { 0: '(There is a koi in the puddle. It is far too big for the puddle. Nobody knows how it got here. It seems happy. As far as it knows, this is the ocean.)', 8: '(The koi does a little flip. Somebody has put a tiny parade flag in the puddle. The koi considers it a nation.)' }, { water: true });
+  c('pf_koi', 70, 40, 'koi', { 0: '(There is a koi in the puddle. It is far too big for the puddle. Nobody knows how it got here. It seems happy. As far as it knows, this is the ocean.)', 8: '(The koi does a little flip. Somebody has put a tiny parade flag in the puddle. The koi considers it a nation.)' }, { water: true });
 
   // ---- squirrels (6) — Hazel's people
   c('pf_squirrel_lawn', 44, 39, 'squirrel', { 0: '(The squirrel is burying an acorn. It sees you. It digs it back up and buries it somewhere you didn\'t see.)', 2: '(The squirrel bows to a passing goose. Then it looks at you and rolls its eyes. Politics.)' }, { wander: 2 });
@@ -1000,7 +1001,7 @@ function critters(K) {
   c('pf_crow_cap', 64, 6, 'crow', { 0: "(A crow is holding a bottle cap and won't make eye contact. It knows somebody in this park collects these. It's holding out for a better offer.)" });
   c('pf_crow_sw', 21, 47, 'crow', { 0: '(A crow walks past you with the confidence of someone who owns several parking lots.)', 6: '(The crow is holding a little business card in its beak. It drops it, looks at you, and picks it back up. Not for you.)' });
   c('pf_sparrow_n', 51, 5, 'sparrow', '(A sparrow is eating a crumb bigger than its head. It has cleared its whole afternoon for this.)', { wander: 1 });
-  c('pf_sparrow_s', 50, 60, 'sparrow', { 0: '(A sparrow hops twice, looks at you, hops once more. Three hops. That\'s the whole conversation. Very efficient bird.)' }, { wander: 1 });
+  c('pf_sparrow_s', 50, 60, 'sparrow', { 0: '(A sparrow hops twice, looks at you, hops once more. Three hops. That was the whole conversation. It went well.)' }, { wander: 1 });
   c('pf_seagull', 49, 30, 'seagull', { 0: "(A seagull is staring at Peggy's snack cart with the focus of a chess grandmaster. It has been here since dawn. It can wait.)", 8: '(The seagull got a hot dog. Nobody knows how. The seagull will not explain.)' });
   c('pf_owl', 90, 13, 'owl', { 0: "(An owl. It's daytime. It's awake anyway. It looks worried. Owls always look a little worried, but this is more.)", 7: '(The owl is staring at the ground. Owls never look at the ground. It doesn\'t blink.)', 8: '(The owl is asleep. Properly asleep, in the middle of the day, like nothing in the world is wrong. Nothing is.)' }, { clear: true });
   c('pf_hummingbird', 51, 34, 'hummingbird', '(A hummingbird is checking every single flower in the ring, one by one, like a very small inspector.)', { solid: false });
@@ -1322,13 +1323,13 @@ function examinables(K) {
     7: "A trash can. You lift the lid. It's quiet in there, too.",
   });
   ex(37, 62, {
-    0: "A trash can by the south gate. Inside: a flyer for FRANKIE'S FRANKS, DOWNTOWN. Someone has drawn a little mustard smile on the hot dog.",
+    0: "A trash can by the south gate. Inside: a flyer for FRANK'S FRANKS, DOWNTOWN. Someone has drawn a little mustard smile on the hot dog.",
     5: "A trash can. Inside: a flyer for LUMEN BELLWETHER HEIGHTS, GROUNDBREAKING TOMORROW. Someone has carefully torn it into the shape of a tree.",
     8: 'A trash can. Inside: a parade program. Every float is circled once, except one, circled six times: "TURTLE (CARDBOARD)."',
   });
   // ---- the flagpole
   ex(56, 13, {
-    0: ['The park flag. It is every color, because the committee could not agree on one. They are still meeting about it.', 'It is flapping, even though there is no wind. It flaps from the bottom up.'],
+    0: ['The park flag: blue, gold, blue. The committee could not agree on a color, so they picked two and used one of them twice. They are still meeting about it.', 'It is flapping, even though there is no wind. It flaps from the bottom up.'],
     2: "The park flag has been replaced by a goose drawn on a napkin. The napkin is flying very, very proudly.",
     3: "The park flag is back. The napkin goose has been folded neatly and tucked at the foot of the pole. Somebody honored it properly.",
     8: 'The flag is at full height. Someone has drawn a little sprout on it in crayon. Nobody has admitted to it. Everybody is proud of it.',
@@ -1355,7 +1356,7 @@ function examinables(K) {
     8: "A tree with a kite in it. Wren says she's leaving this one up there. \"So the tree has something too.\"",
   });
   at(K.mitten, {
-    0: "A single red mitten in the grass. It's been here since winter. Somebody will come back for it someday. ...Probably not. But someday.",
+    0: "A single red mitten in the grass, palm up. It's been here since winter. It isn't lost. It's waiting. There's a difference, and the mitten knows it.",
     7: 'The red mitten. You have the strangest feeling that, somewhere deep down, a lot of other lost things are waiting too.',
     8: 'The red mitten. Somebody has propped it up so it waves at the parade.',
   });
@@ -1400,7 +1401,7 @@ function examinables(K) {
     6: "Peggy's Snack Cart. The smaller board says: DUCKS EAT FREE. (WELCOME BACK.)",
   }, { w: 2 });
   ex(K.sunflowerX, 6, {
-    0: "Sunflowers along the creek. They're all facing the Old Oak instead of the sun. They've been doing that since Tuesday.",
+    0: "Sunflowers along the creek. They're all facing the Old Oak instead of the sun. They've been doing that for nine days.",
     7: "Sunflowers. They're drooping toward the ground. All of them. Like they're trying to hear something.",
     8: 'Sunflowers. Facing the sun again. Mostly. One of them is still facing the Old Oak, just to keep an eye on the sprout.',
   });

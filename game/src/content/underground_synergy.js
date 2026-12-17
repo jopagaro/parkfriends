@@ -20,12 +20,12 @@ const RESIST = {
   p_cart_pretzel: { line: ['Oh thank goodness. Something with pants. Well. Fur. Close enough.', 'Mr. Okonkwo from the bakery walked past me eight times saying "per my last email." He has never sent an email. He doesn\'t own a computer. He owns a bread.'] },
   p_cart_snow: { line: ['I climbed in the snow-cone cooler. Cold, but signal-proof. I can\'t feel my legs, which, honestly, is the least strange thing happening today.'] },
   p_fan11: { stop: true, line: ['I had my hearing aid turned off. Didn\'t hear a thing.', 'I looked up from my crossword and the whole town had forgotten its trousers. At my age, you\'ve seen it all. Today I saw it all at once.'] },
-  p_pell: { stop: true, line: ['I was asleep. On this bench. I sleep through everything. I slept through 1977.', 'Doug kept watch. Doug says it was "a lot."'] },
+  p_pell: { stop: true, line: ['I was asleep. On this bench. I sleep through everything. I slept through 1977.', 'My friend here kept watch. He says it was "a lot."'] },
   p_teacher: { stop: true, line: ['I got Room 4B onto the bus the second the humming started. They\'re fine. They think it\'s a field trip. The bus driver is singing to them.', 'I stayed to make sure nobody sends that man a calendar invite. ...Please go stop him. Whoever he is.'] },
 };
 // some townsfolk keep the towel on after the incident (nobody talks about it; everybody talks about it)
 const TOWELED = new Set(['p_fan2', 'p_fan4', 'p_fan6', 'p_fan9', 'p_fan16', 'p_judge', 'p_couple1', 'p_couple2', 'p_jogger', 'p_oldman', 'p_hoa', 'p_busker', 'p_worker1', 'p_dale']);
-const TOWEL_COLORS = ['#f4f2ec', '#8ac8f0', '#f2c230', '#e86a6a', '#7ad07a', '#f4a6c4'];
+const TOWEL_COLORS = ['#f4f2ec', '#f4f0e0', '#f2c230', '#d83a3a', '#3a6ad8'];
 
 let hooked = false;
 function wrapNpcs(b) {
@@ -212,7 +212,7 @@ function* snapOut(g) {
   yield g.warp('parade', 90, 12, 'right');          // rebuild: bunting back, crowd back, foes gone
   if (ow?.map) ow.map.tint = null;
   yield g.fade('in', 0.9);
-  yield g.say(null, 'Ten minutes later. Everybody in Bellwether is wearing a towel, or two, or, in Mr. Pell\'s case, six. Nobody talks about it. Everybody talks about it.');
+  yield g.say(null, 'Ten minutes later. Everybody in Bellwether is wearing a towel, or two, or, in Mr. Pell\'s case, six. (He slept through the whole thing. He just likes towels.) Nobody talks about it. Everybody talks about it.');
   yield g.say(null, 'The gray banners are coming down. Under them, the bunting was there the whole time: red and cream, blue and gold.');
   yield g.say(null, 'Over Lumen\'s groundbreaking sign, somebody has taped a note: "RESCHEDULED: NEVER. COME TO THE PARADE INSTEAD."');
   yield g.say('Mayor Pruitt', 'Ahem. Bellwether. As your mayor, I want to say: that happened.');

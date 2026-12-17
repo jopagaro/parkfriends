@@ -258,11 +258,11 @@ export function dressConstruction(m) {
 
   // ================================================================ W: boot wash between the container pads
   P(m, ['sign'], 4, 34, { face: '#fff2b0' });
-  chk(m, 4, 34, 'BOOT WASH. ALL BOOTS. NO EXCEPTIONS. YES, HOOVES. YES, FLIPPERS.');
+  chk(m, 4, 34, 'BOOT WASH. ALL BOOTS. NO EXCEPTIONS. YES, HOOVES. YES, PAWS.');
   P(m, ['crate'], 3, 35, { stack: 2 });
   P(m, ['hose'], 12, 36); P(m, ['bucket'], 12, 35); P(m, ['puddle'], 11, 37, { size: 0.8 });
   m.npc('yusuf', 11, 36, { look: worker({ skin: 'c', hair: '#2a1a14', beard: 'goatee', hatColor: '#3a7ae0', shirt: '#4a8a8a', apron: '#3a4a5a' }), dir: 'left',
-    talk: talkBy('Yusuf (Boot Wash)', ['Boot wash. Step up. Left foot, right foot. ...Flippers. Okay. Left flipper.', 'Whatever comes in on your boots goes out on your boots. Mud, seeds, little bugs. This site sends a lot of park home on people\'s feet.'],
+    talk: talkBy('Yusuf (Boot Wash)', ['Boot wash. Step up. Left foot, right foot. ...Paws. Okay. All four. Take your time.', 'Whatever comes in on your boots goes out on your boots. Mud, seeds, little bugs. This site sends a lot of park home on people\'s feet.'],
       'Wildlife Delay, so I wash boots on the way OUT now. Seeds go back where they came from. It feels like returning library books.',
       'Garden crew comes through muddy every day. It\'s good mud now. You can tell. Good mud smells like after it rains.') });
   m.npc('chipmunk_w', 10, 37, { critter: 'chipmunk', dir: 'right', wander: 2,

@@ -116,7 +116,7 @@ const SHOP_LISTS = {
 register(SHOPS, {
   subway_snacks: { name: "Nadia's Underground Snacks", greeting: "Hot food, cold drinks, lukewarm everything else. What'll it be?" },
   cityhall_vending: { name: 'City Hall Vending (Form V-1)', greeting: 'PLEASE MAKE A SELECTION. YOUR SELECTION WILL BE PROCESSED IN THE ORDER IT WAS RECEIVED.' },
-  rooftop_canteen: { name: 'Local 212 Canteen', greeting: "Union canteen. Members get crusts at cost. You ain't members. Full price, sweetheart." },
+  rooftop_canteen: { name: 'Local 212 Canteen', greeting: "Union canteen. Members get crusts at cost. Non-members pay full price and sit through a short talk about joinin'." },
 });
 // shop lists are filtered against the item registry when the shop opens
 for (const [id, list] of Object.entries(SHOP_LISTS)) {
@@ -282,7 +282,7 @@ function* takeNumber(g) {
 
 function* serveFour(g) {
   yield g.say('Shelly', 'We have number four.');
-  yield g.say(null, 'Shelly slides ticket number four across the counter. It is soft with age, like a leaf in spring.');
+  yield g.say(null, 'Shelly slides ticket number four across the counter. It is soft with age, like a dollar that has been through the wash twenty-nine times.');
   yield g.say('Doris', '...');
   yield g.wait(0.6);
   yield g.say('Doris', 'NOW SERVING... NUMBER FOUR.');
@@ -310,7 +310,7 @@ function* serveFour(g) {
     'And the Raccoon Municipal Government.',
   ]);
   yield* chime(g, 'pip', "Those are my business partners! Well. My creditors. Same thing, legally.");
-  yield g.say('Doris', ["The raccoons are actually here today. Third floor, Council Chambers.", "They've applied to be recognized by the City every day this week. They are very patient. They live in the walls."]);
+  yield g.say('Doris', ["The raccoons are actually here today. Third floor, Council Chambers.", "They've applied to be recognized by the City every day this week. They are very patient. They bring their own chairs. The chairs are buckets."]);
   yield* objective(g);
   // and then, at long last, number five
   yield g.wait(0.4);
@@ -441,7 +441,7 @@ const queueTalk = (who, stuck, moving) => function* (g) {
 function* trashley(g) {
   if (g.flag('ch5.stampRaccoon')) {
     return yield* rot('Mayor Trashley', 'trashley', [
-      ['The Raccoon Municipal Government thanks you for your participation in civic life.', 'Your comment has been entered into the record. The record is a pizza box. It is a very good pizza box.'],
+      ['The Raccoon Municipal Government thanks you for your participation in civic life.', 'Your comment has been entered into the record. The record is a pizza box. We flattened it for the occasion.'],
       ["I've been yielding my time to myself for three hours. It's going wonderfully. Nobody has interrupted once."],
       ["Councilmember Fern hasn't voted against us yet. I'm counting that as support.", 'I am counting a lot of things as support. That is politics.'],
     ])(g);
@@ -463,7 +463,7 @@ function* trashley(g) {
   yield g.say('Mayor Trashley', ['Every treaty starts as a form, hedgehog.', 'Of course, there is a stamping fee. For friends of the government: zero coins, plus one public comment, entered into the record.']);
   const i = yield g.ask('Mayor Trashley', 'The floor recognizes the turtle. Public comment?', ['Thank you for your service.', 'Please stop taxing Pip.', 'Your trash is very well organized.']);
   if (i === 0) {
-    yield g.say('Mayor Trashley', '...Nobody has ever said that to us. To ANY of us. I need a moment. I need — somebody write that down. Somebody write it on something clean.');
+    yield g.say('Mayor Trashley', '...Twice. Twice now, from the same turtle. I need a moment. I need — somebody write that down. Somebody write it on something clean.');
   } else if (i === 1) {
     yield g.say('Mayor Trashley', 'Motion noted. Motion denied. Pip, you now owe four coins in late fees on your forty coins.');
     yield* chime(g, 'pip', 'Put it on my tab.');
@@ -486,7 +486,7 @@ function* lostAndFound(g, viaSarge) {
     return yield g.say(null, 'LOST & FOUND. One mitten. A single roller skate. A bowling trophy (3rd place). A small box labeled OPTIMISM, UNCLAIMED.');
   }
   if (!g.flag('ch5.needTicket4')) {
-    return yield g.say(null, ['LOST & FOUND. Shelves of lost things, each with a little paper tag.', 'One mitten. A single roller skate. A bowling trophy (3rd place). A lot of small paper things in envelopes.', "Nothing you're looking for. Unless you're looking for a mitten, in which case: jackpot."]);
+    return yield g.say(null, ['LOST & FOUND. Shelves of lost things, each with a little paper tag.', 'One mitten. A single roller skate. A bowling trophy (3rd place). A lot of small paper things in envelopes.', "Nothing you're looking for. Unless you've lost a left mitten. In which case: pick one."]);
   }
   if (!viaSarge) yield g.say(null, "The lost and found shelf is behind the counter. You'd better ask the sergeant.");
   yield g.say('Sgt. Pruitt', "Lost and found? Sure. What'd you lose?");
@@ -500,7 +500,7 @@ function* lostAndFound(g, viaSarge) {
   ]);
   g.set('ch5.gotTicket4');
   yield g.give('cityhall_ticket4');
-  yield* chime(g, 'hazel', "FOUND IT. Well. I didn't find it. But I was EMOTIONALLY present for the finding.");
+  yield* chime(g, 'hazel', "A PIGEON turned it in? Pigeons STOLE Steven, but they hand in TICKETS? ...I have complicated feelings about pigeons.");
   yield* objective(g);
 }
 
@@ -518,8 +518,8 @@ function* pruitt(g) {
       ['Lost and found is right behind me, if you lose anything. Or find anything. Or want to look at a mitten.', "We have nine hundred mittens. All lefts. Somewhere there's a precinct with nine hundred rights, just as confused as we are."],
     ],
     [
-      ['Grumble took a personal day. First one in fourteen years.', "He called in to say he's doing a crossword. Then he called back to say it's going well."],
-      ["Quiet morning. Just a pigeon filing a complaint about another pigeon. Normal stuff. I've decided that's normal now."],
+      ['Grumble put in for a personal day. First one in fourteen years.', "He's already planned it. Crossword. Soup. He showed me the soup."],
+      ["Quiet morning. A goose came in to report his crown missing. It was on his head. We filed it anyway. Felt good to close one."],
     ],
   ][stage(g)])(g);
 }
@@ -590,7 +590,7 @@ function* grumble(g) {
     ]);
     yield g.say('Shelly', 'We need to get onto the construction site. Our friend may be there.');
     yield g.say('Officer Grumble', [
-      'Everybody wants on the site. Reporters. Protesters. A man with a metal detector who says it "beeped at him, emotionally."',
+      'Everybody wants on the site. Reporters. Protesters. A man with a metal detector who swears the ground beeped back.',
       'Nobody gets on the site without a permit.',
     ]);
     yield* chime(g, 'hazel', 'Where do we GET a permit?! Tell us! Quickly! In as few words as possible!');
@@ -707,10 +707,10 @@ function* sal(g) {
   yield g.say('Big Sal', [
     'Construction permit. For the Lumen site.',
     'You know what that site is, turtle? That\'s where the humming started.',
-    "Two weeks now, the whole roof's been humming. Can't sleep. Can't coo right. We figured something's under attack.",
+    "Nine days now, the whole roof's been humming. Can't sleep. Can't coo right. We figured something's under attack.",
     "So we organized. Only way we know how to protect anything.",
   ]);
-  yield* chime(g, 'hazel', "We're trying to STOP the humming! We're the good guys! Probably! Mostly!");
+  yield* chime(g, 'hazel', "We're trying to HELP the humming! It's the park! It's saying ow! We're the good guys! Probably! Mostly!");
   yield g.say('Big Sal', [
     "Maybe. But the Local don't stamp nothin' without a negotiation.",
     "And the Local don't negotiate without a little... friction. It's in the bylaws. Article Nine. Just says 'Friction.'",
@@ -725,6 +725,10 @@ function* sal(g) {
   yield g.say(null, 'Big Sal steps into an ink pad and stamps Form 27B/6 with his whole foot.');
   g.set('ch5.stampUnion');
   yield g.give('stamp_union');
+  if (g.flag('suburb.metGnorman')) {
+    yield g.say('Shelly', 'Gnorman of Local 9 says hi.');
+    yield g.say('Big Sal', ['...Gnorman. Ceramic guy. Solid.', 'Tell him hi back. It means hi.']);
+  }
   yield g.say('Big Sal', ["You find out what's hurtin' down there, turtle, you tell the Local.", "We'll walk out for it. Whatever it is."]);
   yield* objective(g);
 }
@@ -857,7 +861,7 @@ function buildLobby(m) {
     P(m, 'vending', 26, 33, { color: '#4a7ae8' });
     m.check(26, 33, function* (g) { yield g.say(null, 'CITY HALL VENDING. A sticker: "Purchases require Form V-1. Form V-1 is inside the machine."'); yield g.shop('cityhall_vending'); });
     P(m, 'watercooler', 24, 30);
-    m.check(24, 30, ex(['The water cooler gurgles. It sounds like it has opinions.', 'A paper cup is taped to it. On the cup, in pen: "MR. PELL\'S. DO NOT TAKE."']));
+    m.check(24, 30, ex(['A paper cup is taped to the water cooler. On it, in pen: "MR. PELL\'S. DO NOT TAKE."', 'The cup is from 1997. It has never been used. He didn\'t want to lose his place.']));
     P(m, 'noticeboard', 9, 41);
     m.check(9, 41, ex(['CITY HALL DIRECTORY', '1F — Lobby. Windows 1-7. (Window 1 open.)', '2F — Forms & Records. 3F — Council Chambers.', 'B1 — Archives. (Authorized Persons, Archivists, and Possibly a Ghost.)']), { w: 2 });
     P(m, 'bin', 20, 41); P(m, 'bin', 4, 30);
@@ -868,7 +872,7 @@ function buildLobby(m) {
 
     // Window One and friends
     m.npc('doris', 15, 27, { look: LOOK.doris, dir: 'down', talk: doris });
-    m.npc('gail', 10, 27, { look: LOOK.gail, dir: 'down', talk: tri('Gail', ['Zzz... form... formmm... (She is asleep. Her name tag says GAIL — WINDOW 6 — ASK ME ABOUT FORMS.)'], ['(Gail is asleep. On her desk, a mug: I WENT TO WINDOW ONE AND ALL I GOT WAS THIS MUG. It is from 1997. It is the only thing anyone ever got.)', 'Zzz... twenty-seven... B... slash... zzz...'], ['(Gail is awake! She waves. Then she goes back to sleep.)']) });
+    m.npc('gail', 10, 27, { look: LOOK.gail, dir: 'down', talk: tri('Gail', ['Zzz... form... formmm... (She is asleep. Her name tag says GAIL — WINDOW 6 — ASK ME ABOUT FORMS.)'], ['(Gail is asleep. On her desk, a mug: I WENT TO WINDOW ONE AND ALL I GOT WAS THIS MUG. It is from 1997. It is the only thing anyone ever got.)', 'Zzz... twenty-seven... B... slash... zzz...'], ['(Gail is awake. She looks at the moving line, says "absolutely not," and goes back to sleep.)']) });
     m.npc('ron', 19, 27, { look: LOOK.ron, dir: 'down', talk: rot('Ron', 'ron', [
       ["(Ron covers the phone.) I'm on hold. With us. With City Hall.", "I called to ask a question about the hold music. That was in March."],
       ['(Ron holds up one finger.)', "(It's a very patient finger.)"],
@@ -880,7 +884,7 @@ function buildLobby(m) {
     m.npc('pell', 14, 29, { look: LOOK.pell, dir: 'up', when: s => !s.flag('ch5.dennisDone'), talk: pell });
     m.npc('pell_sat', 7, 38, { look: LOOK.pell, dir: 'down', when: s => s.flag('ch5.dennisDone'), talk: rot('Mr. Pell', 'pell_after', [
       ["I'm just going to sit a bit. The chairs are nice, when you're not waiting.", "I never noticed. Twenty-nine years and I never once sat in one."],
-      ["After this I'm going to go look at that pond bench. Then the fountain.", "Doug's been doing afternoons alone for twenty-nine years. I owe him a whole sandwich."],
+      ["After this I'm going to go look at that pond bench. Then the fountain.", g => g.flag('sq.pell.done') ? "Doug's been doing afternoons alone for twenty-nine years. I owe him a whole sandwich." : "My friend at the fountain's been doing afternoons alone for twenty-nine years. I owe him a whole sandwich."],
       ['Thank you, turtle. Number five thanks you. Number six thanks you too, I expect. She just fainted.'],
     ]) });
     m.npc('q_six', 13, 30, { look: LOOK.marjorie, dir: 'right', when: stuck, talk: queueTalk('Marjorie', ["I'm number six. SIX. I can see the front.", "I've been able to see the front since I had brown hair."], ['They called FOUR. Then FIVE. I am SIX. I am NEXT.', "I've been practicing what to say for twenty-nine years. I forgot it. I'm going to say 'hi.'"]) });
@@ -888,7 +892,7 @@ function buildLobby(m) {
     m.npc('q_pigeon', 11, 30, { ...PLAIN_PIGEON(), dir: 'right', talk: queueTalk('Pigeon', ['Coo.', '(He is holding ticket #11 in his beak. He seems committed.)'], g => g.flag('ch5.permit') ? ['Coo!', '(He was served. It was a fishing license. He is a pigeon. He is going fishing.)'] : ['Coo! Coo!', '(He is holding ticket #11. They just called #10. He has never been this close to anything.)']) });
     m.npc('q_teen', 10, 30, { look: LOOK.teen, dir: 'right', when: stuck, talk: queueTalk('Teen', ['My mom sent me to renew her parking permit.', 'I was twelve. I have a mustache now. Look at it. LOOK AT IT.'], ["Line's moving?! I have to call my mom. ...She sold the car in 2009. Should I still renew it?"]) });
     m.npc('q_suit', 9, 30, { look: LOOK.suit, dir: 'right', when: stuck, talk: queueTalk('Businessman', ["I'm only here for a minute.", '(He has a cot. And a small potted fern. And a framed photo of the cot.)'], ["See? Only a minute.", "(He is folding up the cot. The fern has grown into a small tree. He is taking the framed photo of the cot home, so he can remember the cot.)"]) });
-    m.npc('q_knit', 8, 30, { look: LOOK.knitter, dir: 'right', when: stuck, talk: queueTalk('Knitting Lady', ['I started this scarf when I got in line. It is two hundred and twelve feet long.', "I'm going to give it to the City. As a protest. Or a gift. I haven't decided."], ["The line moved and I dropped a stitch. First one in eleven years.", "I'm keeping it. It's a memorial."]) });
+    m.npc('q_knit', 8, 30, { look: LOOK.knitter, dir: 'right', when: stuck, talk: queueTalk('Knitting Lady', ['I started this sweater the day I got in line. It has eleven sleeves now.', "I'm giving it to the City. The City has a lot of arms. They're all on hold."], ["The line moved and I dropped a stitch. First one in eleven years.", "I'm keeping it. It's a memorial."]) });
     m.npc('q_gnome', 7, 31, { ...critter('gnome'), dir: 'up', when: stuck, talk: queueTalk('Gnome', ['Gnome Local 9, filing for a variance.', 'My lawn is two inches too far to the left. The HOA has concerns. I have concerns about the HOA.'], ['The line is moving! My variance is within reach!', "Two inches to the right. That's all I'm asking. It's exactly two inches of asking."]) });
     m.npc('q_kid', 6, 31, { look: LOOK.kid, dir: 'up', when: stuck, talk: queueTalk('Kid', ["My grandpa's holding my place. He's number twelve. I'm number twelve, too. It's a family number.", "We've been passing it down."], ['GRANDPA. GRANDPA THE LINE MOVED. ...He went to get a pretzel. Of course he did.']) });
     m.npc('q_complain', 5, 31, { look: LOOK.complainer, dir: 'up', when: stuck, talk: queueTalk('Woman', ["I'm here to complain about the line.", 'The complaint line is this line.', "I've been in it so long I've started complaining about the complaint."], ["I'm number twenty. Now that it's moving I don't know what to do with my face."]) });
@@ -898,11 +902,11 @@ function buildLobby(m) {
     // ---- waiting room regulars
     m.npc('w_guard', 16, 40, { look: LOOK.guard, dir: 'down', talk: tri('Security', ['City Hall Security. No running. No loitering.', 'Waiting is permitted. Waiting is encouraged. Waiting is, in many ways, the point.'], ['No running. Hm. You four look like runners.', "Especially the squirrel. I'm keeping one eye on the squirrel."], ['City Hall Security. Ever since the line started moving, people have been running in here.', "I've had to tell three people not to run. It's been the best week of my career."]) });
     m.npc('w_intern', 21, 31, { look: LOOK.intern, wander: 2, talk: rot('Intern', 'intern', [
-      ['Hi! Have you heard about Form 1? Form 1 is the form you fill out to learn about forms!', "I'm a summer intern. It's December. They forgot to tell me summer ended."],
+      ['Hi! Have you heard about Form 1? Form 1 is the form you fill out to learn about forms!', "I'm a summer intern. From two summers ago. They forgot to tell me summer ended."],
       ["Fun fact: City Hall has eleven hundred kinds of form! Fun fact: nobody has read all of them!", 'Fun fact: I am going to be the first!'],
       ["My supervisor says I have a real future in municipal government.", "My supervisor is a filing cabinet. I've decided it's a supervisor."],
     ]) });
-    m.npc('w_janitor', 16, 36, { look: LOOK.janitor, wander: 2, talk: tri('Janitor', ["I mop the same tile. Every day. It's never dry long enough for anyone to walk on it.", "That's the job. You learn to love the tile."], ["Careful, that one's wet. They're all wet. I'm very thorough."], ["Since the line started moving, footprints everywhere. Hundreds of 'em.", "It's the most work I've had in years. I'm so happy I could mop."]) });
+    m.npc('w_janitor', 16, 36, { look: LOOK.janitor, wander: 2, talk: tri('Janitor', ["I mop the same tile. Every day. It's never dry long enough for anyone to walk on it.", "That's the job. You learn to love the tile."], ["Careful, that one's wet. They're all wet. I'm very thorough."], ["Since the line started moving, footprints everywhere. Hundreds of 'em.", "It's the most work I've had in years. I had to bring in a second mop. I named it Doris. Don't tell Doris."]) });
     m.npc('w_reporter', 23, 37, { look: LOOK.reporter, dir: 'left', talk: tri('Reporter', ["Bellwether Bugle. I'm covering 'Man Still In Line, Day 10,512.'", "Every day it's the same headline. It's the most reliable beat in journalism."], ["Bellwether Bugle. 'Man Still In Line, Day 10,513.' Any comment?", (g) => g.flag('ch5.dennisDone') ? "Wait — he was SERVED?! Do you know what this does to my beat?! ...I have to rewrite everything. I'm going to win a prize." : "No? That's fine. Nobody ever has a comment. That's also a headline."], ["New headline: 'Line Moves; City Stunned.' Front page.", "Second page: 'Turtle Questioned, Says Little.' That's you."]) });
     m.npc('w_gossipA', 20, 35, { look: LOOK.gossipA, dir: 'right', talk: function* (g) {
       yield g.say('Brenda', "...and THEN the raccoons filed for recognition AGAIN. Every day this week. In little ties.");
@@ -968,7 +972,7 @@ function build2F(m) {
       ["My computer's been 'thinking' since the first week of the job.", "I don't rush it. I've seen what happens to people who rush their computers."],
       ["I file the complaints about City Hall. They go to Window One.", "Window One sends them back to me. It's a beautiful little system. Nothing ever leaves."],
     ]) });
-    m.npc('clerkD', 42, 37, { look: LOOK.clerkD, dir: 'up', talk: tri('Clerk', ['Permits? Window One. Records? Here. Answers? Ha.', 'Ha ha. Sorry. Ha.'], ['You need three stamps? From neighborhood organizations?', "Last guy who tried that went to the Chess Club, the Mall Walkers, and his mom. Got two out of three. His mom wouldn't stamp it."], ['Word is you got a 27B/6 all the way through. Whole floor stood up and clapped. Then we sat back down. Long day.']) });
+    m.npc('clerkD', 42, 37, { look: LOOK.clerkD, dir: 'up', talk: tri('Clerk', ['Permits? Window One. Records? Here. Answers? We had one.', "Gail's using it as a coaster."], ['You need three stamps? From neighborhood organizations?', "Last guy who tried that went to the Chess Club, the Mall Walkers, and his mom. Got two out of three. His mom wouldn't stamp it."], ['Word is you got a 27B/6 all the way through. Whole floor stood up and clapped. Then we sat back down. Long day.']) });
     m.npc('shredder', 39, 37, { look: LOOK.shredder, dir: 'up', talk: tri('Shredder', ["I'm in charge of shredding. I shred whatever comes across this desk.", 'One time I shredded my own lunch. It was a sandwich. It was still pretty good.'], ["Keep that form close. I'm not saying I'd shred it.", "I'm saying my hands would, and I'd find out about it later, like everybody else."], ["Shredded forty pounds of Lumen Development paperwork today. Didn't read any of it. Felt great, though."]) });
     m.check(45, 36, ex(['An empty desk. A nameplate: "VACANT."', 'A second nameplate, behind it: "ALSO VACANT, PREVIOUSLY."']));
     m.check(35, 36, ex(['A desk covered in sticky notes. They all say the same thing: CALL BACK.', 'Nobody knows who.']));
@@ -1002,12 +1006,12 @@ function build2F(m) {
     m.present(52, 39, 'coffee', 'cityhall.p_coffee');
     m.npc('break1', 49, 38, { look: LOOK.clerkC, dir: 'right', talk: function* (g) {
       yield g.say('Terry', "It's my break. It's been my break for a while. I'm not even sure what I do here.");
-      yield g.say('Bev', "You do the Forms About Breaks, Terry.");
+      yield g.say('Marlene', "You do the Forms About Breaks, Terry.");
       yield g.say('Terry', "...Oh no. Then who's been doing my job?");
-      yield g.say('Bev', 'Nobody. Same as always.');
+      yield g.say('Marlene', 'Nobody. Same as always.');
       yield g.say('Terry', '...Phew.');
     } });
-    m.npc('break2', 51, 38, { look: LOOK.gossipA, dir: 'left', talk: tri('Bev', ['Pigeon Union has a better break schedule than we do.', "I've seen it. It's laminated. It has a break for reading the break schedule."], ['Pigeons have a union. Raccoons have a government. The vending machine downstairs thinks it\'s a notary.', 'And I still have to fill out a Form B-2 for a bathroom break.'], ["Heard you got Big Sal to stamp something. Big Sal doesn't stamp. Things just end up with his foot on 'em."]) });
+    m.npc('break2', 51, 38, { look: LOOK.gossipA, dir: 'left', talk: tri('Marlene', ['Pigeon Union has a better break schedule than we do.', "I've seen it. It's laminated. It has a break for reading the break schedule."], ['Pigeons have a union. Raccoons have a government. The vending machine downstairs thinks it\'s a notary.', 'And I still have to fill out a Form B-2 for a bathroom break.'], ["Heard you got Big Sal to stamp something. Big Sal doesn't stamp. Things just end up with his foot on 'em."]) });
 
 }
 function build3F(m) {
@@ -1031,7 +1035,7 @@ function build3F(m) {
     P(m, ['plant'], 43, 6, { pot: '#8a5a3a' });
     m.check(43, 6, ex(['COUNCILMEMBER FERN. Elected in 1994 as a write-in candidate. Re-elected unopposed every term since.', 'Fern has never missed a meeting. Fern has never voted no. Fern is, frankly, the most effective member of the council.']));
     m.check(45, 6, ex(['The Mayor\'s chair. A nameplate on the dais: "BACK IN 5 MINUTES."', 'The nameplate is very dusty.']));
-    m.npc('abernathy', 47, 6, { look: LOOK.abernathy, dir: 'down', talk: tri('Councilwoman Abernathy', ['Shh. Crossword. Four letters, "municipal delay."', '...It\'s "City." No, that\'s also wrong. Everything\'s "City."'], ['A turtle at public comment. Very rare. Like a comet. A slow comet.', '...Seven letters, "slow comet." Hm. "Turtles." Close enough.'], g => g.flag('ch6.started') || g.flag('ch6.done') ? ['Somebody at the precinct calls every day about seven across. "Thing that is not weird."', "It's TUESDAY. I can't tell him. It would ruin Tuesdays."] : ["We passed a motion recognizing the bench by the park pond as a Bench of Civic Merit.", "Mr. Pell filed the request. Fern seconded."]) });
+    m.npc('abernathy', 47, 6, { look: LOOK.abernathy, dir: 'down', talk: tri('Councilwoman Ashby', ['Shh. Crossword. Four letters, "municipal delay."', '...I keep writing "Ron." It fits every time.'], ['A turtle at public comment. Very rare. Like a comet. A slow comet.', '...Seven letters, "slow comet." Hm. "Turtles." Close enough.'], g => g.flag('ch6.started') || g.flag('ch6.done') ? ['Somebody at the precinct calls every day about seven across. "Thing that is not weird."', "It's TUESDAY. I can't tell him. It would ruin Tuesdays."] : ["We passed a motion recognizing the bench by the park pond as a Bench of Civic Merit.", "Mr. Pell filed the request. Fern seconded."]) });
     m.npc('minutes', 49, 6, { look: LOOK.minutes, dir: 'down', talk: tri('Clerk of Council', ['I take the minutes. Today\'s minutes so far:', '"2:15. Nothing. 2:15. Nothing. 2:15. Brisket sneezed."'], ['Today\'s minutes: "Raccoon. Raccoon. Raccoon. Raccoon yields time to raccoon."', '"Four animals enter. Turtle very calm. Squirrel not."'], g => g.flag('ch7.done') ? ['Today\'s minutes: "Councilmember Fern introduces a motion granting asylum to an office plant at Lumen Development."', '"Motion carries. Fern votes yes. Fern always votes yes."'] : ['Minutes from Tuesday: "Pigeon Union sends a letter of support for the turtle." Signed with a foot.']) });
     m.present(51, 4, 'gold_bowtie', 'cityhall.p_bowtie');
     m.check(50, 4, ex('Behind the dais: a box labeled MAYOR — FORMAL WEAR — EMERGENCIES ONLY.'));
@@ -1085,12 +1089,12 @@ function buildB1(m) {
     m.check(18, 8, ex(['Box: FORM 27B/6 — REJECTED, 1981 TO PRESENT.', 'It is a very large box. Somebody has drawn a small sad face on it.']), { w: 2 });
     m.check(22, 8, ex(['Box: WEATHER COMPLAINTS. Subdivided into TOO HOT, TOO COLD, and "TOO WEATHERY."']), { w: 2 });
     m.check(6, 12, ex(['Box: BELLWETHER PARK — ORIGINAL LANDSCAPE PLANS. Signed: V. Lumen, Landscape Architect.', 'The drawings are lovely. Every path curves around the old oak. In the margin, in pencil: "it was here first."']), { w: 2 });
-    m.check(16, 12, ex(['Box: LUMEN DEVELOPMENT CORP — PERMITS.', 'It is very full. Somebody has been very busy. Somebody has been VERY busy.']), { w: 2 });
+    m.check(16, 12, ex(['Box: LUMEN DEVELOPMENT CORP — PERMITS.', 'It is the only box down here without any dust on it. It has its own dolly.']), { w: 2 });
     m.check(20, 16, ex(['Box: REPORTS OF HUMMING (GROUND).', 'Dozens, this month alone. One just says: "the ground said ow. i heard it. please someone write this down."', 'Somebody did.']), { w: 2 });
     m.check(8, 16, ex(['Box: GOOSE, CROWNED. A new box. The label is still wet.']), { w: 2 });
     m.check(25, 12, ex(['Box: MISC. Inside is another box labeled MISC. Inside that, a single rubber band. Archived.']));
     P(m, 'desk', 22, 5, { dx: 0 }); m.solid(21, 5, 3, 1);
-    m.npc('quire', 22, 4, { look: LOOK.quire, dir: 'down', talk: tri('Ms. Quire', ["Welcome to the Archives. I'm Ms. Quire. I keep everything.", "Have you heard? There's a new thing called the World Wide Web. I don't trust it. Where does it keep its boxes?"], ["Visitors! It's been — what year is it? Don't tell me. I like to guess. 1997?", "...Hm. You've got the face of somebody about to tell me it isn't."], ["The Lumen boxes have stopped arriving. First time in months.", 'I think I\'ll alphabetize them. Slowly. With feeling.']) });
+    m.npc('quire', 22, 4, { look: LOOK.quire, dir: 'down', talk: tri('Ms. Quire', ["Welcome to the Archives. I'm Ms. Quire. I keep everything.", "Have you heard? There's a new thing called the World Wide Web. I don't trust it. Where does it keep its boxes?"], ["Visitors! It's been — what year is it? Don't tell me. I like to guess. 1997?", "...Hm. You've got the face of somebody about to tell me it isn't."], g => g.flag('ch8.done') ? ["The Lumen boxes have stopped arriving. First time in months.", "I've given their dolly the afternoon off. It's earned it."] : ['The Lumen boxes are arriving faster lately.', "Like somebody's in a hurry. Nobody in a hurry ever files neatly."]) });
     m.check(21, 5, ex('A desk lamp, a magnifying glass, and a calendar from 1997. Every day has been crossed off, then uncrossed, then crossed again.'), { w: 3 });
     m.npc('archghost', 14, 10, { look: LOOK.ghost, wander: 2, talk: rot('Pale Archivist', 'ghost', [
       ['...', "(He's very pale and very quiet.) I'm not a ghost. Everyone asks. I'm just in the basement a lot."],
@@ -1199,7 +1203,7 @@ defineMap('city_police', {
       ["We got a call: 'The ground is humming.' I went out. The ground was humming.", 'I wrote it down. That\'s all you can do with some things. Write them down.'],
       ["Grumble and I came up together. Academy class of '12.", "He used to laugh. Ha. Once. In 2014. I was there. It was beautiful."],
     ]) });
-    m.npc('dibs', 15, 10, { look: LOOK.rookie, wander: 2, talk: tri('Officer Dibs', ["Rookie. First week. Gotta say, I expected more car chases.", 'So far: one goose, two gnomes, and a hamster who tried to sell me a bag.'], ["Rookie Dibs! Are you the turtle doing the 27B/6? Everyone's talking about you!", "Sarge says if you pull it off you'll be 'the most organized thing to happen to this city since the city.'"], ['Grumble took a personal day. He told me to "hold down the fort."', "I've been holding it. With both hands. Nothing's happened. I'm SO proud."]) });
+    m.npc('dibs', 15, 10, { look: LOOK.rookie, wander: 2, talk: tri('Officer Dibs', ["Rookie. First week. Gotta say, I expected more car chases.", 'So far: one goose, two gnomes, and a hamster who tried to sell me a bag.'], ["Rookie Dibs! Are you the turtle doing the 27B/6? Everyone's talking about you!", "Sarge says if you pull it off you'll be 'the most organized thing to happen to this city since the city.'"], ['Grumble put in for a personal day. He told me to "hold down the fort" when he goes.', "I've been practicing. With both hands. Nothing's happened. I'm SO proud."]) });
     P(m, 'fridge', 11, 4, { color: '#8a94a4' });
     m.check(11, 4, ex(['EVIDENCE LOCKER. Inside: a tiny crown (goose-sized), a picket sign reading GNOMES ARE PEOPLE TOO, and a Mystery Bag.', 'The Mystery Bag is labeled "DO NOT OPEN. WE OPENED IT. IT WAS JUST ANOTHER BAG."']));
     P(m, 'shelf', 18, 4, { w: 2, dx: -8, seed: 41 });
@@ -1215,7 +1219,7 @@ defineMap('city_police', {
     m.npc('cell_pigeon', 21, 5, { ...PLAIN_PIGEON(), dir: 'left', talk: tri('Detained Pigeon', ['Coo.', '(The charge sheet reads: LOITERING WITH INTENT TO COO.)'], ["Coo. (He's been here three days. He says he'll never coo again. He is cooing as he says it.)"], ['Coo! (He has been released on his own recognizance. He refuses to leave. He likes the bench.)']) });
     m.npc('cell_raccoon', 21, 7, { ...RACCOON(), dir: 'left', talk: tri('Detained Raccoon', ["I'm in here voluntarily. For the free sandwich.", 'Turkey. On Tuesdays it\'s ham. I schedule my crimes.'], ['The Mayor is at City Hall today. Being recognized, hopefully. Or at least seen.', "I'm in here voluntarily. Sandwich day."], ["We got our stamp on a city form! I'm only in here now out of habit."]) });
     m.npc('cell_gnome', 21, 9, { ...critter('gnome'), dir: 'left', talk: tri('Detained Gnome', ["Crossed jurisdictional lines. I was picketing in the wrong zip code.", 'I regret nothing. I regret the zip code.'], ['Gnome Local 9 will hear of this. Gnome Local 9 has heard of this. Gnome Local 9 has sent a fruit basket.'], ["My lawyer's a garden hose. He's very good. He's never lost a case. He's never had a case."]) });
-    m.npc('cell_mime', 21, 11, { look: LOOK.mime, dir: 'left', talk: ex(['The mime is detained for blocking a sidewalk with an invisible wall.', 'He mimes being trapped in a box. He is also actually in a cell. It is very meta. Nobody here enjoys it.']) });
+    m.npc('cell_mime', 21, 11, { look: LOOK.mime, dir: 'left', talk: ex(['The mime is detained for blocking a sidewalk with an invisible wall.', 'He mimes being trapped in a box. The other detainees have asked him to stop. It makes the cell feel smaller.']) });
     m.check(20, 5, function* (g) { yield* m_talk(g, 'cell_pigeon'); });
     m.check(20, 7, function* (g) { yield* m_talk(g, 'cell_raccoon'); });
     m.check(20, 9, function* (g) { yield* m_talk(g, 'cell_gnome'); });
@@ -1238,16 +1242,16 @@ defineMap('city_police', {
     P(m, 'bin', 19, 21); P(m, 'crate', 26, 17, { stack: 2 }); P(m, 'papers', 3, 19, { solid: false, seed: 4 });
     m.check(26, 17, ex('Crates labeled LOST & FOUND — OVERFLOW. One is just mittens. One is just left mittens. Someone has a system.'));
     m.npc('pacer', 14, 17, { look: LOOK.cop1, wander: 3, talk: rot('Officer Tran', 'tran', [
-      ["I'm pacing. It helps me think. Right now I'm thinking about whether pacing helps me think."],
-      ["The goose case is still open. The goose isn't hiding. He's at the fountain. Wearing the crown. We just don't know what the charge is.", "'Being a goose, but more' isn't in the code."],
+      ["I'm pacing. I've worn a path in the tile. The City Hall janitor came by to look at it. Professional respect."],
+      ["The goose case is still open. The goose isn't hiding. He's at the fountain. He gave up the crown, but he kept the sash. We just don't know what the charge is.", "'Being a goose, but more' isn't in the code."],
     ]) });
     m.npc('hotdogguy', 5, 17, { look: LOOK.hotdogman, dir: 'down', talk: tri('Complainant', ["I'm reporting a stolen hot dog.", "The suspect was gray, about a foot tall, and said 'coo.' I'd know that coo anywhere."], ["Still reporting the hot dog. They asked me to describe the suspect.", "I said 'pigeon.' They said 'which one.' I didn't have a good answer. I've learned a lot about myself today."], ["They found my hot dog! Well. They found the pigeon. He apologized. We're friends now. It's complicated."]) });
-    m.npc('gnomelady', 23, 17, { look: LOOK.gnomelady, dir: 'down', talk: tri('Mrs. Hubbard', ["My lawn gnome walked off my lawn. Walked. Off. I want to report a missing gnome.", 'They asked for a photo. I have forty. Would you like to see forty photos of a gnome?'], ["They said my gnome is 'on strike.' On STRIKE. From WHAT? Standing still?", 'He was very good at it. I want that on the record.'], ['My gnome came home! He has dental now. I don\'t know who\'s paying for it. I suspect it\'s me.']) });
+    m.npc('gnomelady', 23, 17, { look: LOOK.gnomelady, dir: 'down', talk: tri('Mrs. Hubbard', ["My lawn gnome walked off my lawn. Walked. Off. I want to report a missing gnome.", 'They asked for a photo. I have forty. Would you like to see forty photos of a gnome?'], ["They said my gnome WAS 'on strike.' On STRIKE. From WHAT? Standing still?", 'He was very good at it. I want that on the record.'], ['My gnome came home! He has dental now. I don\'t know who\'s paying for it. I suspect it\'s me.']) });
     m.npc('lostkid', 17, 19, { look: LOOK.kid, wander: 1, talk: tri('Lost Kid', ["I'm not lost. My mom's lost. I'm waiting here for her to get found.", 'This is what you do. The officer said.'], ["Mom's still lost. I've been very patient. The officer gave me a sticker that says DEPUTY.", "I'm a deputy now. I've deputized the plant."], ["Mom got found! She was at City Hall. In the line. She says she'll explain later. She won't."]) });
     m.npc('police_pigeon', 12, 18, { ...PLAIN_PIGEON(), wander: 2, talk: ex(['Coo coo.', '(A pigeon filling out a complaint form with its foot. The complaint is about another pigeon. It is very detailed.)']) });
     m.npc('tourist', 20, 21, { look: LOOK.tourist, dir: 'left', talk: rot('Tourist', 'tourist', [
       ['Excuse me, is this the Bellwether Museum of Natural History?', "...A precinct? Well, there's a mime in a cell and a raccoon eating a sandwich. Close enough. I'm getting my money's worth."],
-      ["I came for the parade! It's not for weeks. I misread the brochure. I've been here a month. I live here now, I think."],
+      ["I came for the parade! I got here a month early. I misread the brochure. I live here now, I think."],
     ]) });
   },
 });
@@ -1293,7 +1297,7 @@ defineMap('city_subway', {
     m.bench(16, 6);
     m.phone(20, 5);
     P(m, 'plant', 21, 11, { pot: '#5a5a6a' }); P(m, 'plant', 2, 11, { pot: '#5a5a6a' });
-    m.npc('commuterA', 14, 11, { look: LOOK.commuterA, wander: 2, talk: tri('Commuter', ["I'm late. I'm always late. The train's always late. We're perfectly matched.", "It's the healthiest relationship I've ever had."], ["Next train: 'soon.' It's said 'soon' since I got here.", "I've decided that 'soon' is a place. I live in Soon now."]) });
+    m.npc('commuterA', 14, 11, { look: LOOK.commuterA, wander: 2, talk: tri('Commuter', ["I'm late. I'm always late. The train's always late. We're perfectly matched.", "If it's ever on time, I don't know what we'd talk about."], ["Next train: 'soon.' It's said 'soon' since I got here.", "I've decided that 'soon' is a place. I live in Soon now."]) });
     m.npc('commuterB', 4, 11, { look: LOOK.commuterB, dir: 'right', talk: function* (g) {
       yield g.say('Commuter', "Sorry — have you seen a train? About yay big? Makes a sort of 'whoosh'?");
       yield* chime(g, 'spike', "I have seen trains. In my day I did a promotional tour by rail. Six cities. Two blue ribbons.");
@@ -1328,7 +1332,7 @@ defineMap('city_subway', {
     ]) });
     m.npc('newsman', 28, 17, { look: LOOK.newspaper, dir: 'down', talk: tri('Man with Newspaper', ["I'm reading the paper from March of 1997. It's the last one I bought.", "I'm on page 6. I'm in no hurry. Nothing's happened since. That I know of."], ["Page 7! Big news: City Hall installs new 'take a number' machine. Promises 'shorter waits.'", "I'll let you know how that turns out."], ['I heard the line at City Hall moved. I had to put the paper down. I had to put the paper DOWN.']) });
     m.npc('skaterkid', 34, 17, { look: LOOK.skaterkid, wander: 2, talk: tri('Skater Kid', ["My crew skates the old tunnels. Smooth floors. No grown-ups. No trains. Paradise.", "Don't go down there. ...Unless you can ollie. Can you ollie? You're a turtle. You're basically a skateboard with opinions."], ["You're going to the old station? Cool. My crew's down there. They'll try to scuff you.", "It's not personal. It's a skating thing. You wouldn't get it. You're a turtle. You have a shell. You'd be a natural, actually."], ["You beat the Notary machine? My crew wrote you a song. It's one note. It's a really good note."]) });
-    m.npc('pigeoncommuter', 40, 17, { ...PIGEON(), dir: 'down', talk: tri('Commuting Pigeon', ["I'm commutin' to the Local. Rooftops. Faster by subway when you're tired of flyin'.", 'Every pigeon gets tired of flyin\'. Nobody talks about it.'], ['Goin\' up to the Local. Big meetin\' if Sal gets a quorum. He never gets a quorum.', "Too many breaks. Not complainin'. Just sayin'."], ['Local passed a resolution about you. "Turtle: good."', "Unanimous. Well. Lou abstained, but he abstains from everything. It's his thing."]) });
+    m.npc('pigeoncommuter', 40, 17, { ...PIGEON(), dir: 'down', talk: tri('Commuting Pigeon', ["I'm commutin' to the Local. Rooftops. Faster by subway when you're tired of flyin'.", 'Every pigeon gets tired of flyin\'. Nobody talks about it.'], ['Goin\' up to the Local. Big meetin\' if Sal gets a quorum. He never gets a quorum.', "Too many breaks. Not complainin'. Just sayin'."], ['Local passed a resolution about you. "Turtle: good."', 'Unanimous. Lou moved to amend it to "Turtle: good, and also Lou gets a bell." Tabled.']) });
     m.npc('ratconductor', 45, 18, { ...critter('rat', 'pigeon'), dir: 'left', talk: ex(['Squeak! Squeak squeak.', '(A rat in a tiny conductor\'s hat. He is checking tickets. Nobody has a ticket. He seems fine with that. He punches the air.)']) });
     m.npc('platformpair1', 8, 17, { look: LOOK.commuterC, dir: 'right', talk: function* (g) {
       yield g.say('Tina', "I'm telling you, the train will come.");
@@ -1345,7 +1349,7 @@ defineMap('city_subway', {
       ["I've read every ad on this platform eleven times. I now believe I need a mattress, a lawyer, and a better mattress."],
       ['The board says SOON. My boss says NOW. My heart says LATER. The train says nothing. The train is wise.'],
     ]) });
-    m.npc('commuterE', 38, 18, { look: LOOK.commuterC, dir: 'left', wander: 1, talk: tri('Commuter', ['Do you hear that hum? Under the tracks?', "I thought it was the train. It's been 'the train' for two weeks."], ['Still hearing the hum. I told my therapist about it.', 'She said, "And how does the hum make you feel?" I said, "Hummed." We\'re making real progress.'], ["The hum's softer lately. I miss it a little. It was like a cat purring. A really big, sad cat."]) });
+    m.npc('commuterE', 38, 18, { look: LOOK.commuterC, dir: 'left', wander: 1, talk: tri('Commuter', ['Do you hear that hum? Under the tracks?', "I thought it was the train. It's been 'the train' for nine days."], ['Still hearing the hum. I told my therapist about it.', 'She said, "And how does the hum make you feel?" I said, "Hummed." We\'re making real progress.'], ["The hum's softer lately. I miss it a little. It was like a cat purring. A really big, sad cat."]) });
     m.npc('mime2', 31, 18, { look: LOOK.mime, dir: 'down', talk: ex(['A mime is pretending to be trapped in an invisible subway car.', 'The car is not arriving either. He looks at his invisible watch. He shakes his invisible head.']) });
 
     // ---- maintenance door (48,16) and Earl
@@ -1412,9 +1416,9 @@ defineMap('city_subway', {
 });
 function* nadia(g) {
   yield* rot('Nadia', 'nadia', [
-    ["Nadia's Underground Snacks. Twenty-two years under the street.", "I've seen everything. Twice. Once on the way in, once on the way out."],
+    ["Nadia's Underground Snacks. Twenty-two years under the street.", "I know every regular by their shoes. You don't have shoes. That's new."],
     ["Hot dogs are fresh. 'Fresh' is a subway word. It means 'hot.'"],
-    g => stage(g) >= 1 ? ["You're going down to the old station? Take snacks. The rats respect a well-fed traveler.", 'They respect a well-fed traveler who shares even more.'] : ['The ground started humming a couple weeks ago. My soup ripples. I serve it anyway. Extra texture.'],
+    g => stage(g) >= 1 ? ["You're going down to the old station? Take snacks. The rats respect a well-fed traveler.", "They respect one who shares even more. Share a pretzel and they'll walk you home."] : ['The ground started humming nine days ago. My soup ripples. I serve it anyway. Extra texture.'],
   ])(g);
   yield g.shop('subway_snacks');
 }
@@ -1474,7 +1478,7 @@ defineMap('city_rooftop', {
     m.npc('roofsquirrel', 36, 30, { ...critter('squirrel', 'pigeon'), wander: 2, talk: function* (g) {
       yield g.say(null, '(A city squirrel. Thinner than a park squirrel. Faster. Wears its tail like a scarf.)');
       yield* chime(g, 'hazel', "A cousin! Hello cousin! How many acorns do you have? I have one. His name is Steven. Do you name yours? You should name yours.");
-      yield g.say(null, '(The city squirrel stares at Hazel, then slowly backs away holding a french fry.)');
+      yield g.say(null, '(The city squirrel stares at Hazel. Then it pulls a sugar packet out of its cheek, slowly, like a detective showing a badge, and leaves.)');
     } });
     m.npc('breakA', 34, 36, { ...PIGEON(), dir: 'right', talk: function* (g) {
       yield g.say('Union Pigeon', "Article Four: a pigeon on break shall not be addressed.");
@@ -1503,7 +1507,7 @@ defineMap('city_rooftop', {
     m.npc('frankie', 55, 33, { ...PIGEON(), dir: 'down', when: s => !s.flag('roof.frankie'), talk: frankie });
     m.npc('frankie_b1', 54, 34, { ...PIGEON(), dir: 'right', when: s => !s.flag('roof.frankie'), talk: ex(["Coo. (One of Frankie's boys. He's doing stretches for the grievance procedure.)"]) });
     m.npc('frankie_b2', 56, 34, { ...PIGEON(), dir: 'left', when: s => !s.flag('roof.frankie'), talk: ex(["Coo. (The other one of Frankie's boys. He's reading the bylaws. He's on page one. He's been on page one for a while.)"]) });
-    m.npc('raccoon_roof', 59, 36, { ...RACCOON(), dir: 'left', talk: tri('Rooftop Raccoon', ["Raccoon Municipal Government, rooftop division. We collect the bins up here.", 'The pigeons are on break. We are never on break. That is the difference between a union and a government.'], ['Our Mayor went to City Hall to be recognized. We are very proud.', "If he gets recognized, I'll get a title. I want 'Vice Undersecretary of Up High.'"], ['I got my title! "Vice Undersecretary of Up High." I had it embroidered on a sock.']) });
+    m.npc('raccoon_roof', 59, 36, { ...RACCOON(), dir: 'left', talk: tri('Rooftop Raccoon', ["Raccoon Municipal Government, rooftop division. We collect the bins up here.", 'The pigeons are on break. We are never on break. That is the difference between a union and a government.'], ['Our Mayor went to City Hall to be recognized. We are very proud.', "If he gets recognized, I'll get a title. I want 'Vice Undersecretary of Up High.'"], ['I got my title! "Vice Undersecretary of Up High." It\'s written on a bottle cap. I wear it on a string. Two pigeons have saluted it. One was stretching.']) });
     m.spawns([{ x: 41, y: 36, w: 12, h: 5 }, { x: 42, y: 29, w: 6, h: 3 }], [['unionpigeon', 3], ['raccoon', 1], ['pigeon', 2]], 3);
     m.enemy('raccoon', 49, 37, { wander: 3, encounter: 'rooftop_alley' });
 

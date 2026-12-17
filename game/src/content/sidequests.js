@@ -2305,7 +2305,7 @@ export const SQ_LOG = [
     hint: s => `Show Prof. Glimm (suburb) your Friend Book at ${[5, 10, 15].filter(n => !s.flag('sq.friend.' + n)).join(', ')} friends.` },
   { id: 'caps', title: 'Bottle Caps', region: 'park', started: s => !!s.flag('sq.cap.met'), done: s => _n(s, 'sq.cap.handed') >= 12,
     hint: s => `Find bottle caps all over town and bring them to Cap'n Murl at the park pond (${Math.min(12, _n(s, 'sq.cap.handed'))}/12).` },
-  { id: 'gnome', title: 'Fernsby Wants to See the Ocean', region: 'suburb', started: s => !!s.flag('sq.gnome.start'), done: s => !!s.flag('sq.gnome.done'),
+  { id: 'gnome', title: 'Fernsby Sees the Ocean', region: 'suburb', started: s => !!s.flag('sq.gnome.start'), done: s => !!s.flag('sq.gnome.done'),
     hint: () => 'Bring Fernsby (suburb lawn) two ocean postcards and a seashell. Try Mom, Frankie\'s cart, and an old fountain underground.' },
   { id: 'mime', title: 'The Invisible Box', region: 'city', started: s => !!s.flag('sq.mime.start'), done: s => !!s.flag('sq.mime.done'),
     hint: () => 'Help Marcel the mime downtown move his invisible box. Watch his hands.' },

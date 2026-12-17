@@ -36,7 +36,7 @@ register(ITEMS, {
     desc: 'Restores 60 PP. Tastes like a battery licked a gummy bear.' },
   sundae: { name: 'Ice Cream Sundae', kind: 'food', price: 260, heal: 'full', target: 'ally',
     desc: 'Fully restores HP. Has a cherry. You earned the cherry.' },
-  bandaid: { name: 'Band-Aid', kind: 'food', price: 12, heal: 15, cure: ['stung'], target: 'ally',
+  bandaid: { name: 'Dino Bandage', kind: 'food', price: 12, heal: 15, cure: ['stung'], target: 'ally',
     desc: 'Cures Stung and restores 15 HP. Has dinosaurs on it.' },
   mint: { name: 'Breath Mint', kind: 'food', price: 20, cure: ['weird', 'embarrassed', 'distracted', 'dozing'], target: 'ally',
     desc: 'Cures Weird, Embarrassed, Distracted and Dozing. Refreshing. Clarifying.' },

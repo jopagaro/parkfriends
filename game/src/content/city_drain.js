@@ -78,7 +78,7 @@ function* pipScene(g) {
     'Which is unfair, because I don\'t make trash. I make mystery.',
   ]);
   yield g.say('Pip', ['Wait. You came down a storm drain. For ME?', '...It\'s the duck, isn\'t it. The truck. The one behind her. The door said LUMEN.', "I told you I didn't read it. I didn't. I remembered it. That's different. Reading is for people with time."]);
-  yield* chime(g, 'hazel', 'LUMEN. Okay. LUMEN. That\'s a lead. That\'s a real lead. Where is a LUMEN? What is a LUMEN?');
+  yield* chime(g, 'hazel', 'LUMEN. Professor Plumb said LUMEN too! That\'s two witnesses! That\'s not a lead, that\'s a CASE. ...Where IS a Lumen, exactly?');
   yield g.say('Pip', ['Big company. Big tower downtown. Big signs on every fence. But listen — everything that falls through a grate in this city ends up down here. The raccoons keep ALL of it. Sorted. Filed.', 'If your duck dropped anything, or anybody saw where that truck went, it\'s in Drain Hall. Bottom of the drains. Past the toll.']);
   yield g.say('Shelly', 'Then we will go to Drain Hall.');
   yield g.say('Pip', ['Great. I\'m coming. I\'m going to march into Drain Hall and settle my account.']);
@@ -153,12 +153,12 @@ function* bossScene(g) {
   yield g.say('Shelly', 'Why are you taxing a hamster.');
   yield g.say('Mayor Trashley', [
     '...A fair question. From the floor. Let the record show the turtle asked a fair question.',
-    'A few weeks ago, the ground started humming. All of it. Every pipe, every grate.',
+    'Nine days ago, the ground started humming. All of it. Every pipe, every grate.',
     'And the hum said one thing to every raccoon in Bellwether. PROTECT.',
     'Protect what? Protect how? We are raccoons. We had never protected anything but a sandwich.',
     'So we looked up. Through the grates. At what the humans do when they want to keep something safe.',
     'And what we saw was government. Taxes. Forms. Sessions. A man in a hat who says no.',
-    'So we built one. Out of everything that fell in.',
+    'We already had a council. It met about lids. So we made it a government. Taxes. Tolls. A tax code, written in one night, on a pizza box. Out of everything that fell in.',
   ]);
   yield* chime(g, 'spike', 'A government made of fear and bottle caps.');
   yield g.say('Mayor Trashley', 'And excellent attendance.');
@@ -326,10 +326,10 @@ defineMap('city_drain', {
     P(m, 'bin', 18, 5); P(m, 'manhole', 26, 5, { solid: false });
     npc(m, 'd_greeter', 22, 3, RAC(), 'Welcome Raccoon', {
       2: ['Welcome to the Storm Drains! Municipal District!', 'Please keep to the walkways. The water is not municipal. We have tried. It will not fill out the forms.'],
-      4: ['Welcome back, friends of the government!', 'I have been told to say "friends of the government" now. I like it. It has a ring. Like a bottle cap.'],
+      4: ['Welcome back, friends of the government!', 'I have been told to say "friends of the government" now. Last week it was "persons of interest." This one comes with snacks.'],
       5: ['The Mayor is up at City Hall a lot these days. Getting recognized. He comes home and lies on the floor and says "they stamped it" over and over.'],
       6: ['You found your duck! We\'re having a potluck about it. Everybody brought something they found.', 'So it\'s the same thing we do every day. But with intent.'],
-      8: ['Parade day! Everyone\'s going up the ladder! It\'s the most raccoons that have used a ladder at once. Engineering says it\'s fine. Engineering is a rat named Lou.'],
+      8: ['Parade day! Everyone\'s going up the ladder! It\'s the most raccoons that have used a ladder at once. Engineering says it\'s fine. Engineering is a rat named Kenneth.'],
     }, { dir: 'down' });
     npc(m, 'd_rat_a', 25, 6, RAT(), 'Commuter Rat', {
       2: ['Line 4 is delayed again. Line 4 is a current. You can\'t really delay a current, but it finds a way.', '(He nods at the rat next to him.) Barry says it\'s the leaves. It\'s always the leaves with Barry.'],
@@ -460,7 +460,7 @@ defineMap('city_drain', {
 
     // ---------------------------------------------------------- RAT PLATFORM (Line 4)
     lamp(m, 17, 18); lamp(m, 31, 18); m.light(24, 21, 64, '#ffe0a0');
-    thing(m, 'busstop', 20, 21, {}, ['"LINE 4 — THE CURRENT. EVERY 9 MINUTES OR SO. MOSTLY SO."', 'A timetable has been drawn on a napkin. All the times say "soon."']);
+    thing(m, 'busstop', 20, 21, {}, ['"LINE 4 — THE CURRENT. EVERY 9 MINUTES OR SO. MOSTLY SO."', 'A timetable has been drawn on a napkin. It lists one departure: "ONGOING."']);
     thing(m, 'newsbox', 29, 19, { color: '#3a6ac8' }, {
       2: ['THE DRAIN DAILY. Headline: "GROUND STILL HUMMING; MAYOR SAYS HUMMING \'UNDER REVIEW\'."'],
       4: ['THE DRAIN DAILY. Headline: "MAYOR RECOGNIZED BY TURTLE. NATION (DRAIN) REJOICES."'],
@@ -475,7 +475,7 @@ defineMap('city_drain', {
     npc(m, 'd_conductor', 25, 21, RAT(), 'Conductor Rat', {
       2: ['Line 4, now boarding! Line 4 is a river. Boarding is jumping on a pizza box. Please jump responsibly.'],
       4: ['The Mayor rode Line 4 last night. Whole way. Waved at everybody. Said "my city" about forty times. Lovely man. Wet.'],
-      6: ['Line 4 is extending service! To the same places, but more often! That\'s how service works down here.'],
+      6: ['Line 4 is extending service! Same stops, same current, but now I say "thank you for riding" at the end. Ridership is up forty percent.'],
       8: ['No service today. Line 4 is in the parade. You can\'t get a river up a ladder, so we\'re sending a bucket of it.', 'It\'s symbolic. It\'s also leaking. Engineering says the leaking is also symbolic.'],
     }, { dir: 'down' });
     npc(m, 'd_plat_rat1', 19, 22, RAT(), 'Platform Rat', {
@@ -484,7 +484,7 @@ defineMap('city_drain', {
     }, { dir: 'right', wander: 1 });
     npc(m, 'd_plat_rat2', 21, 19, RAT(), 'Platform Rat', {
       2: ['She\'s reading MY book. I lent it to her in 2019. I\'m waiting to get it back. I\'m good at waiting. I live on a platform.'],
-      4: ['She finished it! She cried! I\'m getting the book back Tuesday. Probably. Tuesday is "soon" down here.'],
+      4: ['She finished it! She cried! I\'m getting the book back Tuesday. She\'s lending it to Barry first. I\'ll never see it again.'],
     }, { dir: 'left' });
     npc(m, 'd_plat_raccoon', 28, 21, RAC(), 'Raccoon Commuter', {
       2: ['Commuting to the office. The office is a pipe. I\'m Assistant Deputy of Lids. It\'s more important than it sounds. It is not more important than it sounds.'],
@@ -530,7 +530,7 @@ defineMap('city_drain', {
     P(m, 'glowshroom', 43, 31); P(m, 'trash', 44, 30, { seed: 71 }); P(m, 'crate', 47, 28);
     npc(m, 'd_landlord', 44, 29, RAT(), 'Rat Landlord', {
       2: ['Oh! A visitor. You found my apartment.', 'It\'s rent-controlled. By me. I control the rent. The rent is zero. I\'m a fantastic landlord.'],
-      4: ['The raccoons tried to tax my apartment. I said "you\'d have to crawl through the pipe." They said "we\'ll come back." That was a year ago.'],
+      4: ['The raccoons tried to tax my apartment. I said "you\'d have to crawl through the pipe." They said "we\'ll come back." That was last week. A week is a long time in government.'],
       8: ['I\'m going to the parade. First time out of the apartment in eleven years. I\'m told they\'ve added weather. Wish me luck.'],
     }, { dir: 'right' });
 

@@ -408,7 +408,7 @@ const BEV_LINES = {
   4: [
     ["You need a permit? I love a permit. I've got a whole drawer of them.", "None of them are for anything. That's how you know they're real."],
     ["My hum ticket got transferred to City Hall. Turns out, to report the ground, you need Form 27B/6.", "Same form you're after. Grab me a copy. I'll frame it next to the frisbee."],
-    ["Officer Grumble used to walk this park on Sundays.", "Always looked like a man who'd lost an argument with a sandwich. Be gentle with him. The sandwich won."],
+    ["Officer Grumble used to walk this park on Sundays.", "Always looked like a man who'd lost an argument with a sandwich. Be gentle with him. It was a close argument."],
   ],
   5: function* (g) {
     if (quackFound(g)) {
@@ -618,7 +618,7 @@ defineMap('park_ranger', {
       2: "Through the window: a goose standing at attention with a tiny flag. He's 'surveilling the station on behalf of the crown.' He waves when he sees you. He's not good at this.",
       3: "Through the window: the park, looking a little relieved. The goose from before is just a goose now. He kept the scarf. It's a good scarf.",
       5: "Through the window: workers putting up orange fencing at the edge of the park. The nearest trees have leaned away from it. Slightly. On purpose.",
-      7: "Through the window: nothing moves. Not a leaf. The whole park is holding its breath.",
+      7: "Through the window: nothing moves. Not a leaf. A goose is standing on one foot, very carefully, like the ground might hear him put the other one down.",
       8: "Through the window: the park, extremely normal for the first time in weeks. A goose waves. You didn't know they could do that.",
     }), { w: 2 });
     P(m, 'door_in', 10, WALL_ROW, { dy: 1, color: '#7a5236' });
@@ -936,7 +936,7 @@ function* hum(g) {
     return;
   }
   if (st === 7) { yield g.say(null, ["The root is cold and very still, like it's holding its breath.", "The hum is coming from far below now. From under everything."]); return; }
-  if (st >= 5) {
+  if (st >= 6) {
     yield g.say(null, 'The hum has words in it now.');
     if (g.has('rootphone')) yield g.say(null, "With the splinter in the Rootphone, the readout scrolls slowly: 'still here. still holding on. please hurry.'");
     else yield g.say(null, "You can almost make them out. Almost.");
@@ -944,7 +944,7 @@ function* hum(g) {
   }
   if (st >= 3) {
     yield g.say(null, "A low, steady hum. Very patient. Like somebody who's been on hold for weeks and is still being polite about it.");
-    if (g.has('rootphone')) yield g.say(null, "The Rootphone reads: '...ow.' Politely. It has been saying it politely for weeks.");
+    if (g.has('rootphone')) yield g.say(null, "The Rootphone reads: '...ow.' Politely. It has been saying it politely for nine days.");
     return;
   }
   if (ch3Active(s)) {
@@ -983,7 +983,7 @@ const OWL = {
 };
 
 defineMap('park_oak_hollow', {
-  name: 'Great Oak Hollow', w: 14, h: 11, music: 'mystery', ambient: 'underground', ground: T.ROOTS, dark: 0.35, bgColor: '#1a1018',
+  name: 'Old Oak Hollow', w: 14, h: 11, music: 'mystery', ambient: 'underground', ground: T.ROOTS, dark: 0.35, bgColor: '#1a1018',
   build(m) {
     // ---- an organic hollow carved out of solid roots
     m.fill(T.ROOTS);

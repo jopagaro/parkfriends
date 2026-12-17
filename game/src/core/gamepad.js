@@ -133,7 +133,11 @@ function readPad(gp, p, out) {
 }
 
 export function pollGamepads(out) {
-  if (!pads.size || !focused) return false;          // the common case: no pad -> no work at all
+  if (!pads.size) return false;                       // the common case: no pad -> no work at all
+  if (!focused) {                                     // backgrounded: ignore the (possibly frozen) pad until
+    if (!document.hasFocus?.()) return false;         // the window has focus again, even if no 'focus' event came
+    focused = true;
+  }
   const t = performance.now();
   if (t - lastPoll < POLL_GAP_MS) { Object.assign(out, cache); return false; }
   lastPoll = t;

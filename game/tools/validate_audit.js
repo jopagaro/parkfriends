@@ -80,6 +80,14 @@ export async function runAudit(X) {
   for (const [p, t] of Object.entries(SRCTEXT)) if (/^src\/content\//.test(p)) {
     for (const m of t.matchAll(/pals(?:\.([A-Za-z_]\w*)|\[\s*['"`]([\w]+)['"`]\s*\])\s*=(?!=)/g)) grants.push({ pal: m[1] || m[2], at: `${p.slice(4)}:${t.slice(0, m.index).split('\n').length}` });
   }
+  for (const [p, t] of Object.entries(SRCTEXT)) {
+    const at = i => `${p.slice(4)}:${t.slice(0, i).split('\n').length}`;
+    for (const m of t.matchAll(/givePal\(\s*g\s*,\s*['"`](\w+)['"`]/g)) grants.push({ pal: m[1], at: `givePal() quest reward at ${at(m.index)}` });
+    // pickPal(['cat', 'housecat', ...]) picks the first id that exists in PALS, then givePal(g, pal)
+    for (const m of t.matchAll(/pickPal\(\s*\[([^\]]*)\]/g)) { const id = [...m[1].matchAll(/['"`](\w+)['"`]/g)].map(x => x[1]).find(x => PALS[x]); if (id) grants.push({ pal: id, at: `pickPal()/givePal() quest reward at ${at(m.index)}` }); }
+  }
+  const seenPG = new Set();
+  for (const r of AUD.palGrants || []) { const k = r.pal + '|' + r.label; if (seenPG.has(k)) continue; seenPG.add(k); grants.push({ pal: r.pal, at: `${whereRec(r)}${r.late ? ' [late state]' : ''}`, reach: mapOk(r.home) !== 'no' && objReach(r) }); }
   const snackSrc = []; // filled after item sources are known
   const palRows = [], palBad = [], palMissable = [];
   for (const [pid, p] of Object.entries(PALS)) {
@@ -99,7 +107,8 @@ export async function runAudit(X) {
       const byHow = {}; for (const x of good) (byHow[x.how] ||= new Set()).add(x.map + (x.at && x.how.startsWith('visible') ? ' ' + x.at : ''));
       how.push(`befriend '${eid}' (rate ${e.befriend ?? 0.3}) — ${Object.entries(byHow).map(([h, s]) => `${h}: ${[...s].slice(0, 6).join(', ')}${s.size > 6 ? ` +${s.size - 6}` : ''}`).join('; ')}`);
     }
-    for (const g of grants.filter(g => g.pal === pid)) { ok = true; how.push(`scripted grant at ${g.at}`); }
+    for (const g of uniq(grants.filter(g => g.pal === pid && g.reach !== false).map(g => g.at)).slice(0, 4)) { ok = true; how.push(`scripted grant: ${g}`); }
+    if (!ok && grants.some(g => g.pal === pid)) why.push(`only granted from unreachable spots: ${uniq(grants.filter(g => g.pal === pid).map(g => g.at)).join('; ')}`);
     const missable = ok && !firm && !grants.some(g => g.pal === pid);
     if (missable) { palMissable.push(pid); route(regFile('ENEMIES', ens.find(([, e]) => !e.boss)?.[0]) || regFile('PALS', pid), `pal '${pid}' is missable: its enemies only appear in story-gated (when) or one-time fights — add one to a spawn table or an unconditional foe`); }
     palRows.push(`${ok ? (missable ? 'MISS' : 'OK  ') : 'NO  '} ${pid} (${p.name || pid}): ${ok ? how.join(' | ') : why.join('; ')}`);

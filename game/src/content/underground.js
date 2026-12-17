@@ -134,7 +134,7 @@ defineMap('under_entry', {
           return;
         }
         const lines = [
-          'Mr. Lumen came down the private elevator an hour ago. He said "Carry on, Brayden." Brayden is the OTHER intern. He gets all the names. I didn\'t correct him. You don\'t correct the guy with the elevator.',
+          'Mr. Lumen came down the private elevator last night. Sat by the big root till dawn. Then they lowered the big machine down the shaft and he climbed right in. He said "Carry on, Brayden." Brayden is the OTHER intern. He gets all the names. I didn\'t correct him. You don\'t correct the guy with the elevator.',
           'If you put your ear on the right root, it goes hmmmm. Like a fridge that\'s thinking about you.',
           'I\'ve been eating trail mix from 1998 I found in the Lost & Found. It\'s fine. It\'s become a different food.',
         ];
@@ -169,7 +169,7 @@ defineMap('under_entry', {
 
     // party remarks on the way in
     m.trigger(17, 14, 10, 1, function* (g) {
-      yield g.say(Q, 'This is where I was. When the drill came through.');
+      yield g.say(Q, 'This is where it came through. I was right up there, watching.');
       yield g.say(Q, 'It didn\'t sound like a machine. It sounded like the whole park went "oh."');
       yield g.say(H, 'Quack. We\'re here now. All of us. Nobody\'s touching that root again.');
       yield g.say(I, 'Nobody\'s touching it. I\'ve decided. I\'m a business partner, I\'m allowed to decide things.');
@@ -193,7 +193,7 @@ defineMap('under_entry', {
     crystal(m, 18, 21, 1); crystal(m, 19, 22, 2, false);
     P(m, ['puddle'], 22, 23, { size: 1, solid: false });
     critter(m, 'bat_entry', 27, 21, 'bat', 'Bat', ['Squeak. (I\'ve been hanging upside down in this cave for six years. Your whole party is upside down. I\'m just saying.)']);
-    critter(m, 'mouse_entry', 16, 23, 'mouse', 'Cave Mouse', (g) => g.flag('ch8.excavator') ? 'The rumbling stopped. First quiet night since Tuesday. I didn\'t know what to do with it. I just lay there. I think that was sleep.' : 'Every time the drill goes, all my cheese falls off the shelf. I don\'t have a shelf. It\'s a metaphor. I do have cheese.', { wander: 2 });
+    critter(m, 'mouse_entry', 16, 23, 'mouse', 'Cave Mouse', (g) => g.flag('ch8.excavator') ? 'The rumbling stopped. First quiet morning since Tuesday. I didn\'t know what to do with it. I just lay there. I think that was sleep.' : 'Every time the drill goes, all my cheese falls off the shelf. I don\'t have a shelf. It\'s a metaphor. I do have cheese.', { wander: 2 });
     wallDecor(m, 12, 0.18);
 
     m.onEnter(function* (g) {
@@ -517,7 +517,7 @@ defineMap('under_lostfound', {
       yield g.say(H, 'This is GARY. THE Gary. The first Gary. I lost him in 2019. I looked for him for an entire afternoon. Do you know how long an afternoon is for a squirrel?');
       yield g.say(K, 'About an afternoon.');
       yield g.say(H, 'It\'s FOREVER, Spike.');
-      yield g.say(K, 'Hazel, you\'ve said "Gary" in every neighborhood we\'ve been to.');
+      yield g.say(K, 'Hazel, you go quiet every time somebody says "Gary." I\'ve been counting. It\'s a lot of Garys.');
       yield g.say(H, 'Those were OTHER Garys! I\'ve been checking! Every Gary anybody mentioned, in every yard, on every street. None of them were him.');
       yield g.wait(0.8);
       yield g.say(null, 'Hazel holds Gary for a long moment. Nobody says anything. Even Pip.');
@@ -667,7 +667,7 @@ defineMap('under_lostfound', {
           'One day she set me down by the pond to point at a duck, and then it rained, and then I was down a storm drain, and then it was forty-some years.',
         ]);
         yield g.say(Q, 'Breadcrumbs... every morning... by the pond...');
-        yield g.say(Q, 'PENELOPE PLUMB. The Duck Lady! Professor Plumb! She fed me every morning for nine years!');
+        yield g.say(Q, '...Penelope. The Duck Lady. Professor Plumb. She fed me every morning. Nine years.');
         yield g.say('Mr. Buttons', 'She became a professor? Oh, I always knew. She used to try to teach me fractions.');
         const i = yield g.ask('Take Mr. Buttons home to Professor Plumb?', ['We\'ll take you home', 'Not yet']);
         if (i === 0) {
@@ -713,7 +713,7 @@ defineMap('under_lostfound', {
       talk: function* (g) {
         yield g.say('Homework', 'Algebra II, Chapter 4, problems 1 through 30, odd. Due 1994.');
         yield g.say('Homework', 'The dog did not eat me. I want that on the record. I blew away. Nobody believed him. Nobody ever believes the kid.');
-        yield g.say(I, 'I was eaten by the dog. Once. Room 4B. Different kind of story. Ended fine.');
+        yield g.say(I, 'A dog tried to eat ME once. Room 4B, show-and-tell. Ended fine. We don\'t talk.');
       },
     });
     m.npc('gloria', 21, 18, {
@@ -898,7 +898,7 @@ defineMap('under_pond', {
       if (!g.flag('under.blueprint')) g.set('under.blueprint');
       yield g.say(null, 'A rolled-up blueprint, wedged under the fountain\'s rim, swollen with damp. "BELLWETHER PARK — MASTER PLAN, rev. 1. V. LUMEN, Landscape Architect. 1994."');
       yield g.say(null, 'Scribbled in the margin in a young man\'s handwriting: "Find out where the old fountain went. Someone should know. Someone should remember."');
-      yield g.say(Q, 'He came down here. Thirty years ago. He stood right where we\'re standing.');
+      yield g.say(Q, 'He lost it. Thirty years ago. It ended up down here, like everything else.');
       yield g.say(K, 'And he still wants to pave over it. People are complicated. Hedgehogs too. Mostly people.');
     });
     for (const [x, y] of [[55, 10], [67, 10], [55, 16], [67, 16]]) P(m, ['streetlamp_iron', 'lamp'], x, y, { lit: true, old: true });
@@ -911,7 +911,7 @@ defineMap('under_pond', {
     thing(m, ['sign'], 59, 19, function* (g) {
       yield g.say(null, 'An 1890s park sign: "NO SWIMMING. NO SPITTING. NO VELOCIPEDES. NO SPOONING AFTER DUSK."');
       yield g.say(I, 'What\'s spooning?');
-      yield g.say(K, 'Ask your mother. Wait, don\'t.');
+      yield g.say(K, 'Old-timey hand-holding. Very scandalous in 1893.');
     });
 
     // east hub: phone + bench
@@ -1104,11 +1104,11 @@ defineMap('under_cut', {
       yield g.say(H, 'They just... went right through it. Like it wasn\'t anything.');
     }, { w: 2 });
     m.npc('worker_quit', 34, 20, {
-      name: 'Lou', look: { ...LOOK.worker, skin: 'a', hair: '#9a9a9a', hatColor: '#e84a3a', shirt: '#5a6a8a' }, dir: 'up',
+      name: 'Manny', look: { ...LOOK.worker, skin: 'a', hair: '#9a9a9a', hatColor: '#f2f2f2', shirt: '#3a8a6a' }, dir: 'up',
       talk: function* (g) {
-        if (g.flag('ch8.excavator')) { yield g.say('Lou', 'Boss stopped the machine? Good. Good. I\'m going home. I\'m going to hug my tomato plants. I don\'t care who sees.'); return; }
-        yield g.say('Lou', 'Lou. Twenty years on the crew. I put my lunchbox down on the tunnel floor this morning and it hummed at me. My lunchbox. HUMMED.');
-        yield g.say('Lou', 'I quit. I\'m on break until I figure out how to quit officially. Mr. Lumen\'s up ahead in the big machine. Be careful. He\'s not mean. He\'s sad. Sad\'s worse.');
+        if (g.flag('ch8.excavator')) { yield g.say('Manny', 'Boss stopped the machine? Good. Good. I\'m going home. I\'m going to hug my tomato plants. I don\'t care who sees.'); return; }
+        yield g.say('Manny', 'Manny. Twenty years on the crew. I put my lunchbox down on the tunnel floor this morning and it hummed at me. My lunchbox. HUMMED.');
+        yield g.say('Manny', 'I quit. I\'m on break until I figure out how to quit officially. Mr. Lumen\'s up ahead in the big machine. Be careful. He\'s not mean. He\'s sad. Sad\'s worse.');
       },
     });
     m.npc('worm_cut', 9, 21, {
@@ -1153,7 +1153,7 @@ function* excavatorScene(g) {
   yield g.music && g.music('none');
   yield g.say(null, 'The grinding stops. A yellow machine the size of a house swivels around on its treads. Up in the glass cab, in a perfect gray suit: Victor Lumen.');
   yield g.say('Victor Lumen', 'Ah. The turtle. And the squirrel, and the hedgehog, and the hamster from the news, and the duck. Of course it\'s you.');
-  yield g.say('Victor Lumen', 'I did what you said. I came down last night. I sat by the big root, in the dark, with my coffee, and I listened.');
+  yield g.say('Victor Lumen', 'I came down last night. I sat by the big root, in the dark, with my coffee, and I listened.');
   yield g.say('Victor Lumen', 'It said "ow." All night. Very politely. Every time I so much as shifted my weight, it said "ow."');
   yield g.say(S, '...');
   yield g.say('Victor Lumen', 'I listened. It\'s worse when you listen. Groundwater, you can fix. A someone... you\'ve been hurting a someone for thirty years.');
@@ -1284,7 +1284,7 @@ function* owScene(g) {
   yield g.say(null, 'Something pulls itself up out of the wound in the Heartroot. It is made of dirt and root and fear, and it is wearing everything it ever saw.');
   g.npc('theow')?.show?.();
   yield g.flash();
-  yield g.say(null, 'A paper crown, like Gerald\'s. A police cap, like Grumble\'s. A union card on a lanyard. A clipboard. A hard hat. A sash that says SOVEREIGN. A badge that says COMPLIANCE.');
+  yield g.say(null, 'A bottle-cap crown, like Gerald\'s. A police cap, like Grumble\'s. A union card on a lanyard. A clipboard. A hard hat. A sash that says SOVEREIGN. A badge that says COMPLIANCE.');
   yield g.say('The Ow', 'OW. OW. NOBODY LEAVES. FORM 27B/6 REQUIRED. BY ORDER OF THE CROWN. THIS LAWN IS IN VIOLATION. SYNERGY. OW.');
   yield g.say(K, 'It\'s doing all of them. It\'s doing every bit we fought, all at once.');
   yield g.say(Q, 'That\'s how it learned to protect itself. From watching. From watching all of us.');
@@ -1328,7 +1328,7 @@ function* heartHeals(g) {
   yield g.say(PARK, '...you heard me.');
   yield g.say(S, 'We heard you.');
   yield g.say(PARK, '...it hurt. and nobody... and i got so scared. and i didn\'t know how to say it. so i said it like them.');
-  yield g.say(Q, 'You held on. Nine days.');
+  yield g.say(Q, 'You held on. All this time.');
   yield g.say(Q, '...Me too.');
   yield g.say(PARK, '...what happens now? the hole is still there. they\'ll come back. there will always be more drills.');
   yield g.say(null, 'Nobody has an answer. The hum goes thin and anxious again.');
@@ -1341,7 +1341,7 @@ function* heartHeals(g) {
   yield g.say(H, 'I know who it is, Spike.');
   if (g.flag('lf.gary')) {
     yield g.wait(0.6);
-    yield g.say(H, 'And I\'ve been holding on to Steven so tight ever since. So tight. So I\'d never lose anybody again.');
+    yield g.say(H, 'Ever since Gary, I\'ve been holding on to Steven so tight. So tight. So I\'d never lose anybody again.');
     yield g.wait(0.6);
     yield g.say(H, 'But you don\'t lose something if you give it to somebody. That\'s different. That\'s the opposite.');
   } else {
@@ -1373,9 +1373,9 @@ function* heartHeals(g) {
   g.heal && g.heal();
   yield g.fade('out', 0.9);
   const card = blackOn(g);
-  yield g.say(null, 'That night, for the first time in nine days, Bellwether Park slept.');
+  yield g.say(null, 'For the first time in nine days, Bellwether Park was not saying "ow."');
   yield g.say(null, 'Above the Heartroot, beside the Old Oak, a small green shoot pushed up through the grass and looked around.');
-  yield g.say(null, 'It was going to be a nice day tomorrow. And then a week of them.');
+  yield g.say(null, 'Up top, it was Bellwether Day. It was going to be a nice one. Eventually.');
   yield g.warp('parade', 'start');
   blackOff(g, card);
   yield g.fade('in', 0.6);

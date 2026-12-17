@@ -729,7 +729,7 @@ class BattleScene {
   }
 
   autoAct(f) {
-    // heal a hurting friend if we can, otherwise bash the weakest enemy
+    // heal a hurting friend if we can; else the strongest affordable damage skill; else bash
     const hurt = this.liveParty().filter(p => p.m.hp < p.m.maxhp * 0.35).sort((a, b) => a.m.hp - b.m.hp)[0];
     if (hurt) {
       const heal = f.m.skills.map(id => SKILLS[id]).find(s => s && s.kind === 'heal' && s.pp <= f.m.pp && (s.target !== 'self' || hurt === f));
@@ -738,7 +738,22 @@ class BattleScene {
     const es = this.liveEnemies();
     const fear = es.find(e => e.fear != null);
     if (fear && f.id === 'shelly' && f.m.skills.includes('listen')) return { type: 'skill', actor: f, skill: 'listen', target: fear };
-    const t = es.slice().sort((a, b) => a.hp - b.hp)[0];
+    // focus the boss once it's below half (its backup goes home when it calms down), else pick off the weakest
+    const boss = es.find(e => e.def.boss);
+    const t = boss && (boss.hp < boss.maxhp * 0.5 || es.length === 1) ? boss : es.slice().sort((a, b) => a.hp - b.hp)[0];
+    // damage skills: always keep PP for this member's cheapest heal/revive; in ordinary fights only spend the top half of the PP bar
+    const sks = f.m.skills.map(id => SKILLS[id]).filter(Boolean);
+    const reserve = Math.min(Infinity, ...sks.filter(s => s.kind === 'heal' || s.kind === 'revive').map(s => s.pp || 0));
+    const spare = f.m.pp - (reserve === Infinity ? 0 : reserve) - (this.spec.boss ? 0 : f.m.maxpp * 0.5);
+    let best = null, bestScore = 1.15; // a skill has to beat a Bash by a bit to be worth the PP
+    for (const s of sks) {
+      if (s.kind !== 'damage' || !(s.pp <= spare)) continue;
+      const hits = Array.isArray(s.hits) ? (s.hits[0] + s.hits[1]) / 2 : 1;
+      const n = s.target === 'allEnemies' ? es.length : s.target === 'randomEnemies' ? hits : s.target === 'enemy' ? 1 : 0;
+      const score = (s.power || 1) * n;
+      if (score > bestScore) { best = s; bestScore = score; }
+    }
+    if (best) return { type: 'skill', actor: f, skill: best.id, target: best.target === 'enemy' ? t : best.target };
     return { type: 'bash', actor: f, target: t };
   }
 

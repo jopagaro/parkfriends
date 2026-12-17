@@ -184,6 +184,8 @@ class MenuPanel {
   constructor(menu, o = {}) { this.menu = menu; this.o = o; }
   update() {
     this.o.place?.(this.menu);
+    // guard = frames to ignore input after opening (shop lists: a Z mashed through the greeting can't pick an item)
+    if (this.guard > 0) { this.guard--; return; }
     if (this.o.onKey?.(this)) return;
     if (this.o.closeOnMenu && pressed('menu')) { sfx.cancel(); done(this, -1); return; }
     const r = this.menu.update();
@@ -431,6 +433,14 @@ function controlsList() {
   } catch { /* fall through to keyboard */ }
   return CONTROLS;
 }
+// the confirm button for prompts: pad -> its confirm glyph, touch -> on-screen A, keyboard -> Z
+function touchOn() { try { return !!touchMod?.touchActive?.(); } catch { return false; } }
+function confirmKey() {
+  if (touchOn()) return 'A';
+  try { const gl = padMod?.lastDevice?.() === 'pad' ? padMod.padGlyphs?.() : null; if (gl?.a) return gl.a; } catch { /* keyboard */ }
+  return 'Z';
+}
+function confirmPrompt() { return (touchOn() ? 'Tap ' : 'Press ') + confirmKey(); }
 export function drawControls(g, y, o = {}) {
   const W = screen.W;
   const item = ([k, a], short) => textWidth(k) + 6 + 3 + textWidth(short ? a.split(' ')[0] : a);
@@ -731,10 +741,10 @@ export class TitleScene {
     // tagline
     if (this.phase === 'press' && R.bottom + 12 < this.bg.ground - 40)
       drawText(g, 'the park has something to say', Math.floor(screen.W / 2), R.bottom + 1, '#ffffff', { align: 'center', outline: '#3a5a8a' });
-    // press Z
+    // press Z (or the pad's confirm button / Tap A)
     if (this.phase === 'press' && (this.pressT % 1.0) < 0.68) {
       const y = Math.min(this.bg.ground - 24, R.bottom + 26);
-      drawText(g, 'Press Z', Math.floor(screen.W / 2), y, '#fff7c0', { align: 'center', outline: '#2b1d3a' });
+      drawText(g, confirmPrompt(), Math.floor(screen.W / 2), y, '#fff7c0', { align: 'center', outline: '#2b1d3a' });
     }
     // credit line + controls bar (new players see the keys before they press anything)
     drawText(g, 'A Bellwether Park Production', Math.floor(screen.W / 2), screen.H - 24, '#ffffff', { align: 'center', shadow: '#2f5a3a' });
@@ -864,7 +874,18 @@ class FilePanel {
 }
 
 // =================================================================== PAUSE MENU
-const CMDS = ['Goods', 'Equip', 'Status', 'Friends', 'Map', 'Settings'];
+const CMDS = ['Goods', 'Equip', 'Status', 'Friends', 'Errands', 'Map', 'Settings'];
+// Errands = content/sidequests.js SQ_LOG. Loaded on first pause, never at module load: sidequests.js must
+// evaluate after the region files (content/index.js order). No module / no export -> the command is hidden.
+let sqMod = null, sqLoad = null;
+function loadErrands() {
+  if (!sqLoad) sqLoad = import('../content/sidequests.js').then(m => { sqMod = m; return m; }).catch(() => null);
+  return sqLoad;
+}
+function errandLog() { const l = sqMod?.SQ_LOG; return Array.isArray(l) && l.length ? l : null; }
+// test hook (tools/menutest.js): supply a log without importing sidequests.js (which pulls in main.js)
+export function setErrandLog(list) { sqMod = { SQ_LOG: list }; sqLoad = Promise.resolve(sqMod); }
+const pauseCmds = () => CMDS.filter(c => c !== 'Errands' || errandLog());
 
 export function openPauseMenu(game) {
   return new Promise(resolve => {
@@ -880,8 +901,16 @@ class PauseScene {
     this.name = 'pause'; this.drawBelow = true;
     this.host = new Host();
     this.boxSel = null; this.boxMark = null;
-    this.cmd = new Menu(CMDS, { cols: 2 });
+    this.cmds = pauseCmds();
+    this.cmd = new Menu(this.cmds, { cols: 2 });
     this.cmdPanel = new MenuPanel(this.cmd, { closeOnMenu: true, place: m => { m.x = 8; m.y = 8; } });
+    if (!sqMod) loadErrands().then(() => {   // first pause: add Errands once the log arrives
+      const next = pauseCmds();
+      if (next.length === this.cmds.length) return;
+      const cur = this.cmds[this.cmd.i];
+      this.cmds = next; this.cmd.items = next.map(label => ({ label }));
+      this.cmd.i = Math.max(0, next.indexOf(cur));
+    });
     this.run().catch(e => { console.error(e); }).finally(() => this.close());
   }
   // shared geometry
@@ -908,7 +937,8 @@ class PauseScene {
       drawWindow(g, ox, 8, ow, L.cmdH);
       const obj = st.objective || 'Enjoy the park. Something is off, though.';
       let lines = wrapText(obj, ow - 22);
-      if (lines.length > 3) { lines = lines.slice(0, 3); lines[2] = ellipsize(lines[2] + '…', ow - 22); }
+      const maxL = Math.max(1, Math.floor((L.cmdH - 12) / LINE_H));
+      if (lines.length > maxL) { lines = lines.slice(0, maxL); lines[maxL - 1] = ellipsize(lines[maxL - 1] + '…', ow - 22); }
       drawText(g, '★', ox + 8, 15, f.hi);
       lines.forEach((l, i) => drawText(g, l, ox + 17, 15 + i * LINE_H, st.objective ? f.text : f.dim));
     }
@@ -943,11 +973,12 @@ class PauseScene {
     for (;;) {
       const i = await this.host.wait(this.cmdPanel);
       if (i == null || i < 0) break;
-      const c = CMDS[i];
+      const c = this.cmds[i];
       if (c === 'Goods') await this.goods();
       else if (c === 'Equip') await this.equip();
       else if (c === 'Status') await this.status();
       else if (c === 'Friends') await this.friends();
+      else if (c === 'Errands') { const p = new ErrandsPanel(this); await this.host.wait(p); this.host.remove(p); }
       else if (c === 'Settings') await this.settings();
       else if (c === 'Map') { try { const wm = await import('./worldmap.js'); await wm.openWorldMap(this.game); } catch (e) { console.error(e); } }
     }
@@ -1357,7 +1388,7 @@ class FriendsPanel {
     if (known) {
       para(pal.desc || '', f.text);
       if (pal.assist?.text) para(fillAssist(pal.assist.text, pal.name), f.dim);
-      if (ty + 8 <= maxY && active) para(st.pal === id ? 'Z: send home' : 'Z: make your Pal', f.dim);
+      if (ty + 8 <= maxY && active) para(`${confirmKey()}: ${st.pal === id ? 'send home' : 'make your Pal'}`, f.dim);
     } else if (seen) para(`You've met one. Wear it down in a scuffle, then offer a snack.`, f.dim);
     else para('Nobody has seen this one yet. It is out there somewhere, being a guy.', f.dim);
     if (this.flashT > 0) drawText(g, this.flash, dx + 2, y + h - 10 - LINE_H + 2, f.hi);
@@ -1393,6 +1424,85 @@ export function nextMilestone(st, got) {
   if (ready) return { ...ready, ready: true };
   const next = list.find(m => !claimed(m));
   return next ? { ...next, next: true } : { all: true };
+}
+
+// ------------------------------------------------------------------ Errands (side quest log)
+const REGION_NAME = { park: 'Bellwether Park', suburb: 'Green Shire', city: 'Downtown', construction: 'Lumen Site 1',
+  lumen: 'Lumen HQ', under: 'Underground', bonus: 'Side trip', anywhere: 'Anywhere' };
+function sqCall(fn, st, dflt) { try { return typeof fn === 'function' ? fn(st) : dflt; } catch { return dflt; } }
+// tiny pixel check mark (the font has none)
+function drawCheck(g, x, y, col) {
+  g.fillStyle = col;
+  g.fillRect(x + 5, y + 1, 1, 1); g.fillRect(x + 4, y + 2, 1, 1); g.fillRect(x + 3, y + 3, 1, 1);
+  g.fillRect(x + 2, y + 4, 1, 1); g.fillRect(x + 1, y + 3, 1, 1); g.fillRect(x, y + 2, 1, 1);
+}
+class ErrandsPanel {
+  constructor(scene) {
+    this.scene = scene; this.hideBoxes = true; this.i = 0; this.scroll = 0;
+    // started & open first (SQ_LOG order), then done; never-started ones stay hidden (spoilers)
+    const st = scene.state, open = [], done = [];
+    for (const q of errandLog() || []) {
+      if (!q || !sqCall(q.started, st, false)) continue;
+      (sqCall(q.done, st, false) ? done : open).push(q);
+    }
+    this.nOpen = open.length; this.nDone = done.length;
+    this.list = open.concat(done);
+  }
+  get st() { return this.scene.state; }
+  rect() {
+    const x = 8, y = 8, w = screen.W - 16, h = screen.H - 16;
+    const lw = clamp(Math.floor(w * 0.42), 118, 170);
+    const rows = Math.max(3, Math.floor((h - 32) / LINE_H));
+    return { x, y, w, h, lw, rows };
+  }
+  update() {
+    const n = this.list.length, prev = this.i;
+    if (n) {
+      if (repeat('down')) this.i = (this.i + 1) % n;
+      if (repeat('up')) this.i = (this.i + n - 1) % n;
+      if (repeat('right')) this.i = Math.min(n - 1, this.i + this.rect().rows);
+      if (repeat('left')) this.i = Math.max(0, this.i - this.rect().rows);
+      if (this.i !== prev) sfx.cursor();
+    }
+    if (pressed('b') || pressed('menu')) { sfx.cancel(); done(this, -1); }
+  }
+  draw(g, active) {
+    const st = this.st, f = F();
+    const { x, y, w, h, lw, rows } = this.rect();
+    drawWindow(g, x, y, w, h, { title: 'Errands' });
+    const head = this.list.length ? `${this.nOpen} to do · ${this.nDone} done` : '';
+    if (head) drawText(g, ellipsize(head, w - 100), x + w - 10, y + 5, this.nOpen ? f.dim : f.hi, { align: 'right' });
+    if (!this.list.length) {
+      wrapText('No errands yet. Bellwether is full of people who could use a hand: talk to everybody!', w - 32)
+        .forEach((l, k) => drawText(g, l, x + 16, y + 22 + k * LINE_H, f.dim));
+      return;
+    }
+    // list
+    this.scroll = clamp(this.scroll, this.i - rows + 1, this.i);
+    this.scroll = clamp(this.scroll, 0, Math.max(0, this.list.length - rows));
+    for (let r = 0; r < rows && r + this.scroll < this.list.length; r++) {
+      const k = r + this.scroll, q = this.list[k], isDone = k >= this.nOpen;
+      const yy = y + 18 + r * LINE_H;
+      drawText(g, '□', x + 16, yy, f.dim); if (isDone) drawCheck(g, x + 17, yy - 1, UP);
+      drawText(g, ellipsize(q.title || q.id, lw - 36), x + 26, yy, isDone ? f.dim : f.text);
+      if (k === this.i) active ? drawCursor(g, x + 6, yy) : drawText(g, '▶', x + 6, yy, f.dim);
+    }
+    if (this.scroll > 0) drawText(g, '↑', x + lw - 8, y + 9, f.dim);
+    if (this.scroll + rows < this.list.length) drawText(g, '↓', x + lw - 8, y + h - 12, f.dim);
+    g.fillStyle = f.shade; g.fillRect(x + lw, y + 10, 1, h - 18);
+    // detail: title, where, status, then the hint (what to do next)
+    const q = this.list[this.i], isDone = this.i >= this.nOpen;
+    const dx = x + lw + 10, dw = x + w - 12 - dx, maxY = y + h - 12;
+    let ty = y + 18;
+    const para = (text, col) => { for (const l of wrapText(text, dw)) { if (ty + 8 > maxY) return; drawText(g, l, dx, ty, col); ty += LINE_H; } };
+    para(q.title || q.id, f.text);
+    drawText(g, REGION_NAME[q.region] || '', dx, ty, f.dim);
+    if (isDone) { drawCheck(g, x + w - 21 - textWidth('Done'), ty, UP); drawText(g, 'Done', x + w - 12, ty, UP, { align: 'right' }); }
+    ty += LINE_H + 2;
+    g.fillStyle = f.shade; g.fillRect(dx, ty - 1, dw, 1); ty += 4;
+    if (isDone) para('All wrapped up. Somebody out there is a little happier.', f.dim);
+    else para(String(sqCall(q.hint, st, '') || 'Keep an eye out.'), f.text);
+  }
 }
 
 // ------------------------------------------------------------------ Settings
@@ -1547,8 +1657,9 @@ class ShopScene {
     drawPartyBoxes(g, st, { sel: this.boxSel, mark: this.boxMark });
   }
   // qty (optional) = {n, max, price}: option 0 becomes "Buy < x3 > 18¢"; Left/Right set the count, Up/Down pick.
-  async ask(options = ['Yes', 'No'], qty = null) {
-    const ch = this.choice = { options, i: 0, qty };
+  // start = initial cursor (buy/sell confirms start on No so mashing Z never spends money)
+  async ask(options = ['Yes', 'No'], qty = null, start = 0) {
+    const ch = this.choice = { options, i: start, qty };
     const p = {
       update: () => {
         const n = options.length, prev = ch.i;
@@ -1641,6 +1752,7 @@ class ShopScene {
     });
     this.say(this.shop.buyText || 'Take a look! Everything is fresh, or at least nearby.');
     for (;;) {
+      panel.guard = 8;
       const r = await host.wait(panel);
       if (r == null || r < 0) break;
       const id = ids[r], it = ITEMS[id], price = it.price || 0;
@@ -1648,12 +1760,12 @@ class ShopScene {
       let a, qty = 1;
       if (single) {
         this.say(`The ${it.name}? That'll be ${price}¢. Deal?`);
-        a = await this.ask(['Yes', 'No']);
+        a = await this.ask(['Yes', 'No'], null, 1);
       } else {
         const max = clamp(price ? Math.floor(st.coins / price) : 9, 1, 9);
         this.say(`${it.name}, ${price}¢ each. How many? (Left/Right)`);
         const q = { n: 1, max, price };
-        a = await this.ask(['Buy', 'No'], q);
+        a = await this.ask(['Buy', 'No'], q, 1);
         qty = q.n;
       }
       if (a !== 0) { this.say('No worries. Browsing is free. For now.'); continue; }
@@ -1697,13 +1809,14 @@ class ShopScene {
     for (;;) {
       if (!st.bag.length) break;
       sync();
+      panel.guard = 8;
       const r = await host.wait(panel);
       if (r == null || r < 0) break;
       const id = st.bag[r]?.id; if (!id) continue;
       if (!sellable(id)) { sfx.buzz(); this.say(ITEMS[id]?.kind === 'key' ? "Oh, I couldn't take that. It looks important." : "That's worth more to you than to me, friend."); continue; }
       const it = ITEMS[id], v = value(id);
       this.say(`I'll give you ${v}¢ for the ${it.name}. Fair?`);
-      const a = await this.ask(['Yes', 'No']);
+      const a = await this.ask(['Yes', 'No'], null, 1);
       if (a !== 0) { this.say('Suit yourself!'); continue; }
       st.take(id, 1); st.coins += v; sfx.coin();
       this.say(SOLD[Math.floor(Math.random() * SOLD.length)]);

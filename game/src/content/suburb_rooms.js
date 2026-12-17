@@ -46,7 +46,7 @@ function* labCutscene(g) {
   yield g.emote('hazel', '!');
   yield* aside(g, 'hazel', "THAT'S THE SMELL! The feather by the reeds! Engine oil and THAT! I KNEW it! I knew it in my nose!");
   yield g.say('Professor Plumb', [
-    "I haven't left the house since Tuesday. I've gone through eleven tubes.",
+    "I haven't left the house in nine days. Except once. We'll get to once. I've gone through eleven tubes.",
     "It helps me think. ...It does not help me think. I just like it.",
   ]);
   yield g.say(SH, 'You stopped coming. To the pond.');
@@ -76,8 +76,10 @@ function* labCutscene(g) {
   yield g.say('Professor Plumb', 'Nine days. One word. Very politely.');
   yield g.say(SH, "It's hurt.");
   yield g.say('Professor Plumb', [
-    "Something under the park is hurt. And something has been making it worse.",
-    "Tuesday night. Nine days ago. I was at the pond feeding Quack. Your neighbor -- white duck, blue wingtips, says good morning to absolutely everyone.",
+    "Something under the park is hurt. The old surveys call it the Heartroot: one root knot, older than the town. Every tree in the neighborhood grows from it.",
+    "And something has been making it worse.",
+    "Then last night -- Tuesday -- I finally went back to the pond. First time in nine days. I brought peas. I was going to apologize to Quack.",
+    "Your neighbor. White duck, blue wingtips, says good morning to absolutely everyone. She'd waited up.",
     "The ground shook. Hard. And Quack flew. South. Fast. Faster than I've ever seen a duck fly. Ducks are not built for urgency.",
     "And behind Quack, with its headlights off: a white pickup truck. LUMEN DEVELOPMENT on the door.",
   ]);
@@ -392,10 +394,10 @@ function* marjorieTalk(g) {
   const s = st(g);
   if (s <= 2 && !g.flag('suburb.valveOff')) {
     if (g.flag('suburb.valveBeaten')) {
-      yield g.say('Marjorie', "You got past the -- staff! Go on, the valve's right there. In the back. Righty tighty. Lefty... also tighty, I think. It's a strange valve.");
+      yield g.say('Loretta', "You got past the -- staff! Go on, the valve's right there. In the back. Righty tighty. Lefty... also tighty, I think. It's a strange valve.");
       return;
     }
-    yield g.say('Marjorie', [
+    yield g.say('Loretta', [
       "Welcome to the Green Shire Homeowners' Association Clubhouse. Are you a homeowner?",
       "...You live in a shell? That's technically a homeowner. Darlene would disagree. Darlene disagrees professionally.",
       "The sprinklers in the back room have locked us out of our own irrigation. They're enforcing bylaws we haven't even written yet.",
@@ -405,21 +407,21 @@ function* marjorieTalk(g) {
     return;
   }
   if (s <= 2) {
-    yield g.say('Marjorie', "The sprinklers are off. It's so quiet. I can hear the committee now. Oh no. I can hear the committee now.");
-    if (!g.flag('suburb.guestPass')) yield g.say('Marjorie', "Go tell Darlene! She's at the fence on Green Shire Drive. She'll want to laminate something.");
-  } else if (s === 3) yield g.say('Marjorie', "Day ten of the mailbox meeting. I've filled four steno pads. I've started drawing little ducks in the margins. Don't tell Darlene.");
-  else if (s === 4) yield g.say('Marjorie', "Darlene asked me to draft a letter to the goose. \"Dear Your Majesty, re: honking.\" I've been stuck on the second sentence for a week.");
-  else if (s === 5) yield g.say('Marjorie', "We received a tax bill from the raccoons. Darlene paid it out of spite. She said, \"At least it's a system.\"");
-  else if (s === 6) yield g.say('Marjorie', "You completed a Form 27B/6? With all three stamps? I've only ever dreamed. May I... may I hold it? No. No, that would be unprofessional. ...Later, maybe.");
-  else if (s <= 8) yield g.say('Marjorie', "Lumen sent the HOA a gift basket. Darlene sent it back unopened. With notes. Footnotes, actually. It came back heavier.");
-  else yield g.say('Marjorie', "We're in the parade! The committee finally agreed on a float height. It's 42 inches. Like a mailbox. That's not a coincidence. Nothing is anymore.");
+    yield g.say('Loretta', "The sprinklers are off. It's so quiet. I can hear the committee now. Oh no. I can hear the committee now.");
+    if (!g.flag('suburb.guestPass')) yield g.say('Loretta', "Go tell Darlene! She's at the fence on Green Shire Drive. She'll want to laminate something.");
+  } else if (s === 3) yield g.say('Loretta', "Day ten of the mailbox meeting. I've filled four steno pads. I've started drawing little ducks in the margins. Bert moved to enter the ducks into the record. Motion carried.");
+  else if (s === 4) yield g.say('Loretta', "Darlene asked me to draft a letter to the goose. \"Dear Your Majesty, re: honking.\" I've been stuck on the second sentence since lunch.");
+  else if (s === 5) yield g.say('Loretta', "We received a tax bill from the raccoons. Darlene paid it out of spite. She said, \"At least it's a system.\"");
+  else if (s === 6) yield g.say('Loretta', "You completed a Form 27B/6? With all three stamps? I've only ever dreamed. May I... may I hold it? No. No, that would be unprofessional. ...Later, maybe.");
+  else if (s <= 8) yield g.say('Loretta', "Lumen sent the HOA a gift basket. Darlene sent it back unopened. With notes. Footnotes, actually. It came back heavier.");
+  else yield g.say('Loretta', "We're in the parade! The committee finally agreed on a float height. It's 42 inches. Like a mailbox. That's not a coincidence. Nothing is anymore.");
 }
 const COMMITTEE = {
   bert: function* (g) {
     const s = st(g);
     if (s <= 2) yield g.say('Chairman Bert', "The motion on the floor: mailboxes shall be no taller than 42 inches. I move we amend to 42 and one half. ...Discussion?");
-    else if (s <= 6) yield g.say('Chairman Bert', `Day ${s * 4 + 2}. We're at 42 and three-eighths. That's progress. Don't let anyone tell you that isn't progress.`);
-    else if (s <= 8) yield g.say('Chairman Bert', 'A Lumen fellow came in and said "the future doesn\'t have mailboxes." We adjourned for the first time in a month. To yell.');
+    else if (s <= 6) yield g.say('Chairman Bert', `Day ${s + 7}. We're at 42 and three-eighths. That's progress. Don't let anyone tell you that isn't progress.`);
+    else if (s <= 8) yield g.say('Chairman Bert', 'A Lumen fellow came in and said "the future doesn\'t have mailboxes." We adjourned for the first time in two weeks. To yell.');
     else yield g.say('Chairman Bert', 'We passed it! Forty-two inches. Exactly what it was in 1987. Democracy is a circle.');
   },
   edna: function* (g) {
@@ -460,7 +462,7 @@ function* guardTalk(g) {
 }
 function* valveCheck(g) {
   if (g.flag('suburb.valveOff')) {
-    yield g.say(null, 'The master valve is off. Firmly. A sticky note on it in Marjorie\'s handwriting: "THANK YOU, TURTLE."');
+    yield g.say(null, 'The master valve is off. Firmly. A sticky note on it in Loretta\'s handwriting: "THANK YOU, TURTLE."');
     return;
   }
   if (!g.flag('suburb.valveBeaten')) { yield g.say(null, 'Pipes. Lots of pipes. Something behind you hisses disapprovingly.'); return; }
@@ -501,12 +503,13 @@ defineMap('suburb_hoa', {
     m.npc('glen', 5, 6, { look: { skin: 'a', hair: '#8a7a6a', hairStyle: 'short', shirt: '#c8a86a', pants: '#5a5a6a', accent: '#8a6a4a', accentStyle: 'vest' }, dir: 'up',
       talk: function* (g) {
         const s = st(g);
-        if (s <= 3) yield g.say('Glen', [
-          "Glen. I'm Gary's brother. Of \"Gary's Stuff.\" You may have seen the box. Gary's in Arizona. Gary doesn't want any of it. Gary is at peace.",
-          "I'm here to file a complaint about the garage sale anyway. On principle. I'm in line. Marjorie says complaints can't be filed until the meeting ends. The meeting is about mailboxes. I'm not even in the meeting.",
+        if (s <= 3) yield g.say('Murray', [
+          "Murray. I'm Gary's brother. Of \"Gary's Stuff.\" You may have seen the box. Gary's in Arizona. Gary doesn't want any of it. Gary is at peace.",
+          "I'm here to file a complaint about the garage sale anyway. On principle. I'm in line.",
+          "Loretta says complaints can't be filed until the meeting ends. The meeting is about mailboxes. I'm not even in the meeting.",
         ]);
-        else if (s <= 8) yield g.say('Glen', "I went to the garage sale. I bought back Gary's lamp. Pam gave me a discount. I mailed it to Arizona. Gary mailed it back. We're doing this now. It's the most we've talked in years.");
-        else yield g.say('Glen', "Gary called. He's coming for the parade. He's going to walk right past the box and not say a word. That's how Garys heal.");
+        else if (s <= 8) yield g.say('Murray', "I went to the garage sale. I bought back Gary's lamp. Pam gave me a discount. I mailed it to Arizona. Gary mailed it back. We're doing this now. It's the most we've talked in years.");
+        else yield g.say('Murray', "Gary called. He's coming for the parade. He's going to walk right past the box and not say a word. That's how Garys heal.");
       } });
     m.npc('bylaw', 6, 8, { critter: 'poodle', wander: 1, talk: function* (g) {
       yield g.say(null, st(g) >= 9 ? "Edna's poodle, Bylaw. The meeting is over. He has no idea what to do with himself. He keeps sitting on the agenda." : "Edna's poodle, Bylaw. He's been at the meeting all nine days. He has voted twice, both times for snacks. Both motions failed. He has not lost faith in the process.");
@@ -533,11 +536,11 @@ defineMap('suburb_hoa', {
     m.npc('flyer', 19, 8, { enemyArt: 'hoaflyer', dir: 'right', wander: 1, when: s => !s.flag('suburb.valveOff'),
       talk: function* (g) { yield g.say('HOA Flyer', '*flap* NOTICE: A NOTICE HAS BEEN POSTED REGARDING THE POSTING OF NOTICES. *flap*'); } });
 
-    // counter: talk to Marjorie across it
+    // counter: talk to Loretta across it
     m.check(2, 3, marjorieTalk, { w: 3 });
     m.check(5, 3, function* (g) {
       yield g.say(null, 'A service bell. You ring it. *ding*');
-      yield g.say('Marjorie', 'Yes? ...I was right here. You can just talk to me. That\'s fine. I like the bell too.');
+      yield g.say('Loretta', 'Yes? ...I was right here. You can just talk to me. That\'s fine. I like the bell too.');
     });
     m.check(8, 2, function* (g) {
       yield g.say(null, [
@@ -773,11 +776,11 @@ function* noraTalk(g) {
   } else if (s === 3) {
     yield g.say('Nora', "So the professor saw it too? I'm adding her to the string. I'm running out of string. I'm using Dad's shoelaces now. That might be the sock thing. Everything's connected.");
   } else if (s === 4) {
-    yield g.say('Nora', "A goose crowned himself king. I've added a crown to the board. Paper crown. I made it. It looks better than his, probably.");
+    yield g.say('Nora', "A goose crowned himself king. I put him under SUSPECTS. Then under VICTIMS. Then I made a new column. It just says GOOSE.");
   } else if (s === 6) {
     yield g.say('Nora', "A policeman came about the white truck. Officer Grumble. He read my report twice and asked if I ever have a normal day. I said no. He said, 'Me neither.' We're colleagues now.");
   } else if (s === 5) {
-    yield g.say('Nora', "Raccoons have a government. Pigeons have a union. Dad has a meeting. Everybody's organizing except me. I'm starting a union of detectives. I'm the president. And the members.");
+    yield g.say('Nora', "Raccoons have a government. Pigeons have a union. Dad has a meeting. Everybody's organizing except me. I tried to join the gnomes. They said I was 'management.' I'm NINE.");
   } else if (s === 7) {
     yield g.say('Nora', "A duck! I KNEW it! I had it as BIRD (?). I'm erasing the question mark. That's the best feeling in detective work.");
     yield* aside(g, 'quack', "...Hi. I'm the bird. Sorry about the question mark.");
@@ -866,7 +869,7 @@ function* gnormanTalk(g) {
     if (!g.flag('suburb.metGnorman')) {
       yield g.say('Gnorman', [
         "Well, well. Management.",
-        "Gnorman. Shop Steward, Gnome Local 9. Thirty-one years on the same lawn. Facing the same direction. Toward the street. Always the street.",
+        "Gnorman. Shop Steward, Gnome Local 9. Same lawn since before there was an HOA. Facing the same direction. Toward the street. Always the street.",
         "You want the line to move. The line doesn't move until our demands are met. I'll read them. Gnigel, the demands.",
       ]);
       yield g.say('Gnigel', '(rustles paper importantly)');

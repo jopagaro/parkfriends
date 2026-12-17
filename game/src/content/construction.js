@@ -64,7 +64,7 @@ function* arrival(g) {
     g.set('construction.ch8intro');
     yield g.shake(0.8, 2);
     yield g.say(null, ['The ground is shaking. Not humming anymore. Shaking.',
-      'Over at the drill shaft, the lift cage is gone. Somebody rode it all the way down, and the cable is still swaying.']);
+      'Over at the drill shaft, Rex\'s chains have been cut. Something very big went down the hole at dawn, and the lift cable is still swaying.']);
     yield* line(g, 'quack', 'He\'s down there. With the heart. I can hear it being scared.');
     yield* line(g, 'hazel', 'Then we go down. Nobody panic. I\'m panicking a normal amount. Steven is panicking for both of us.');
     yield g.objective('Go down the drill shaft after Victor Lumen.');
@@ -100,7 +100,7 @@ function* marisol(g) {
     2: ['Hats on. Have a safe day. Statistically, you will.', 'If you\'re looking for the foreman, Rex is in the site office, southeast corner. Thirty-one hours on shift. Approach him like a bear that has been awake for thirty-one hours.'],
     3: 'You got Rex to sit down? Rex doesn\'t sit. He out-stared a pickup truck once. The truck blinked first. I was there. I still don\'t know how.',
     4: ['Wildlife Delay. Whole site, paid. I\'m still in the booth. Nobody told the booth.', 'Good luck downtown. Lumen HQ is the tall one that looks like it\'s judging the other buildings.'],
-    5: 'A black car came through without stopping. I waved my clipboard at it. It did not care about the clipboard. Nobody has ever not cared about the clipboard.',
+    5: ['A work order came through at dawn: LOWER THE BIG EXCAVATOR DOWN THE SHAFT. Signed V. LUMEN.', 'He never signed in. Nobody came through my gate. I\'d have seen. I have a clipboard.'],
     6: 'They\'re turning the lot into a garden. I keep the booth. Now I check in tomatoes. Name, company, reason for visit. "Tomato." "Tomato." "To be delicious." Approved.',
     7: ['Parade went right past the gate. I waved the clipboard. Nine hundred people waved back.', 'Nobody has ever waved back at the clipboard. I had to sit on the stool for a while.'],
   };
@@ -120,7 +120,7 @@ function* phil(g) {
     2: ['SLOW.', 'Go on through. Slowly. Like the sign says.', '...You were already doing that. You might be the first person who ever did what the sign says.'],
     3: 'SLOW. Heard you got Rex to sit down. Fourteen years I\'ve worked here. I didn\'t know he bent in the middle.',
     4: 'Wildlife Delay. Both sides of the sign say SLOW now. I took a marker to the STOP side. Felt good. Felt like a crime.',
-    5: 'Guy in a suit walked right past the sign. I showed him STOP. He looked at it like it was a suggestion. ...Is it? Has it always been? I need to sit down.',
+    5: 'They lowered the big excavator down the shaft at dawn. I showed it STOP. It went down anyway, like the sign was a suggestion. ...Is it? Has it always been? I need to sit down.',
     6: 'I\'m the flagger for the garden now. Bees ignore the sign completely. The snails, though. The snails have never once let me down.',
     7: 'I held SLOW for the whole parade. Every float went slow. I\'ve never felt so listened to.',
   };
@@ -172,7 +172,7 @@ function* deb(g) {
   const lines = {
     3: 'Rex lost? To a turtle? Under the contract I have to file that as an Act of Nature. I\'m going to need a bigger form.',
     4: ['Wildlife Delay, paid. Twenty-two years in this union, I have never seen a paid Wildlife Delay.', 'I\'m framing the memo. I\'m framing the envelope it came in.'],
-    5: 'Victor Lumen walked onto my site without signing in. That\'s a violation. I wrote him up. I don\'t know who I give it to. I\'ll find out. I always find out.',
+    5: 'Victor Lumen is running an excavator under my site without signing in. Under it still counts. That\'s a violation. I wrote him up. I don\'t know who I give it to. I\'ll find out. I always find out.',
     6: 'Garden work at union rates. Weeding\'s time-and-a-half if the weeds fight back. They mostly don\'t. Mostly.',
     7: 'We marched in the parade. Local 40 and the pigeons, side by side. Sal cried. He says it was dust. There\'s no dust in the air, Sal.',
   };
@@ -185,11 +185,12 @@ function* vonda(g) {
   if (st <= 3) {
     if (!g.flag('construction.garyQuest')) {
       yield g.say(S, ['Don\'t touch that. That\'s Gary\'s jackhammer.', 'Gary went on break in March. We keep his jackhammer warm.']);
+      yield* line(g, 'hazel', 'Gary? ...Which Gary. What does he look like. ...He has a jackhammer. Different Gary. Okay. I\'m fine.');
       yield g.say(S, ['Which March? ...Yes.', 'He said he was about to start. That was three years ago. That\'s Gary. Always about to. Never early, never late. Just about to.']);
       if (st >= 2) {
         const i = yield g.ask(S, 'My arms are tired. Could you hold Gary\'s jackhammer for a second? It has to stay warm.', ['Hold it', 'Absolutely not']);
         if (i !== 0) { yield g.say(S, 'Fair. Gary never held it either. Runs in the jackhammer.'); return; }
-        yield g.say(null, 'Shelly puts a flipper on the jackhammer. It is warm. It is vibrating. It is, somehow, offended.');
+        yield g.say(null, 'Shelly puts one front foot on the jackhammer. It is warm. It is vibrating. It is, somehow, offended.');
         yield g.shake(0.5, 2);
         yield g.say(S, 'Oh no. It\'s never done that. I think it was waiting for Gary, and you\'re not Gary.');
         const r = yield g.battle('construction_garyhammer');
@@ -205,7 +206,7 @@ function* vonda(g) {
   }
   const lines = {
     4: 'Wildlife Delay. Rex sent everybody home. I\'m staying. If Gary comes back and his jackhammer\'s cold, he\'ll take it personally.',
-    5: 'Guy in a suit started the big excavator with no warm-up. No stretches. Nothing. Gary would have hated that. Gary believed in being about to start. Three years, he believed in it.',
+    5: 'They sent the big excavator down the hole with no warm-up. No stretches. Nothing. Gary would have hated that. Gary believed in being about to start. Three years, he believed in it.',
     6: 'Garden beds go in Monday. I left Gary a note next to his other note. It says "GARDEN, MONDAY." Now they can keep each other company.',
     7: ['Gary sent a postcard! No picture. Just two words: "I STARTED."', 'No return address. No idea what he started. I\'m so proud of him I could cry. I\'m keeping the jackhammer warm anyway. Just in case it\'s a short thing.'],
   };
@@ -234,7 +235,7 @@ function* pat(g) {
     return;
   }
   const lines = {
-    4: ['It stopped moving. The second that duck walked out of the warehouse.', 'Half an inch a day for two weeks, then nothing. Like a dog that just heard the car pull into the driveway.'],
+    4: ['It stopped moving. The second that duck walked out of the warehouse.', 'Half an inch a day for nine days, then nothing. Like a dog that just heard the car pull into the driveway.'],
     5: 'It\'s moving again. Downward. That\'s not a direction ground is supposed to choose.',
     6: 'A quarter inch a day now. Toward the garden. I\'ve decided to find that sweet.',
     7: 'It moved an inch during the parade. Toward the music. I wrote down "dancing." I\'m keeping it.',
@@ -249,7 +250,7 @@ function* brayden(g) {
     2: ['Hi! Brayden. Lumen Development. Associate Synergy Intern.', 'I\'m doing a vibe audit of the site. The vibe is... mm. "Construction." I\'ll put "construction."'],
     3: 'Did a turtle just out-stubborn the foreman? Is there a box for that? There\'s no box for "turtle." ...I\'m putting "construction."',
     4: ['I emailed corporate that the ground said "please."', 'They replied "Love this energy." Just that. I\'ve been staring at it for an hour.'],
-    5: 'Mr. Lumen walked right past me. He said "good work, Brendan." That\'s not my name. But he said good work!! ...To Brendan.',
+    5: 'Mr. Lumen radioed up from the bottom of the shaft. He said "good work, Brendan." That\'s not my name. But he said good work!! ...To Brendan.',
     6: 'I quit Lumen. I\'m a garden intern now. Unpaid. So: same as before, but now there are tomatoes.',
     7: 'I marched in the parade holding a tomato plant. Mr. Lumen marched right behind me. He said "good work, Brayden." He got it right. I\'m going to frame the sound.',
   };
@@ -261,7 +262,7 @@ function* june(g) {
   const lines = {
     1: ['That\'s the survey drill. Went down forty feet Tuesday night and hit something that wasn\'t on any map.', 'The bit came up glowing. It\'s still glowing. I don\'t love that.'],
     4: 'Rex shut down the rig. Good. Every time I put my hand on it, it\'s warm. Drills aren\'t supposed to be warm on the outside.',
-    5: 'He went down. Victor. Took the big excavator down the ramp himself. The hole\'s bigger than it was this morning. Holes don\'t do that on their own.',
+    5: 'The big excavator went down the shaft at dawn. Now it\'s digging from the bottom, and somebody\'s driving. The hole\'s bigger than it was an hour ago. Holes don\'t do that on their own.',
     6: 'We filled the shaft. Mostly. Left a little hole. For breathing. Felt right.',
     7: 'Something grew out of the little hole overnight. A sprout. I put a cone around it. A nice cone. The good cone.',
   };

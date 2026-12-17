@@ -41,7 +41,7 @@ function* ch4Intro(g) {
   yield* chime(g, 'hazel', 'I smell fourteen kinds of hot dog. FOURTEEN. Focus, Hazel. Quack. Quack first. Then hot dogs.');
   yield* chime(g, 'spike', "I won Best In Show downtown once. They gave me a sash and a parking ticket. I've never been back. I'm fine.");
   yield g.say(null, 'From somewhere up 1st Street: "MYSTERY BAGS! FIVE COINS! NOBODY KNOWS WHAT\'S INSIDE! NOT EVEN ME!"');
-  yield* chime(g, 'hazel', "That's a hamster. I know a hamster voice. Hamsters see everything. Let's ask him about Quack.");
+  yield* chime(g, 'hazel', "That's a hamster. I know a hamster voice. It's a squirrel voice that's never had to outrun anything. Let's go ask him about Quack.");
   yield g.objective("Find the hamster yelling about Mystery Bags (outside Gus's Corner Store, 1st Street).");
 }
 
@@ -62,7 +62,7 @@ function* pipTalk(g) {
   yield g.say('Pip', 'I paid! In Mystery Bags!');
   yield g.say('Junior Raccoon Assessor', ['We opened them. Each one contained a smaller Mystery Bag.', 'The smallest one contained an IOU.']);
   yield g.say('Pip', 'And did you honor the IOU?');
-  yield g.say('Raccoon Assessor', "We are a government, sir. Not a charity.");
+  yield g.say('Raccoon Assessor', "Sir. We are a government. We do not honor IOUs. We issue them.");
   yield* chime(g, 'spike', 'Honestly? Their bookkeeping is immaculate.');
   const r = yield g.ask('Raccoon Assessor', 'Is the turtle offering to settle this debt?', ['Offer to pay', 'Stay out of it']);
   if (r === 0) {
@@ -138,7 +138,7 @@ defineMap('city', {
     // east: roads end
     for (const y of [17, 37, 57]) { P(m, 'barrier', 97, y + 1); m.solid(97, y - 1, 2, 4); }
     m.check(97, 18, sign('ROAD CLOSED. "Bellwether Heights Interchange: Opening Soon." The sign is dated 1987.'));
-    m.check(97, 38, sign('DETOUR. An arrow points back the way you came. Someone has added, in marker: "you\'ve been detoured."'));
+    m.check(97, 38, sign('DETOUR (TEMPORARY). The sign is bolted to a post. The post is set in concrete. Someone has planted tulips around the concrete.'));
     m.check(97, 58, sign('PARADE ROUTE — NO THROUGH TRAFFIC ON BELLWETHER DAY. (A smaller sticker: "or most other days.")'));
     // west: Main St / Blvd closed, 1st St goes to the construction site
     for (const y of [37, 57]) { P(m, 'barrier', 1, y + 1); m.solid(0, y - 1, 2, 4); }
@@ -172,7 +172,7 @@ defineMap('city', {
     P(m, 'noticeboard', 20, 9);
     m.check(20, 9, function* (g) {
       yield g.say(null, pick(g.state, {
-        3: ['Community board. LOST: one duck, white, blue wingtips. Answers to "Quack." (The poster is in a turtle\'s handwriting. Very slow, very neat.)', 'FOUND: a hum. If this is your hum please collect it.', 'A smaller notice, at raccoon height: "TRASH TAX DUE FRIDAY. SEE YOU DOWN THERE."'],
+        3: ['Community board. LOST: one duck, white, blue wingtips. Answers to "Quack." (Ranger Bev\'s handwriting. At the bottom: "IF FOUND, TELL SHELLY. SLOWLY.")', 'FOUND: a hum. If this is your hum please collect it.', 'A smaller notice, at raccoon height: "TRASH TAX DUE FRIDAY. SEE YOU DOWN THERE."'],
         4: ['Community board. "CITY HALL: NOW SERVING NUMBER 4. (Est. wait: yes.)"', 'THE RACCOON MUNICIPAL GOVERNMENT THANKS THE TURTLE FOR HER SERVICE. SHE DID NOT SERVE. WE THANK HER ANYWAY.'],
         5: ['Community board. "LUMEN SITE 1: GROUNDBREAKING CEREMONY, BELLWETHER DAY. FREE HARD HATS." Someone has drawn a sad tree on it.'],
         6: ['Community board. "DUCK FOUND." Underneath, in very slow, very neat handwriting: "thank you."'],
@@ -195,7 +195,7 @@ defineMap('city', {
     dw.when = s => s.flag('ch4.pipTaken') || s.flag('ch4.done') || s.flag('ch4.pipJoined');
     dw.blocked = function* (g) { yield g.say(null, 'A storm drain grate. Stenciled very small: "DRAIN HALL — OFFICE HOURS: NIGHT." It is shut. From below, faintly, a gavel.'); };
     m.spawn('fromDrain', 33, 10, 'down');
-    m.check(33, 4, sign('A dumpster. A notice is taped to it: "THIS BIN IS A MUNICIPAL BUILDING. PLEASE KNOCK."'));
+    m.check(33, 4, sign('A dumpster. A notice is taped to it: "DEPT. OF LIDS — FIELD OFFICE. OPEN WHEN THE LID IS OPEN." The lid is shut. From inside, faintly: a stamp. Then another stamp.'));
     m.check(32, 6, sign('"PUBLIC HEARING ON THE PIZZA BOX. ALL WELCOME. NO ONE CAME."'));
     // corner store + Pip's stand
     building(m, 39, 13, { w: 7, floors: 5, watertower: true, sign: 'STORE', awning: '#3a8ae8', store: true, color: '#b8b8c8' }, 'city_store', 'entrance');
@@ -212,7 +212,7 @@ defineMap('city', {
     // pocket park
     P(m, 'tree', 52, 6, { seed: 7 }); P(m, 'bush', 55, 4, { flowers: '#f07a9a' }); P(m, 'flowers', 51, 10);
     m.bench(53, 11); P(m, 'busstop', 55, 14);
-    m.check(55, 14, sign('BUS STOP — Route 14. Schedule: "Every 12 minutes." Handwritten underneath: "lol."'));
+    m.check(55, 14, sign('BUS STOP — Route 14. Schedule: "Every 12 minutes." Underneath, someone is keeping a tally. It is in years.'));
     P(m, 'birdbath', 54, 8);
     m.present(51, 4, 'superballoon', 'city.p.pocketpark');
     // hospital
@@ -255,7 +255,7 @@ defineMap('city', {
     P(m, 'tree', 23, 29, { seed: 3, size: 0.8 }); P(m, 'tree', 48, 29, { seed: 9, size: 0.8 });
     m.phone(27, 31);
     building(m, 45, 29, { w: 5, floors: 4, color: '#a8b8d8', sign: 'POST' });
-    m.check(45, 29, sign('BELLWETHER POST OFFICE. Hours: "Until we feel like it. (We never feel like it.)"'));
+    m.check(45, 29, sign('BELLWETHER POST OFFICE. In the window: a HELP WANTED poster with a photo of a pigeon. "NOT FOR ANY CRIME. HE IS JUST FASTER THAN US."'));
     building(m, 25, 28, { w: 4, floors: 1, color: '#8aa8c8', sign: 'NEWS', store: true });
     m.check(25, 28, sign('A newsstand. The magazines: "MODERN PIGEON," "TRASH MONTHLY," "TURTLE QUARTERLY (Back Issue, 1989)."'));
     // police (Ch5)
@@ -264,7 +264,7 @@ defineMap('city', {
     P(m, 'car', 56, 37, { color: '#f4f4f8', police: true });
     // shops on the middle row
     building(m, 68, 33, { w: 6, floors: 4, watertower: true, sign: 'HOT DOGS', awning: '#f2d24a', store: true, color: '#e8a050' });
-    m.check(68, 33, sign("FRANK'S FRANKS. \"Est. 1962. Same Hot Dog Since 1962.\" (That is not how you write that. Or maybe it is.)"));
+    m.check(68, 33, sign("FRANK'S FRANKS. \"Est. 1962. Same Hot Dog Since 1962.\" In the window, one hot dog turns slowly on the roller. It has the calm of something that has seen eleven mayors."));
     building(m, 76, 33, { w: 6, floors: 5, sign: 'TAX+NAILS', color: '#c87aa8', store: true });
     m.check(76, 33, sign('TAX ADVICE & NAILS. "We do your returns while your nails dry. Both look great."'));
     building(m, 92, 33, { w: 12, floors: 6, watertower: true, color: '#a8785a' });
@@ -379,7 +379,7 @@ defineMap('city', {
     // gate square / north
     m.npc('lumenpr', 10, 15, { look: { ...LOOK.lumenpr, glasses: true }, dir: 'down', talk: lines('Lumen Brand Ambassador', {
       3: ['Hi! Have you heard about Bellwether Heights? It\'s luxury living, reimagined, for the modern you!', "We're replacing the old park with something much more park-adjacent. You'll love it. Brochure?"],
-      4: ["Did you know Bellwether Heights will have a rooftop garden? It's on the roof. Of the garage. Where the park was.", 'The groundbreaking is on Bellwether Day! Free hard hats! Hard hats are the new hats.'],
+      4: ["Did you know Bellwether Heights will have a rooftop garden? It's on the roof. Of the garage. Where the park was.", 'The groundbreaking is on Bellwether Day! Free hard hats! Our focus group loved the hard hats. Our focus group was the construction crew.'],
       6: ["I've been told not to talk to turtles. Specifically. There's a memo.", "...Off the record, I liked the park. I had my first date by the fountain. A goose interrupted. It was perfect."],
       7: ['I quit! I\'m a freelance Brand Ambassador now. Currently representing: the park. It does not pay. It hums.'],
       8: ['Bellwether Heights is now a community garden! I\'m the Garden Ambassador! The brochure is just a picture of a tomato. It\'s my best work.'],
@@ -397,31 +397,31 @@ defineMap('city', {
     // cafe queue
     m.npc('queue1', 26, 15, { look: LOOK.commuter2, dir: 'right', talk: lines('Person In Line', {
       3: ["I'm in line. The line is outside because the barista said, quote, 'I need a minute.' That was forty minutes ago.", "Don't cut. I will know. I'll feel it."],
-      5: ['The line goes inside now. Progress. I\'ve been here so long I have mail delivered here.'],
+      5: ['The line goes inside now. Progress. Somebody up front finally picked the lonely muffin. The whole line clapped. I\'ve never been part of anything like it.'],
       8: ['Parade day latte. It\'s just a regular latte but the foam is a turtle. A slow one. It took eleven minutes to pour.'],
     }) });
     m.npc('queue2', 25, 15, { look: LOOK.commuter3, dir: 'right', talk: lines('Person Also In Line', {
       3: ["She's in front of me. I've been staring at the back of her head for forty minutes. I know it better than my own.", "She has a cowlick. It's on the left. I'll never tell her."],
-      5: ["We're engaged now. The line brings people together. (He's kidding. Or he isn't.)"],
+      5: ['We\'re engaged now. I proposed with a stir stick. She said, "Yes. Don\'t kneel, you\'ll lose our place."'],
     }) });
     m.npc('queue3', 24, 15, { look: { ...LOOK.writer, glasses: true }, dir: 'right', talk: rotate('Third In Line', 'queue3', [
-      "I'm writing a screenplay about a man waiting in line. Method research.",
-      'Act Two is the hardest. That\'s when he checks his phone.',
-      'Spoiler: in the end, he gets a coffee. But at what cost. (Four coins.)',
+      "I review lines. Online. This one's a three. Strong opening, sags in the middle.",
+      'The line at the DMV is a five. Transcendent. People drive in from out of state to stand in it.',
+      'Spoiler: at the end of this one, you get a coffee. But at what cost. (Four coins.)',
     ]) });
     // hot dog costume guy
     m.npc('hotdog', 44, 21, { look: { ...LOOK.hotdog, costume: 'hotdog' }, dir: 'down', wander: 3, talk: lines('Guy In A Hot Dog Costume', {
       3: ["Frank's Franks! Two for five! I'm Teddy. I'm the hot dog. Frank's on vacation. Frank's always on vacation.", "People think it's a costume. It's more of a calling."],
       4: ["A raccoon tried to eat me yesterday. Just a little. I respect it. That's the job.", 'Also I got a parking ticket. I was walking. The meter lady said I was "parked emotionally."'],
       5: ['I got promoted! Now I\'m the hot dog AND the bun. (He gestures. The costume has not changed.) It\'s a mindset.'],
-      6: ["Your duck just looked at me for a really long time. I've never felt so seen. Or so... edible."],
+      6: ["Your duck just looked at me for a really long time. Not hungry. Worried. About me. Nobody's ever worried about the hot dog."],
       8: ["I'm marching in the parade! As a hot dog! Next to the gnomes! They have dental now. I don't. Hot dogs don't get dental. It's fine."],
     }) });
     // meter enforcement
-    m.npc('vonda', 64, 21, { look: LOOK.meter, dir: 'left', wander: 4, talk: lines('Parking Enforcement Officer Vonda', {
-      3: ['Vonda. Parking Enforcement. Don\'t speak unless you\'re a car.', "I've ticketed a hot dog, a bench, and a pigeon who stood in a loading zone. All valid. All upheld."],
+    m.npc('vonda', 64, 21, { look: LOOK.meter, dir: 'left', wander: 4, talk: lines('Parking Enforcement Officer Ingrid', {
+      3: ['Ingrid. Parking Enforcement. Don\'t speak unless you\'re a car.', "I've ticketed a hot dog, a bench, and a pigeon who stood in a loading zone. All valid. All upheld."],
       4: ["The raccoons tried to ticket ME. With a pizza box. 'Unauthorized standing.' ...I paid it. It was well-reasoned."],
-      5: ['A meter on Main Street is expired AND hostile. If it gives you trouble, feed it a quarter. Or a feeling.'],
+      5: ['A meter on Main Street is expired AND hostile. If it gives you trouble, feed it a quarter. It\'ll still give you trouble, but it\'ll be paid trouble.'],
       8: ["It's Bellwether Day. No tickets today. I'm told it's tradition. I'm not good at it. My hands are shaking. Look at them."],
     }) });
     m.npc('cyclist', 74, 21, { look: { ...LOOK.cyclist, hat: 'bikehelmet', backpack: '#f28a2a' }, dir: 'right', wander: 4, talk: rotate('Bike Courier', 'cyclist', [
@@ -440,7 +440,7 @@ defineMap('city', {
     }) });
     m.npc('bankguy', 94, 15, { look: LOOK.commuter4, dir: 'left', talk: lines('Man Waiting For The 14', {
       3: ['I\'ve been waiting for the 14 bus since 2019.', "Not continuously. I go home at night. I'm not crazy. I'm committed."],
-      5: ["The 14 came! It was full. I waved. It waved back. Progress."],
+      5: ["The 14 came! It slowed down. The driver looked at me. I looked at the driver. He mouthed 'not yet.' ...NOT YET! That's practically a schedule!"],
       6: ["I hear the 14 has been taking passengers. Turtles, mostly. It drives right past me. I think it can tell how much I need it."],
       8: ['The 14 is running a parade route today. Which means it\'s not coming. Which means I can finally relax.'],
     }) });
@@ -454,7 +454,7 @@ defineMap('city', {
     // City Hall forecourt / middle row
     m.npc('tourA', 31, 33, { look: LOOK.touristA, dir: 'up', talk: lines('Tourist (Barb)', {
       3: ["We came all the way from Ohio to see the famous Bellwether goose. The one with the sash! Is he here? Clint, is he here?", 'Clint brought the big camera. Clint, the BIG camera.'],
-      5: ['We saw the goose! He was in the park, on the fountain, being regal at a duck. Clint got one blurry photo. We are framing it.'],
+      5: ['We saw the goose! He was in the park, on the fountain, being regal at a pigeon. Clint got one blurry photo. We are framing it.'],
       8: ['We extended our trip for the parade! Clint wants a photo with the turtle. He\'s too shy to ask. CLINT. ASK.'],
     }) });
     m.npc('tourB', 32, 33, { look: { ...LOOK.touristB, glasses: 'sun' }, dir: 'left', talk: lines('Tourist (Clint)', {
@@ -477,14 +477,14 @@ defineMap('city', {
     m.npc('mid_cat', 1, 21, { ...C('cat'), talk: sign('(A cat sitting in a window box. It has seen the hum, the raccoons and the pigeons, and has decided none of it is its problem.)') });
     m.npc('deliveryguy', 72, 35, { look: { skin: 'c', hair: '#1a1a1a', shirt: '#8a5a3a', pants: '#3a3a3a', hat: 'cap', hatColor: '#8a5a3a' }, dir: 'left', talk: lines('Delivery Guy', {
       3: ['I have a package for "THE MAYOR, DRAIN HALL, UNDER THE STREET." I keep knocking on the manhole. Nobody answers.', "Nobody answers in the DAYTIME. I'm learning."],
-      4: ['Delivered it! A raccoon signed with a pizza crust. It was legible. Better than most doctors.'],
+      4: ['Delivered it! A raccoon signed for it. Full name, middle initial, date. Then he asked to see MY ID.'],
       8: ['Big day! I\'m delivering 400 tiny sashes to the park. For the geese. Apparently Gerald insisted. They\'re all marching.'],
     }) });
     m.npc('copbeat', 62, 35, { look: { ...LOOK.cop, beard: 'stache' }, dir: 'down', talk: function* (g) {
       if (st(g.state) < 5) {
         yield g.say(null, '(The officer is reading a chip bag. He turns it over. He keeps reading.)');
         yield g.say('Officer Hollis', ["Hm? Oh. Sorry. Ingredients. You never know.", "If you're here about the construction site, that's Grumble. He moonlights for Lumen. He reads bags too. Both sides. He's the best of us."]);
-      } else if (st(g.state) < 8) yield g.say('Officer Hollis', ["Grumble took a personal day. First one in nineteen years. He went to the park. Sat on a bench. Said nothing weird happened.", 'Then a goose bowed at him. He says that was fine. That was a normal amount of weird.']);
+      } else if (st(g.state) < 8) yield g.say('Officer Hollis', ["Grumble took a personal day. First one in fourteen years. He went to the park. Sat on a bench. Said nothing weird happened.", 'Then a goose bowed at him. He says that was fine. That was a normal amount of weird.']);
       else yield g.say('Officer Hollis', "Parade duty. I'm directing traffic. There is no traffic. There's a turtle float. I'm directing it anyway.");
     } });
     m.npc('tax_lady', 78, 35, { look: { skin: 'b', hair: '#5a2a5a', hairStyle: 'curly', shirt: '#e87ab0', pants: '#3a3a5a', glasses: true, dress: true }, dir: 'down', talk: lines('Tax & Nails Technician', {
@@ -506,8 +506,8 @@ defineMap('city', {
     m.npc('busker', 29, 47, { look: { ...LOOK.busker, beard: 'goatee' }, dir: 'down', talk: lines('Busker (Wendell)', {
       3: ["♪ Oh the city is loud, and the ground is humming, / and I've only got three chords, so here's one coming ♪", 'Tips appreciated. Feedback not.'],
       4: ["♪ The raccoons run a council down beneath the street, / they've got minutes and a mayor and they're very discreet ♪", "New song. It's about the raccoons. They requested it. They tipped in bottle caps."],
-      5: ['♪ Fill out the form, get the stamp, get the other stamp, / the clerk says "next," and you\'re back in camp ♪', "That one's about City Hall. It's mostly true."],
-      6: ['♪ There\'s a duck in the sky and she\'s finally home, / and the pond says "good morning," and the turtle says "hm" ♪', "Doesn't rhyme. Didn't want it to."],
+      5: ['♪ Fill out the form, get the stamp, get the other stamp too, / then the clerk calls "next," and "next" isn\'t you ♪', "That one's about City Hall. It's mostly true."],
+      6: ['♪ There\'s a duck who was lost and a turtle who found her, / and the turtle says "hm," and the hum hums around her ♪', "It rhymes. I hate that it rhymes."],
       8: ['♪ The park said ow, and the turtle said "I hear you" / and that was the whole thing, that was all it took to ♪', '...I haven\'t finished it. I don\'t think I want to. It\'s better open.'],
     }) });
     m.npc('pigeonman', 37, 44, { look: LOOK.pigeonman, dir: 'right', talk: lines('Man Arguing With A Pigeon', {
@@ -523,7 +523,7 @@ defineMap('city', {
     }) });
     m.npc('chess1', 24, 47, { look: { skin: 'c', old: true, hairStyle: 'bald', shirt: '#5a6a8a', pants: '#3a3a3a', beard: 'full' }, dir: 'right', talk: lines('Chess Player (Ambrose)', {
       3: ["Shh. He's thinking. He's been thinking since Tuesday.", 'I took his rook in 1994. He\'s still mad about it. So am I, honestly. It was a bad trade.'],
-      8: ["He moved! After forty days. Pawn to e4. The opening move. We're starting over. Best day of my life."],
+      8: ["He moved! After a whole week. Pawn to e4. The opening move. We're starting over. Best day of my life."],
     }) });
     m.npc('chess2', 26, 47, { look: { skin: 'a', old: true, hairStyle: 'short', shirt: '#8a5a3a', pants: '#3a3a3a', glasses: true }, dir: 'left', talk: lines('Chess Player (Otto)', {
       3: ['(He is staring at the board. He does not blink. A pigeon lands on his head. He does not blink.)'],
@@ -560,7 +560,7 @@ defineMap('city', {
     m.npc('skaterkid', 26, 42, { look: { skin: 'b', hair: '#2a1a12', hairStyle: 'swoop', shirt: '#3a3a3a', pants: '#5a6a8a', kid: true, hat: 'beanie', hatColor: '#e84a52' }, dir: 'down', wander: 2, talk: rotate('Skater Kid', 'skaterkid', [
       "I'm about to land it. I've been about to land it since April.",
       'The older skaters are on the parade route. They\'re mean. Like, emotionally. They said my shoes were "a choice."',
-      "Hey, are you a turtle? Turtles are so cool. You're like a skateboard that's alive.",
+      "Hey, are you a turtle? You've been wearing full pads since you were born. That's so cool. My mom would love you.",
     ]) });
     m.npc('sq_crow', 46, 47, { ...C('crow'), wander: 2, talk: sign('(A crow. Unaffiliated with any union. It stares at the pigeons the way a cat stares at a fish tank.)') });
     m.npc('sq_squirrel', 23, 52, { ...C('squirrel'), wander: 2, talk: function* (g) {
@@ -579,15 +579,16 @@ defineMap('city', {
     }) });
     m.npc('librarian', 58, 55, { look: { skin: 'c', hair: '#3a2a1a', hairStyle: 'bun', shirt: '#7a5a8a', pants: '#3a3a3a', glasses: true, scarf: '#e8a040' }, dir: 'down', talk: lines('Librarian (Off Duty)', {
       3: ['Shh. — Oh, sorry. Reflex. I\'m outside.', "We have a book on the history of Bellwether Park. It's checked out. It's been checked out for thirty years. By a V. Lumen. Very overdue."],
-      7: ['The Lumen book came back! In the return slot, with a note: "Sorry. I needed it longer than I thought." The fine is forty years of nickels. He paid it. In nickels.'],
+      7: ['The Lumen book came back. In the return slot. No note. Just a bookmark, on the page about the old root system under the park.', "...I don't like that he finished it."],
+      8: ['The Lumen book came back! In the return slot, with a note: "Sorry. I needed it longer than I thought." The fine is thirty years of nickels. He paid it. In nickels.'],
     }) });
     m.npc('dinercook', 79, 55, { look: { ...LOOK.vendor, apron: '#e8e8f0' }, dir: 'down', talk: lines('Diner Cook On A Smoke-Free Break', {
       3: ["Breakfast all day. I've been making the same omelet since 6 a.m. It's for a man who keeps sending it back. It's never the same man."],
       6: ['A duck came in. Sat at the counter. Ordered nothing. Just wanted to be somewhere warm. I gave her toast. On the house. Don\'t tell anybody.'],
-      8: ["Parade special: Turtle Pancakes. They take forty minutes. It's a bit. People love the bit."],
+      8: ["Parade special: Turtle Pancakes. They take forty minutes and come out one at a time. Nobody has complained. It's that kind of day."],
     }) });
     m.npc('phonerepair', 69, 55, { look: { skin: 'b', hair: '#1a1a1a', hairStyle: 'buzz', shirt: '#4a8a8a', pants: '#3a3a3a', glasses: true }, dir: 'right', talk: lines('Phone Repair Guy', {
-      3: ["A turtle came in last week and asked me to fix a phone. It was a payphone. She'd carried it from Florida. Took her three years.", "...Was that your mom? She said to tell you to call her."],
+      3: ["A tortoise called the shop last week. Long distance. Florida. Wanted to know if we fix payphones. I said yes. She said good, her daughter never calls from a working one.", "...Was that your mom? She said to tell you to call her."],
       8: ['The Rootphone? Never heard of it. Can I see it? (He looks.) ...I can\'t fix this. I don\'t think it\'s broken. I think it\'s listening.'],
     }) });
     m.npc('guard', 94, 54, { look: { ...LOOK.guard, glasses: 'sun' }, dir: 'down', talk: function* (g) {
@@ -597,7 +598,8 @@ defineMap('city', {
         if (s >= 4) yield g.say('Security Guard Desmond', "And no, I don't know anything about a duck. Or a drill. Or why the CEO stares out the window at the park all day. Above my pay grade. Everything is above my pay grade. I'm on the ground floor.");
       } else if (s < 7) {
         yield g.say('Security Guard Desmond', ['The pigeon union booked me a mandatory break. Through MY union. I didn\'t know we had the same union.', "Door's open. I'm on break. I am looking at this sandwich and only this sandwich."]);
-      } else yield g.say('Security Guard Desmond', ["Mr. Lumen came down in the elevator this morning and shook my hand. Twenty-two years. First time he's ever shook my hand.", 'He said "thank you for guarding the door, Desmond." I didn\'t know he knew my name. It\'s on my shirt. Still.']);
+      } else if (s < 8) yield g.say('Security Guard Desmond', ['Mr. Lumen took the private elevator last night. Down. I didn\'t know the building had a down.', 'He walked right past me. He always walks right past me. This time he looked sad about it.']);
+      else yield g.say('Security Guard Desmond', ["Mr. Lumen came down in the elevator this morning and shook my hand. Twenty-two years. First time he's ever shook my hand.", 'He said "thank you for guarding the door, Desmond." I didn\'t know he knew my name. It\'s on my shirt. Still.']);
     } });
     m.npc('lumenintern', 89, 55, { look: { skin: 'd', hair: '#e8d8a0', hairStyle: 'ponytail', shirt: '#e8e8f0', pants: '#5a8ac8', accent: '#5ac8e8', accentStyle: 'badge' }, dir: 'right', when: s => !s.flag('ch8.done'), talk: lines('Lumen Intern', {
       3: ["I'm an intern! I've been asked to stand outside and 'radiate synergy.' (She radiates.) How's it look?", 'Honestly the park thing seems bad? But I get college credit.'],
@@ -616,7 +618,7 @@ defineMap('city', {
       8: ["TODAY'S THE DAY! Everyone's marching! The gnomes! The geese! The raccoons! A very small man in a hot dog! Go, go, get in line — the parade's just south of here!"],
     }) });
     m.npc('balloonguy', 53, 66, { look: { ...LOOK.parade2, beard: 'stache' }, dir: 'left', talk: lines('Balloon Guy', {
-      3: ['I\'m inflating the balloons early. 1,400 balloons. I\'m at number 12. I have to pace myself. Emotionally.'],
+      3: ['I\'m inflating the balloons early. 1,400 balloons. I\'m at number 12. I\'ve stopped looking at the box.'],
       8: ['1,400 balloons! I did it! I can\'t feel my face! (His voice is very high. He has been breathing a lot of helium. Or none. It\'s unclear.)'],
     }) });
     m.npc('baton', 14, 64, { look: { ...LOOK.parade3, dress: '#5ae87a' }, dir: 'right', wander: 2, talk: lines('Baton Twirler', {
@@ -639,7 +641,7 @@ defineMap('city', {
     // ===================== wandering ambient commuters (fill the sidewalks)
     const commuters = [
       [12, 21, LOOK.commuter5, ['On my phone. "No, YOU synergize." (She hangs up.) Sorry. My boss.', 'I work at Lumen. I do slides. Nobody reads the slides. I put a joke on slide 40 once. Nobody laughed. Nobody got to slide 40.']],
-      [44, 21, LOOK.commuter4, ["I'm late. I'm always late. I left early and I'm still late. Time is different downtown.", 'Can you hear the hum? I thought it was the subway. The subway thinks it\'s me.']],
+      [44, 21, LOOK.commuter4, ["I'm late. I'm always late. I left early and I'm still late. I've started leaving yesterday. Still late.", 'Can you hear the hum? I thought it was the subway. The subway thinks it\'s me.']],
       [74, 41, LOOK.commuter3, ['Every day I walk this exact route. Same coffee, same bench, same pigeon. Yesterday the pigeon wasn\'t there. Today it has a union card. Life moves fast.', 'I tried a new route once. In 2014. I ended up at a dentist. I still go to that dentist. That\'s how I am.']],
       [86, 42, LOOK.commuter1, ["I'm a consultant. A company pays me to tell them what their employees already told them, but in a font.", "Today I'm consulting on the park. My recommendation is 'leverage the trees.' I don't know what that means. They loved it."]],
       [14, 41, { skin: 'b', hair: '#1a1a1a', hairStyle: 'afro', shirt: '#e8c04a', pants: '#3a3a5a', headphones: true, hat: 'headphones' }, ["(Headphones on. Nodding.) ...What? Oh. It's not music. It's a recording of the park. The hum. It's very soothing. In a sad way."]],
@@ -689,7 +691,7 @@ defineMap('city', {
       [62, { skin: 'c', hair: '#3a2a1a', hairStyle: 'afro', shirt: '#f2d24a', pants: '#3a3a5a', kid: true }, 'I want the surprise dumpling. Mom says it\'s always pork. I want to be surprised ANYWAY.'],
     ].forEach(([x, look, say], i) => m.npc('dq' + i, x, 23, { look, dir: 'left', talk: rotate('Person In Dumpling Line', 'dq' + i, [say]) }));
     m.npc('cartguy', 67, 23, { look: { ...LOOK.vendor, beard: 'stache' }, dir: 'down', talk: function* (g) {
-      yield g.say('Hot Dog Cart Guy', pick(g.state, { 3: ["Frank's Franks, mobile division. Teddy's the costume. I'm the actual hot dogs. We have a complicated relationship.", 'Want one?'], 8: 'Parade dogs! Same dog. Little flag in it. Two coins extra for the flag. Flag is free. The two coins are emotional.' }));
+      yield g.say('Hot Dog Cart Guy', pick(g.state, { 3: ["Frank's Franks, mobile division. Teddy's the costume. I'm the actual hot dogs. We have a complicated relationship.", 'Want one?'], 8: 'Parade dogs! Same dog. Little flag in it. Two coins extra for the flag. The flag is free. The two coins are for me. It\'s my holiday too.' }));
       yield g.shop('city_truck');
     } });
     m.npc('diner1', 63, 22, { look: { skin: 'a', hair: '#c87a3a', hairStyle: 'curly', shirt: '#7ad07a', pants: '#3a3a5a', glasses: true }, dir: 'right', talk: lines('Diner', { 3: ["We split a plate of dumplings. He's eating them in order of size. Smallest first. Who does that?", '...I married him. That\'s who does that.'], 8: 'He saved the biggest dumpling for me. Eleven years. First time. Something is different in this city today.' }) });
@@ -704,7 +706,7 @@ defineMap('city', {
     m.npc('possum', 57, 42, { ...C('possum'), wander: 1, talk: sign('(A possum is going through the dumpster. It freezes. It pretends to be dead. It is standing up. It is not convincing.)') });
     P(m, 'newsbox', 63, 41); P(m, 'newsbox', 64, 41, { color: '#e84a52' });
     m.check(64, 41, function* (g) {
-      yield g.say(null, ['THE BELLWETHER BUGLE.', ...pick(g.state, { 3: ['"GOOSE CROWNED; GEESE UNSURPRISED."', 'Below the fold: "HAMSTER OPENS BUSINESS; BUSINESS UNCLEAR."'], 4: ['"RACCOON GOVERNMENT EXISTS, CONFIRMS RACCOON GOVERNMENT."'], 5: ['"PERMIT ISSUED. CLERK STUNNED. \'IT HAS NEVER HAPPENED.\'"'], 6: ['"DUCK FOUND; POND RELIEVED."'], 7: ['"LUMEN CEO SEEN SITTING IN PARK. \'JUST LISTENING,\' HE SAYS."'], 8: ['"PARK FINE, THANKS FOR ASKING."'] })]);
+      yield g.say(null, ['THE BELLWETHER BUGLE.', ...pick(g.state, { 3: ['"GOOSE CROWNED; GEESE UNSURPRISED."', 'Below the fold: "HAMSTER OPENS BUSINESS; BUSINESS UNCLEAR."'], 4: ['"RACCOON GOVERNMENT EXISTS, CONFIRMS RACCOON GOVERNMENT."'], 5: ['"PERMIT ISSUED. CLERK STUNNED. \'IT HAS NEVER HAPPENED.\'"'], 6: ['"DUCK FOUND; POND RELIEVED."'], 7: ['"LUMEN GROUNDBREAKING ON SCHEDULE. CEO \'UNAVAILABLE FOR COMMENT,\' LAST SEEN ENTERING PRIVATE ELEVATOR."'], 8: ['"PARK FINE, THANKS FOR ASKING."', 'Below the fold: "LUMEN CEO SEEN SITTING IN PARK. \'JUST LISTENING,\' HE SAYS."'] })]);
     });
     P(m, 'bikerack', 70, 41); P(m, 'bicycle', 71, 41);
     P(m, 'gatebooth', 77, 45);
@@ -720,15 +722,15 @@ defineMap('city', {
     m.npc('fifi', 94, 22, { ...C('poodle'), wander: 1, talk: sign('(Fifi the poodle. She is wearing a tiny sweater that says "NO." She stands by it.)') });
     P(m, 'cart', 90, 41);
     m.npc('pretzelman', 91, 41, { look: { ...LOOK.vendor, beard: 'full' }, dir: 'left', talk: function* (g) {
-      yield g.say('Pretzel Vendor', pick(g.state, { 3: ["Hot pretzels! Lumen employees buy them by the dozen. They don't eat them. They hold them in meetings. For courage.", 'Want one?'], 7: 'Business is down. Lumen\'s having a lot of meetings about feelings. Nobody needs courage for those. Turns out you do.' }));
+      yield g.say('Pretzel Vendor', pick(g.state, { 3: ["Hot pretzels! Lumen employees buy them by the dozen. They don't eat them. They hold them in meetings. For courage.", 'Want one?'], 7: 'Business is down. Lumen\'s having meetings about feelings now. Turns out you can\'t hold a pretzel and a feeling at the same time. They tried.' }));
       yield g.shop('city_truck');
     } });
     m.npc('eastped1', 93, 41, { look: LOOK.commuter1, dir: 'down', wander: 3, talk: rotate('Lumen Employee', 'eastped1', ["I'm in Synergy. Not the department. The feeling. It's mandatory.", 'Did you know the CEO designed the old park? Thirty years ago. He has a photo of it on his desk. He looks at it during layoffs.']) });
     m.npc('eastped2', 86, 47, { look: { skin: 'd', hair: '#e8d8a0', hairStyle: 'swoop', shirt: '#e8e8f0', pants: '#3a4a6a', glasses: 'sun' }, dir: 'right', wander: 2, talk: rotate('Lumen Middle Manager', 'eastped2', ['Taking a walk. HR says I need to "touch grass." There is no grass here. I\'m touching a planter. It\'s close.']) });
     // west strip behind the Wexley
     P(m, 'cafetable', 4, 22); P(m, 'cafetable', 6, 22); P(m, 'newsbox', 9, 21);
-    m.npc('wexpoodle', 2, 23, { look: { skin: 'b', hair: '#5a2a5a', hairStyle: 'swoop', shirt: '#3a3a3a', pants: '#e8e8f0', glasses: 'sun', scarf: '#e84a8a' }, dir: 'right', talk: lines('Woman With Fancy Dog', { 3: ['This is Duchess. Duchess has an agent. Duchess was in a commercial for a bank. The bank closed. Duchess did not.'], 8: 'Duchess is in the parade. On a float. Alone. She insisted. The float is a bank.' }) });
-    m.npc('duchess', 3, 24, { ...C('poodle'), talk: sign('(Duchess. She looks at you the way a bank looks at a loan application.)') });
+    m.npc('wexpoodle', 2, 23, { look: { skin: 'b', hair: '#5a2a5a', hairStyle: 'swoop', shirt: '#3a3a3a', pants: '#e8e8f0', glasses: 'sun', scarf: '#e84a8a' }, dir: 'right', talk: lines('Woman With Fancy Dog', { 3: ['This is Countess. Countess has an agent. Countess was in a commercial for a bank. The bank closed. Countess did not.'], 8: 'Countess is in the parade. On a float. Alone. She insisted. The float is a bank.' }) });
+    m.npc('duchess', 3, 24, { ...C('poodle'), talk: sign('(Countess. She looks at you the way a bank looks at a loan application.)') });
     for (const [i, [x, y]] of [[5, 21], [7, 21], [8, 23]].entries()) m.npc('wexpig' + i, x, y, { ...pigeon, talk: sign(['(A pigeon at the café table. It is waiting to be served.)', '(A pigeon. It has a tiny napkin. Where did it get a tiny napkin.)', '(A pigeon reading the newsbox headline over your shoulder.)'][i]) });
     // parade curb spectators (early arrivals, staking out spots)
     for (const [i, [x, look, say]] of [[10, { skin: 'a', old: true, hairStyle: 'bun', shirt: '#7ab0c8', pants: '#5a4a6a' }, "I've had this spot for Bellwether Day since 1961. I come early. Days early. This is my lawn chair. It is invisible. You're standing on it."],
@@ -753,11 +755,11 @@ defineMap('city', {
       arms_kid2: function* (g) { if (g.inParty('pip') && st(g.state) < 8) yield g.say('Pip', '(Pip, quietly, to you:) Don\'t tell them. I miss them too. Business is lonely at the top. And the middle. Mostly the middle.'); },
       hotdog: function* (g) { yield* chime(g, 'hazel', '...Is he... is he a hot dog? On the inside? Hazel, focus. Hazel. HAZEL.'); },
       busker: function* (g) { yield* chime(g, 'spike', 'Three chords. Bold. I once won Best In Show with one pose. Commitment is everything.'); },
-      dinercook: function* (g) { if (g.inParty('quack') && st(g.state) >= 6) yield g.say('Quack', '...It was very good toast. Thank you. She says thank you. I mean — I say thank you. I\'m she. Hello.'); },
+      dinercook: function* (g) { if (g.inParty('quack') && st(g.state) >= 6) yield g.say('Quack', '...It was very good toast. I thought about it for two days. Thank you.'); },
       phonerepair: function* (g) { if (st(g.state) < 8) yield g.say('Shelly', ['Hm.', 'That was Mom.', 'She does that.']); },
       guard: function* (g) { if (g.inParty('quack') && st(g.state) === 6) yield g.say('Quack', "(Quack hides behind Shelly's shell. She's seen this building before. From above. At night. Running.)"); },
       pigeonman: function* (g) { if (g.inParty('pip') && st(g.state) < 5) yield g.say('Pip', "Sir, I can get you a lawyer. He's a pigeon too. Different local. Very aggressive."); },
-      vonda: function* (g) { if (g.inParty('spike') && st(g.state) < 8) yield g.say('Spike', "She ticketed me in 2019. At Best In Show. I was ON A PEDESTAL. 'Unauthorized elevation.' We don't speak."); },
+      vonda: function* (g) { if (g.inParty('spike') && st(g.state) < 8) yield g.say('Spike', "She ticketed me in 2017. At Best In Show. I was ON A PEDESTAL. 'Unauthorized elevation.' We don't speak."); },
       rhonda: function* (g) { if (st(g.state) < 8) yield* chime(g, 'hazel', 'A parade? With everybody? Even the pigeons? ...Even STEVEN could march. If Steven had legs. He does not. He is an acorn.'); },
     };
     // ===================== Council Express (one-way ladder up from the Drain Hall plaza, after Ch4)

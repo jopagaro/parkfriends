@@ -121,6 +121,14 @@ async function start() {
   game.applySettings();
   const which = params.get('screen') || 'title';
   game.scenes = [];
+  // stub SQ_LOG (importing the real sidequests.js pulls in main.js and boots the game); &errands=0 -> no log
+  if (which === 'pause') m.setErrandLog?.(params.get('errands') === '0' ? null : [
+    { id: 'bread', title: 'Bread', region: 'park', started: () => true, done: () => false, hint: () => 'Ask the park pigeons for the fountain pigeon\'s name. Walt, the retired one, likes to talk.' },
+    { id: 'union', title: 'Local 212', region: 'city', started: () => true, done: () => false, hint: () => 'Get the union form signed by Walt (park), Beverly (suburb) and Hank (job site).' },
+    { id: 'trade', title: 'The Long Way Home', region: 'park', started: () => false, done: () => false, hint: () => 'spoiler' },
+    { id: 'gnome', title: 'Gnome Sweet Gnome', region: 'suburb', started: () => true, done: () => true, hint: () => '' },
+    { id: 'hotdog', title: 'Hot Dog Diplomacy', region: 'city', started: s => !s.flag('t.noerr'), done: () => false, hint: () => { throw new Error('bad hint'); } },
+  ]);
   if (which === 'title') game.replace(new m.TitleScene(game));
   else if (which === 'pause') { const w = new FakeWorld(() => m.openPauseMenu(game).then(() => console.log('harness: pause closed'))); game.replace(w); w.open(); }
   else if (which === 'shop') { const id = params.get('shop') || Object.keys(SHOPS)[0]; const w = new FakeWorld(() => m.openShop(game, id).then(() => console.log('harness: shop closed'))); game.replace(w); w.open(); }

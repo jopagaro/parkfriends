@@ -136,7 +136,7 @@ function* rex(g) {
     yield g.say(S, ['...Okay.', 'Okay. I\'m... I\'m so tired, little turtle.']);
     yield g.say(S, ['I used to like this job. You build a thing, and then the thing is there. People walk on it. Kids drop ice cream on it. That\'s a good thing to make.',
       'Lately they\'ve got me un-making. And the ground\'s been... I swear it hums. I hear it through my boots. These are steel-toed boots.']);
-    yield g.say(S, ['The duck\'s in Warehouse B, behind the old crane. Nine days. Won\'t let anybody near.', 'She\'s got something with her. It glows.']);
+    yield g.say(S, ['The duck\'s in Warehouse B, behind the old crane. Since Tuesday. Won\'t let anybody near.', 'She\'s got something with her. It glows.']);
     yield g.give('construction_warehousekey');
     yield g.say(S, ['Be gentle. She\'s had a week.', 'I\'m gonna sit here. Just for a minute. Don\'t tell Pam.']);
     yield g.say('Pam (Scheduling)', 'I can hear you.');
@@ -147,7 +147,7 @@ function* rex(g) {
   const lines = {
     3: ['Warehouse B. Behind the old crane. Go.', '...Be gentle with her.'],
     4: ['Biggest Wildlife Delay in Lumen history. They\'re going to fire me.', 'I have never felt so rested, and I haven\'t even slept yet.'],
-    5: ['Victor came through an hour ago. Suit. Gold shovel. Didn\'t stop at the booth.', 'Said "finish it." Took the big excavator down the ramp himself. I tried to stop him. I\'m a foreman. He\'s a whole corporation.', 'Go get him, little turtle. And... bring him back up. He used to be all right.'],
+    5: ['Corporate overrode my Wildlife Delay at dawn. Lowered the big excavator down the shaft. I chained it. They cut the chain.', 'Victor\'s already down there. Came in some private way, straight from the tower. He\'s driving it himself. I\'m a foreman. He\'s a whole corporation.', 'Go get him, little turtle. And... bring him back up. He used to be all right.'],
     6: ['Raised beds. They put me in charge of raised beds.', 'I sleep eight hours now. Eight! I didn\'t know you were allowed to just do that.'],
     7: 'I drove the mulch float in the parade. Nine miles an hour. Didn\'t delay a thing. Best schedule I ever kept.',
   };
@@ -238,12 +238,12 @@ function* quackScene(g) {
   yield g.say(null, 'It is two in the afternoon. Nobody mentions it.');
   yield* line(g, 'hazel', ['Okay. Okay okay okay. Nobody make it weird.', '...I\'m going to hug her. I\'m making it weird. I don\'t care.']);
   yield* line(g, 'spike', 'So this is the famous Quack. Smaller than your legend. Most legends are. It\'s a compliment, the way I say it.');
-  yield g.say('Quack', ['It was Tuesday night. I couldn\'t sleep. The pond was humming.', 'I followed the hum... all the way here. There was a drill. A big one. It went down and down and then it hit something, and the whole ground went —']);
+  yield g.say('Quack', ['It was Tuesday night. The Professor came back to the pond. With peas. I\'d waited up.', 'Then the ground jumped. And I flew. I don\'t know why. I followed the hum all the way here. There was a drill. A big one. It went down and down and then it hit something, and the whole ground went —']);
   yield g.say('Quack', '...ow.');
   yield g.say('Quack', ['A piece came flying up out of the hole. Glowing. I caught it. I don\'t know why.', 'It felt like it shouldn\'t be alone.']);
-  yield g.say('Quack', ['Then a truck chased me. LUMEN on the door. I hid behind the heron.']);
+  yield g.say('Quack', ['There was a truck behind me the whole way. Lights off. LUMEN on the door.', 'When I caught the glowing thing, a man leaned out and grabbed. He got my tag. Not me. I hid behind the heron.']);
   yield* line(g, 'pip', 'Crane.');
-  yield g.say('Quack', ['Heron. Nothing bothers a heron.', 'I\'ve been holding it for nine days. It keeps humming. I think it\'s scared. I\'m scared. We\'ve been scared together.']);
+  yield g.say('Quack', ['Heron. Nothing bothers a heron.', 'I\'ve been holding it since Tuesday. It keeps humming. I think it\'s scared. I\'m scared. We\'ve been scared together.']);
   yield g.say('Quack', 'Shelly, you hold it. You\'re slower than me. I mean that nicely. Slow is safe.');
   yield g.give('splinter');
   if (g.has('rootphone')) {
@@ -277,15 +277,19 @@ function* quackScene(g) {
   yield* line(g, 'hazel', 'The OAK hill?! That\'s — there are acorns there that I haven\'t even NAMED yet —');
   yield g.say('Foreman Rex', ['Victor\'s at Lumen HQ tonight. Downtown, the tall glass one. He practices the speech on the top floor.', 'He practices it to the elevator.']);
   yield g.say('Shelly', 'Then we will go and talk to him.');
-  yield g.say('Foreman Rex', 'He doesn\'t see turtles without an appointment. Here, my site pass. Gets you in the lobby. The photo\'s of me. Hold it at an angle.');
+  yield g.say('Foreman Rex', ['He doesn\'t see turtles without an appointment. Here, my site pass. Won\'t get you upstairs. Nothing gets you upstairs.', 'But show it at the front desk and they\'ll at least give you a form. The photo\'s of me. Hold it at an angle.']);
   if (!g.has('site_pass')) yield g.give('site_pass');
   yield g.say('Foreman Rex', 'And I\'m calling a Wildlife Delay. Whole site. Paid. Corporate is going to lose its mind. That\'s fine. They\'ve got spares.');
   yield g.say('Quack', ['Shelly...', 'Can I come? I\'m scared of the city. And towers. And most shovels.', 'But I\'m more scared of hiding behind a heron forever.']);
   yield g.say('Shelly', 'Come on, then. We\'ll be scared over there. Together.');
   yield g.join('quack', 17);
+  if (g.has('quack_tag')) {
+    yield g.say('Shelly', 'The raccoons had this.');
+    yield g.say('Quack', ['...My tag.', 'Keep it, Shelly. It says "call pond." You are the pond.']);
+  }
   g.set('ch6.quackFound');
   yield g.say('Quack', ['I know some things. Bandages. Humming.', 'Things feel better when I hum. That\'s not science.']);
-  yield* line(g, 'hazel', 'Welcome BACK to the party. New rule since you left: the rule is Steven. Don\'t eat Steven.');
+  yield* line(g, 'hazel', 'Welcome to the party. There\'s one rule, and the rule is Steven. Don\'t eat Steven.');
   yield g.say('Quack', 'I would never eat a friend.');
   yield* line(g, 'spike', '...I like her.');
   g.set('ch6.done');
@@ -365,7 +369,7 @@ defineMap('construction_warehouse', {
     m.npc('rex', 14, 17, { look: LOOK.rex, dir: 'up', when: s => s.flag('ch6.splinterLit') && !s.flag('ch6.done'), talk: function* (g) { yield g.say('Foreman Rex', 'Floor said please. I keep thinking about that.'); } });
     // friendly dust bunnies
     m.npc('lint', 8, 15, { enemyArt: 'dustbunny', dir: 'left', wander: 1, talk: lint });
-    m.npc('pigeon_rafters', 25, 8, { enemyArt: 'pigeon', dir: 'left', wander: 1, talk: function* (g) { yield g.say('Pigeon', ['Coo.', 'I\'ve been watching the duck for Sal. Nine days. Union rates. She hums at night. It\'s nice. Don\'t tell anybody I said it was nice.']); } });
+    m.npc('pigeon_rafters', 25, 8, { enemyArt: 'pigeon', dir: 'left', wander: 1, talk: function* (g) { yield g.say('Pigeon', ['Coo.', 'Since Tuesday, something behind the crane hums at night. I figured it was the crane. It\'s nice. Don\'t tell anybody I said it was nice.']); } });
     // dust bunnies in the side aisles; they settle down for good once the park speaks
     siteFoes(m, [['dustbunny', 3, 7, 'construction_wh_dust'], ['tape', 7, 11, 'construction_wh_tape'],
       ['dustbunny', 24, 7, 'construction_bunnies'], ['dustbunny', 20, 11, 'construction_wh_dust'],
@@ -387,7 +391,7 @@ function* lou(g) {
   }
   const lines = {
     4: 'Rex called the Wildlife Delay over the radio. I\'ll come down when Scaffolding signs off. Iggy says maybe Thursday. Iggy always says Thursday.',
-    5: 'From up here I watched the black car go right to the shaft. Then the big excavator went down the ramp. Then the ground shook so hard my sandwich came back up the hook.',
+    5: 'From up here I watched them lower the big excavator down the shaft at dawn. Then the ground shook so hard my sandwich came back up the hook.',
     6: 'Scaffolding finally signed my work order. I stayed up anyway. I like it up here. Bring a sandwich sometime. Use the ladder. It\'s okay. You\'re not Crane.',
     7: 'I watched the whole parade from up here. Best seat in town. I waved to everybody. Nobody looked up. That\'s fine. I saw them.',
   };
@@ -426,7 +430,7 @@ defineMap('construction_crane', {
     P(m, ['toolbox'], 9, 12, { color: '#e84a52' }); P(m, ['bucket'], 3, 16); P(m, ['crate'], 13, 15, { stack: 2 });
     P(m, ['papers'], 6, 14, { solid: false }); P(m, ['cooler'], 10, 13, { color: '#3a7ae0' });
     P(m, ['cooler'], 5, 4, { color: '#e84a52' }); P(m, ['crate'], 12, 3, { stack: 2 }); P(m, ['toolbox'], 12, 5, { color: '#f2c43a' });
-    m.check(5, 4, function* (g) { yield g.say(null, 'Lou\'s lunch cooler. Nine tuna sandwiches, all lovingly wrapped by Iggy. On every wrapper: a little drawn smiley face. Lou has not eaten one. Lou has kept every wrapper.'); });
+    m.check(5, 4, function* (g) { yield g.say(null, 'Lou\'s lunch cooler. A tower of tuna sandwiches, all lovingly wrapped by Iggy. On every wrapper: a little drawn smiley face. Lou has not eaten one. Lou has kept every wrapper.'); });
     m.check(10, 13, function* (g) { yield g.say(null, 'A cooler with IGGY written on it. Inside: tuna, tuna, tuna, and one peanut butter sandwich labeled "IN CASE LOU EVER SAYS."'); });
     m.npc('iggy', 7, 24, { look: LOOK.iggy, dir: 'down', talk: iggy });
     m.warp(12, 22, 1, 1, 'construction_crane', 'l2down');
@@ -447,7 +451,7 @@ defineMap('construction_crane', {
     m.spawn('l2up', 4, 13, 'down');
     // level 3: Lou's cab
     P(m, ['desk'], 8, 3, { color: '#c89a3a' });
-    m.check(8, 3, function* (g) { yield g.say(null, ['The crane controls. Two joysticks, one labeled UP and one labeled ALSO UP?', 'A thermos, a novel with a crane on the cover, and nine tuna sandwiches, untouched.']); });
+    m.check(8, 3, function* (g) { yield g.say(null, ['The crane controls. Two joysticks, one labeled UP and one labeled ALSO UP?', 'A thermos, a novel with a crane on the cover, and a small mountain of tuna sandwiches, untouched.']); });
     P(m, ['chair'], 6, 4, { color: '#3a3a4a' });
     P(m, ['plant'], 11, 4, { pot: '#7a7a8a' });
     m.check(4, 2, function* (g) { yield g.say(null, ['From the cab you can see everything: the city to the east, Lumen HQ catching the sun like it\'s trying to blind somebody,', 'the park to the north, and — very small — a pond. The pond is very still. It is waiting for someone to come home.']); }, { w: 2 });
