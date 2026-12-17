@@ -101,18 +101,18 @@ register(SHOPS, {
 const UG = 'underground';
 register(ENEMIES, {
   bonus_storm_gator: {
-    name: 'The Sewer Alligator', art: 'mitten',
+    name: 'The Sewer Alligator', art: 'worm',
     lv: 29, hp: 280, pp: 0, off: 60, def: 48, spd: 30, guts: 17, luck: 10,
     exp: 980, coins: 48, bg: UG,
     moves: [
-      { w: 3, name: 'Chomp (Theoretical)', text: '{user} chomped {target} with a mouth that is, technically, a thumb hole!', kind: 'damage', power: 1.2, target: 'one' },
+      { w: 3, name: 'Chomp (Theoretical)', text: '{user} chomped at {target} with a mouth it is fairly sure it has!', kind: 'damage', power: 1.2, target: 'one' },
       { w: 2, name: 'Urban Legend', text: '{user} told everyone about itself. Everyone felt a little uneasy.', kind: 'status', status: 'weird', chance: 0.35, target: 'all' },
       { w: 1, name: 'Lurk', text: '{user} lurked. It has been lurking since 1997. It is thinking about moving up to skulking.', kind: 'buff', stat: 'def', amount: 1, target: 'self' },
-      { w: 1, name: 'Be A Mitten', text: '{user} briefly forgot it was an alligator and was just a mitten.', kind: 'nothing' },
+      { w: 1, name: 'Little Hiss', text: '{user} did a little hiss it has been practicing. It is not a sound worms make. It is working on it.', kind: 'nothing' },
     ],
     drops: [{ item: 'momsoup', chance: 0.12 }, { item: 'pep', chance: 0.08 }],
-    flavor: 'Everyone has heard about the alligator in the sewer. This is it. It is a green mitten. It has heard about itself, too, and is trying to live up to it.',
-    defeat: '{user} went back to being a mitten. Honestly, it seemed relieved.',
+    flavor: 'Everyone has heard about the alligator in the sewer. This is it. It is an earthworm, about nine feet long, that heard the rumor about itself in 1997 and has been trying to live up to it ever since.',
+    defeat: '{user} went back to being a worm. Honestly, it seemed relieved.',
   },
   bonus_storm_ratking: {
     name: 'Rat King (Regional)', art: 'rat',
@@ -424,17 +424,17 @@ defineMap('bonus_storm_entry', {
       '#BBBBBBBBB####B.......~~........B#',
       '##############B.................B#',
       '##############B.................B#',
-      '##############B..mm...~~........B#',
-      '##############B..mm...~~........B#',
+      '##############B.......~~........B#',
+      '##############B.......~~........B#',
       '##############BBBBBBBBBBBBB..BBBB#',
       '###########################..#####',
       '###########################..#####',
       '#BBBBBBBBB##BBBBBBBBBBBBBBB..BBBB#',
-      '#B.......B##B..mm...............B#',
-      '#B.......B##B..mm..........~~...B#',
+      '#B.......B##B...................B#',
+      '#B.......B##B..............~~...B#',
       '#B..............................B#',
       '#B..............................B#',
-      '#B.......B##B.......mm.........B##',
+      '#B.......B##B..................B##',
       '#BBBBBBBBB##BBBBBBBBB..BBBBBBBBB##',
       '#####################..###########',
     ]);
@@ -451,7 +451,9 @@ defineMap('bonus_storm_entry', {
     sign(m, 3, 2, '"STORM DRAIN — LEVEL B." Underneath, smaller: "There is no Level A. Level A was a rumor started by Level B to seem humble."');
     thing(m, ['puddle'], 7, 7, 'A puddle with a single, perfect reflection of a light that isn\'t there. You decide not to think about it.', { prop: { size: 1.2 } });
     thing(m, ['pipes'], 7, 2, POSTCARD[1], { prop: { solid: false } });
-    PA(m, ['ladder'], 5, 2, { solid: false });
+    PA(m, ['ladder', 'manhole'], 5, 2, { solid: false });
+    PA(m, ['ladder'], 5, 1, { solid: false, dy: 2 });   // the ladder carries on up the wall
+    m.light(5, 2, 34, '#fff0c0');
     m.npc('storm_gristle', 6, 6, {
       ...RAT, dir: 'left', wander: 1,
       talk: function* (g) {
@@ -473,7 +475,7 @@ defineMap('bonus_storm_entry', {
           ]);
           if (geraldBeaten(g)) yield g.say('Gristle', 'You met Gerald up top? The sash guy? Yeah. Don\'t mention him downstairs. They\'re embarrassed about him. Like a cousin who sells knives at parties.');
           if (gooseIsPal(g)) yield g.say('Gristle', 'And you brought a goose. Bold. Keep it close. The cult down there gets very weird about geese. In a nice way. Mostly.');
-          yield g.objective('Explore the drain below the storm drain.');
+          yield g.toast('★ ' + ('Explore the drain below the storm drain.'));
           return;
         }
         const tips = [
@@ -554,7 +556,7 @@ defineMap('bonus_storm_entry', {
     thing(m, ['desk'], 30, 4, 'Phelps\'s desk. In-tray: four years of forms. Out-tray: one form, labeled "OUT." A mug that says WORLD\'S MOST THOROUGH AUDITOR. He bought it himself. It was itemized.');
     deco(m, [[['chair'], 29, 5], [['papers'], 27, 4, { seed: 5 }], [['papers'], 26, 8, { seed: 9 }], [['puddle'], 17, 8, { size: 0.9 }], [['puddle'], 26, 11, { size: 1.3 }],
       [['barrel'], 31, 8], [['crate'], 31, 10, { stack: 2 }], [['crate'], 30, 11], [['leaves'], 16, 11, { seed: 7, color: '#8a6a3a' }]]);
-    thing(m, ['lostpile'], 19, 12, 'A heap of things the rain brought down: an umbrella, one roller skate, eleven tennis balls, an unsent love letter that rhymes "heart" with "start" four times, and a 1991 parking ticket. Phelps has flagged the ticket.');
+    thing(m, ['lostpile'], 19, 12, 'A heap of things the rain brought down: an umbrella, one roller skate, eleven tennis balls, an unsent love letter that rhymes "heart" with "start" four times, and a 1991 parking ticket. Phelps has flagged the ticket.', { prop: { variant: 1 } });
     look(m, 31, 1, 'A tally chart on the wall headed "ROOMS ASSESSED." There are eleven marks. Underneath: "ROOMS REMAINING: ?" The question mark has been traced over many, many times.');
     critterNpc(m, 'storm_frog1', 'frog', 21, 11, [
       'A frog sits at the edge of the channel. It came down here on purpose. You can tell. It has the posture of a frog who made a choice.',
@@ -567,6 +569,7 @@ defineMap('bonus_storm_entry', {
     critterNpc(m, 'storm_mouse1', 'mouse', 31, 9, 'A mouse is asleep on top of the barrels, curled around a single cheerio like it is a dragon\'s hoard.');
     // lower hall + alcove
     thing(m, ['crate'], 23, 17, 'Kyle\'s workstation: a crate, a flashlight, and a timesheet filled out in crayon. Under "Supervisor Signature" he has drawn a very sad Dale.');
+    deco(m, [[['leafpile'], 17, 11, { seed: 4, color: '#8a6a3a' }], [['puddle'], 16, 18, { size: 1.3 }], [['trash'], 15, 17, { seed: 2 }], [['leafpile'], 20, 21, { seed: 6, color: '#7a6a4a' }]]);
     deco(m, [[['papers'], 24, 18, { seed: 12 }], [['chair'], 22, 18], [['trash'], 15, 20, { seed: 8 }], [['puddle'], 29, 20, { size: 1.1 }],
       [['pebbles'], 7, 21, { seed: 4 }], [['crate'], 7, 17], [['leaves'], 18, 18, { seed: 3, color: '#7a6a4a' }], [['barrel'], 31, 17]]);
     PA(m, ['pebbles'], 8, 20, { seed: 9 });
@@ -591,7 +594,7 @@ defineMap('bonus_storm_entry', {
         yield g.wait(0.3);
         yield g.say(null, 'The drain below the storm drain. It is quieter than the drain above. It is the kind of quiet that has been waiting for someone to say something.');
         if (g.inParty('quack')) yield g.say('Quack', '...It smells like the pond. From when I was an egg.');
-        yield g.objective('Explore the drain below the storm drain.');
+        yield g.toast('★ ' + ('Explore the drain below the storm drain.'));
       }
     });
   },
@@ -605,8 +608,9 @@ const WHEEL_TEXT = {
   bread: 'Stamped into the iron: BREAD. Underneath, smaller: "What it is given."',
   moon: 'Stamped into the iron: MOON. Underneath, smaller: "What it honks at, when it is old."',
 };
+const VALVE_COLOR = { egg: '#e8d8b0', feather: '#8ab8e8', bread: '#d89a48', moon: '#a8acc8' };
 function valve(m, x, y, key) {
-  PS(m, ['valve', 'hydrant'], x, y, { color: '#8a6a4a' });
+  PS(m, ['valve', 'hydrant'], x, y, { color: VALVE_COLOR[key] });
   m.check(x, y, function* (g) {
     if (g.flag('bonus.storm.locksOpen')) {
       yield g.say(null, `The ${key.toUpperCase()} wheel is turned all the way. It seems proud of itself, as far as a wheel can.`);
@@ -633,7 +637,7 @@ function valve(m, x, y, key) {
         'CLUNK. Then a long, deep, satisfied GLUUUUUG from every pipe at once.',
         'To the south, the floodgate grinds open. Behind it, stairs. Very old stairs.',
       ]);
-      yield g.objective('The floodgate is open. Go down to the Elder Sump.');
+      yield g.toast('★ ' + ('The floodgate is open. Go down to the Elder Sump.'));
     } else {
       g.set('bonus.storm.valve', 0);
       yield g.flash('#8ac8ff');
@@ -666,8 +670,10 @@ defineMap('bonus_storm_locks', {
       '#################..#################',
     ]);
     // texture: mud and pillars
-    m.rect(T.MUD, 4, 7, 3, 2); m.rect(T.MUD, 27, 15, 3, 2); m.rect(T.MUD, 11, 19, 2, 2);
-    for (const [x, y] of [[12, 6], [23, 6], [12, 16], [23, 16]]) { m.rect(T.BRICK, x, y, 2, 2); m.solid(x, y, 2, 2); }
+    deco(m, [[['puddle'], 5, 8, { size: 1.5 }], [['leafpile'], 28, 16, { seed: 3, color: '#7a6a4a' }], [['trash'], 11, 20, { seed: 9 }]]);
+    for (const [x, y] of [[12, 6], [23, 6], [12, 16], [23, 16]]) { m.rect(T.BRICK, x, y, 2, 2); m.solid(x, y, 2, 2); northWall(m, x, y + 1, 2); }
+    // sandbags along the banks of the cross channel (bridges left clear)
+    for (const x of [3, 13, 21, 31]) { PA(m, ['sandbags'], x, 10, {}); PA(m, ['sandbags'], x, 13, {}); }
     // bridges are planks over water: keep them plaza so they read as walkways
     m.rect(T.PLAZA, 8, 11, 2, 2); m.rect(T.PLAZA, 26, 11, 2, 2);
 
@@ -747,15 +753,15 @@ defineMap('bonus_storm_locks', {
     thing(m, ['pipes'], 27, 2, POSTCARD[2]);
     look(m, 9, 1, 'A row of brass hooks. Each has a name tag: HAROLD, MARGE, TEDDY, LOU. Only Harold\'s hook has a coat. It is 1931\'s idea of a raincoat. It is mostly hope.');
     // NW: Harold's corner
-    thing(m, ['chair'], 2, 9, 'A folding chair labeled HAROLD. On the seat, a cushion embroidered: "EGG FEATHER BREAD MOON." Harold really could not keep a secret.');
-    thing(m, ['cooler'], 9, 4, 'Harold\'s lunch cooler. Inside: a sandwich so old it has become a historical sandwich. A note: "H — remember the order! Love, M." He did not remember the order. He embroidered it on a cushion instead.');
+    thing(m, ['chair'], 2, 9, 'A folding chair labeled HAROLD. On the seat, a cushion embroidered: "EGG FEATHER BREAD MOON."');
+    thing(m, ['cooler'], 9, 4, 'Harold\'s lunch cooler. Inside: a sandwich so old it has become a historical sandwich. A note: "H — remember the order! Love, M."');
     deco(m, [[['barrel'], 15, 4], [['crate'], 15, 9, { stack: 2 }], [['puddle'], 8, 8, { size: 1.1 }], [['pebbles'], 3, 4, { seed: 6 }], [['papers'], 10, 9, { seed: 2 }]]);
     // NE: the control panel
     thing(m, ['labmachine'], 27, 9, 'A control panel from 1931. Every button says "NO." One small button, in the corner, says "maybe." You leave it alone. Some things are better as a maybe.');
     deco(m, [[['bucket'], 33, 4], [['papers'], 31, 8, { seed: 4 }], [['barrel'], 20, 9, { color: '#7a8aa0' }], [['puddle'], 21, 5], [['trash'], 32, 10, { seed: 5 }]]);
     look(m, 34, 8, 'A water-level mark painted on the wall: "FLOOD OF 1974 — HERE." Above it, much higher: "FLOOD OF 1931 — HERE (HAROLD)."');
     // channels: residents
-    critterNpc(m, 'storm_floatduck', 'duck_swim', 4, 12, 'A duck floating in the channel with its eyes closed. A member of the Order, on a float-retreat. A small sign bobs next to it: "PLEASE DO NOT DISTURB THE FLOAT-RETREAT." You have disturbed the float-retreat.');
+    critterNpc(m, 'storm_floatduck', 'duck_swim', 6, 12, 'A duck floating in the channel with its eyes closed. A member of the Order, on a float-retreat. A small sign bobs next to it: "PLEASE DO NOT DISTURB THE FLOAT-RETREAT." You have disturbed the float-retreat.');
     critterNpc(m, 'storm_koi', 'koi', 17, 15, [
       'A koi. Very large, very orange, very unbothered. It used to live in the mall fountain. It left. It does not want to talk about the mall.',
       'The koi turns slowly, presenting its good side. All of its sides are its good side. It knows.',
@@ -765,7 +771,7 @@ defineMap('bonus_storm_locks', {
     critterNpc(m, 'storm_mouse2', 'mouse', 5, 14, 'A mouse, carefully stacking cheerios into a little tower. It has reached eleven. It looks at you as if to say: do not breathe.');
     look(m, 1, 20, 'Scratched into the brick: "FEATHER IS THE SECOND ONE. NOT THE FIRST. — someone who found out the wet way."');
     // SE: the billing office
-    thing(m, ['desk'], 25, 21, 'Junior Assessor Bev Jr.\'s billing desk. A stack of invoices, all addressed to "THE WATER." All returned: "NO SUCH RECIPIENT."');
+    thing(m, ['desk'], 25, 21, 'Junior Assessor Bev Jr.\'s billing desk. A stack of invoices, all addressed to "THE WATER." All returned: "NO SUCH RECIPIENT." The top invoice: \'BELLWETHER GALLERIA — FOUNTAIN — RUNS FOR NOBODY — 11TH NOTICE.\'');
     deco(m, [[['papers'], 23, 22, { seed: 14 }], [['crate'], 33, 14], [['barrel'], 20, 14], [['puddle'], 31, 16], [['pebbles'], 21, 19, { seed: 8 }]]);
     critterNpc(m, 'storm_possum', 'possum', 21, 20, 'A possum, playing dead. It has been playing dead for so long it has started taking notes on its own performance. The notes say "more limp."', { dir: 'left' });
     // bottom landing
@@ -778,8 +784,8 @@ defineMap('bonus_storm_locks', {
       if (!g.flag('bonus.storm.sawLocks')) {
         g.set('bonus.storm.sawLocks');
         yield g.say(null, 'Four huge valve wheels, one in each corner of the room. Water channels cut it into quarters. To the south, a floodgate, chained shut.');
-        if (!g.flag('bonus.storm.readPlaque')) yield g.objective('Figure out the order to turn the four valve wheels.');
-        else yield g.objective('Turn the wheels in Harold\'s order: egg, feather, bread, moon.');
+        if (!g.flag('bonus.storm.readPlaque')) yield g.toast('★ ' + ('Figure out the order to turn the four valve wheels.'));
+        else yield g.toast('★ ' + ('Turn the wheels in Harold\'s order: egg, feather, bread, moon.'));
       }
     });
   },
@@ -838,7 +844,7 @@ defineMap('bonus_storm_deep', {
     m.ellipse(T.GLOW, 8, 16, 4, 3);
     m.ellipse(T.WATER, 28, 17, 4, 2.6);
     m.rect(T.BRICK, 13, 11, 10, 4);       // dais
-    m.rect(T.SOIL, 2, 20, 6, 1);
+    PA(m, ['shelf'], 3, 20, { w: 3, dx: -8, color: '#8a6a4a' });
     m.rect(T.CAVE, 17, 8, 2, 1);
     m.light(17, 4, 64, '#ffd890'); m.light(17, 12, 80, '#ffe0a0'); m.light(8, 16, 70, '#80f0d0');
     m.light(28, 15, 50, '#a8d8ff'); m.light(17, 24, 48, '#ffd890'); m.light(4, 11, 44, '#ffd890'); m.light(31, 11, 44, '#ffd890');
@@ -887,9 +893,9 @@ defineMap('bonus_storm_deep', {
       yield g.say(null, 'On a stone altar: a loaf of bread that turned to stone sometime before the invention of the sandwich. Carbon dating would describe it as "old." Carbon dating has a limited vocabulary.');
       if (!g.flag('bonus.storm.catechism')) yield g.say(null, 'Elder Brother Coo is watching you very closely. You do not touch the bread.');
     });
-    look(m, 8, 19, 'The glowing pool. Things at the bottom: a lot of coins, a retainer, a 1962 bus pass, and what appears to be a smaller, much older pool.');
+    look(m, 8, 19, 'The glowing pool. Things at the bottom: a lot of coins, a retainer, a 1962 bus pass, and what appears to be a smaller, much older pool. (It is not the kid\'s retainer. This one has a sticker of a goose.)');
     look(m, 28, 20, 'A still black pond. If you look long enough, your reflection honks. You stop looking.');
-    look(m, 3, 20, 'A shelf of Fossil Croutons, labeled "FOR LATER." Later is a long time down here.', { w: 3 });
+    look(m, 3, 20, 'A shelf of hymnals (every one contains a single hymn: "Honk") and a jar of Fossil Croutons labeled "FOR LATER." Later is a long time down here.', { w: 3 });
 
     // ---- the Order
     m.npc('storm_coo', 17, 13, {
@@ -936,7 +942,7 @@ defineMap('bonus_storm_deep', {
           yield g.give('bonus_storm_loaf');
           yield g.shake(0.8, 3);
           yield g.say(null, 'Somewhere to the south, very heavy stones roll aside. They sound relieved.');
-          yield g.objective('Take the Fossil Loaf down to the Nest.');
+          yield g.toast('★ ' + ('Take the Fossil Loaf down to the Nest.'));
         }
       },
     });
@@ -991,12 +997,13 @@ defineMap('bonus_storm_deep', {
     deco(m, [
       [['stalagmite'], 2, 11], [['stalagmite'], 33, 15], [['stalagmite'], 12, 20], [['stalagmite'], 23, 21], [['stalagmite'], 33, 21, { color: '#8a7a8a' }],
       [['crystal'], 3, 15], [['crystal'], 12, 15, { color: '#a678e8' }], [['crystal'], 5, 18],
-      [['glowshroom'], 5, 11], [['glowshroom'], 26, 12], [['glowshroom'], 10, 12], [['glowshroom'], 20, 20], [['glowshroom'], 30, 21],
+      [['glowshroom'], 5, 11, { variant: 0 }], [['glowshroom'], 26, 12, { variant: 1 }], [['glowshroom'], 10, 12, { variant: 2 }], [['glowshroom'], 20, 20, { variant: 3 }], [['glowshroom'], 30, 21, { variant: 4 }],
       [['root'], 13, 9, { w: 3, seed: 7, solid: false, dx: -8 }], [['root'], 19, 9, { w: 3, seed: 9, solid: false, dx: -8 }],
     ]);
     // pews (carved from roots) either side of the aisle
     for (const x of [14, 21]) thing(m, ['rootbench', 'bench'], x, 18, 'A pew carved from a single root. On the back: "HONK IF YOU LOVE THE FIRST HONK." Someone has honked. In pencil.');
-    thing(m, ['lostpile'], 31, 20, 'Pilgrims\' offerings: bread bags, bread ties, a bread machine (1996, never used), and a framed photo of a swan with "NO" written across it.');
+    for (const [x, y] of [[5, 11], [26, 12], [10, 12], [20, 20], [30, 21], [19, 25], [16, 28]]) m.light(x, y, 26, '#70e8d0');
+    thing(m, ['lostpile'], 31, 20, 'Pilgrims\' offerings: bread bags, bread ties, a bread machine (1996, never used), and a framed photo of a swan with "NO" written across it.', { prop: { variant: 3 } });
     critterNpc(m, 'storm_ambrose', 'pigeon', 16, 19, function* (g) {
       if (done(g)) { yield g.say('Brother Ambrose', '...!! I MISSED IT? I was RIGHT HERE. I was praying. With my eyes closed. For eleven hours. ...Okay. That\'s on me.'); return; }
       yield g.say(null, 'Brother Ambrose, asleep in prayer. Or in prayer asleep. The Order considers these the same thing, which is very convenient for Brother Ambrose.');
@@ -1012,7 +1019,7 @@ defineMap('bonus_storm_deep', {
     // the south corridor
     look(m, 16, 25, 'Scratched into the root wall: tally marks, and "ALMOST THERE," fourteen times. The handwriting gets more sarcastic as it goes down.');
     look(m, 19, 27, 'A tiny shrine in the wall: a single bread crumb under a glass dome. The label says "RELIC." The label is doing a lot of work.');
-    deco(m, [[['glowshroom'], 19, 25], [['glowshroom'], 16, 28]]);
+    deco(m, [[['glowshroom'], 19, 25, { variant: 1 }], [['glowshroom'], 16, 28, { variant: 2 }]]);
 
     // the Stones of Waiting (rock gate) and the way down
     gate(m, 'rock', 17, 23, 2, s => !s.flag('bonus.storm.catechism'));
@@ -1028,7 +1035,7 @@ defineMap('bonus_storm_deep', {
       if (!g.flag('bonus.storm.sawSump')) {
         g.set('bonus.storm.sawSump');
         yield g.say(null, 'The air changes. It smells like old stone, older water, and — very faintly — bread.');
-        yield g.objective('Find out who lives in the Elder Sump.');
+        yield g.toast('★ ' + ('Find out who lives in the Elder Sump.'));
       }
     });
   },
@@ -1091,7 +1098,7 @@ function* befriend(g) {
   } else {
     yield g.say('The Original Goose', '"Then I will wait here. Call for me in your Friend Book when you need a honk. I will come. Eventually. I am very old. But I will come."');
   }
-  yield g.objective('Optional: you found the Original Goose. There\'s a ladder up to Level B behind the nest.');
+  yield g.toast('★ ' + ('Optional: you found the Original Goose. There\'s a ladder up to Level B behind the nest.'));
 }
 
 defineMap('bonus_storm_nest', {
@@ -1111,11 +1118,21 @@ defineMap('bonus_storm_nest', {
     m.warp(14, 0, 2, 1, 'bonus_storm_deep', 'fromNest');
 
     // the nest: two thousand years of lost things
-    const ring = [[11, 10], [12, 8], [15, 7], [18, 8], [19, 10], [18, 13], [12, 14], [12, 13]];
-    ring.forEach(([x, y], i) => {
-      const kinds = ['log', 'reeds', 'stump', 'tuft', 'log', 'reeds', 'mushroom', 'tuft'];
-      P(m, kinds[i], x, y, { seed: i * 5 + 3, solid: false });
-    });
+    // the rim: logs, straw drifts and reeds, woven round (collision is the m.solid ring below)
+    const rim = [
+      ['log', 12, 8], ['leafpile', 14, 8, { color: '#d8b868' }], ['stump', 15, 7], ['leafpile', 16, 8, { color: '#c8a858' }], ['log', 18, 8],
+      ['reeds', 11, 9], ['leafpile', 11, 11, { color: '#d8b868' }], ['log', 11, 13], ['reeds', 12, 14],
+      ['reeds', 19, 9], ['leafpile', 19, 11, { color: '#c8a858' }], ['log', 19, 13], ['reeds', 18, 14],
+    ];
+    rim.forEach(([n, x, y, o], i) => P(m, n, x, y, { seed: i * 5 + 3, solid: false, ...(o || {}) }));
+    // shed feathers, each the length of a canoe paddle, drifted round the goose like a second nest
+    deco(m, [[['leafpile'], 13, 11, { seed: 21, color: '#f4f0e6' }], [['leafpile'], 17, 11, { seed: 22, color: '#ece6d8' }],
+      [['leafpile'], 14, 10, { seed: 23, color: '#f4f0e6' }], [['leafpile'], 16, 10, { seed: 24, color: '#e6e0d0' }],
+      [['leafpile'], 21, 15, { seed: 25, color: '#f4f0e6' }], [['leafpile'], 8, 11, { seed: 26, color: '#ece6d8' }]]);
+    look(m, 17, 12, 'A drift of shed feathers. Each one is about the length of a canoe paddle. If these are the feathers, you would rather not think about the goose. You are looking at the goose. It is fine.');
+    look(m, 21, 15, 'A single loose feather, as long as Shelly. Hazel tries to pick it up and is briefly a feather.');
+    // eggs (rocks). Probably rocks.
+    deco(m, [[['rock'], 17, 10, { size: 0.9, solid: false }], [['rock'], 12, 12, { size: 0.8, solid: false }]]);
     m.solid(11, 8, 9, 1); m.solid(11, 9, 1, 5); m.solid(19, 9, 1, 5); m.solid(12, 14, 2, 1); m.solid(17, 14, 2, 1);
     look(m, 11, 14, 'The nest is made of: reeds, a Roman sandal, three hundred bread bags, a 1904 straw boater, a Walkman, and, carefully tucked in the middle, a single acorn. Hazel would like you to know it is not Steven.', { w: 1 });
     look(m, 20, 11, 'Tiny goose footprints in the stone, worn smooth. They go in a circle around the nest. Thousands of laps. Pacing, or keeping watch. Maybe both.');
@@ -1124,7 +1141,9 @@ defineMap('bonus_storm_nest', {
     deco(m, [
       [['stalagmite'], 5, 8], [['stalagmite'], 25, 8], [['stalagmite'], 4, 17], [['stalagmite'], 9, 20], [['stalagmite'], 21, 20], [['stalagmite'], 26, 14, { color: '#8a7a8a' }],
       [['crystal'], 7, 6], [['crystal'], 22, 6, { color: '#a678e8' }], [['crystal'], 23, 16],
-      [['glowshroom'], 5, 12], [['glowshroom'], 25, 11], [['glowshroom'], 10, 18], [['glowshroom'], 20, 18], [['glowshroom'], 17, 5],
+      [['glowshroom'], 5, 12, { variant: 0 }], [['glowshroom'], 25, 11, { variant: 3 }], [['glowshroom'], 10, 18, { variant: 1 }], [['glowshroom'], 20, 18, { variant: 4 }], [['glowshroom'], 17, 5, { variant: 2 }],
+      // the rest of the stalagmite ring
+      [['stalagmite'], 15, 21], [['stalagmite'], 4, 13, { color: '#8a7a8a' }], [['stalagmite'], 26, 10], [['stalagmite'], 10, 6], [['stalagmite'], 20, 6, { color: '#8a7a8a' }],
       [['root'], 9, 5, { w: 3, seed: 3, solid: false, dx: -8 }], [['root'], 19, 5, { w: 3, seed: 5, solid: false, dx: -8 }],
       [['pebbles'], 13, 17, { seed: 3 }], [['leaves'], 18, 16, { seed: 4, color: '#c8a858' }],
       // straw, bread bags and old reeds worked into the nest itself
@@ -1132,7 +1151,8 @@ defineMap('bonus_storm_nest', {
       [['leaves'], 17, 12, { seed: 14, color: '#b89848' }], [['papers'], 16, 10, { seed: 31 }], [['reeds'], 14, 8, { seed: 2, solid: false }], [['reeds'], 18, 11, { seed: 8, solid: false }],
       [['tuft'], 12, 12, { seed: 4, solid: false }], [['tuft'], 18, 9, { seed: 6, solid: false }],
     ]);
-    thing(m, ['lostpile'], 7, 16, 'Things that fell all the way down: a Roman coin, a Viking comb, a Tamagotchi (still alive, somehow, and hungry), and a Lumen Development Corp hard hat, very new.');
+    for (const [x, y] of [[5, 12], [25, 11], [10, 18], [20, 18], [17, 5]]) m.light(x, y, 30, '#70e8d0');
+    thing(m, ['lostpile'], 7, 16, 'Things that fell all the way down: a Roman coin, a Viking comb, a Tamagotchi (still alive, somehow, and hungry), and a Lumen Development Corp hard hat, very new.', { prop: { variant: 5 } });
     thing(m, ['rock'], 13, 10, 'An egg-shaped stone, tucked against the goose. It has been keeping it warm for about six hundred years, just in case. Nobody has asked "in case of what." Nobody is going to.', { prop: { size: 0.7, solid: false } });
     look(m, 27, 13, 'Carved into the roots, very old: a goose, a turtle, and a squirrel, standing together. The carving is older than the park. You decide not to think about that.');
     critterNpc(m, 'storm_owl', 'owl', 23, 12, 'An owl. Nobody knows how it got down here, including the owl. It has decided to be calm about it, which is the most owl thing imaginable.', { dir: 'left' });
@@ -1173,6 +1193,8 @@ defineMap('bonus_storm_nest', {
 
     // ladder shortcut back to Level B (after the superboss, or any time — it's just a long ladder)
     PA(m, ['ladder', 'pipes'], 25, 18, { solid: false });
+    PA(m, ['ladder'], 25, 17, { solid: false, dy: 2 });
+    look(m, 24, 18, 'A maintenance ladder, bolted into the roots. A sign: "LEVEL B (SHORTCUT). AUTHORIZED GEESE ONLY."');
     const lad = m.warp(25, 18, 1, 1, 'bonus_storm_entry', 'fromNest');
     lad.when = s => s.flag('bonus.storm.done');
     lad.blocked = say(null, 'A maintenance ladder, going straight up into the dark. "HONK" is carved into every rung. The bottom rung is too high to reach. It feels like the room is waiting for something first.');
@@ -1184,7 +1206,7 @@ defineMap('bonus_storm_nest', {
         yield g.say(null, 'A round chamber at the very bottom of everything. In the middle, a nest. In the nest, something enormous, asleep.');
         if (g.inParty('hazel')) yield g.say('Hazel', 'Okay. Okay okay okay. That is a goose. That is the biggest goose. I\'m going to stand behind Shelly. That\'s not fear. That\'s strategy.');
         if (g.inParty('spike')) yield g.say('Spike', 'I once lost Best In Show to a goose. Different goose. Similar energy.');
-        yield g.objective(g.flag('bonus.storm.loaf') ? 'Offer the Fossil Loaf to the sleeping goose.' : 'Something enormous is asleep in the nest.');
+        yield g.toast('★ ' + (g.flag('bonus.storm.loaf') ? 'Offer the Fossil Loaf to the sleeping goose.' : 'Something enormous is asleep in the nest.'));
       }
     });
   },

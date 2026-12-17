@@ -13,6 +13,7 @@ export class DialogueScene {
   constructor(pages, opts = {}) {
     this.name = 'dialogue';
     this.drawBelow = true;
+    this.aboveFade = true;   // readable over g.fade()/g.black() (narration on a black screen)
     this.opts = opts;
     this.speaker = opts.speaker || null;
     this.voice = opts.voice ?? 1;

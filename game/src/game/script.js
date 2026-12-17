@@ -152,11 +152,18 @@ export const api = {
   async leave(id) {
     const s = game.state; s.party = s.party.filter(p => p !== id); ow()?.rebuildParty();
   },
-  learn(memberId, skillId) {
+  // g.learn('hazel', 'acorn_toss')            silent (content prints its own line)
+  // yield g.learn('hazel', 'acorn_toss', {announce: true})   -> "Hazel learned Acorn Toss!"
+  learn(memberId, skillId, opts = {}) {
     const m = game.state.member(memberId);
-    if (m && !m.skills.includes(skillId)) m.skills.push(skillId);
-    return Promise.resolve();
+    const isNew = !!m && !m.skills.includes(skillId);
+    if (isNew) m.skills.push(skillId);
+    if (opts.announce && m) { sfx.item?.(); return say(null, `${m.name} learned ${SKILLS[skillId]?.name || skillId}!`); }
+    return Promise.resolve(isNew);
   },
+  // Opaque backdrop between the world and dialogue: g.black(true) -> say(...) on black -> g.black(false).
+  // (Same layer as g.fade(): instant, not animated. Dialogue always draws above it.)
+  black(on = true, color = '#000') { game.fadeColor = color; game.fade = on ? 1 : 0; return Promise.resolve(); },
   async warp(map, a, b, dir) { await ow()?.warpTo(map, a, b, dir); },
   async shop(id) { const m = await mod('./menus.js'); await m.openShop(game, id); },
   async chapter(n, title) {

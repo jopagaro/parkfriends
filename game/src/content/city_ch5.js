@@ -16,7 +16,7 @@
 //   ch5.stampRaccoon Mayor Trashley (City Hall 3F)                -> item stamp_raccoon
 //   ch5.permit             clerk issues the permit (item permit)
 //   ch5.grumbleBeaten + ch5.done   Officer Grumble boss at the precinct
-import { defineMap } from '../world/map.js';
+import { defineMap, extendMap } from '../world/map.js';
 import { T, TS } from '../art/terrain.js';
 import { PROP_NAMES } from '../art/props.js';
 import { ENEMY_ART_IDS } from '../art/enemies.js';
@@ -188,7 +188,7 @@ const LOOK = {
 };
 const PIGEON = () => critter('unionpigeon', 'pigeon');
 const PLAIN_PIGEON = () => critter('pigeon');
-const RACCOON = () => critter('raccoon', 'pigeon');
+const RACCOON = () => ({ enemyArt: 'raccoon' });
 
 // ============================================================== chapter logic
 const STAMPS = [
@@ -1011,8 +1011,8 @@ function build3F(m) {
     // the podium + Mayor Trashley
     P(m, ['counter'], 45, 10, { w: 1, dx: -8, color: '#5a3a2a', solid: false }); m.solid(45, 10);
     m.check(46, 10, ex(['PUBLIC COMMENT: TWO (2) MINUTES PER SPEAKER.', 'Someone has added, in crayon: "OR LONGER IF YOU ARE A MAYOR OF SOMETHING."']));
-    m.npc('trashley', 45, 11, { ...critter('trashley', 'raccoon'), dir: 'up', when: s => s.flag('ch5.form') && !s.flag('ch5.stampRaccoon'), talk: trashley });
-    m.npc('trashley_sat', 40, 16, { ...critter('trashley', 'raccoon'), dir: 'up', when: s => s.flag('ch5.stampRaccoon'), talk: trashley });
+    m.npc('trashley', 45, 11, { enemyArt: 'trashley', dir: 'up', when: s => s.flag('ch5.form') && !s.flag('ch5.stampRaccoon'), talk: trashley });
+    m.npc('trashley_sat', 40, 16, { enemyArt: 'trashley', dir: 'up', when: s => s.flag('ch5.stampRaccoon'), talk: trashley });
     m.npc('raccoon_aide1', 41, 12, { ...RACCOON(), dir: 'up', when: s => s.flag('ch5.form'), talk: tri('Raccoon Aide', null, ['I am the Deputy Undersecretary of Bins.', 'Our Mayor has been speaking for six hours. It\'s his best speech. He gives it every day.'], ['We got a stamp onto a CITY FORM. Back home they\'re throwing a parade. It\'s mostly in the drain. You\'d love it.']) });
     m.npc('raccoon_aide2', 49, 12, { ...RACCOON(), dir: 'up', when: s => s.flag('ch5.form'), talk: tri('Raccoon Aide', null, ['I hold the Mayor\'s tie. In case of emergency.', '(The tie is a bread bag.)'], ['Mayor says we\'re one form away from being a real city. He says that about every form.']) });
     // gallery
@@ -1279,7 +1279,8 @@ defineMap('city_subway', {
     m.rect(T.CONCRETE, 10, 13, 2, 2);
     room(m, 2, 13, 46, 7, T.CONCRETE, 'brick', [10, 11]);
     m.rect(T.SAND, 2, 19, 46, 1);
-    m.rect(T.ROAD, 2, 20, 46, 3); m.rect(T.CROSSWALK, 2, 21, 46, 1); m.solid(2, 20, 46, 3);
+    m.rect(T.ROAD, 2, 20, 46, 3); m.solid(2, 20, 46, 3);
+    if (!P(m, 'rail', 2, 21, { w: 46, ballast: true, dx: -8, dy: -16, solid: false })) m.rect(T.CROSSWALK, 2, 21, 46, 1);
     m.rect(T.BRICK, 2, 23, 46, 1); m.solid(2, 23, 46, 1);
     m.check(10, 20, ex(['The tracks. The rails shine like nobody has used them in a while.', "Somebody has left a single flower on the tie. Out of respect for the train, maybe. Or out of hope."]), { w: 30 });
     for (const x of [7, 19, 31, 43]) P(m, 'streetlight', x, 15);
@@ -1356,7 +1357,8 @@ defineMap('city_subway', {
 
     // ---- old Bellwether Avenue station (x18..43, y31..41)
     room(m, 18, 31, 26, 11, T.TILE, 'plain');
-    m.rect(T.ROAD, 18, 40, 26, 2); m.rect(T.CROSSWALK, 18, 40, 26, 1); m.solid(18, 40, 26, 2);
+    m.rect(T.ROAD, 18, 40, 26, 2); m.solid(18, 40, 26, 2);
+    if (!P(m, 'rail', 18, 40, { w: 26, ballast: true, dx: -8, dy: -16, solid: false })) m.rect(T.CROSSWALK, 18, 40, 26, 1);
     m.rect(T.SAND, 18, 39, 26, 1);
     m.check(27, 32, ex(['Old tile lettering: BELLWETHER AVE.', 'Somebody, a long time ago, wrote under it in chalk: "and yet." The chalk has been redone, recently. Somebody keeps it up.']), { w: 3 });
     m.check(36, 32, ex(['A poster from 1974: "THE FUTURE IS UNDERGROUND!"', "It's mostly right, as it turns out. Just not how they meant it."]));
@@ -1602,8 +1604,4 @@ function cityHook(m) {
     "I've written it eleven thousand tickets. The owner's in Arizona. He sends a card at Christmas.",
   ], null) });
 }
-try {
-  const city = await import('./city.js');
-  if (Array.isArray(city.cityHooks)) city.cityHooks.push(cityHook);
-  else console.warn('city_ch5: city.js has no cityHooks; Ch5 city-map extras skipped');
-} catch (e) { console.warn('city_ch5: city.js not available', e?.message || e); }
+extendMap('city', cityHook);

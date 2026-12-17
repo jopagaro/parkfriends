@@ -26,14 +26,16 @@ for (let tries = 0; slot === null; tries++) {
   for (let i = 0; i < MAX && slot === null; i++) {
     const d = `${SLOTS}/${i}`;
     try { mkdirSync(d); slot = d; }
-    catch { try { if (Date.now() - statSync(d).mtimeMs > 60000) rmSync(d, { recursive: true, force: true }); } catch {} }
+    catch { try { if (Date.now() - statSync(d).mtimeMs > 130000) rmSync(d, { recursive: true, force: true }); } catch {} }
   }
   if (slot === null) await new Promise(r => setTimeout(r, 250 + Math.random() * 250));
   if (tries > 2400) { console.error('driver: no free slot after 10 min'); process.exit(0); }
 }
 const releaseSlot = () => { try { rmSync(slot, { recursive: true, force: true }); } catch {} };
 const PROFILE = `/tmp/pf-headless-${port}`;
-const hardKill = setTimeout(() => { console.error('driver: 45s timeout, killing run'); cleanup(); }, 45000);
+// hard limit per run: 45s by default; PF_SHOT_TIMEOUT=<seconds> raises it for long scripted tests (capped at 120s)
+const LIMIT_S = Math.min(120, Math.max(10, Number(process.env.PF_SHOT_TIMEOUT) || 45));
+const hardKill = setTimeout(() => { console.error(`driver: ${LIMIT_S}s timeout, killing run`); cleanup(); }, LIMIT_S * 1000);
 
 const proc = spawn(BIN, [`--remote-debugging-port=${port}`, '--no-first-run', '--mute-audio', '--disable-gpu', '--disable-gpu-compositing', '--autoplay-policy=no-user-gesture-required',
   `--window-size=${W},${H}`, '--hide-scrollbars', `--user-data-dir=${PROFILE}`, 'about:blank'], { stdio: 'ignore' });

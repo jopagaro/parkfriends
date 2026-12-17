@@ -42,6 +42,8 @@ function* reward(g, id, n = 1, coinsIfMissing = 60) {
 }
 function* pay(g, n) { g.coins(n); yield g.say(null, `${g.name(g.state.party[0])} got ${n} coins!`); }
 const leadName = g => g.name(g.state.party[0]);
+// trade one item for another; frees the old slot first, puts it back if the new one won't fit
+function swap(g, oldId, newId) { g.take(oldId); if (g.state.give(newId)) return true; g.state.give(oldId); return false; }
 
 // ---------------------------------------------------------------------------- placement
 // Tile-level analysis of a map under construction (builder `m`), cached per build.
@@ -473,8 +475,7 @@ function* pruittTalk(g) {
     yield g.say('Mr. Pruitt', ['Is that a FRISBEE?', 'Commissioner! COMMISSIONER! ...My dog. He\'s asleep under the deck. He\'s been asleep since the sprinklers got deputized. A frisbee could bring him back.']);
     const r = yield g.ask('Mr. Pruitt', 'Trade you for this kite. The kite and my tree have a relationship I\'m not part of.', ['Trade', 'Keep the frisbee']);
     if (r !== 0) { yield g.say('Mr. Pruitt', 'Respect. A frisbee is a commitment.'); return; }
-    if (!g.state.give('sq_kite')) { yield g.say(null, 'The bag is too full to trade. (Make some room and come back.)'); return; }
-    g.take('sq_frisbee');
+    if (!swap(g, 'sq_frisbee', 'sq_kite')) { yield g.say(null, 'The bag is too full to trade. (Make some room and come back.)'); return; }
     g.set('sq.trade.2');
     yield g.say(null, `${leadName(g)} traded the Old Frisbee for a Tangled Kite!`);
     yield g.say('Mr. Pruitt', ['COMMISSIONER! FETCH!', '...He\'s looking at it. That counts. That\'s a start.', 'Kite\'s yours. Downtown types love kites. They look up at \'em on lunch break and feel things.']);
@@ -492,8 +493,7 @@ function* desmondTalk(g) {
     yield g.say('Desmond', ['Is that a kite.', 'I haven\'t held a kite since I was nine. Then I got a job. Then I got a better job. Then I got this job.', 'I want to hold something that wants to leave.']);
     const r = yield g.ask('Desmond', 'I\'ll trade you. I have... a mitten. I\'ve had it in my briefcase for six years. I don\'t know whose.', ['Trade', 'Not yet']);
     if (r !== 0) { yield g.say('Desmond', 'I understand. I\'ll just keep looking at the sky. On my lunch. For fourteen minutes.'); return; }
-    if (!g.state.give('sq_mitten')) { yield g.say(null, 'The bag is too full to trade. (Make some room and come back.)'); return; }
-    g.take('sq_kite');
+    if (!swap(g, 'sq_kite', 'sq_mitten')) { yield g.say(null, 'The bag is too full to trade. (Make some room and come back.)'); return; }
     g.set('sq.trade.3');
     yield g.say(null, `${leadName(g)} traded the Tangled Kite for a Single Mitten!`);
     yield g.say('Desmond', ['I couldn\'t throw it away. Throwing it away would be admitting something.', 'Somebody\'s hands are cold. Somebody on a site, maybe. People who work outside have the coldest hands. And the warmest... no. Just the coldest hands.']);
@@ -512,8 +512,7 @@ function* lorraineTalk(g) {
     yield g.say('Lorraine', ['A mitten. A LEFT mitten.', 'Thirty-one winters on the crane. Right hand\'s fine, it\'s on the stick. Left hand just hangs out the window. Frozen. Every winter.']);
     const r = yield g.ask('Lorraine', 'Trade you. Found something in the dirt yesterday. It\'s weird. I don\'t like weird.', ['Trade', 'Not yet']);
     if (r !== 0) { yield g.say('Lorraine', 'Fine. My left hand will just keep being a popsicle. It\'s fine. It\'s character.'); return; }
-    if (!g.state.give('sq_snowglobe')) { yield g.say(null, 'The bag is too full to trade. (Make some room and come back.)'); return; }
-    g.take('sq_mitten');
+    if (!swap(g, 'sq_mitten', 'sq_snowglobe')) { yield g.say(null, 'The bag is too full to trade. (Make some room and come back.)'); return; }
     g.set('sq.trade.4');
     yield g.say(null, `${leadName(g)} traded the Single Mitten for an Old Snow Globe!`);
     yield g.say('Lorraine', ['The drill brought it up. It\'s the park. But old. There\'s a fountain in it I\'ve never seen.', 'Shake it and it snows. In July. Down there.', 'Things like that belong somewhere. Deeper than here, I think. I don\'t know why I think that.']);
@@ -611,7 +610,7 @@ function* murlTalk(g) {
     ]);
     sqToast(g, 'Bottle Caps: find 12 caps hidden in presents around the world.');
   }
-  const handed = g.flag('sq.cap.handed') || 0;
+  const handed = Math.max(0, Math.min(12, Number(g.flag('sq.cap.handed')) || 0));
   const have = g.count('sq_cap');
   if (have > 0) {
     g.take('sq_cap', have);
@@ -821,7 +820,7 @@ const RACE_TIERS = [
 ];
 function* marjorieTalk(g) {
   const s = g.state;
-  const won = g.flag('sq.snail.won') || 0;
+  const won = Math.max(0, Math.min(RACE_TIERS.length, Number(g.flag('sq.snail.won')) || 0));
   if (won >= 3) {
     yield g.say('Marjorie', g.random([
       'Champion. You\'re the champion. I\'ve accepted it. I\'m training for nothing now. It\'s very freeing.',
@@ -892,7 +891,7 @@ const TRIVIA = [
 ];
 function* statueTalk(g) {
   const s = g.state;
-  const r = g.flag('sq.statue.round') || 0;
+  const r = Math.max(0, Math.min(TRIVIA.length, Number(g.flag('sq.statue.round')) || 0));
   if (!g.flag('sq.statue.met')) {
     g.set('sq.statue.met');
     yield g.say(null, '"CLEMENT BELLWETHER. FOUNDER OF THE SUBURB. BROTHER OF THE FOUNDER OF THE PARK." Someone has added, in marker: "THE OTHER ONE."');

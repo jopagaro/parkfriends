@@ -39,7 +39,7 @@ register(ITEMS, {
 register(SHOPS, {
   bonus_golf_snackbar: {
     name: 'The 19th Hole Snack Bar',
-    greeting: 'Welcome to the 19th Hole. We are closed. I am still here. What can I get you.',
+    greeting: 'Welcome to the 19th Hole. We\'re closed. The fryer isn\'t. What can I get you.',
     items: ['bonus_golf_nachos', 'bonus_golf_slushie', 'hotdog', 'juice', 'cookie', 'bandaid', 'popper'],
   },
 });
@@ -66,7 +66,7 @@ register(ENEMIES, {
     lv: 8, hp: 70, pp: 0, off: 21, def: 11, spd: 14, guts: 6, luck: 7,
     exp: 88, coins: 12,
     moves: [
-      mv(3, 'One-Leg Kick', '{user} balanced on one leg and kicked {target} with the other one!', 'damage', { power: 1.1, target: 'one' }),
+      mv(3, 'One-Leg Point', '{user} balanced on one leg and pointed the other one at {target}, accusingly! It was very pointed.', 'damage', { power: 1.1, target: 'one' }),
       mv(2, 'Be Pink At You', '{user} was extremely pink at {target}. {target} felt underdressed.', 'status', { status: 'embarrassed', chance: 0.35, target: 'one' }),
       mv(1, 'Ironic Pose', '{user} posed ironically. Everyone\'s defense dropped a little.', 'debuff', { stat: 'def', amount: 1, target: 'all' }),
       mv(1, 'Fall Over', '{user} fell over in the wind. It got back up. It always gets back up.', 'nothing'),
@@ -83,7 +83,7 @@ register(ENEMIES, {
       mv(3, 'Swoop', '{user} swooped at {target} on purpose!', 'damage', { power: 1, target: 'one' }),
       mv(2, 'Steal Something Shiny', '{user} tried to steal {target}\'s whole personality. It got a button.', 'damage', { power: 0.6, target: 'one', status: 'distracted', chance: 0.35 }),
       mv(1, 'Caw About It', '{user} cawed about it. It\'s still cawing about it.', 'status', { status: 'distracted', chance: 0.4, target: 'all' }),
-      mv(1, 'Call The Murder', '{user} called the rest of its murder. A cousin showed up.', 'call', { call: 'bonus_golf_crow' }),
+      mv(1, 'Call The Flock', '{user} cawed for backup. One cousin showed up. He brought a bottle cap.', 'call', { call: 'bonus_golf_crow' }),
     ],
     drops: [{ item: 'crumbs', chance: 0.2 }, { item: 'lucky_dice', chance: 0.02 }],
     pal: 'pigeon', befriend: 0.3,
@@ -110,7 +110,7 @@ register(ENEMIES, {
     lv: 9, hp: 74, pp: 6, off: 20, def: 13, spd: 18, guts: 7, luck: 6,
     exp: 98, coins: 16,
     moves: [
-      mv(3, 'Paper Cut', '{user} gave {target} a paper cut in a really annoying place!', 'damage', { power: 1, target: 'one' }),
+      mv(3, 'Stick Around', '{user} fluttered into {target}\'s face and stuck there like a parking ticket!', 'damage', { power: 1, target: 'one' }),
       mv(2, 'Add A Stroke', '{user} added a stroke to {target}\'s score with its little pencil. {target} felt worse at everything.', 'debuff', { stat: 'off', amount: 1, target: 'one' }),
       mv(1, 'Do The Math', '{user} started adding up everyone\'s scores out loud. Everyone got sleepy.', 'status', { status: 'dozing', chance: 0.35, target: 'all' }),
       mv(1, 'Blow Away', '{user} blew a few feet away in the breeze and came back, embarrassed.', 'nothing'),
@@ -124,10 +124,10 @@ register(ENEMIES, {
     lv: 10, hp: 110, pp: 0, off: 26, def: 18, spd: 12, guts: 8, luck: 4,
     exp: 130, coins: 20,
     moves: [
-      mv(3, 'Mow', '{user} mowed straight at {target}. {target} got an even trim!', 'damage', { power: 1.2, target: 'one' }),
+      mv(3, 'Mow', '{user} mowed a perfect stripe right up to {target}\'s toes and stopped. Rude, but precise!', 'damage', { power: 1.2, target: 'one' }),
       mv(2, 'Grass Clippings', '{user} sprayed grass clippings over everyone.', 'damage', { power: 0.7, target: 'all' }),
       mv(1, 'Backfire', '{user} backfired. Everyone jumped.', 'status', { status: 'distracted', chance: 0.35, target: 'all' }),
-      mv(1, 'Run Out Of Gas', '{user} sputtered. It hasn\'t had gas since 2016. It runs on spite.', 'nothing'),
+      mv(1, 'Run Out Of Gas', '{user} sputtered. It hasn\'t had gas since 2016. It runs on habit.', 'nothing'),
     ],
     drops: [{ item: 'energy', chance: 0.08 }, { item: 'sports_socks', chance: 0.04 }],
     flavor: 'Nobody has sat on it in eight years. It still mows the back nine every Tuesday. The grass is immaculate. The grass is the only thing that is.',
@@ -145,7 +145,7 @@ register(ENEMIES, {
     ],
     drops: [{ item: 'juice', chance: 0.15 }, { item: 'rain_boots', chance: 0.04 }],
     flavor: 'Contains approximately 3,000 golf balls, a retainer, and one (1) car key from 1999 that someone is still looking for.',
-    defeat: '{user} went still and flat and pretended to be a puddle. It is very good at that, technically.',
+    defeat: '{user} went still and flat and pretended to be a puddle. It is a puddle. Everyone felt tricked anyway.',
   },
 });
 

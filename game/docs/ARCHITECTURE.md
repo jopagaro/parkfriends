@@ -135,6 +135,12 @@ yield g.cameraFollow({speed: 120})          // pan back to the leader and resume
 const h = g.spawnNpc('mime', 12, 8, {look:{...}, dir:'left', talk: function*(g){...}})  // runtime NPC (not saved; gone on reload)
 g.removeNpc('mime')        // or g.npc('mime').remove()
 yield g.banner('Secret Room')                // show the location banner with custom text
+yield g.fade('out'); yield g.say(null, 'Narration on black.')   // dialogue boxes draw ABOVE the fade layer
+yield g.black(true) / g.black(false)         // instant opaque backdrop (same layer as fade; below dialogue)
+yield g.learn('hazel', 'skillId', {announce: true})   // "Hazel learned X!" (default stays silent)
+// content hooks (import { PHONE_HOOKS, BENCH_HOOKS } from '../world/overworld.js'):
+PHONE_HOOKS.push(function* (g) { if (g.flag('x')) yield g.say('Mom', '...') })  // runs before Mom picks up, every phone
+BENCH_HOOKS.push(function* (g) { ... })                                         // runs after a bench heal
 g.battle(spec, {firstStrike: 'party'|'enemy'})   // forwarded to battle.js
 // g.walk() works on any actor: npcs, foes, the leader, and party FOLLOWERS (who walk back into line afterwards).
 // A rejected/failed yield (e.g. battle.js missing) is thrown INTO the script: try { yield g.x() } catch {} works.

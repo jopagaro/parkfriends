@@ -66,11 +66,22 @@ export function transition(mid, { out = 0.25, inn = 0.25, color = '#000', hold =
   });
 }
 
+function drawFade(g) {
+  if (game.fade > 0) { g.globalAlpha = game.fade; g.fillStyle = game.fadeColor; g.fillRect(0, 0, screen.W, screen.H); g.globalAlpha = 1; }
+}
+// The fade layer normally covers everything. Scenes flagged `aboveFade` (dialogue boxes) draw ON TOP of
+// it, so `yield g.fade('out'); yield g.say(null, '...')` shows narration on a black screen.
 function drawScenes(g) {
   // find lowest scene that needs drawing
   let start = game.scenes.length - 1;
   while (start > 0 && game.scenes[start].drawBelow) start--;
-  for (let i = Math.max(0, start); i < game.scenes.length; i++) game.scenes[i].draw(g);
+  let faded = false;
+  for (let i = Math.max(0, start); i < game.scenes.length; i++) {
+    const sc = game.scenes[i];
+    if (!faded && sc.aboveFade) { drawFade(g); faded = true; }
+    sc.draw(g);
+  }
+  if (!faded) drawFade(g);
 }
 
 // A throwing scene must never kill the loop (rAF would stop re-arming). Log each distinct error once.
@@ -104,7 +115,6 @@ function frame(maxSteps = 5) {
   const g = screen.g;
   g.fillStyle = '#000'; g.fillRect(0, 0, screen.W, screen.H);
   try { drawScenes(g); } catch (e) { reportLoopError(e, game.top()); g.globalAlpha = 1; }
-  if (game.fade > 0) { g.globalAlpha = game.fade; g.fillStyle = game.fadeColor; g.fillRect(0, 0, screen.W, screen.H); g.globalAlpha = 1; }
   if (game.debug && game.overworld) {
     const p = game.overworld.leader;
     if (p) drawText(g, `${game.state.map} ${Math.floor(p.x / 16)},${Math.floor(p.y / 16)}`, 2, 2, '#fff', { shadow: '#000' });

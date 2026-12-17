@@ -46,7 +46,7 @@ const SAMPLES = [
 ];
 
 // Section files under development (merged into props.js when finished)
-const SECTIONS = ['_props_v_trucks', '_props_v_yard']; // dev section files (merged into props.js when done; 404 = ignored)
+const SECTIONS = []; // dev section files (merged into props.js when done; 404 = ignored)
 
 export async function renderProps(c, params) {
   for (const s of SECTIONS) {

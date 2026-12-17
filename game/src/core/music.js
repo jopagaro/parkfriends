@@ -698,9 +698,11 @@ const sw = {
   25: 'o6 e4 c2 r4', // ding... dong. (doors closing)
   26: 'o6 e4 < g+2 r4', // the chime, bent to fit E7
 };
+const subwayMel = bars(...[1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 1, 25, 3, 25, 7, 26, 16].map(i => sw[i]));
+const subwayEcho = 'r8 ' + subwayMel.replace(/\s*r8$/, '').replace(/\|/g, ' '); // tunnel echo, one 8th late
 const subway = {
   tempo: 132, loop: true, meter: 4, ch: [
-    lead(bars(...[1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 1, 25, 3, 25, 7, 26, 16].map(i => sw[i])),
+    lead(subwayMel,
       { duty: 0.25, vol: 0.48, vib: 0.6, gate: 0.8 }),
     harm(part(4, [[subwayChart.A, H.offbeat], [subwayChart.A2, H.offbeat], [subwayChart.B, H.arp(0.5, [0, 1, 2, 3])], [subwayChart.C, H.offbeat]], harmVoice(57)),
       { duty: 0.5, vol: 0.22, gate: 0.45 }),
@@ -710,6 +712,7 @@ const subway = {
       first: 'v12x16 v3h16 v6h16 v3h16 v9s16 v3h16 v6h16 v3h16 v10k16 v3h16 v6h16 v3h16 v9s16 v3h16 v6h16 v8k16',
       fill: 'v10k16 v3h16 v6h16 v3h16 v9s16 v3h16 v6h16 v3h16 v10s16 v10s16 v11t16 v11t16 v12x4',
     }), { vol: 0.48 }),
+    { wave: 'pulse', duty: 0.125, vol: 0.13, gate: 0.6, decay: 0.1, transpose: 0.1, mml: subwayEcho },
   ],
 };
 
@@ -842,7 +845,8 @@ const hrMel = bars(
 const hrPad = i => (t, s) => [[t[i], s]]; // organ voice: hold one chord tone (sus notes resolve by themselves)
 const heartroot = {
   tempo: 68, loop: true, meter: 4, ch: [
-    lead(hrMel, { wave: 'sine', vol: 0.6, vib: 1.2, gate: 0.96 }),
+    lead(hrMel, { wave: 'sine', vol: 0.44, transpose: 12, vib: 0.3, gate: 0.8, decay: 0.3 }), // music box
+    { wave: 'tri', vol: 0.2, transpose: -0.15, vib: 2, gate: 0.97, mml: hrMel }, // the low, slightly-flat hum underneath
     harm(part(4, [[hrChart, hrPad(1)]], harmVoice(62)), { duty: 0.5, vol: 0.12, gate: 0.97, decay: 0 }),
     harm(part(4, [[hrChart, hrPad(2)]], harmVoice(62)), { duty: 0.25, vol: 0.09, gate: 0.97, decay: 0 }),
     harm(part(4, [[hrChart, H.arp(0.25, [0, 1, 2, 3, 2, 1, 2, 3])]], harmVoice(74)), { vol: 0.08, gate: 0.5, decay: 0.06 }), // shimmer
@@ -977,7 +981,7 @@ const night = {
   ],
 };
 
-// ---- CREDITS: ~2 minute medley, plays once — title waltz, park theme, parade march, the end ---
+// ---- CREDITS: ~2 minute medley (loops if the roll runs long) — title waltz, park theme, parade march, the end ---
 // Mixed meter: 24 bars of 3/4, then 44 bars of 4/4 (see `meters`).
 const credEnd = 'C | F Fm | C';
 const credMel = bars(
@@ -988,7 +992,7 @@ const credMel = bars(
   'o5 e4. f8 g4 > c4', 'o5 a2 a-2', 'o6 c1',
 );
 const credits = {
-  tempo: 120, loop: false, meters: [[24, 3], [44, 4]], ch: [
+  tempo: 120, loop: true, meters: [[24, 3], [44, 4]], ch: [
     lead(credMel, { duty: 0.25, vol: 0.48, vib: 1 }),
     harm(bars(
       part(3, [[titleChart.A, H.waltz], [titleChart.B, H.arp(0.5, [0, 1, 2, 3, 2, 1])]], harmVoice(57)),

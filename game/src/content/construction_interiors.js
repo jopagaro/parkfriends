@@ -318,13 +318,13 @@ defineMap('construction_warehouse', {
     m.light(6, 8, 40); m.light(22, 8, 40); m.light(14, 14, 50);
     // steel racks (west + east aisles): half stocked, half loaded with crates
     for (const y of [5, 9, 13]) {
-      P(m, ['shelf'], 2, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
+      P(m, ['palletrack', 'shelf'], 2, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
       for (const x of [2, 3, 4]) P(m, ['crate'], x, y, { dy: 2, solid: false, stack: (x + y) % 2 ? 2 : 1 });
-      P(m, ['shelf'], 6, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
+      P(m, ['palletrack', 'shelf'], 6, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
       for (const x of [6, 7, 8]) P(m, ['barrel', 'crate'], x, y, { dy: 2, solid: false, color: ['#3a7ae0', '#e84a3a', '#f2a23a'][(x + y) % 3] });
-      P(m, ['shelf'], 19, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
+      P(m, ['palletrack', 'shelf'], 19, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
       for (const x of [19, 20, 21]) P(m, ['sandbags', 'crate'], x, y, { dy: 2, solid: false });
-      P(m, ['shelf'], 23, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
+      P(m, ['palletrack', 'shelf'], 23, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
       for (const x of [23, 24, 25]) P(m, ['crate'], x, y, { dy: 2, solid: false, stack: (x + y) % 2 ? 1 : 2 });
     }
     // pallets of stuff along the walls and aisles (kept clear of the centre aisle x=11..17)
@@ -423,7 +423,7 @@ defineMap('construction_crane', {
     P(m, ['cooler'], 5, 4, { color: '#e84a52' }); P(m, ['crate'], 12, 3, { stack: 2 }); P(m, ['toolbox'], 12, 5, { color: '#f2c43a' });
     m.check(5, 4, function* (g) { yield g.say(null, 'Lou\'s lunch cooler. Nine tuna sandwiches, all lovingly wrapped by Iggy. On every wrapper: a little drawn smiley face. Lou has not eaten one. Lou has kept every wrapper.'); });
     m.check(10, 13, function* (g) { yield g.say(null, 'A cooler with IGGY written on it. Inside: tuna, tuna, tuna, and one peanut butter sandwich labeled "IN CASE LOU EVER SAYS."'); });
-    m.npc('iggy', 7, 24, { look: { ...LOOK.gary, hair: '#3a2418', hatColor: '#3a7ae0', shirt: '#4a8a5a' }, dir: 'down', talk: iggy });
+    m.npc('iggy', 7, 24, { look: LOOK.iggy, dir: 'down', talk: iggy });
     m.warp(12, 22, 1, 1, 'construction_crane', 'l2down');
     m.check(12, 21, function* (g) { yield g.say(null, 'LADDER — PROPERTY OF SCAFFOLDING. (Step on the top rung to climb.)'); });
     m.spawn('l1up', 12, 24, 'down');

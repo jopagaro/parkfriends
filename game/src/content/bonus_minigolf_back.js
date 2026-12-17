@@ -415,13 +415,14 @@ defineMap('bonus_minigolf_back', {
     for (const [x, y] of [[42, 27], [44, 30], [47, 27], [49, 29], [41, 29], [46, 29]]) P(m, 'lilypad', x, y, { solid: false, seed: x + y });
     for (const [x, y] of [[38, 26], [39, 31], [51, 26], [52, 29], [50, 32], [40, 25]]) PA(m, ['cattails', 'reeds'], x, y, { solid: false, seed: x * y });
     sign(m, 36, 27, `HOLE 14: THE WATER HAZARD. PAR 3. This is the hole. The whole thing. The pond IS the hole. GOOD LUCK.`);
-    m.npc('bonus_golf_gordon', 38, 28, {
+    m.npc('bonus_golf_gordon', 37, 28, {
       critter: 'turtle_small', dir: 'right',
       talk: function* (g) {
         if (g.flag('bonus.golf.ball2')) {
+          const gift = g.state.flags['bonus.golf.gordonGift'];
           yield g.say('Gordon', g.random([
             `...Shelly. Still here. Still sitting on the balls. Two thousand nine hundred and ninety-nine now. I noticed.`,
-            `The slushie was good. My tongue is blue. I'm going to be blue for a while. I've earned it.`,
+            gift === 'Blue Slushie' ? `The slushie was good. My tongue is blue. I'm going to be blue for a while. I've earned it.` : `The ${gift || 'cold thing'} was good. Cold. I'd forgotten cold. I'm going to think about it for about a decade.`,
             `Tell your mother I said hello. Don't tell her where I live. She'll send soup.`,
           ]));
           return;
@@ -452,20 +453,50 @@ defineMap('bonus_minigolf_back', {
         yield g.say(null, `Gordon accepted the ${nm} with great dignity and a little slurping.`);
         yield g.say('Gordon', `...Oh, that's cold. Oh, that's wonderful. Here. One ball. Don't tell the crow. The crow thinks it's in charge of the balls.`);
         const ok = yield g.give('bonus_golf_ball');
-        if (ok) g.set('bonus.golf.ball2'); else g.give(id, 1, { silent: true });
+        if (ok) { g.set('bonus.golf.ball2'); g.set('bonus.golf.gordonGift', nm); } else g.give(id, 1, { silent: true });
       },
     });
-    m.npc('bonus_golf_frog', 46, 31, {
+    m.npc('bonus_golf_frog', 46, 32, {
       critter: 'frog', solid: false,
       talk: function* (g) { yield g.say(null, `A frog sitting on a golf ball like it's a throne. It looks at you as if you're interrupting a meeting.`); },
     });
-    m.npc('bonus_golf_koi', 44, 28, {
-      critter: 'koi', solid: false, wander: 2,
-      talk: function* (g) { yield g.say(null, `A koi as big as a loaf of bread, circling slowly. A former carnival prize. It won.`); },
-    });
+    // decorative water critters (they live IN the pond; examine them from the south shore)
+    m.npc('bonus_golf_koi', 44, 29, { critter: 'koi', solid: false, wander: 0 });
+    m.check(43, 31, function* (g) {
+      yield g.say(null, `A koi as big as a loaf of bread, circling slowly out in the middle. A former carnival prize. It won.`);
+      yield* chime(g, 'pip', `Koi are worth a LOT of money, Shelly. That's not a plan. That's just a fact I carry around.`);
+    }, { w: 3 });
+    // running gag: the retainer (paid off by the mall claw-machine kid)
+    m.check(47, 31, function* (g) {
+      if (g.flag('bonus.golf.retainer')) {
+        yield g.say(null, `The spot where the retainer was. The water hazard looks a little emptier. Approximately one retainer emptier.`);
+        return;
+      }
+      yield g.say(null, `A retainer glints at the bottom of the water hazard. It has a dinosaur sticker. The kid's had a dinosaur sticker. ...This could be it.`);
+      const r = yield g.ask('Fish it out?', ['Fish it out', 'Leave it']);
+      if (r !== 0) { yield g.say(null, `You leave the retainer where it is. It has been through enough.`); return; }
+      g.set('bonus.golf.retainer');
+      yield g.say(null, [`Shelly reached in, very slowly, and came out with the retainer. It's pink. It's tiny. It has seen things.`,
+        `You don't have a case for it. You wrap it in a scorecard and put it somewhere safe. Somewhere, a kid who is no longer a kid is about to have a very good day.`]);
+      yield* chime(g, 'hazel', `We're keeping it? We're keeping it. It's evidence. Of what, I don't know. That's what makes it evidence.`);
+      yield* chime(g, 'spike', `Carrying a stranger's retainer around. This is where my career has led me.`);
+    }, { w: 2 });
     P(m, 'rock', 37, 29, { size: 1.1 }); P(m, 'rock', 52, 31);
     m.present(52, 25, 'energy', 'bonus.golf.b5');
-    m.enemy('bonus_golf_hazard', 43, 33, { encounter: 'bonus_golf_mowing', wander: 2 });
+    m.enemy('bonus_golf_hazard', 40, 32, { encounter: 'bonus_golf_mowing', wander: 2 });
+
+    // ---------------- south moat bank (between the moat and the water hazard)
+    scatter(m, ['tuft', 'clover', 'flowers', 'daisies', 'pebbles'], [[31, 22], [38, 22], [42, 23], [46, 22], [50, 22], [53, 24], [35, 23]]);
+    P(m, 'bush', 53, 22, { seed: 14 }); P(m, 'rock', 44, 22, { size: 0.9 });
+    P(m, 'bucket', 40, 23);
+    look(m, 40, 23, `A range bucket labeled "BALLS - BACK NINE." It is empty. A single black feather is stuck to the rim. Kenneth has been here.`);
+    m.npc('bonus_golf_chipmunk', 49, 24, { critter: 'chipmunk', wander: 2, talk: function* (g) {
+      yield g.say(null, `A chipmunk with both cheeks full of something round and dimpled. It is not food. The chipmunk is aware. The chipmunk has made a choice.`);
+      yield* chime(g, 'hazel', `Respect. Absolute respect. Don't swallow it, buddy.`);
+    } });
+    // a kite tree between the lagoon and Grandma's cottage
+    P(m, 'kitetree', 37, 6, { seed: 21 });
+    look(m, 37, 6, `A tree with a kite stuck in it. Stuck in the kite: a golf ball. Stuck to the golf ball: a note reading "HOLE 16 IS THAT WAY." Someone gave up, but helpfully.`);
 
     // ---------------- south rough: a lost mower, scattered stuff
     m.enemy('bonus_golf_mower', 47, 23, { encounter: 'bonus_golf_mowing', wander: 3 });
@@ -499,13 +530,11 @@ defineMap('bonus_minigolf_back', {
     look(m, 29, 17, `The Hole 13 cup, in the castle courtyard. There's a little "YOU MADE IT!" banner over it. You did make it. You feel this.`);
     scatter(m, ['flowers', 'gardenbed'], [[21, 19], [34, 19]]);
     // the moat's resident
-    m.npc('bonus_golf_moatduck', 12, 21, {
-      critter: 'duck_swim', solid: false, wander: 3,
-      talk: function* (g) {
-        yield g.say(null, `A duck paddling around the moat like she owns it. She does not. Nobody owns it. The deed is in a drawer somewhere.`);
-        yield* chime(g, 'quack', `...Hi. Hello. You're doing great. The moat looks good on you.`);
-      },
-    });
+    m.npc('bonus_golf_moatduck', 12, 21, { critter: 'duck_swim', solid: false, wander: 0 });
+    m.check(11, 21, function* (g) {
+      yield g.say(null, `A duck paddling around the moat like she owns it. She does not. Nobody owns it. The deed is in a drawer somewhere.`);
+      yield* chime(g, 'quack', `...Hi. Hello. You're doing great. The moat looks good on you.`);
+    }, { w: 3 });
     m.enemy('bonus_golf_scab', 20, 24, { encounter: 'bonus_golf_gnomes', wander: 2 });
 
     // ---------------- NORTH OF THE MOAT ----------------
@@ -678,11 +707,19 @@ defineMap('bonus_minigolf_back', {
 });
 
 // ===================================================================== MAP — THE PIRATE SHIP (Hole 18)
+// give with a proper-noun item name ("got Captain Mulligan's Putter!", not "got the Captain...")
+function* giveNamed(g, id, flag) {
+  const ok = yield g.give(id, 1, { silent: true });
+  const who = g.name(g.state.party[0]);
+  if (ok) { if (flag) g.set(flag); yield g.say(null, `${who} got ${ITEMS[id]?.name || id}!`); }
+  else yield g.say(null, `${who} couldn't carry ${ITEMS[id]?.name || id}... the bag is full. (Make some room and come back.)`);
+  return ok;
+}
 function* mulliganTalk(g) {
   if (g.flag('bonus.golf.captain')) {
     if (!g.flag('bonus.golf.reward')) {
       yield g.say('Captain Mulligan', `Arr! Me audience returns! I owe ye a treasure, I do. Make room in yer bag, me hearties!`);
-      if (yield g.give('bonus_golf_putter')) g.set('bonus.golf.reward');
+      yield* giveNamed(g, 'bonus_golf_putter', 'bonus.golf.reward');
       return;
     }
     yield g.say('Captain Mulligan', g.random([
@@ -751,7 +788,7 @@ function* mulliganTalk(g) {
   yield* chime(g, 'quack', `(sniff) ...That was beautiful. Was it? It was. It was beautiful.`);
   yield g.say('Captain Mulligan', [`...Applause. *bzzt* I— I don't have a programmed response for applause. I'll... I'll just stand here and feel it.`,
     `...Arr. Ye were me first audience in nine years. Ye deserve a real treasure. Here. Me own putter. Swung it every show since 1991. It's never once hit a ball. Ye'll do better.`]);
-  if (yield g.give('bonus_golf_putter')) g.set('bonus.golf.reward');
+  yield* giveNamed(g, 'bonus_golf_putter', 'bonus.golf.reward');
   g.set('bonus.golf.done');
   yield g.toast('★ Putt-Putt Purgatory: course complete!');
 }
@@ -795,12 +832,16 @@ defineMap('bonus_minigolf_ship', {
     P(m, 'table', 13, 9, { color: '#8a5a3c' }); P(m, 'chair', 12, 9); P(m, 'chair', 14, 9);
     look(m, 13, 9, `A table set for a pirate feast: plastic turkey leg, plastic grapes, one real fork. The fork is the most suspicious thing on this ship.`);
     P(m, 'shelf', 5, 9, { color: '#6a4030' });
-    look(m, 5, 9, `A shelf of bottles labeled "RUM." They're all root beer. Even the bottles know they're root beer. Under them, a stack of comment cards. All blank. Mint condition.`);
+    look(m, 5, 9, `A bookshelf holding forty copies of Treasure Island, one root beer bottle labeled "GROG," and a stack of comment cards. The comment cards are all blank. Mint condition.`);
+    // audience seating: rows of empty chairs facing the stage, centre aisle left clear
+    for (const [x, y] of [[6, 7], [7, 7], [11, 7], [12, 7], [6, 8], [7, 8], [11, 8], [12, 8]]) P(m, 'chair', x, y, { color: '#b8383e' });
+    look(m, 7, 7, `Audience seating. Eight folding chairs, all facing the stage, all empty. One has a windbreaker draped over it from June 2016. Someone was coming right back.`);
+    look(m, 11, 7, `A folding chair with a little plaque: "RESERVED FOR GREG." Greg has never left Hole 12. The Captain keeps it reserved anyway.`);
     for (const x of [4, 15]) PA(m, ['window'], x, 2, { color: '#6a4030', solid: false, dy: 1 });
     look(m, 4, 2, `A porthole. Through it: the lagoon, the castle, and Greg, still on Hole 12, lining it up.`);
     look(m, 15, 2, `A porthole with a tiny sign: "VIEW OF THE SEA." It's a view of the parking lot. You can see the windmill turning.`);
     P(m, 'flagpole', 16, 7, { colors: ['#2a2030', '#f6f0e2'] });
-    look(m, 16, 7, `The ship's wheel, bolted to a flagpole. It turns. Nothing happens. The Captain says it's "load-bearing for morale."`);
+    look(m, 16, 7, `A flagpole flying a checkered racing flag. The Captain calls it "the wheel." Nobody has corrected him in thirty years and nobody is going to start today.`);
     P(m, 'papers', 7, 10, { solid: false });
     look(m, 7, 10, `The show script, all four minutes of it, on a clipboard. The last page has never been dog-eared. It's titled "ENDING (IF ANYONE STAYS)."`);
     m.present(16, 11, 'gold_bowtie', 'bonus.golf.chest');

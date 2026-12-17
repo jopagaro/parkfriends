@@ -62,10 +62,10 @@ defineMap('parade', {
     P(m, ['tent', 'tent_white'], 11, 6, { color: '#f07a9a' });
     P(m, ['tent', 'tent_white'], 106, 3, { color: '#7ad0f0' });
     // floats (everyone rented from the same company; they are all geese)
-    P(m, ['float', 'parade_float', 'picnic'], 27, 10, { color: '#f2c43a' });   // the Crown
-    P(m, ['float', 'parade_float', 'picnic'], 47, 10, { color: '#8a8a9a' });   // Raccoon Council
-    P(m, ['float', 'parade_float', 'picnic'], 77, 10, { color: '#4ac87a' });   // Gnome Local 9
-    P(m, ['float', 'parade_float', 'picnic'], 99, 10, { color: '#6aa84a' });   // Bellwether Heights Community Garden
+    P(m, ['float', 'parade_float', 'picnic'], 27, 10, { color: '#f2c43a', figure: 'goose', label: 'PARADE' });   // the Crown
+    P(m, ['float', 'parade_float', 'picnic'], 47, 10, { color: '#8a8a9a', figure: 'raccoon', label: 'COUNCIL' });   // Raccoon Council
+    P(m, ['float', 'parade_float', 'picnic'], 77, 10, { color: '#4ac87a', figure: 'gnome', label: 'LOCAL 9' });   // Gnome Local 9
+    P(m, ['float', 'parade_float', 'picnic'], 99, 10, { color: '#6aa84a', figure: 'tree', label: 'GARDEN' });   // Bellwether Heights Community Garden
     P(m, ['excavator'], 113, 11, { color: '#f4a6c4' });                          // the Excavator, rehabilitated
     // float riders + deck dressing (each float gets its own crew so they don't all read as "the goose one")
     const deck = { solid: false, dy: -14 };  // riders below stand on the deck (inside the float's collision, on purpose)
@@ -635,18 +635,19 @@ function* credits(g) {
   const card = blackOn(g);
   const lead = ow?.leader;
   if (lead && ow.rebuildParty) {
-    lead.x = 2 * 16 + 8; lead.y = 16 * 16 + 14; lead.dir = 'right';
+    lead.x = 9 * 16 + 8; lead.y = 11 * 16 + 14; lead.dir = 'right';
     ow.rebuildParty(); ow.snapCamera?.();
-  } else yield g.warp('parade', 2, 16, 'right');
+  } else yield g.warp('parade', 9, 11, 'right');
   if (g.game?.overworld?.map) g.game.overworld.map.tint = 'rgba(255,140,80,0.16)';
   blackOff(g, card);
   yield g.fade('in', 1.0);
   yield g.music('parade'); yield g.music('credits');
-  let x = 2;
+  // the curtain call walks down the middle of the street (row 11, just below the floats), so the party stays above the text box
+  let x = 9;
   for (let k = 0; k < CREDIT_CARDS.length; k++) {
     if (g.game?.overworld?.map) g.game.overworld.map.tint = 'rgba(255,140,80,0.16)';
-    const nx = Math.min(124, 2 + Math.round((k + 1) * 120 / CREDIT_CARDS.length));
-    yield g.walk('player', [[nx, 16]], { speed: 55 });
+    const nx = Math.min(110, 9 + Math.round((k + 1) * 101 / CREDIT_CARDS.length));
+    yield g.walk('player', [[nx, 11]], { speed: 55 });
     x = nx;
     yield g.say(null, CREDIT_CARDS[k]);
   }

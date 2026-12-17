@@ -203,13 +203,16 @@ function makeState(late, ctxRef) {
   if (late) for (const id of Object.keys(MEMBERS)) { try { st.addMember(id, 30); } catch {} }
   st.coins = late ? 9999 : 0; st.chapter = late ? 9 : 0;
   const of = st.flag.bind(st), os = st.set.bind(st);
-  st.flag = n => { addLoc(READS, n, ctxRef.loc()); if (typeof n !== 'string') W(ctxRef.file(), 'flag', `flag() called with non-string ${String(n)} in ${ctxRef.label()}`); return late ? true : of(n); };
+  st.flag = n => { addLoc(READS, n, ctxRef.loc()); if (typeof n !== 'string') W(ctxRef.file(), 'flag', `flag() called with non-string ${String(n)} in ${ctxRef.label()}`); return late ? (VALUED.has(n) ? (st.flags[n] ?? 1) : true) : of(n); };
   st.set = (n, v) => { addLoc(SETS, n, ctxRef.loc()); os(n, v); };
   if (late) { st.has = id => { checkItem(id, ctxRef, 'has'); return true; }; st.count = id => { checkItem(id, ctxRef, 'count'); return 9; }; }
   else { const oh = st.has.bind(st), oc = st.count.bind(st); st.has = id => { checkItem(id, ctxRef, 'has'); return oh(id); }; st.count = id => { checkItem(id, ctxRef, 'count'); return oc(id); }; }
   return st;
 }
 const CTX = { file: () => 'unknown', loc: () => null, label: () => '?' };
+// flags that hold numbers/values (set(name, <not true>)) — the late-game state returns 1 for these instead of true
+const VALUED = new Set();
+for (const p of [...(await listDir('src/content/'))]) { const t = await text(p); if (t) for (const m of t.matchAll(/\.set\(\s*['"`]([^'"`$]+)['"`]\s*,\s*(?!true\b)/g)) VALUED.add(m[1]); }
 const STATE_A = makeState(false, CTX), STATE_B = makeState(true, CTX);
 function checkItem(id, ctx, verb) { if (!ITEMS[id]) dyn('error', ctx, 'item', id, `${verb}('${id}'): unknown item${hint(id, Object.keys(ITEMS))}`); }
 const STATIC_KEYS = new Set();
@@ -466,8 +469,8 @@ for (const [id, m] of Object.entries(BUILT)) {
     const r = SUMMARY[SUMMARY.length - 1]; r.walk = walk;
     r.dens = walk ? +(100 * (m.props.length + m.checks.length) / walk).toFixed(1) : 0;
     r.npcd = walk ? +(1000 * m.npcs.filter(n => !n.kind).length / walk).toFixed(1) : 0;
-    if (walk >= 600 && r.dens < 3) W(mf, 'barren', `map '${id}' looks barren: ${m.props.length} props + ${m.checks.length} checks over ${walk} walkable tiles (${r.dens}/100 tiles; aim for 5+)`);
-    if (walk >= 600 && r.npcd < 4) W(mf, 'barren', `map '${id}' has few NPCs: ${r.npcs} over ${walk} walkable tiles (${r.npcd}/1000 tiles; aim for 6+)`);
+    if (walk >= 600 && r.dens < 5) W(mf, 'barren', `map '${id}' looks barren: ${m.props.length} props + ${m.checks.length} checks over ${walk} walkable tiles (${r.dens}/100 tiles; aim for 5+)`);
+    if (walk >= 600 && r.npcd < 5) W(mf, 'barren', `map '${id}' has few NPCs: ${r.npcs} over ${walk} walkable tiles (${r.npcd}/1000 tiles; aim for 6+)`);
     // big empty stretches: reachable 12x8-tile windows with no prop/npc/check/enemy inside
     const occ = new Uint8Array(m.w * m.h);
     const mark = (px, py) => { const tx = Math.floor(px / 16), ty = Math.floor(py / 16); if (tx >= 0 && ty >= 0 && tx < m.w && ty < m.h) occ[ty * m.w + tx] = 1; };
@@ -650,7 +653,8 @@ function smoke(fn, mapObj, file, label) {
       const s = L.srcFromStack(e.stack);
       const where = s && !s.startsWith('../tools') ? s : null;
       const f = where ? L.fileOf(where) : file;
-      issue(/ReferenceError|is not a function|is not defined|Cannot read prop/.test(e.message) ? 'error' : 'warn', f, 'script', `script THROWS: ${e.name}: ${e.message} at ${where || '?'} — in ${ctx.vlabel()}`);
+      const hard = /ReferenceError|is not a function|is not defined|Cannot read prop/.test(e.message);
+      issue(hard && !v.late ? 'error' : 'warn', f, 'script', `script THROWS: ${e.name}: ${e.message} at ${where || '?'} — in ${ctx.vlabel()}${v.late ? ' (only with every flag forced true — check counter/indexed flags)' : ''}`);
       break;
     }
   }

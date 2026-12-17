@@ -291,12 +291,12 @@ defineMap('suburb', {
     // south: path to the park, branches
     m.rect(T.PATH, 46, 52, 4, 26);
     m.path(T.PATH, [[48, 60], [36, 60], [24, 62], [16, 62]], 2);
-    m.path(T.PATH, [[48, 56], [62, 56], [80, 58], [92, 60]], 2);
+    m.path(T.PATH, [[48, 56], [62, 56], [80, 56], [91, 54]], 2);
     // creek from the spring pond to the south edge
     m.ellipse(T.WATER, 101, 58, 5, 3.5);
     m.path(T.WATER, [[100, 59], [90, 62], [76, 64], [60, 66], [48, 67], [41, 69], [40, 72], [40, 77]], 2);
     m.rect(T.PATH, 46, 65, 4, 4);          // bridge deck
-    m.rect(T.SAND, 94, 54, 3, 2);           // little beach at the pond
+    m.rect(T.SAND, 92, 53, 5, 2);           // little beach at the pond
     m.rect(T.MUD, 106, 56, 2, 3);           // the spring
     mark(3, 22, 106, 7); mark(103, 28, 6, 24); mark(4, 43, 104, 10);
     mark(45, 29, 2, 17); mark(46, 52, 4, 26); mark(38, 39, 6, 6);
@@ -348,7 +348,7 @@ defineMap('suburb', {
       yield* aside(g, 'quack', "...She bought all of this. For me. I only eat about a cup a day. ...Penelope.");
     });
     picket(m, 3, 21, 20, [7, 8], { color: '#e8dcf0' });
-    picketV(m, 22, 3, 20, { color: '#e8dcf0' });
+    picketV(m, 22, 3, 20, { color: '#e8dcf0' }); mark(3, 20, 19, 1); mark(22, 3, 1, 18);
     // lavender, the lab's signature
     for (const [x, y] of [[4, 12], [5, 15], [4, 18], [15, 12], [17, 14], [19, 17], [14, 18], [10, 17]]) put(m, 'bush', x, y, { flowers: '#b48ad8', size: 0.8, seed: x + y });
     put(m, 'tree', 4, 5, { leaf: 'pink', seed: 3 }, 2, 1); put(m, 'tree', 20, 12, { seed: 8 }, 2, 1);
@@ -413,7 +413,7 @@ defineMap('suburb', {
       mark(h.cx - 3, 10, 7, 5); mark(h.cx, 15);
       if (h.to) houseDoor(m, hd, h.cx, 14, h.to, 'door', h.back);
       else lockedDoor(m, hd, h.cx, 14, LOCKED[h.cx]);
-      picket(m, h.cx - 4, h.cx + 4, 20, [h.cx - 1, h.cx, h.cx + 1]);
+      picket(m, h.cx - 4, h.cx + 4, 20, [h.cx - 1, h.cx, h.cx + 1]); mark(h.cx - 4, 20, 9, 1);
       put(m, 'mailbox', h.cx + 2, 21, { color: h.roof });
       put(m, 'flowers', h.cx - 2, 16, { seed: h.cx }); put(m, 'flowers', h.cx + 2, 16, { seed: h.cx + 1 });
       put(m, 'bush', h.cx - 3, 18, { size: 0.7, flowers: h.cx % 20 ? '#f07a9a' : '#fff2b0', seed: h.cx });
@@ -470,11 +470,11 @@ defineMap('suburb', {
     npc(m, 'ron', 82, 17, { look: { skin: 'a', hair: '#6a4a2a', shirt: '#e8a848', pants: '#4a5a3a' }, dir: 'right', talk: function* (g) {
       yield g.say('Ron', g.flag('ch2.done') ? "Don and I settled it. The line is the fence. The fence is the line. We hugged. It was awful. I'd do it again." : ["Don thinks this fence is on his property. It's on MY property. By four inches.", "Four inches, Don. FOUR. I measured with a ruler. A real ruler. Not your weird metric one."]);
     } });
-    npc(m, 'don', 83, 17, { look: { skin: 'b', hair: '#2a2a2a', shirt: '#7ac8e8', pants: '#5a4a3a' }, dir: 'left', talk: function* (g) {
+    npc(m, 'don', 84, 17, { look: { skin: 'b', hair: '#2a2a2a', shirt: '#7ac8e8', pants: '#5a4a3a' }, dir: 'left', talk: function* (g) {
       yield g.say('Don', g.flag('ch2.done') ? "Ron and I made peace. We're getting matching mailboxes. Then we're going to argue about whose mailbox is better. That's how friendship works out here." : ["Ron thinks the fence is his. The fence is mine. The fence thinks nothing. It's a fence.", "We've been standing here since Tuesday. Neither of us wants to be the first to go inside. That would be conceding the fence."]);
     } });
-    put(m, 'fenceV', 83, 19, { h: 3 }); mark(83, 17, 1, 3);
-    npc(m, 'penelope_cat', 90, 21, { look: LOOK.penelope, dir: 'down', talk: function* (g) {
+    put(m, 'fenceV', 83, 19, { h: 4 }); mark(83, 16, 1, 4);
+    npc(m, 'penelope_cat', 92, 21, { look: LOOK.penelope, dir: 'down', talk: function* (g) {
       if (g.flag('suburb.buttonsReward')) {
         yield* staged(g, 'Mrs. Albright', [
           [1, "Mr. Buttons is home. He walked past me, ate dinner, and went to sleep on my coat. No hello. That's how I know he missed me."],
@@ -530,7 +530,7 @@ defineMap('suburb', {
       put(m, ['streetlight', 'lamp'], x, 22, {}); m.light(x, 22, 40);
       if (x + 5 < 104) put(m, ['streetlight', 'lamp'], x + 5, 28, {});
     }
-    put(m, 'hydrant', 20, 22); put(m, 'hydrant', 72, 28); put(m, 'trashcan', 33, 28, { color: '#4e8a5a' });
+    put(m, 'hydrant', 20, 22); put(m, 'hydrant', 74, 28); put(m, 'trashcan', 33, 28, { color: '#4e8a5a' });
     put(m, 'trashcan', 64, 22, {}); put(m, 'trashcan', 86, 28, { color: '#5a5a70' }); put(m, 'manhole', 70, 25, {});
     put(m, 'car', 30, 24, { color: '#4a7ae8' }, 3, 1); put(m, 'car', 75, 26, { color: '#e8e0c8', flip: true }, 3, 1);
     check(m, 75, 26, function* (g) { yield g.say(null, 'A beige sedan with a bumper sticker: "MY OTHER CAR IS ALSO BEIGE."'); }, { w: 2 });
@@ -563,7 +563,7 @@ defineMap('suburb', {
     check(m, 13, 43, function* (g) { yield g.say(null, 'A plastic flamingo. It is not on strike. It was never asked. It has feelings about that.'); });
     // Community garden
     picket(m, 23, 37, 44, [30, 31, 32], { color: '#d8c8a0' });
-    picketV(m, 23, 31, 43, { color: '#d8c8a0' }); picketV(m, 37, 31, 43, { color: '#d8c8a0' });
+    picketV(m, 23, 31, 43, { color: '#d8c8a0' }); picketV(m, 37, 31, 43, { color: '#d8c8a0' }); mark(23, 31, 1, 14); mark(37, 31, 1, 14); mark(23, 44, 15, 1);
     for (const [x, y] of [[24, 34], [24, 38], [24, 42], [27, 34], [27, 38], [27, 42]]) put(m, 'gardenbed', x, y, { w: 2, dx: -8, seed: x * y }, 0, 1), mark(x, y, 2, 1);
     const gshed = house(m, 34, 35, 3, { wall: '#b88a5a', roof: '#3a7a4a', door: '#6a4a2a', chimney: false, dormer: false });
     mark(33, 32, 3, 4); mark(34, 36);
@@ -669,7 +669,7 @@ defineMap('suburb', {
     // the tot lot
     put(m, 'swings', 96, 36, {}, 3, 1); put(m, 'slide', 101, 35, {}, 2, 1);
     put(m, 'hopscotch', 93, 41, { digits: true }); put(m, 'chalk', 99, 43, { seed: 9 }); put(m, 'skateboard', 92, 44, {});
-    put(m, 'bench', 101, 40, {}); m.bench(101, 40);
+    m.bench(101, 40); mark(101, 40);
     P(m, 'sign', 91, 31, { color: '#5aa85a' }); mark(91, 31);
     check(m, 91, 31, function* (g) { yield g.say(null, '"GREEN SHIRE TOT LOT. Children must be accompanied by an adult. Adults must be accompanied by patience."'); });
     npc(m, 'mason', 94, 38, { look: { kid: true, skin: 'a', hair: '#e0b040', shirt: '#7ac8e8', pants: '#4a4a6a' }, wander: 2, talk: function* (g) {
@@ -709,7 +709,7 @@ defineMap('suburb', {
     P(m, 'sign', 51, 72, { color: '#5a8a4a', face: '#f6f0e2' }); mark(51, 72);
     check(m, 51, 72, function* (g) { yield g.say(null, ['"WELCOME TO GREEN SHIRE. A COMPLIANT COMMUNITY. EST. 1987."', '"Please enjoy responsibly. Please enjoy at a reasonable volume. Please enjoy between 8am and 8pm."']); });
     m.phone(44, 71); mark(44, 71);
-    put(m, 'bench', 51, 70, {}); m.bench(51, 70);
+    m.bench(51, 70); mark(51, 70);
     put(m, 'lamp', 45, 74, {}); put(m, 'lamp', 50, 74, {});
     P(m, 'sign', 44, 53, { color: '#c88a4e' }); mark(44, 53);
     check(m, 44, 53, function* (g) { yield g.say(null, ['"LAWN HEIGHT LIMIT: 2.5 INCHES. VIOLATORS WILL BE SPRINKLED."', 'Someone has added a sticker: "AND GNOMES? WHO SPRINKLES THE GNOMES?"']); });
@@ -745,7 +745,7 @@ defineMap('suburb', {
     put(m, 'picnicblanket', 18, 68, { color: '#e84a52' }); put(m, 'trashcan', 23, 61, {});
     P(m, 'sign', 16, 60, { color: '#c88a4e' }); mark(16, 60);
     check(m, 16, 60, function* (g) { yield g.say(null, '"GREEN SHIRE COMMUNITY PICNIC GROUNDS. NO GLASS. NO GOOSE. (WE MEAN IT ABOUT THE GOOSE.)"'); });
-    npc(m, 'grandpa_lou', 21, 57, { look: { skin: 'b', hair: '#e8e8e8', hairStyle: 'bald', shirt: '#e8a848', pants: '#6a5a4a', accentStyle: 'vest', accent: '#8a5a3a' }, dir: 'down', talk: function* (g) {
+    npc(m, 'grandpa_lou', 23, 57, { look: { skin: 'b', hair: '#e8e8e8', hairStyle: 'bald', shirt: '#e8a848', pants: '#6a5a4a', accentStyle: 'vest', accent: '#8a5a3a' }, dir: 'down', talk: function* (g) {
       yield* staged(g, 'Grandpa Lou', [
         [1, ["Picnic for one. My family's coming at noon. They said noon. Noon was a while ago. It was Tuesday.", "...I like the quiet. Have a deviled egg. You can't, you're a turtle. Have a look at a deviled egg."]],
         [3, "My grandkids came! They brought a squirrel. No, wait. That's your squirrel. They brought a frisbee. It's fine."],
@@ -761,12 +761,12 @@ defineMap('suburb', {
     // pond + creek (east)
     for (const [x, y] of [[97, 56], [105, 57], [99, 61], [104, 60]]) put(m, ['cattails', 'reeds'], x, y, {});
     for (const [x, y] of [[100, 57], [102, 58]]) P(m, 'lilypad', x, y, { flower: (x & 1) === 0 });
-    npc(m, 'pond_duck1', 101, 57, { critter: 'duck_swim', dir: 'left', solid: true, talk: function* (g) {
+    npc(m, 'pond_duck1', 95, 55, { critter: 'duck', dir: 'right', talk: function* (g) {
       yield g.say('Duck', "Quack. (Not THAT Quack. Different duck. Common mistake.)");
       if (S(g.state) < 7) yield g.say('Shelly', '...Not Quack.');
     } });
-    npc(m, 'pond_duck2', 103, 59, { critter: 'duckling', dir: 'right', talk: function* (g) { yield g.say('Duckling', "Peep. (I heard about the white duck. Everyone's looking for her. I'm looking too. I'm very small, so I'm looking at the bottom of things.)"); } });
-    npc(m, 'abernathy', 93, 60, { look: LOOK.abernathy, dir: 'right', talk: function* (g) {
+    npc(m, 'pond_duck2', 94, 56, { critter: 'duckling', dir: 'right', talk: function* (g) { yield g.say('Duckling', "Peep. (I heard about the white duck. Everyone's looking for her. I'm looking too. I'm very small, so I'm looking at the bottom of things.)"); } });
+    npc(m, 'abernathy', 93, 53, { look: LOOK.abernathy, dir: 'right', talk: function* (g) {
       yield* staged(g, 'Mr. Abernathy', [
         [1, () => (function* () {
           yield g.say('Mr. Abernathy', g.random([
@@ -781,10 +781,10 @@ defineMap('suburb', {
         [9, ["And here... the parade. The rarest migration of all.", "Gnomes. A goose in a sash. Pigeons in formation. A turtle at the front, setting the pace. Nobody minds the pace.", "Narration ends. I'm going to watch this one without talking. I think I've earned it."]],
       ]);
     } });
-    put(m, 'bench', 94, 61, {}); mark(94, 61);
-    m.check(94, 61, null); m.checks[m.checks.length - 1].kind = 'bench';
-    put(m, 'birdbath', 90, 57, {}); put(m, 'birdhouse', 87, 58, {});
-    npc(m, 'sparrow', 91, 58, { critter: 'sparrow', solid: false, wander: 2, talk: function* (g) { yield g.say('Sparrow', "Tweet. (I am being narrated. I am horrified. I am taking my bath anyway.)"); } });
+    put(m, 'bench', 95, 53, {}); mark(95, 53);
+    m.check(95, 53, null); m.checks[m.checks.length - 1].kind = 'bench';
+    put(m, 'birdbath', 89, 52, {}); put(m, 'birdhouse', 87, 53, {});
+    npc(m, 'sparrow', 90, 53, { critter: 'sparrow', solid: false, wander: 2, talk: function* (g) { yield g.say('Sparrow', "Tweet. (I am being narrated. I am horrified. I am taking my bath anyway.)"); } });
     npc(m, 'frog', 58, 64, { critter: 'frog', talk: function* (g) { yield g.say('Frog', ['Ribbit. The creek has been very quiet. The creek used to talk to me. Now it just goes "ow" when it hits a rock.', "I've started moving the rocks. Gently. Small frog. Big rocks. Long week."]); } });
     put(m, 'rock', 106, 55, { size: 1.3 }); put(m, 'rock', 107, 59, {}); put(m, 'mushroom', 105, 61, {});
     check(m, 106, 57, function* (g) {
@@ -821,6 +821,119 @@ defineMap('suburb', {
     m.enemy('sprinkler', 75, 60, { encounter: 'suburb_saturday', wander: 2, when: SPRAYING });
     m.enemy('chihuahua', 84, 66, { encounter: 'suburb_yard', wander: 3 });
     m.enemy('gnome', 28, 6, { encounter: 'suburb_mixed', wander: 3, when: STRIKE });
+
+    // ============================================================ ambient life (art-director fill pass)
+    // parked cars along both streets
+    for (const [x, y, c, f] of [[14, 23, '#e84a52', false], [52, 26, '#7ac88a', true], [88, 23, '#f2c43a', false], [22, 47, '#9a7ac8', true], [40, 50, '#e8e0c8', false], [70, 47, '#4a64c8', false], [96, 50, '#3a3a4a', true]])
+      put(m, 'car', x, y, { color: c, flip: f }, 3, 1);
+    check(m, 52, 26, function* (g) { yield g.say(null, 'A green hatchback. On the dashboard, a bobblehead gnome holding a tiny sign: "SOLIDARITY." It nods along with you.'); }, { w: 2 });
+    check(m, 40, 50, function* (g) { yield g.say(null, 'A cream-colored car with a sunshade in the windshield. The sunshade says "COMPLIANT." Darlene\'s car. Obviously.'); }, { w: 2 });
+    // ice-cream truck (stand-in) + vendor
+    put(m, 'pickup', 82, 50, { color: '#fffbe8' }, 3, 1);
+    npc(m, 'icecream', 84, 51, { look: { skin: 'b', hairStyle: 'curly', hair: '#5a3a2a', shirt: '#fffbe8', apron: '#f07a9a', hat: 'visor', hatColor: '#f07a9a' }, dir: 'down', talk: function* (g) {
+      yield* staged(g, 'Dolores', [
+        [1, ["Ice cream! ...I'm out of ice cream. The sprinklers ticketed my freezer for 'excessive chill.' It's been unplugged since Tuesday.", "I'm still playing the song, though. You can't stop the song. The song is the job."]],
+        [3, "Freezer's back on! Flavor of the week: Lavender. A nice lady with a duck asked for it. I don't know who else is going to buy it. I made forty gallons."],
+        [9, "Parade flavor: Gnome Mint. It's mint. It's green. The gnomes said it 'captures the spirit.' I'm donating a scoop to every gnome. They can't eat it. They like to hold it."],
+      ]);
+    } });
+    // kids on bikes, dog walker
+    npc(m, 'bikekid1', 60, 28, { look: { kid: true, skin: 'c', hairStyle: 'short', hair: '#2a1a1a', shirt: '#4ab8e8', pants: '#3a3a5a', hat: 'bikehelmet', hatColor: '#e84a52' }, wander: 4, talk: function* (g) {
+      yield g.say('Dev', S(g.state) < 3 ? ["I'm on patrol. Bike patrol. For the gnomes. If I see the white truck I ring my bell.", "I've rung my bell 200 times. Mostly at squirrels. Sorry, ma'am."] : "Bike patrol's over. I'm just riding now. Riding's better. Nobody tells you how much better riding is than patrol.");
+    } });
+    npc(m, 'bikekid2', 36, 46, { look: { kid: true, skin: 'a', hairStyle: 'pigtails', hair: '#e8b048', shirt: '#f07a9a', dress: '#7a4aa8', hat: 'bikehelmet', hatColor: '#4ab8e8' }, wander: 3, talk: function* (g) {
+      yield g.say('Maddie', ["My helmet has a sticker that says SAFETY FIRST. My second sticker says SAFETY SECOND. My mom didn't think that one was funny.", "Is your shell a helmet? Is it a helmet for your whole body? That's the best idea I've ever heard."]);
+    } });
+    npc(m, 'dogwalker', 58, 45, { look: { skin: 'd', hairStyle: 'ponytail', hair: '#2a1a1a', shirt: '#e8a848', pants: '#3a4a6a', glasses: 'sun' }, dir: 'right', talk: function* (g) {
+      yield g.say('Keisha', S(g.state) < 3 ? ["Pretzel won't walk on the grass. Grass hums now. He's a sidewalk dog until further notice.", "I've been walking him up and down this sidewalk for nine days. He's very fit. I'm very bored."] : "Pretzel walked on the grass today! One paw. Then he looked at me like I'd tricked him. We'll get there.");
+    } });
+    npc(m, 'pretzel', 59, 45, { critter: 'dog_small', wander: 1, talk: function* (g) { yield g.say('Pretzel', ['Arf! (Sidewalk good. Grass loud.)', '(You are a turtle. You are allowed on grass. You are very brave.)']); } });
+    // cul-de-sac play
+    put(m, 'chalk', 9, 49, { seed: 3 }); put(m, 'hopscotch', 14, 48, {}); put(m, 'skateboard', 7, 51, { color: '#4ab8e8' });
+    put(m, 'flagpole', 4, 46, {});
+    check(m, 4, 46, function* (g) { yield g.say(null, 'A pole with a milk crate zip-tied to the top. A basketball hoop, technically. The net is a sock.'); });
+    npc(m, 'hockey1', 10, 48, { look: { kid: true, skin: 'b', hairStyle: 'buzz', hair: '#3a2a1a', shirt: '#e84a52', pants: '#3a3a5a', hat: 'cap', hatColor: '#3a3a5a' }, dir: 'right', talk: function* (g) {
+      yield g.say('Jordan', "We're playing street hockey. The puck is a gnome-shaped rock. Don't tell the gnomes. It's a rock. It's just shaped like a gnome. Theo, don't look at me like that.");
+    } });
+    npc(m, 'hockey2', 14, 50, { look: { kid: true, skin: 'd', hairStyle: 'afro', hair: '#1a1a1a', shirt: '#7ac88a', pants: '#3a4a6a' }, dir: 'left', talk: function* (g) {
+      yield g.say('Theo', "Jordan says the puck is a rock shaped like a gnome. I say it's a gnome shaped like a rock. One of us is going to have to apologize to someone.");
+    } });
+    // backyards on the court side
+    put(m, 'sprinkler', 52, 33, {});
+    npc(m, 'sprinklerkid', 51, 34, { look: { kid: true, skin: 'a', hairStyle: 'curly', hair: '#c86a3a', shirt: '#f2d24a', pants: '#4a64c8' }, wander: 1, talk: function* (g) {
+      yield g.say('Lucy', S(g.state) < 3 && !g.flag('suburb.valveOff') ? ["I'm running through the sprinkler! It keeps giving me tickets! I have nineteen! I'm going to frame them!"] : ["The sprinkler stopped giving tickets. Now it's just water. I miss the tickets a little. Water doesn't care about you."]);
+    } });
+    put(m, 'umbrellatable', 62, 32, { color: '#4ab8e8' }, 2, 1); put(m, 'cooler', 64, 33, {});
+    npc(m, 'sunbather', 63, 34, { look: { skin: 'a', hairStyle: 'bald', hair: '#c8a080', shirt: '#f4f4f8', stripes: '#e84a52', pants: '#4ab8e8', glasses: 'sun' }, dir: 'down', talk: function* (g) {
+      yield g.say('Ray', ["I'm Doug's brother. Ray. I'm visiting. I've been visiting since March. Same as Doug's been mowing since March. We're a March family.", "Doug mows around me. I don't move. It's the closest we've ever been."]);
+    } });
+    npc(m, 'bigdog', 70, 34, { critter: 'dog_big', wander: 2, talk: function* (g) { yield g.say('Moose', ['WOOF. (I am a big dog. I live with Doug. I protect the lawn.)', '(From what? I don\'t know. Lately something underneath. I lie on it so it feels less alone.)']); } });
+    for (const [x, y] of [[74, 33], [76, 33], [78, 33]]) put(m, 'cone', x, y, { solid: false });
+    put(m, 'papers', 76, 35, {});
+    check(m, 76, 35, function* (g) {
+      yield g.say(null, ['A tiny agility course in Gloria\'s backyard: three cones, a little ramp, and a hand-lettered card:', '"SPIKE: PERSONAL BEST 11.4 SEC (2015). CURRENT: DECLINES TO PARTICIPATE."']);
+      yield* aside(g, 'spike', "I don't decline. I abstain. With dignity. There's a difference. The difference is how you hold your face.");
+    });
+    put(m, 'leafpile', 86, 33, { color: '#e8a848' }); put(m, 'leafpile', 88, 34, {});
+    npc(m, 'raker', 87, 33, { look: { skin: 'c', old: true, hairStyle: 'bald', beard: 'full', hair: '#d0d0d0', shirt: '#8a5a3a', pants: '#4a4a3a', hat: 'cowboy', hatColor: '#8a6a3a' }, dir: 'left', talk: function* (g) {
+      yield* staged(g, 'Earl', [
+        [1, ["Raking. It's not fall. These leaves came down Tuesday. All of them. Every tree on the court let go at once.", "Trees don't do that unless something's wrong at the root. My granddad said that. He was a tree surgeon. Also a regular surgeon. Busy man."]],
+        [3, "Leaves stopped falling. Trees are holding on again. I'm still raking. Habit. Also I like the sound."],
+        [7, "Something under the street feels... relieved. My granddad would've known the word for it. I think the word is 'relieved.'"],
+      ]);
+    } });
+    // north backyards
+    npc(m, 'laundry', 33, 7, { look: { skin: 'a', hairStyle: 'bun', hair: '#8a6a4a', shirt: '#d8c8a8', pants: '#8a7a5a', apron: '#e8e0c8' }, dir: 'right', talk: function* (g) {
+      yield g.say('Mrs. Henderson', ["We're not home. We're at our timeshare. This is a hologram of me hanging laundry.", "...Eleven beige shirts. Yes. They're all his. He says beige is 'a commitment.' Forty years. He was right. Don't tell him."]);
+    } });
+    put(m, 'swings', 80, 5, {}, 3, 1);
+    npc(m, 'swingkid', 81, 6, { look: { kid: true, skin: 'b', hairStyle: 'ponytail', hair: '#2a1a1a', shirt: '#9ad0f4', pants: '#7a4aa8' }, dir: 'down', talk: function* (g) {
+      yield g.say('Ava', S(g.state) < 3 ? ["When I swing really high I can see the park. The trees there are all leaning a little. Like they're listening to something under them."] : ["When I swing really high I can see the park. The trees are standing up straight again. I don't know why that makes me so happy."]);
+    } });
+    npc(m, 'fencecat', 48, 8, { critter: 'cat_orange', dir: 'right', talk: function* (g) { yield g.say('Cat', "Mrrp. (I am on the fence. I am always on the fence. It's a lifestyle.)"); } });
+    npc(m, 'sq_tree1', 72, 4, { critter: 'squirrel', wander: 2, talk: function* (g) { yield g.say('Squirrel', 'Chk chk! (Hazel! It\'s Hazel! The one who named an acorn Steven! You\'re famous up here!)'); yield* aside(g, 'hazel', "I'm FAMOUS? ...Steven's famous. I'm adjacent."); } });
+    npc(m, 'sq_tree2', 90, 6, { critter: 'chipmunk', wander: 2, talk: function* (g) { yield g.say('Chipmunk', "I'm not a squirrel. Everyone thinks I'm a squirrel. I have STRIPES. Look at the stripes."); } });
+    // south meadow
+    npc(m, 'angler', 66, 62, { look: { skin: 'a', old: true, hairStyle: 'short', hair: '#c8c8c8', shirt: '#6a8a5a', pants: '#5a5a4a', hat: 'sunhat', hatColor: '#d8c890', accentStyle: 'vest', accent: '#8a7a4a' }, dir: 'down', talk: function* (g) {
+      yield* staged(g, 'Hollis', [
+        [1, ["Catch and release. Mostly release. Mostly I haven't caught anything since 1996.", "The creek's been running backwards a little, some nights. Just a little. Like it changed its mind."]],
+        [3, "Caught a boot. Released it. It seemed happier."],
+        [9, "Caught a fish today! First one since '96. Let it go right away. Felt like the right week for letting things go."],
+      ]);
+    } });
+    npc(m, 'creekduck', 82, 63, { critter: 'duck_swim', dir: 'left', talk: function* (g) { yield g.say('Duck', 'Quack. (I\'m swimming upstream. It\'s harder. The view is the same. I don\'t know why I\'m doing this.)'); } });
+    npc(m, 'pondturtle', 100, 58, { critter: 'turtle_small', dir: 'left', talk: function* (g) {
+      yield g.say('Little Turtle', '...Hello. ...Are you... also... a turtle?');
+      yield g.say('Shelly', 'Yes.');
+      yield g.say('Little Turtle', '...Good. ...That was... a good... conversation.');
+    } });
+    npc(m, 'birder2', 98, 66, { look: { skin: 'c', hairStyle: 'long', hair: '#5a3a2a', shirt: '#7a9a6a', pants: '#6a5a4a', glasses: true, hat: 'sunhat', hatColor: '#c8b888', backpack: '#8a6a3a' }, dir: 'up', talk: function* (g) {
+      yield g.say('Grace', ["I'm Mr. Abernathy's rival. He narrates. I just watch. Silently. Like a professional.", "...Mallard. Two o'clock. Did you see that? That was a GREAT mallard. Sorry. Sorry. Silently."]);
+    } });
+    npc(m, 'butterfly2', 75, 70, { critter: 'butterfly_big', wander: 3, solid: false, talk: function* (g) { yield g.say(null, 'A butterfly. It circles Hazel twice. Hazel holds perfectly still for the first time all day.'); } });
+    npc(m, 'butterfly3', 60, 58, { critter: 'butterfly_big', wander: 3, solid: false, talk: function* (g) { yield g.say(null, 'A butterfly lands on the path, then thinks better of it.'); } });
+    npc(m, 'jogger2', 70, 56, { look: { skin: 'b', hairStyle: 'ponytail', hair: '#e8b048', shirt: '#7ac8e8', pants: '#2a2a3a', hat: 'headphones', hatColor: '#3a3a4a' }, wander: 4, talk: function* (g) {
+      yield g.say('Sam', ["Can't stop. Training. For the Bellwether Day 5K.", "Marcus is training by waiting at a crosswalk. We have different philosophies."]);
+    } });
+    // picnic grove company
+    npc(m, 'picnic_a', 10, 63, { look: { skin: 'a', old: true, hairStyle: 'bun', hair: '#e0e0e0', shirt: '#f4e8d0', dress: '#7a9ac8', glasses: true }, dir: 'right', talk: function* (g) {
+      yield g.say('Edna', ["Harriet and I have had lunch at this table every Thursday since 1971. It's Tuesday. We got confused. We're staying.", "Harriet's turn to bring dessert. She brought nothing. She says that's dessert's way of saying 'next week.'"]);
+    } });
+    npc(m, 'picnic_b', 14, 63, { look: { skin: 'd', old: true, hairStyle: 'curly', hair: '#d8d8d8', shirt: '#e8a8c8', dress: '#5a8a6a' }, dir: 'left', talk: function* (g) {
+      yield g.say('Harriet', ["Edna thinks it's Tuesday. It's Wednesday. I'm not going to tell her. She's happy. We're both happy.", "The ground's been humming under the table all week. We put a napkin down. It seemed polite."]);
+    } });
+    npc(m, 'family_dad', 19, 67, { look: { skin: 'c', hairStyle: 'short', hair: '#2a1a1a', beard: 'goatee', shirt: '#4a8ac8', pants: '#5a5a4a' }, dir: 'down', talk: function* (g) {
+      yield g.say('Marcus Sr.', "Family picnic. My son Marcus is supposed to be here. He's at a crosswalk. He's been at a crosswalk for nine days. He says it's 'about principle.' I raised a principled boy. I regret it a little.");
+    } });
+    npc(m, 'family_kid', 17, 68, { look: { kid: true, skin: 'c', hairStyle: 'afro', hair: '#1a1a1a', shirt: '#f2d24a', pants: '#e84a52' }, wander: 1, talk: function* (g) { yield g.say('Kiara', "I'm eating the potato salad nobody else wants. I'm a hero. Nobody will remember me. That's what heroes are."); } });
+    // a gutter salesman (Spike mentioned him)
+    npc(m, 'gutters', 32, 22, { look: { skin: 'a', hairStyle: 'swoop', hair: '#8a6a3a', shirt: '#f4f4f8', pants: '#3a3a5a', accent: '#e84a52', accentStyle: 'tie' }, wander: 2, when: s => S(s) >= 1, talk: function* (g) {
+      yield* staged(g, 'Gutter Man', [
+        [1, ["Gutters! Do you have gutters? Everyone needs gutters. Rain is coming. Rain is ALWAYS coming.", "...Turtles don't need gutters. You're shaped like a roof. You're your own gutter. I've never been so jealous of a customer."]],
+        [3, "Sold one gutter today. To the gnomes. For their shed. They paid in bottle caps. I said yes. I don't know what I'm doing anymore. I feel great."],
+        [9, "I'm selling parade gutters! For the floats! They don't need gutters. Nobody needs gutters. I've realized that. I'm still selling them. It's who I am."],
+      ]);
+    } });
 
     // ============================================================ density pass (seeded detail scatter)
     const small = [['flowers', {}], ['tuft', {}], ['clover', {}], ['daisies', {}], ['pebbles', {}], ['tuft', {}], ['flowers', { colors: ['#b48ad8', '#fffbe8'] }]];

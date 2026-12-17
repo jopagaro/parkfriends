@@ -96,6 +96,18 @@ function presentSprite(open) {
   return c;
 }
 
+// ---------------------------------------------------------------- content hooks
+// Generator fns `function*(g){...}` other content can push to (they may yield dialogue).
+// PHONE_HOOKS run before Mom picks up (every save phone); BENCH_HOOKS run after a bench heal.
+// A hook that throws is logged and skipped; the call/bench still completes.
+export const PHONE_HOOKS = [];
+export const BENCH_HOOKS = [];
+function* runHooks(g, hooks, what) {
+  for (const h of hooks) {
+    try { yield* h(g); } catch (e) { console.error(what + ' hook failed', e); }
+  }
+}
+
 // ---------------------------------------------------------------- scene
 export class Overworld {
   constructor() {
@@ -646,7 +658,7 @@ export class Overworld {
     if (n.face !== false && n.sprite?.kind === 'dirs') n.dir = opp;
     else if (n.sprite?.kind === 'critter') n.dir = l.x < n.x ? 'left' : 'right';
     n.walkTo = null;
-    if (n.kind === 'phone') return runScript(function* (g) { yield g.callMom(); });
+    if (n.kind === 'phone') return runScript(function* (g) { yield* runHooks(g, PHONE_HOOKS, 'phone'); yield g.callMom(); });
     if (n.kind === 'present') return runScript(presentScript(n));
     if (n.talk) return runScript(n.talk);
     if (n.text) return runScript(function* (g) { yield g.say(n.name || null, n.text); });
@@ -1000,6 +1012,7 @@ function* benchScript(g) {
       `${lead.name} sat down for a minute. Somewhere, a pigeon nodded.`, `${lead.name} took a load off. The bench remembers you.`]));
   g.heal();
   yield g.say(null, 'The party feels refreshed! (HP and PP restored.)');
+  yield* runHooks(g, BENCH_HOOKS, 'bench');
 }
 
 function presentScript(n) {

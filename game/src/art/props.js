@@ -141,7 +141,7 @@ function vShadow(c, x, y0, y1) {
   for (let i = 0; i < y1 - y0; i++) if (d.data[i * 4 + 3] === 0) { d.data[i * 4] = 30; d.data[i * 4 + 1] = 20; d.data[i * 4 + 2] = 60; d.data[i * 4 + 3] = 64; }
   g.putImageData(d, x, y0);
 }
-export function flipC(c) { const o = makeCanvas(c.width, c.height); const g = o.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return o; }
+export function flipC(c) { const o = makeCanvas(c.width, c.height); const g = o.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); return o; }
 export function text(c, s, x, y, color) { drawText(c.getContext('2d'), s, x, y, color); return c; }
 
 
@@ -3670,6 +3670,357 @@ function u_duck(pc, x, y) {
     },
   });
 const V_HANDLE = tone('#5a5a70', 0.3, 0.45);
+
+
+// ================================================================== CONSTRUCTION VEHICLES (bulldozer, dumptruck, cementmixer, foodtruck)
+  Object.assign(BUILD, {
+    // ============================================================== heavy vehicles (side view, facing right; flip:true faces left)
+    // bulldozer: same tracks/scale as the excavator, big front blade on push arms
+    bulldozer(o) {
+      const W = 74, H = 50, base = 46, pc = new Pix(W, H);
+      const yel = tone(t_col(o.color, '#f2c43a'), 0.28, 0.35), trk = tone('#3a3850', 0.3, 0.25);
+      // tracks (excavator style)
+      pc.pgon([[6, 34], [46, 34], [51, 39], [46, 45], [6, 45], [1, 39]], trk, { sd: [0, 2] });
+      for (let x = 4; x < 49; x += 3) pc.set(x, 34, trk.l);
+      for (const x of [9, 19, 29, 39]) { pc.blob(x, 39.5, 3.2, 3.2, M.METAL, { sd: [1, 1] }); pc.set(x, 39, M.DARK.b); }
+      pc.rect(8, 31, 36, 3, trk.d);
+      // engine hood with grille + hazard stripe
+      pc.pgon([[22, 31], [22, 20], [46, 20], [49, 23], [49, 31]], yel, { sd: [2, 2], rim: true });
+      for (let x = 41; x <= 46; x += 2) pc.vline(x, 23, 28, yel.d);
+      for (let x = 5; x < 49; x++) pc.set(x, 30, ((x >> 2) & 1) ? '#2a2838' : yel.l);
+      // exhaust stack
+      pc.box(36, 10, 3, 10, M.DARK, { top: false }); pc.rect(35, 9, 5, 1, M.DARK.d);
+      // cab with roll cage roof
+      pc.pgon([[6, 31], [6, 12], [9, 9], [24, 9], [24, 31]], yel, { sd: [2, 1], rim: true });
+      pc.glass(9, 12, 12, 10);
+      pc.vline(8, 12, 28, yel.d);
+      pc.box(4, 6, 23, 3, M.DARK);
+      // push arm + hydraulic ram
+      pc.tube(28, 37, 57, 37, 2.2, yel, { sd: [1, 1] });
+      pc.line(47, 24, 57, 26, M.METAL.l); pc.line(47, 25, 57, 27, M.METAL.d);
+      pc.blob(28, 37, 1.6, 1.6, M.DARK, { flat: true });
+      // blade: curved plate, steel cutting edge, dark inner face
+      pc.pgon([[55, 19], [62, 17], [67, 21], [68, 44], [62, 46], [55, 46], [58, 33]], yel, { sd: [2, 1], rim: true });
+      pc.line(60, 20, 60, 44, yel.d); pc.line(61, 20, 63, 43, yel.d);
+      pc.rect(55, 44, 13, 2, M.METAL.b); pc.hline(55, 67, 44, M.METAL.l);
+      return t_fin(o, done(pc, [35, base - 1, 34, 3]), W, 35, base, [-31, -12, 64, 13]);
+    },
+    // dump truck (~4x2 tiles); tipped:true raises the bed and spills the load
+    dumptruck(o) {
+      const tipped = !!o.tipped, ox = 8, W = 76, H = tipped ? 52 : 40, base = H - 4, pc = new Pix(W, H);
+      const body = tone(t_col(o.color, '#e88838'), 0.3, 0.32), dirt = tone('#b07a44', 0.3, 0.28);
+      const gy = base - 13; // chassis top
+      // chassis rail
+      pc.box(ox + 2, gy, 58, 4, M.DARK);
+      // cab (front, right)
+      pc.pgon([[ox + 46, gy + 1], [ox + 46, gy - 18], [ox + 56, gy - 18], [ox + 63, gy - 10], [ox + 65, gy - 9], [ox + 65, gy + 1]], body, { sd: [2, 1], rim: true });
+      pc.pgon([[ox + 50, gy - 15], [ox + 55, gy - 15], [ox + 60, gy - 10], [ox + 50, gy - 10]], tone('#9ad0f4', 0.25, 0.5), { flat: true });
+      pc.set(ox + 52, gy - 14, '#e6f6ff'); pc.set(ox + 53, gy - 14, '#e6f6ff');
+      pc.vline(ox + 48, gy - 8, gy, body.dd); pc.rect(ox + 50, gy - 6, 2, 1, body.d);
+      pc.rect(ox + 63, gy - 7, 2, 3, '#fff2a0');
+      pc.box(ox + 62, gy - 1, 5, 3, M.METAL);
+      pc.box(ox + 46, gy - 21, 3, 4, M.DARK, { top: false }); // exhaust
+      // bed (+ load), rotated about the rear hinge when tipped
+      const px = ox + 2, py = gy, a = tipped ? 0.42 : 0;
+      const R = (x, y) => { const dx = x - px, dy = y - py; return [px + dx * Math.cos(a) + dy * Math.sin(a), py - dx * Math.sin(a) + dy * Math.cos(a)]; };
+      if (tipped) { // hydraulic ram under the bed
+        const [tx, ty] = R(ox + 26, gy - 2);
+        pc.line(ox + 30, gy, Math.round(tx), Math.round(ty), M.METAL.l); pc.line(ox + 31, gy, Math.round(tx) + 1, Math.round(ty), M.METAL.d);
+      }
+      // load first (so the bed's rim sits on top of it)
+      const load = [[ox + 3, gy - 15], [ox + 8, gy - 19], [ox + 14, gy - 21], [ox + 21, gy - 20], [ox + 28, gy - 22], [ox + 35, gy - 19], [ox + 41, gy - 17], [ox + 43, gy - 14], [ox + 3, gy - 14]];
+      if (!tipped) pc.pgon(load.map(([x, y]) => R(x, y)), dirt, { sd: [1, 1], rim: true });
+      else pc.pgon([[ox + 3, gy - 15], [ox + 10, gy - 18], [ox + 18, gy - 18], [ox + 24, gy - 15], [ox + 3, gy - 14]].map(([x, y]) => R(x, y)), dirt, { sd: [1, 1], rim: true });
+      const bedPts = [[ox + 1, gy - 15], [ox + 44, gy - 15], [ox + 44, gy - 1], [ox + 4, gy - 1]].map(([x, y]) => R(x, y));
+      pc.pgon(bedPts, body, { sd: [1, 2], rim: true });
+      for (const k of [12, 22, 32]) { const [x0, y0] = R(ox + k, gy - 14), [x1, y1] = R(ox + k, gy - 3); pc.line(Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1), body.d); }
+      { const [x0, y0] = R(ox + 2, gy - 12), [x1, y1] = R(ox + 43, gy - 12); pc.line(Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1), body.l); }
+      // cab-protector lip over the cab
+      { const [x0, y0] = R(ox + 43, gy - 16), [x1, y1] = R(ox + 50, gy - 16); pc.line(Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1), body.d); pc.line(Math.round(x0), Math.round(y0) - 1, Math.round(x1), Math.round(y1) - 1, body.b); }
+      if (tipped) { // spill pouring out the back + heap on the ground
+        pc.pgon([[ox - 1, gy - 12], [ox + 4, gy - 10], [ox + 3, base - 4], [ox - 3, base - 4]], dirt, { sd: [1, 0] });
+        pc.pgon([[0, base], [3, base - 5], [ox + 1, base - 9], [ox + 6, base - 7], [ox + 12, base - 2], [ox + 14, base]], dirt, { sd: [1, 1], rim: true });
+        for (const [x, y] of [[4, base - 3], [ox + 5, base - 4], [ox + 1, base - 7]]) pc.set(x, y, dirt.d);
+      }
+      // pebble specks in the load
+      for (let i = 0; i < 40; i++) { const x = ox + (hash2(i, 1, 7) * 44 | 0), y = gy - 22 + (hash2(i, 2, 7) * 10 | 0); if (pc.get(x, y) === rgbaOf(dirt.b)) pc.set(x, y, hash2(i, 3, 7) < 0.5 ? dirt.d : '#c8c4d8'); }
+      // wheels (rear tandem + front)
+      for (const wx of [ox + 12, ox + 22, ox + 55]) t_wheel(pc, wx, gy + 5, 5);
+      return t_fin(o, done(pc, [ox + 33, base - 1, 34, 2.5]), W, ox + 33, base, [-31, -10, 64, 11]);
+    },
+    // cement mixer truck; the striped drum turns (4 frames)
+    cementmixer(o) {
+      const W = 72, H = 44, base = 40, frames = [];
+      const body = tone(t_col(o.color, '#e8603a'), 0.3, 0.32), drum = tone('#e8e4ee', 0.22, 0.3), gy = base - 13;
+      // drum: two tapered tubes (rear end raised), param along the axis for the spiral stripes
+      const segs = [[8, gy - 18, 26, gy - 13, 6, 10], [26, gy - 13, 44, gy - 7, 10, 6]];
+      const drumIn = (x, y) => {
+        let best = null;
+        for (const [x0, y0, x1, y1, r0, r1] of segs) {
+          const dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy;
+          const px = x + 0.5 - x0, py = y + 0.5 - y0;
+          let k = (px * dx + py * dy) / L2; k = Math.max(0, Math.min(1, k));
+          const r = r0 + (r1 - r0) * k, qx = px - k * dx, qy = py - k * dy, d2 = qx * qx + qy * qy;
+          if (d2 <= r * r) { const along = (x0 - 8) + k * Math.sqrt(L2), side = (qx * -dy + qy * dx) / Math.sqrt(L2) / r; if (!best || d2 < best.d2) best = { d2, along, side }; }
+        }
+        return best;
+      };
+      for (let f = 0; f < 4; f++) {
+        const pc = new Pix(W, H);
+        pc.box(4, gy, 58, 4, M.DARK);
+        // drum supports
+        pc.box(10, gy - 8, 4, 8, M.DARK, { top: false }); pc.box(38, gy - 6, 4, 6, M.DARK, { top: false });
+        // drum body
+        pc.shape(0, gy - 30, 50, gy + 2, (x, y) => !!drumIn(x, y), drum, { sd: [0, 3], rim: true });
+        // spiral stripes, scrolling with the frame
+        for (let y = gy - 30; y < gy + 2; y++) for (let x = 0; x < 50; x++) {
+          const d = drumIn(x, y); if (!d) continue;
+          if (((d.along + d.side * 6 + f * 2.5) % 10 + 10) % 10 >= 4) continue;
+          const v = pc.get(x, y);
+          pc.set(x, y, v === rgbaOf(drum.d) ? body.d : v === rgbaOf(drum.l) ? body.l : body.b);
+        }
+        // rear opening + chute + ladder
+        pc.blob(8, gy - 18, 2.5, 5, tone('#4a4860', 0.3, 0.2), { flat: true });
+        pc.thick(5, gy - 12, 1, gy - 4, 1, M.METAL.b); pc.line(5, gy - 12, 1, gy - 4, M.METAL.d);
+        pc.line(16, gy - 1, 20, gy - 20, M.METAL.d); pc.line(18, gy - 1, 22, gy - 19, M.METAL.d);
+        for (let y = gy - 4; y > gy - 19; y -= 3) { const t = (gy - y) / 19; pc.hline(Math.round(16 + t * 4), Math.round(18 + t * 4), y, M.METAL.b); }
+        // cab (front, right)
+        pc.pgon([[47, gy + 1], [47, gy - 18], [57, gy - 18], [64, gy - 10], [66, gy - 9], [66, gy + 1]], body, { sd: [2, 1], rim: true });
+        pc.pgon([[51, gy - 15], [56, gy - 15], [61, gy - 10], [51, gy - 10]], tone('#9ad0f4', 0.25, 0.5), { flat: true });
+        pc.set(53, gy - 14, '#e6f6ff'); pc.set(54, gy - 14, '#e6f6ff');
+        pc.vline(49, gy - 8, gy, body.dd); pc.rect(51, gy - 6, 2, 1, body.d);
+        pc.rect(64, gy - 7, 2, 3, '#fff2a0'); pc.box(63, gy - 1, 5, 3, M.METAL);
+        pc.hline(48, 65, gy - 3, '#fffbe8');
+        for (const wx of [14, 24, 56]) t_wheel(pc, wx, gy + 5, 5);
+        frames.push(done(pc, [34, base - 1, 34, 2.5]));
+      }
+      return t_fin(o, frames, W, 34, base, [-31, -10, 64, 11], { fps: 4 });
+    },
+    // food truck (~4x2 tiles): serving hatch + awning, menu board, giant hot dog on the roof
+    foodtruck(o) {
+      const W = 70, H = 46, base = 42, pc = new Pix(W, H);
+      const body = tone(t_col(o.color, '#4ab0a8'), 0.28, 0.32), gy = base - 9;
+      // box body (rounded top corners) + cab
+      pc.pgon([[3, gy], [3, 15], [5, 13], [52, 13], [54, 15], [54, gy]], body, { sd: [0, 2], rim: true });
+      pc.pgon([[54, gy], [54, 20], [60, 20], [66, 27], [67, 28], [67, gy]], body, { sd: [1, 1], rim: true });
+      pc.pgon([[56, 22], [59, 22], [63, 27], [56, 27]], tone('#9ad0f4', 0.25, 0.5), { flat: true });
+      pc.set(57, 23, '#e6f6ff');
+      pc.hline(4, 66, gy - 3, body.dd); pc.hline(4, 66, gy - 2, '#fffbe8');
+      pc.rect(65, 29, 2, 2, '#fff2a0'); pc.box(63, gy - 1, 6, 3, M.METAL); pc.box(1, gy - 1, 5, 3, M.METAL);
+      // serving window + counter + a cook
+      pc.rect(17, 19, 28, 10, '#3a3048');
+      pc.rect(28, 21, 5, 4, '#eeac80'); pc.rect(28, 20, 5, 1, '#ffffff'); pc.rect(27, 19, 7, 2, '#ffffff'); // chef hat
+      pc.set(29, 22, INK); pc.set(31, 22, INK); pc.hline(29, 31, 24, '#c47a58');
+      pc.rect(36, 23, 3, 3, '#f2c43a'); pc.set(37, 22, '#e04a50'); // a taco on the pass
+      pc.box(15, 28, 32, 2, M.METAL);
+      // hatch awning, propped open (striped)
+      for (let i = 0; i < 6; i++) { const x0 = 15 + i * 5.5; pc.pgon([[x0, 18], [x0 + 5.5, 18], [x0 + 6.6, 12], [x0 + 1.1, 12]], (i & 1) ? M.WHITE : tone('#e04a50', 0.3, 0.3), { sd: [0, 1] }); }
+      pc.line(16, 19, 14, 13, M.METAL.d); pc.line(46, 19, 48, 13, M.METAL.d);
+      // menu board on the side
+      pc.box(5, 17, 9, 11, tone('#2a3a34', 0.3, 0.25));
+      for (let y = 19; y < 27; y += 2) pc.hline(6, 6 + ((y * 7) % 5) + 2, y, '#e8f0d8');
+      pc.set(12, 19, '#f2c43a'); pc.set(12, 23, '#f2c43a');
+      const s = o.text != null && o.text !== false && String(o.text).trim() ? String(o.text).toUpperCase() : null;
+      const tw = s ? textWidth(s) : 0, side = s && tw <= 48;
+      // giant hot dog on the roof (a long name gets a roof sign instead)
+      if (!s || side) {
+        const bun = tone('#e8b060', 0.3, 0.3), dog = tone('#c0503a', 0.3, 0.3);
+        pc.box(25, 10, 2, 3, M.DARK, { top: false }); pc.box(37, 10, 2, 3, M.DARK, { top: false });
+        pc.pgon([[17, 7], [19, 4], [45, 4], [47, 7], [45, 10], [19, 10]], dog, { sd: [1, 1], rim: true });
+        pc.pgon([[19, 7], [45, 7], [44, 11], [20, 11]], bun, { sd: [0, 1], rim: true });
+        for (let x = 21; x < 43; x += 3) { pc.set(x, 5, '#f8d838'); pc.set(x + 1, 6, '#f8d838'); pc.set(x + 2, 5, '#f8d838'); }
+      } else { pc.box(14, 10, 2, 3, M.DARK, { top: false }); pc.box(42, 10, 2, 3, M.DARK, { top: false }); }
+      // wheels
+      for (const wx of [14, 56]) t_wheel(pc, wx, gy + 1, 4.5);
+      let c = done(pc, [35, base - 1, 33, 2.5]), ax = 35;
+      const col = [-31, -9, 64, 10];
+      // mirror first, then letter (text must never be mirrored)
+      const fx = x => o.flip ? W - x : x;
+      if (o.flip) { c = flipC(c); c.getContext('2d').setTransform(1, 0, 0, 1, 0, 0); ax = W - ax; col[0] = -(col[0] + col[2]); } // flipC leaves its mirror transform on the context
+      if (side) {
+        const g = c.getContext('2d'), sx = Math.round(fx(31) - tw / 2);
+        const sp = new Pix(tw + 4, 9); sp.box(0, 0, tw + 4, 9, tone('#fffbe8', 0.2, 0.2), { top: false });
+        g.drawImage(sp.toCanvas(), sx - 2, 30); text(c, s, sx, 31, '#2b1d3a');
+      } else if (s) { // roof sign sitting on two posts; canvas widens so it never crops
+        const plW = tw + 6, plH = 11, CW = Math.max(W, plW + 2), ox = Math.round((CW - W) / 2);
+        const c2 = makeCanvas(CW, H), g = c2.getContext('2d');
+        g.drawImage(c, ox, 0);
+        const sp = new Pix(plW, plH); sp.box(0, 0, plW, plH, M.YEL); sp.frame(0, 0, plW, plH, INK);
+        const sx = Math.round(ox + fx(29) - plW / 2);
+        g.drawImage(sp.toCanvas(), Math.max(0, Math.min(CW - plW, sx)), 0);
+        text(c2, s, Math.max(0, Math.min(CW - plW, sx)) + 3, 2, '#2b1d3a');
+        c = c2; ax += ox;
+      }
+      return { frames: [c], ax, ay: base, col };
+    },
+  });
+
+// accept only colour strings; anything else falls back to the default
+function t_col(v, def) { return typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : def; }
+function t_wheel(pc, x, y, r) {
+  pc.blob(x, y, r, r, M.DARK, { sd: [1, 1] });
+  pc.rect(x - 1, y - 1, 3, 3, M.METAL.b); pc.set(x - 1, y - 1, M.METAL.l);
+}
+// finish: frames (canvas or list), mirrored (anchor + collider too) when o.flip
+function t_fin(o, cv, W, ax, ay, col, extra = {}) {
+  let frames = Array.isArray(cv) ? cv : [cv];
+  if (o.flip) {
+    frames = frames.map(flipC);
+    ax = W - ax; col = [-(col[0] + col[2]), col[1], col[2], col[3]];
+  }
+  return { frames, ax, ay, col, ...extra };
+}
+
+
+// ================================================================== YARD + RAIL (container, gatebooth, portapotty, rail)
+  Object.assign(BUILD, {
+    // ============================================================== yard / transit
+    // shipping container, w tiles long (3-4 typical): ribbed long side, roof strip,
+    // end doors with lock bars on the right (flip: on the left), stencilled ID
+    container(o) {
+      const w = Math.max(1, Math.min(12, Math.round(+o.w || 3))), L = w * TS;
+      const body = tone(typeof o.color === 'string' ? o.color : '#c8543c', 0.3, 0.28);
+      const W = L + 4, H = 37, base = 33, pc = new Pix(W, H);
+      const x0 = 2, x1 = x0 + L - 1, roofY = 4, faceY = 11;
+      const endW = Math.max(6, Math.min(14, Math.round(L * 0.26))), ex = x1 - endW + 1;
+      // roof (seen from above), panel seams
+      pc.rect(x0, roofY, L, faceY - roofY, body.l);
+      pc.hline(x0, x1, roofY, mix(body.l, '#fff8e0', 0.45));
+      for (let x = x0 + 5; x < x1 - 2; x += 7) pc.vline(x, roofY + 1, faceY - 2, mix(body.l, body.b, 0.55));
+      // long side with corrugation
+      pc.rect(x0, faceY, ex - x0, base - faceY, body.b);
+      for (let x = x0 + 2; x < ex - 1; x += 3) pc.vline(x, faceY + 2, base - 4, body.d);
+      pc.hline(x0, x1, faceY, body.dd);
+      pc.hline(x0, ex - 1, faceY + 1, mix(body.b, body.l, 0.5));
+      // end face (shaded) with two door leaves + lock bars
+      pc.rect(ex, faceY + 1, endW, base - faceY - 1, body.d);
+      pc.vline(ex, faceY + 1, base - 1, body.dd);
+      const mid = ex + Math.floor(endW / 2);
+      pc.vline(mid, faceY + 2, base - 4, body.dd);
+      for (const lx of [ex + 2, mid + 2]) {
+        if (lx >= x1) continue;
+        pc.vline(lx, faceY + 2, base - 4, M.METAL.l);
+        if (lx + 2 < (lx < mid ? mid : x1)) pc.vline(lx + 2, faceY + 2, base - 4, M.METAL.b);
+        pc.hline(lx, Math.min(lx + 2, x1 - 1), faceY + 11, M.METAL.d); // handle
+      }
+      // bottom rail + corner castings
+      pc.rect(x0, base - 3, L, 3, body.dd);
+      for (const cx of [x0, ex - 2, x1 - 2]) pc.rect(cx, base - 3, 3, 3, '#2e2838');
+      pc.rect(x0, faceY, 2, 2, '#2e2838'); pc.rect(x1 - 1, faceY, 2, 2, '#2e2838');
+      // stencilled ID (tiny 3x5 letters) if there's room
+      const rnd = new RNG((o.seed | 0) * 31 + w * 7 + 5);
+      const id = 'PARK ' + rnd.int(0, 9) + rnd.int(0, 9) + rnd.int(0, 9);
+      const ink = mix(body.b, '#fffbe8', 0.65);
+      // flip: mirror the pixels (doors on the left) before the stencil so the ID still reads
+      let ls = x0;
+      if (o.flip) {
+        for (let y = 0; y < H; y++) { const r = pc.data.subarray(y * W, y * W + W); r.reverse(); }
+        ls = W - ex;
+      }
+      const idW = id.length * 4 - 1;
+      if (ex - x0 - 6 >= idW) y_stencil(pc, id, ls + 4, faceY + 4, ink);
+      else if (ex - x0 - 6 >= 11) y_stencil(pc, id.slice(5), ls + 3, faceY + 4, ink);
+      const c = done(pc, [W / 2, base, L / 2 + 1, 2.5]);
+      return { frames: [c], ax: W / 2, ay: base, col: [-L / 2, -10, L, 11] };
+    },
+    // guard booth (1x1 tile hut) with a striped boom arm to the right; roof light blinks
+    gatebooth(o) {
+      const wallT = tone(typeof o.color === 'string' ? o.color : '#e8e4d8', 0.25, 0.3);
+      const roofT = tone('#5a5a70', 0.3, 0.3), frames = [];
+      const W = 50, H = 36, base = 33, hx = 3, hw = 18;
+      for (const blink of [0, 1]) {
+        const pc = new Pix(W, H);
+        // boom post + counterweight + arm (drawn first, the hut sits in front)
+        const px = hx + hw + 2;
+        pc.box(px, 17, 3, base - 17, M.METAL, { top: false });
+        pc.box(px - 1, 14, 5, 5, M.DARK);
+        for (let x = px + 4; x < W - 3; x++) {
+          const red = ((x - px) >> 2) & 1;
+          pc.set(x, 15, red ? '#e04a50' : '#fffbe8'); pc.set(x, 16, red ? '#b8303c' : '#d8d0c0');
+        }
+        pc.rect(W - 4, 14, 2, 4, M.DARK.b);
+        // hut walls
+        pc.box(hx, 12, hw, base - 12, wallT);
+        // big front window with the guard silhouette (cap + shoulders)
+        pc.rect(hx + 2, 14, hw - 4, 10, '#5a5870');
+        pc.glass(hx + 3, 15, hw - 6, 8);
+        const gx = hx + Math.floor(hw / 2) - 1;
+        pc.rect(gx - 2, 20, 7, 3, '#3a3a5a'); pc.rect(gx, 17, 3, 3, '#c47a58'); pc.rect(gx - 1, 16, 5, 1, '#2a3a8a'); pc.rect(gx, 15, 3, 1, '#2a3a8a');
+        pc.hline(hx + 1, hx + hw - 2, 24, wallT.d); pc.hline(hx + 1, hx + hw - 2, 25, wallT.l);
+        // hazard stripe skirt
+        for (let x = hx; x < hx + hw; x++) for (let y = base - 4; y < base - 1; y++) pc.set(x, y, ((x + y) >> 1) & 1 ? '#f2c43a' : '#2a2838');
+        pc.hline(hx, hx + hw - 1, base - 1, wallT.d);
+        // little sign plate
+        pc.rect(hx + 5, 27, hw - 10, 2, '#4a64c8'); pc.hline(hx + 6, hx + hw - 7, 27, '#b8ccff');
+        // flat roof slab + light
+        pc.box(hx - 2, 8, hw + 4, 4, roofT);
+        const lx = hx + Math.floor(hw / 2) - 1;
+        pc.rect(lx, 5, 3, 3, blink ? '#ffb040' : '#8a5a2a'); if (blink) pc.set(lx, 5, '#fff2a0');
+        frames.push(done(pc, [hx + hw / 2, base, hw / 2 + 2, 2]));
+      }
+      return { frames, fps: 1.2, ax: hx + hw / 2, ay: base, col: [-hw / 2, -8, hw, 9], glow: true };
+    },
+    // portable toilet: moulded roof, moon vent, occupied slider
+    portapotty(o) {
+      const c = tone(typeof o.color === 'string' ? o.color : '#3f7ed0', 0.3, 0.3);
+      const roof = tone(mix(c.b, '#fffbe8', 0.55), 0.25, 0.3);
+      const W = 18, H = 32, base = 29, pc = new Pix(W, H);
+      // body + side ribs
+      pc.box(2, 9, 14, base - 9, c);
+      pc.vline(3, 10, base - 2, c.l); pc.vline(14, 10, base - 2, c.d);
+      // door panel
+      pc.rect(5, 11, 8, base - 12, c.b);
+      pc.vline(4, 11, base - 2, c.dd); pc.vline(13, 11, base - 2, c.dd); pc.hline(4, 13, 10, c.dd);
+      pc.hline(5, 12, 11, c.l);
+      // moon vent
+      const k = '#1e1830';
+      for (const [x, y] of [[9, 12], [10, 12], [8, 13], [9, 13], [7, 14], [8, 14], [9, 14], [7, 15], [8, 15], [9, 15], [8, 16], [9, 16], [9, 17], [10, 17]]) pc.set(x, y, k);
+      // occupied slider + handle
+      pc.rect(10, 19, 3, 2, '#58a84a'); pc.set(10, 19, '#9ad870');
+      pc.vline(11, 22, 24, M.METAL.l); pc.set(12, 23, M.METAL.d);
+      // moulded roof + vent pipe
+      pc.pgon([[1, 10], [17, 10], [15, 6], [3, 6]], roof, { sd: [1, 1] });
+      pc.hline(4, 13, 6, roof.l);
+      pc.rect(12, 2, 2, 4, '#8a8aa0'); pc.hline(11, 14, 2, '#6a6a80');
+      // skid
+      pc.rect(1, base - 1, 16, 2, '#5a5a70');
+      return { frames: [done(pc, [9, base, 8, 2])], ax: 9, ay: base, col: [-6, -4, 12, 5] };
+    },
+    // rail track decal (one tile wide). Horizontal run of w tiles; with only h, a
+    // vertical run. Ties every 4px line up across segments. ax:0, ay:0 (top-left),
+    // flat, no outline. opts: ties (colour), concrete (grey ties), ballast (gravel bed)
+    rail(o) {
+      const vert = o.h !== undefined && o.w === undefined;
+      const n = Math.max(1, Math.min(64, Math.round(+(vert ? o.h : o.w) || 4))), L = n * TS;
+      const tie = tone(typeof o.ties === 'string' ? o.ties : (o.concrete ? '#c8c6d4' : '#7a5a44'), 0.34, 0.25);
+      const sL = '#dcdce8', sD = '#62627a';
+      const pc = vert ? new Pix(TS, L) : new Pix(L, TS);
+      const P = (a, b, c) => vert ? pc.set(b, a, c) : pc.set(a, b, c); // a: along, b: across
+      if (o.ballast) for (let a = 0; a < L; a++) for (let b = 1; b < 15; b++) P(a, b, hash2(a, b, 7) < 0.1 ? '#8a8496' : hash2(a, b, 9) < 0.06 ? '#4e4a5e' : '#6a6478');
+      for (let a = 0; a < L; a += 4) for (let b = 2; b <= 13; b++) {
+        P(a + 1, b, tie.b); P(a + 2, b, tie.d);
+        if (b === 13) { P(a + 1, b, tie.d); P(a + 2, b, tie.dd); }
+      }
+      for (let a = 0; a < L; a++) { P(a, 4, sL); P(a, 5, sD); P(a, 10, sL); P(a, 11, sD); }
+      return { frames: [pc.toCanvas()], ax: 0, ay: 0, col: null, flat: true };
+    },
+  });
+
+// tiny 3x5 stencil font for container IDs
+const Y_GLYPH = {
+  P: ['111', '101', '111', '100', '100'], A: ['010', '101', '111', '101', '101'], R: ['110', '101', '110', '101', '101'],
+  K: ['101', '101', '110', '101', '101'], 0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'],
+  2: ['111', '001', '111', '100', '111'], 3: ['111', '001', '011', '001', '111'], 4: ['101', '101', '111', '001', '001'],
+  5: ['111', '100', '111', '001', '111'], 6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'],
+  8: ['111', '101', '111', '101', '111'], 9: ['111', '101', '111', '001', '111'],
+};
+function y_stencil(pc, s, x, y, c) {
+  for (const ch of s) {
+    const g = Y_GLYPH[ch];
+    if (g) g.forEach((row, j) => { for (let i = 0; i < 3; i++) if (row[i] === '1') pc.set(x + i, y + j, c); });
+    x += 4;
+  }
+}
 
 BUILD.cattail = BUILD.reeds;
 BUILD.streetlight = () => BUILD.lamp({ lit: true });

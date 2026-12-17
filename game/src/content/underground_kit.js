@@ -151,7 +151,7 @@ export function wallDecor(m, seed = 1, density = 0.16, kinds = ['shroom', 'cryst
       const [n, o] = items[Math.floor(hash(x, y, 11) * items.length)];
       P(m, [n, 'pebbles'], x, y, { ...o, solid: false });
     }
-    else if (kind === 'lost') P(m, ['lostpile', 'rock'], x, y, { seed: k, size: 0.7 });
+    else if (kind === 'lost') P(m, ['lostpile', 'rock'], x, y, { seed: x * 31 + y, size: 0.7 });
     px(x * 16 + 8, y * 16 + 14);
   }
 }

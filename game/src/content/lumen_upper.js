@@ -8,10 +8,21 @@ import {
 } from './lumen_common.js';
 
 const inParty = (s, id) => s.party.includes(id);
-// gray metal filing cabinets (shelf w/o goods), w tiles, solid
-function cabinets(m, x, y, w, seed = 0) {
+// the Stair Guy's look (same in lumen.js) — post-ch8 running gag: lobby → 12F → 30F
+const STAIR_GUY = { skin: 'b', hair: '#5a3a20', shirt: '#e8dca0', pants: '#3a3a4a', accent: '#3a6a3a', accentStyle: 'tie' };
+// gray metal filing cabinets, w tiles, solid (falls back to a goods-less shelf)
+function cabinets(m, x, y, w, seed = 0, color = '#a8aebc') {
   m.solid(x, y, w, 1);
-  if (!P(m, 'shelf', x, y, { w, color: '#a8acb8', goods: false, seed, dx: -8, solid: false })) m.rect(T.CONCRETE, x, y, w, 1);
+  if (!PA(m, ['filing_cabinet', 'shelf'], x, y, { w, color, goods: false, seed, dx: -8, solid: false })) m.rect(T.CONCRETE, x, y, w, 1);
+}
+// a vertical interior wall that reads as a wall (not a hole): a column of
+// cubicle-style panels on a concrete base, one per row, all solid
+function pcol(m, x, y, h, color = '#c6ccda') {
+  for (let j = y; j < y + h; j++) {
+    m.rect(T.CONCRETE, x, j, 1, 1);
+    m.solid(x, j, 1, 1);
+    P(m, 'cubicle', x, j, { w: 1, dx: -8, solid: false, color, seed: j });
+  }
 }
 // a server rack row: blinking lab machines, 2 tiles each
 function racks(m, x, y, n) {
@@ -76,12 +87,16 @@ defineMap('lumen_lab', {
       look: LOOK.worker4, name: 'Associate', dir: 'up',
       lines: [["I pressed the elevator button eight minutes ago. I won't press it again. It knows what it did."],
         ["Is the elevator coming? Don't answer. I'm practicing patience. It's in my development plan."]],
-      post8: "I took the stairs today. Thirty floors. Well, twelve. Well, I took them down. Gravity did most of it. Felt amazing.",
+      post8: "A guy passed me on the stairs this morning going UP. Wheezing. Wouldn't take a granola bar. Said he was \"doing it properly.\"",
+    });
+    worker(m, 'lumen_stairguy_12', 1, 4, {
+      look: STAIR_GUY, name: 'Accounts Receivable', dir: 'right', when: post8,
+      lines: '(winded) Twelve. It\'s Thursday. I\'ve befriended a fire extinguisher. His name is Rick. Go on without me.',
     });
 
     // ---- SERVER ROOM (x1..10, y9..22) behind a wall with a door at x5..6
     hwall(m, 1, 8, 4, 'lab'); hwall(m, 7, 8, 4, 'lab');
-    vwall(m, 11, 9, 14);
+    pcol(m, 11, 9, 14, '#b8c2d4');
     m.check(1, 7, function* (g) {
       yield g.say(null, ['SERVER ROOM. KEEP DOOR CLOSED. (There is no door.)', 'TEMPERATURE: 61°F. HOODIES: RECOMMENDED. FEELINGS: DISCOURAGED.']);
     }, { w: 4, h: 2 });
@@ -98,7 +113,7 @@ defineMap('lumen_lab', {
     }, { w: 6 });
     m.check(2, 17, function* (g) {
       yield g.say(null, ['A server rack labeled "BELLWETHER HEIGHTS — SITE TELEMETRY."',
-        'A small screen shows the drill shaft at Site 1: DEPTH 212m. A line on the graph labeled "OBSTRUCTION" pulses, slowly, like it\'s alive. Because it is.']);
+        'A small screen shows the drill shaft at Site 1: DEPTH 40 ft. TARGET 212 ft. A line on the graph labeled "OBSTRUCTION" pulses, slowly.']);
     }, { w: 6 });
     m.check(2, 14, function* (g) {
       yield g.say(null, 'Tape backups. Shelves of them. Each labeled with a quarter and a year. A gap in the middle where Q3 should be. A sticky note: "Q3 is still happening. Please stop asking."');
@@ -117,7 +132,7 @@ defineMap('lumen_lab', {
         const s = g.state;
         if (!post7(s) && inParty(s, 'quack') && !s.flag('lumen.nikhilQuack')) {
           s.set('lumen.nikhilQuack');
-          yield g.say('Quack', "That's it. That's the hum. That's what it sounds like by the reeds. I-it's coming up through the building?");
+          yield g.say('Quack', "That's it. That's the hum. That's what it sounds like by the reeds. It's coming up through the building?");
           yield g.say('Nikhil', "...Through the foundations, I guess. This whole tower's sitting on the same bedrock as the park. Huh. I've been listening to a park for six years.");
         }
       },
@@ -233,7 +248,7 @@ defineMap('lumen_lab', {
     m.check(28, 10, function* (g) {
       yield g.say(null, 'A watercooler with a sign: "HYDRATION IS A GROWTH LEVER." The water tastes like the inside of a very clean idea.');
     });
-    m.present(28, 11, 'lumen_kombucha', 'lumen.present.kombucha12');
+    m.present(27, 10, 'lumen_kombucha', 'lumen.present.kombucha12');
     m.enemy('synergy', 21, 10, { wander: 3, encounter: 'lumen_alignment' });
 
     // ---- COMPLIANCE (x12..21, y14..22) — a filing-cabinet maze to Dale's office
@@ -293,7 +308,7 @@ defineMap('lumen_lab', {
     m.enemy('manager', 18, 14, { wander: 2, encounter: 'lumen_offsite' });
 
     // ---- DALE'S OFFICE (x23..28, y14..22), door at x22 y20..21
-    vwall(m, 22, 14, 6); vwall(m, 22, 22, 1);
+    pcol(m, 22, 14, 6, '#c8a8b8'); pcol(m, 22, 22, 1, '#c8a8b8');
     m.check(22, 19, function* (g) {
       yield g.say(null, ['A nameplate: DALE — VICE PRESIDENT, COMPLIANCE. "Please knock in triplicate."',
         'There is a lock on the door. On the outside of that lock, there is a second, smaller lock.']);
@@ -301,12 +316,14 @@ defineMap('lumen_lab', {
     cabinets(m, 23, 14, 2, 9);
     cabinets(m, 27, 14, 2, 11);
     PA(m, ['desk'], 25, 16, { dx: 8, color: '#8a8a9a' });
+    PA(m, ['flowerpot', 'plant'], 26, 16, { solid: false, dx: 6, dy: -12 });
     m.solid(25, 16, 2, 1);
     m.check(25, 16, function* (g) {
       const s = g.state;
       yield g.say(null, s.flag('lumen.daleBeaten')
         ? 'Dale\'s desk. Every pen is parallel. In the top drawer: a stack of index cards, each one a concern, in Dale\'s tiny handwriting. The top card says "ow" with a source citation.'
-        : 'Dale\'s desk. Every pen is parallel to every other pen. A label maker. A label on the label maker: "LABEL MAKER."');
+        : ['Dale\'s desk. Every pen is parallel to every other pen. A label maker. A label on the label maker: "LABEL MAKER."',
+          'A small desk plant, very sad, labeled "PLANT (APPROVED)." It is leaning toward the door as far as a plant can lean.']);
     }, { w: 2 });
     m.check(25, 13, function* (g) {
       yield g.say(null, ['A framed certificate: EMPLOYEE OF THE MONTH — DALE.', 'Every month since 2013. Nominated by: Dale. Seconded by: a second, smaller Dale, drawn in pencil.']);
@@ -319,6 +336,18 @@ defineMap('lumen_lab', {
       yield g.say(null, 'A filing cabinet. The top drawer is labeled CONCERNS. It is locked with three locks. Concerns go in. Concerns do not come out.');
     }, { w: 2 });
     plant(m, 28, 22, { pot: '#5a6a8a' });
+    plant(m, 28, 18, { pot: '#5a6a8a' });
+    cabinets(m, 28, 16, 1, 13, '#9aa0b0');
+    // server-rack pair with a stern sign
+    m.solid(23, 17, 2, 1);
+    if (!P(m, 'labmachine', 23, 17, { dx: 8, color: '#7a8298', solid: false })) m.rect(T.CONCRETE, 23, 17, 2, 1);
+    m.check(23, 17, function* (g) {
+      const s = g.state;
+      if (post8(s)) return yield g.say(null, ['Dale\'s private server. The sign now reads: "PLEASE FEED THE AI (vegetables only)."', 'Someone has left it a radish. The lights blink in a way that might be gratitude.']);
+      yield g.say(null, ['Dale\'s private server rack. A laminated sign: "DO NOT FEED THE AI."',
+        'Below that: "THE AI IS NOT HUNGRY. THE AI DOES NOT GET HUNGRY. IF THE AI ASKS FOR A SANDWICH, REPORT IT TO COMPLIANCE."', 'Below that, much smaller: "it asked again."']);
+    }, { w: 2 });
+    P(m, 'papers', 24, 19, { solid: false });
     PA(m, ['chair'], 24, 22, { color: '#5a6a8a' });
     m.solid(24, 22, 1, 1);
     m.check(24, 22, function* (g) { yield g.say(null, 'A visitor\'s chair. It is slightly shorter than Dale\'s chair. This was a decision.'); });
@@ -399,12 +428,12 @@ function* daleBoss(g) {
     yield g.say('Dale', 'Good. Good. No concerns. That is what I like to... that is what I always...');
   }
   yield g.say('Dale', ['Compliance policy 1.1 states that non-compliant parties are to be escorted from the premises.',
-    'With force. With... compliance force. Which is a kind of force. I have a laminated card that says so.']);
+    'Firmly. With a binder. I have a laminated card that says so.']);
   const r = yield Promise.resolve(g.battle('dale', { canRun: false })).catch(() => 'win');
   if (r === 'run') return;
   // ---- aftermath
   yield g.say(null, ['Dale reviews the situation. Dale finds the situation compliant. Dale sits down.', 'On the floor. Very slowly. Exactly on the tape.']);
-  yield g.say('Dale', ['...Eleven years. I\'ve been VP of Compliance for eleven years.', 'Nobody has ever complied at me back.']);
+  yield g.say('Dale', ['...Employee of the Month. Every month since 2013.', 'Nobody has ever complied at me back.']);
   yield g.say('Dale', ['You want to know about the folder. Everybody wants to know about the folder eventually.']);
   yield g.walk('lumen_dale', [[27, 18], [27, 15]]);
   yield g.face('lumen_dale', 'up');
@@ -416,7 +445,7 @@ function* daleBoss(g) {
   yield g.say('Shelly', 'We read it.');
   yield g.face('lumen_dale', 'left');
   yield g.say('Dale', '...');
-  if (inParty(s, 'quack')) yield g.say('Quack', 'Y-you could give it to him. To Mr. Lumen. The folder. You could just... carry it upstairs.');
+  if (inParty(s, 'quack')) yield g.say('Quack', 'You could give it to him. To Mr. Lumen. The folder. You could just... carry it upstairs.');
   yield g.say('Dale', ['I am not authorized to escalate the folder.', '...However.',
     'Policy states that a Vice President found to be out of compliance must surrender his credentials.']);
   yield g.say(null, 'Dale lifts the lanyard over his head. Underneath, it turns out, is a completely normal neck.');
@@ -429,7 +458,7 @@ function* daleBoss(g) {
   g.npc('lumen_dale')?.hide();
   g.refresh();
   if (inParty(s, 'pip')) yield g.say('Pip', 'I feel like we should have offered him a business opportunity. He seems like a guy who\'d be great at a business. Any business. Mine.');
-  if (inParty(s, 'hazel')) yield g.say('Hazel', 'Floor thirty. Victor Lumen. The guy who wants to pull out the Heartroot. The guy with a little model park he won\'t let anybody touch. Okay. Okay okay okay.');
+  if (inParty(s, 'hazel')) yield g.say('Hazel', ['Floor thirty. The model-park guy. The pull-out-the-Heartroot guy.', 'Steven, if this goes badly, you were a great acorn. ARE. You ARE a great acorn. Present tense.']);
   yield g.objective('Take the elevator up to the Executive Floor (30).');
 }
 
@@ -457,6 +486,12 @@ defineMap('lumen_exec', {
     PA(m, ['desk'], 5, 7, { dx: 8, color: '#6a3a2a' });
     m.solid(5, 7, 2, 1);
     m.npc('lumen_margaret', 5.5, 6, { look: LOOK.margaret, dir: 'down', talk: margaretTalk });
+    m.npc('lumen_stairguy_30', 7, 4, {
+      look: STAIR_GUY, dir: 'left', when: post8, talk: function* (g) {
+        yield g.say('Accounts Receivable', '(gasping) THIRTY. I made it. ...Where is everybody?');
+        yield g.say('Margaret', 'Outside, dear. Everybody\'s outside now.');
+      },
+    });
     m.check(5, 7, margaretTalk, { w: 2 });
     couch(m, 1, 9, { color: '#4a3a5a', pillow: '#c8a040' });
     PA(m, ['table'], 1, 10, { dx: 8, color: '#c8d0d8', mug: false });
@@ -495,7 +530,7 @@ defineMap('lumen_exec', {
         "We're workshopping a new tagline. \"Back Down To Earth.\" Or \"Sorry.\" Victor suggested \"Sorry.\" He's never suggested a tagline before.",
         "New tagline: \"It Was Here First.\" I tested it on the focus group man. He cried again. A different kind."],
       ['lumen_ex_cto', 4, 16, 'up', 'CTO', LOOK.nikhil,
-        ["Technology. The survey drill is my department. It went down 212 meters and hit something that... registered.", "Not on the instruments. On me. I felt it. I'm a CTO, I'm not supposed to feel things. I submitted a ticket about it."],
+        ["Technology. The survey drill is my department. It was supposed to go down 212 feet. It got to forty and hit something that... registered.", "Not on the instruments. On me. I felt it. I'm a CTO, I'm not supposed to feel things. I submitted a ticket about it."],
         "The drill shaft telemetry's been doing something odd since he went down. It's pulsing. Slowly. Like a heartbeat, if a heartbeat took a minute.",
         "We've repurposed the survey drill. It's a well now. For watering the community garden. It's the best thing I've ever engineered and it's a hole."],
     ];
@@ -520,15 +555,15 @@ defineMap('lumen_exec', {
     plant(m, 8, 18);
 
     // ---- wall between foyer and Victor's office, door at y10..11
-    vwall(m, 9, 3, 7); vwall(m, 9, 12, 7);
+    pcol(m, 9, 3, 7, '#a88a6a'); pcol(m, 9, 12, 7, '#a88a6a');
     m.rect(T.CARPET, 9, 10, 1, 2);
     m.check(9, 9, function* (g) {
       yield g.say(null, 'A brass plate by the door: VICTOR LUMEN — FOUNDER. Below it, older, smaller, and screwed on crooked: "V. Lumen, Landscape Architect, City of Bellwether Parks Dept."');
     });
 
     // ---- Victor's office (x10..24, y3..18)
-    for (const x of [11, 14, 17, 20, 24]) window_(m, x, 2, { curtain: '#3a5a3a' });
-    for (const x of [11, 14, 17, 20, 24]) m.check(x, 2, function* (g) {
+    for (const x of [11, 17, 20, 24]) window_(m, x, 2, { curtain: '#3a5a3a' });
+    for (const x of [11, 17, 20, 24]) m.check(x, 2, function* (g) {
       yield g.say(null, g.random([
         'Through the window, far below: the park. The pond is a thumbprint. The Old Oak is a dot of dark green with its own shadow.',
         'From here you can see the whole park at once. It is shaped, very faintly, like it is curled up around something.',
@@ -542,9 +577,9 @@ defineMap('lumen_exec', {
     m.check(15, 2, function* (g) {
       const s = g.state;
       yield g.say(null, ['Four framed photos in a row: four fountains, all in the same spot in Bellwether Park.',
-        'Fountain One (1962): stone, crooked. Fountain Two (1979): concrete, cracked. Fountain Three (1994): marble, beautiful. Fountain Four (2001): granite, perfect.',
+        'Fountain One (1966): stone, crooked. Fountain Two (1979): concrete, cracked. Fountain Three (1994): marble, beautiful. Fountain Four (2001): granite, perfect.',
         'Under each photo, a little brass plate with the date it cracked.']);
-      if (inParty(s, 'shelly')) yield g.say('Shelly', 'I was there for all four. Three was the best. Ducks liked it.');
+      if (inParty(s, 'shelly')) yield g.say('Shelly', 'I was there for all four. One, I was very small. Three was the best. Ducks liked it.');
     }, { w: 2 });
     m.check(18, 2, function* (g) {
       yield g.say(null, ['A framed pencil sketch: "BELLWETHER PARK — MASTER PLAN, rev. 1." The first drawing he ever did of it.',
@@ -560,9 +595,18 @@ defineMap('lumen_exec', {
         : ['The private elevator. It has no buttons. Just a keyhole and a small brass arrow pointing down.', 'A plaque: "PRIVATE — SITE ACCESS." It only goes one way. Down. A long way down.']);
     }, { w: 2 });
     // Victor's desk
-    PA(m, ['desk'], 19, 5, { dx: 8, color: '#5a3020' });
-    m.solid(19, 5, 2, 1);
-    m.check(19, 5, victorDesk, { w: 2 });
+    PA(m, ['chair'], 19.5, 3, { color: '#3a2418', solid: false });
+    PA(m, ['desk'], 18, 5, { dx: 8, color: '#5a3020' });
+    PA(m, ['desk'], 20, 5, { dx: 8, color: '#5a3020' });
+    m.solid(18, 5, 4, 1);
+    m.check(18, 5, victorDesk, { w: 3 });
+    m.check(21, 5, function* (g) {
+      const s = g.state;
+      if (s.flag('lumen.keycard') && !s.flag('ch7.done')) return yield* victorScene(g);
+      yield g.say(null, post8(s)
+        ? 'A goldfish bowl. The goldfish now has a tiny plastic plant, a tiny rock, and a tiny bench. It sits by the bench a lot.'
+        : ['A goldfish bowl on the corner of the desk. One goldfish. No gravel, no plant, no castle. Just water, perfectly clear.', 'The goldfish swims to the side of the bowl nearest the window and stays there.']);
+    });
     m.npc('lumen_victor', 19.5, 4, {
       look: LOOK.victor, dir: 'up', when: s => !s.flag('ch7.done') || s.flag('ch8.done'), talk: victorTalk,
     });
@@ -571,7 +615,11 @@ defineMap('lumen_exec', {
       if (post8(s)) return yield g.say(null, 'The fern has been repotted into a pot twice the size. A new frond is uncurling, very slowly, like it\'s reading something.');
       yield g.say(null, ['A fern in a very expensive pot. It is dying. Not fast. Politely.',
         'A watering can sits beside it, full. The soil is soaked. It is being watered every day, very carefully, by someone who doesn\'t know what else to do.']);
-      if (inParty(s, 'quack')) yield g.say('Quack', 'It needs light. Not water. It just needs... somebody to move it to the window.');
+      if (inParty(s, 'quack') && !s.flag('lumen.fernMoved')) {
+        s.set('lumen.fernMoved');
+        yield g.say(null, 'Quack pushes the pot toward the window with her head. Six inches. It takes a while.');
+        yield g.say('Quack', 'There.');
+      }
     });
     // the scale model: the "finished" park
     m.rect(T.CONCRETE, 12, 8, 9, 6);
@@ -615,6 +663,62 @@ defineMap('lumen_exec', {
       yield g.say(null, 'A coat rack by the door. One coat, very good. One pair of rubber garden boots underneath, very old, still muddy. They are the only thing on this floor that isn\'t new.');
     });
     plant(m, 10, 4, { pot: '#6a5040' });
+
+    // trophy case (with a self-awarded frame) against the north wall
+    PA(m, ['bookshelf'], 14, 3, { color: '#3a2418', seed: 17 });
+    m.solid(14, 3, 1, 1);
+    m.check(14, 3, function* (g) {
+      const s = g.state;
+      yield g.say(null, ['A trophy case. Crystal obelisks: "DEVELOPER OF THE YEAR." "TOWER OF THE YEAR." "PARKING STRUCTURE OF THE YEAR (REGIONAL)."',
+        'Top shelf, center, in a gold frame: "VISIONARY OF THE YEAR — awarded by Lumen Development Corp to Victor Lumen." Presented by: Victor Lumen.',
+        post8(s) ? 'A new item has been added at the very front: a blue ribbon, slightly muddy, from the Bellwether Day Parade. "BEST FLOAT (HONORABLE)."'
+          : 'Bottom shelf, pushed to the back: a small wooden plaque. "CITY PARKS DEPT — 1994 — THANK YOU FOR THE MARIGOLDS."']);
+    });
+    // the globe
+    PA(m, ['table'], 11, 15, { color: '#6a4028', mug: false });
+    m.solid(11, 15, 1, 1);
+    m.check(11, 15, function* (g) {
+      yield g.say(null, ['An antique globe on a little table. It spins very smoothly.',
+        'Someone has put a tiny gold star on Bellwether. It is the only star on the globe. The rest of the world has not been rated.']);
+    });
+    // the putting green
+    m.rect(T.LAWN, 12, 15, 3, 2);
+    P(m, 'tuft', 14, 15, { solid: false });
+    m.check(12, 15, function* (g) {
+      const s = g.state;
+      yield g.say(null, post8(s)
+        ? 'The putting green has been rolled up. Underneath, someone has planted a row of radishes. A tiny flag on a toothpick: "HOLE 1 (DO NOT PUTT)."'
+        : ['An indoor putting green. Synthetic grass, perfectly level, perfectly green, perfectly dead. A ball sits two inches from the hole.',
+          'It has been sitting two inches from the hole for a long time. Nobody wants to be the one to finish it.']);
+      if (!s.flag('lumen.putt') && inParty(s, 'pip')) {
+        s.set('lumen.putt');
+        yield g.say('Pip', '(nudges the ball in with his nose) ...Did that count? That counted. I\'m putting it on my resume. "Executive golf."');
+      }
+    }, { w: 3, h: 2 });
+    // espresso cart
+    m.solid(23, 8, 1, 1);
+    if (!PA(m, ['cart', 'counter'], 23, 8, { w: 1, dx: 0, color: '#5a3020' })) m.rect(T.CONCRETE, 23, 8, 1, 1);
+    m.check(23, 8, function* (g) {
+      yield g.say(null, ['An espresso cart, brass and walnut. It makes one kind of coffee: "Founder\'s Reserve." The beans come from a single farm, on a single slope, picked by a single man named Teo.',
+        'A handwritten note from Teo is taped to the grinder: "Mr. Lumen, please visit sometime. The slope is very beautiful. It is not finished either."']);
+    });
+    // reading nook
+    PA(m, ['chair'], 22, 11, { color: '#2e4a3a' }); m.solid(22, 11, 1, 1);
+    PA(m, ['table'], 23, 11, { color: '#7a4a30', mug: true }); m.solid(23, 11, 1, 1);
+    PA(m, ['chair'], 24, 11, { color: '#2e4a3a' }); m.solid(24, 11, 1, 1);
+    m.check(23, 11, function* (g) {
+      yield g.say(null, 'A side table with a stack of seed catalogs, unopened, still in the plastic. The top one is from 1996. He has been not-reading them for a long time.');
+    });
+    plant(m, 24, 13, { pot: '#4a3a3a' });
+    // the executive assistant who hovers
+    worker(m, 'lumen_hover', 23, 6, {
+      look: LOOK.desmond, name: 'Associate Assistant', dir: 'left',
+      lines: [['I\'m Margaret\'s assistant\'s assistant. I hover. That\'s the job. If Mr. Lumen needs something, I\'m within six feet of it.',
+        'He has never needed anything. Eight years. I\'ve hovered for eight years. I\'m the best-rested person in the building.'],
+        ['Shh. He\'s looking out the window. When he looks out the window, we don\'t talk. When he stops, we still don\'t talk. We just stop hovering as hard.']],
+      post7: ['He left. I didn\'t hover. I didn\'t know whether to follow. Nobody tells you whether to hover into an elevator.', 'I\'m hovering near where he was. It\'s all I know how to do.'],
+      post8: ['He asked me to hold his trowel yesterday. Hold it! An actual object!', 'I held it for an hour. I didn\'t want to put it down. I think I\'m a gardener now.'],
+    });
 
     // ---- the Victor scene (approach the desk)
     m.trigger(16, 3, 8, 5, victorScene, { once: 'lumen.victorTalk', when: s => s.flag('lumen.keycard') && !s.flag('ch7.done') });
@@ -761,7 +865,7 @@ function* victorScene(g) {
   yield g.say('Victor', ['...', 'It always said that.', 'Late at night, down by the fountain beds, when I was working late. Every time I dug. I thought it was the pipes.', 'I had the pipes replaced four times.']);
   if (g.has('rootphone')) yield g.say('Rootphone', '"ow. stop. please. they want to take out my heart."');
   if (inParty(s, 'quack')) {
-    yield g.say('Quack', ['I-I saw it. That night.', 'Your drill went down by the pond and it hit something, and the whole ground went— it flinched. Everything flinched. The reeds. The water. The trees. Me.',
+    yield g.say('Quack', ['I-I saw it. That night.', 'I followed the hum all the way to your fence. Your drill went down and hit something, and the whole ground went— it flinched. Everything flinched. The puddles. The weeds. The crane. Me.',
       'And this little glowing piece came up in the mud. It was warm. Like it was alive.', 'Because it is alive. And it\'s been saying ow ever since. Very politely. It\'s a very polite park.']);
   }
   yield g.wait(0.6);
@@ -773,7 +877,7 @@ function* victorScene(g) {
   const b = yield g.ask('What do you say?', ['It\'s not too late.', 'Go and listen to it.']);
   if (b === 0) {
     yield g.say('Shelly', 'It is not too late.');
-    yield g.say('Victor', 'You\'re sixty-two years old and you\'re a turtle. Everything is too late for you, and you\'re still here. ...I suppose that\'s your point.');
+    yield g.say('Victor', ['You\'re sixty-two, and you\'re a turtle. You\'ve never been early for anything in your life. And you\'re still here.', '...I suppose that\'s your point.']);
   } else {
     yield g.say('Shelly', 'Go and listen to it.');
     yield g.say('Victor', 'Listen. Thirty years, and I never once just... went down there and listened.');

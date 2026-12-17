@@ -6,6 +6,47 @@
 
 const GRAY = { A: '#c4c0d8', B: '#9690b0', C: '#6a6484', W: '#f8f2e4', P: '#f4a0b0' };
 
+// ---------------------------------------------------------------- tortoise
+// Uncle Morris: an old upright tortoise (Shelly's family), flat cap, droopy
+// eyes, hugging a paper grocery bag (celery + baguette) from a 1958 errand.
+const TORT_C = {
+  G: '#a8c878', g: '#78985a', L: '#c8e0a0',            // old sage skin
+  S: '#a87a4a', H: '#d4a868', s: '#6e4a2e',            // weathered shell
+  y: '#b8a46c',                                        // plastron edge
+  c: '#7a6e90', C: '#4e4464',                          // tweed flat cap
+  B: '#e8c088', b: '#b48a52', n: '#c89c5c',            // paper bag
+  V: '#c8f0a0', v: '#3e9a3e', T: '#f0b860', t: '#c08840', // celery, baguette
+};
+const TORT_HEAD = [
+  '.......cccccc.....',
+  '......cccccccCC...',
+  '......CCCCCCCCcc..',
+  '......LGGGGGGGG...',
+  '.....LGGGGGGggG...',
+  '.....GGGGGGGwkGG..',
+  '.....GGGGGGGGGGG..',
+  '.....gGGGGGGGooG..',
+  '......gGGGGGGGg...',
+];
+const TORT_BODY = [
+  'HSSHHSSSSHGonnnnnn',
+  'HSSSSHSSSHGoBBBBBb',
+  'HSSHSSSSSHGGGGGGBb',
+  'HSSSHSSSHSyoBBBBBb',
+  '.SSSSHSSSsyoBBBBBb',
+  '..ssssssssyobbbbbb',
+];
+const TORT_A = [...TORT_HEAD,
+  '...HHHH.gGGGg...T.',
+  '.HHSSSSHgGGg.v.TT.',
+  'HHSSHSSSHgGG.vVTt.',
+  ...TORT_BODY, '...GGG..GGG.......', '...ggg..ggg.......'];
+const TORT_B = [...TORT_HEAD,
+  '...HHHH.gGGGg...T.',
+  '.HHSSSSHgGGgv..TT.',
+  'HHSSHSSSHgGG.vVTt.',
+  ...TORT_BODY, '..GGG...GGG.......', '..ggg...gggg......'];
+
 export const GROUND = {
   // ------------------------------------------------------------ squirrel (holding an acorn)
   squirrel: {
@@ -420,4 +461,5 @@ export const GROUND = {
       'pPPPP..PPPPP',
     ]],
   },
+  tortoise: { colors: TORT_C, ow: [TORT_A, TORT_B] },
 };

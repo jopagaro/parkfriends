@@ -6,7 +6,7 @@ import { T } from '../art/terrain.js';
 import { register, ITEMS, SHOPS } from '../game/data/registry.js';
 import './underground_parade.js';
 
-import { P, art, rootBench, shroom, crystal, stalag, rootProp, worklight, cone, thing, S, H, K, I, Q, PARK, ROOT, CLAIMS, LOOK, tunnel, rim, wallDecor, blackOn, blackOff, critter } from './underground_kit.js';
+import { P, hasProp, art, rootBench, shroom, crystal, stalag, rootProp, worklight, cone, thing, S, H, K, I, Q, PARK, ROOT, CLAIMS, LOOK, tunnel, rim, wallDecor, blackOn, blackOff, critter } from './underground_kit.js';
 const VICTOR = LOOK.victor;
 
 // ---------------------------------------------------------------- items / shops
@@ -777,7 +777,7 @@ defineMap('under_lostfound', {
     m.check(25, 21, function* (g) { yield g.say(null, 'An umbrella heap. Every umbrella that was left on a bench on the one day it didn\'t rain. All of them are open, just in case.'); });
     P(m, ['lostpile'], 35, 28, { variant: 2, seed: 8 }); for (const [x, y, c] of [[33, 27, '#e84a52'], [37, 28, '#4a7ae8'], [36, 29, '#a868d8']]) P(m, ['mitten'], x, y, { color: c, flip: x % 2 === 0, solid: false });
     m.check(35, 28, function* (g) { yield g.say(null, 'The mitten mound. Every one is a left mitten. There is one right mitten in the entire cave, and he was hiding.'); });
-    P(m, ['lostpile'], 27, 29, { variant: 3, seed: 41 }); P(m, ['lostpile'], 32, 31, { variant: 4, seed: 5 }); P(m, ['lostpile'], 39, 22, { variant: 5, seed: 6 });
+    P(m, ['lostpile'], 27, 29, { variant: 3, seed: 41 }); P(m, ['lostpile'], 32, 31, { variant: 4, seed: 5 }); P(m, ['lostpile'], 39, 22, { variant: 0, seed: 6 });
     m.check(27, 29, function* (g) { yield g.say(null, 'Frisbees, stacked like plates for a party of giants. A few of them wobble when you walk past, hoping.'); });
     P(m, ['bicycle'], 36, 21, { color: '#e84a8a' });
     m.check(36, 21, function* (g) { yield g.say(null, 'A pink bicycle with streamers and a bell. A tag: "LOCKED TO A TREE, 1988. TREE GREW AROUND LOCK. TREE SAYS SORRY."'); });
@@ -841,7 +841,7 @@ defineMap('under_pond', {
     m.path(T.CAVE, [[64, 30], [71, 30]], 3);
     m.ellipse(T.WATER, 36, 22, 17, 19);
     m.ellipse(T.DEEP, 36, 22, 14, 16);
-    m.ellipse(T.SAND, 38, 21, 1.8, 1.4);   // a tiny island
+    m.ellipse(T.SAND, 38, 21, 1.8, 1.4); m.set(38, 19, T.SAND); m.set(38, 23, T.SAND); m.set(40, 21, T.DEEP); m.set(36, 21, T.DEEP);   // a tiny island
     // west & east shores keep a little sand
     m.ellipse(T.SAND, 17, 22, 2, 3); m.ellipse(T.SAND, 54, 22, 2, 3);
     // buried 1893 fountain plaza (east)
@@ -975,7 +975,14 @@ defineMap('under_pond', {
     for (const [x, y] of [[25, 12], [30, 31], [43, 13], [47, 27], [33, 8], [27, 35], [45, 35], [40, 29]]) { P(m, ['lilypad'], x, y, { solid: false }); m.light(x, y, 18, '#8af0c8'); }
     for (const [x, y] of [[22, 24], [24, 25], [27, 24], [30, 23], [33, 23]]) P(m, ['pebbles', 'rock'], x, y, { seed: x, size: 0.6, solid: false });
     crystal(m, 38, 21, 0); m.light(38, 20, 40, '#ffffff');
+    // out on the open water: rocks, drifting lost things, glowing fish
+    for (const [x, y, z] of [[28, 9, 0.9], [44, 8, 0.7], [24, 30, 1], [46, 32, 0.8], [33, 36, 0.6], [41, 17, 0.6], [29, 18, 0.7]]) P(m, ['rock'], x, y, { dark: true, size: z, solid: false });
+    for (const [x, y, n, o] of [[35, 12, 'mitten', { color: '#e84a52' }], [43, 25, 'papers', { seed: 3 }], [31, 28, 'mitten', { color: '#4a7ae8', flip: true }], [26, 21, 'skateboard', {}], [47, 19, 'mitten', { color: '#f2d24a' }]]) P(m, [n], x, y, { ...o, solid: false });
+    for (const [x, y] of [[37, 15], [32, 26], [43, 29], [27, 13], [40, 35]]) { m.light(x, y, 22, '#ffb070'); }
+    for (const [x, y, k] of [[37, 15, 'koi'], [32, 26, 'goldfish'], [43, 29, 'koi'], [27, 13, 'goldfish'], [40, 35, 'koi']]) m.npc(`pondfish_${x}_${y}`, x, y, { name: 'Glowfish', critter: k, enemyArt: 'glowworm', dir: x % 2 ? 'left' : 'right' });
     P(m, ['reeds', 'cattails'], 20, 18); P(m, ['cattails', 'reeds'], 21, 27); P(m, ['reeds'], 51, 18); P(m, ['cattails', 'reeds'], 50, 27);
+    P(m, ['rowboat'], 51, 23, { color: '#3a7ac8', flip: true });
+    m.check(51, 23, function* (g) { yield g.say(null, 'A little blue rowboat, tied to nothing, going nowhere, perfectly happy. The oars are inside. They are also lost and found property.'); });
     // anglers on each shore
     critter(m, 'beaver_pond', 17, 25, 'beaver', 'Bob', ['Bob. Beaver. Been fishing this pond eleven years. Never caught a thing. Don\'t want to. What would I do with it?', 'The water\'s so dark you can\'t see your own reflection. Very restful. I was getting tired of my face.'], { wander: 0, dir: 'right' });
     critter(m, 'possum_pond', 54, 25, 'possum', 'Marjorie', (g) => g.flag('ch8.excavator') ? 'Fish are biting again. Well. Nibbling. Underground fish have very gentle mouths.' : 'Shh. I\'m fishing. Also I\'m playing dead. I can do both. It\'s called multitasking, dear.', { wander: 0, dir: 'left' });
@@ -1053,7 +1060,7 @@ defineMap('under_cut', {
     });
     thing(m, ['desk', 'picnic'], 20, 6, function* (g) {
       yield g.say(null, 'A folding desk with a thermos of very good coffee and a framed photo of Bellwether Park\'s fountain at sunrise. There\'s a handwritten note tucked in the frame:');
-      yield g.say(null, '"It was down there before any of us. Make it safe. Make it finished. Make it so nothing ever cracks again." —V.');
+      yield g.say(null, '"Went down. Listened. It says ow." Below that, crossed out over and over: "Proceed at dawn." And below that, not crossed out, in shakier writing: "Proceed at dawn." —V.');
     });
 
     // hub before the boss
@@ -1065,11 +1072,11 @@ defineMap('under_cut', {
 
     // the Excavator (overworld) + Victor
     m.npc('excavator_ow', 57, 13, {
-      name: 'THE EXCAVATOR', ...art('excavator'), dir: 'left', face: false, when: s => !s.flag('ch8.excavator'),
+      name: 'THE EXCAVATOR', ...(hasProp('excavator') ? { prop: 'excavator', propOpts: { flip: true } } : art('excavator')), dir: 'left', face: false, when: s => !s.flag('ch8.excavator'),
       talk: function* (g) { yield* excavatorScene(g); },
     });
     m.npc('excavator_parked', 57, 9, {
-      name: 'THE EXCAVATOR', ...art('excavator'), dir: 'down', face: false, when: s => !!s.flag('ch8.excavator'),
+      name: 'THE EXCAVATOR', ...(hasProp('excavator') ? { prop: 'excavator' } : art('excavator')), dir: 'down', face: false, when: s => !!s.flag('ch8.excavator'),
       talk: function* (g) {
         yield g.say(null, 'THE EXCAVATOR is parked against the wall with its bucket folded in, like it\'s embarrassed. Its fuel gauge reads EMPTY. Its ideas gauge reads EMPTY.');
       },
@@ -1111,11 +1118,15 @@ defineMap('under_cut', {
     m.check(30, 13, function* (g) { yield g.say(null, 'A Lumen crate: HEARTROOT EXTRACTION KIT. Contents: one very large shovel, one very small apology card (blank).'); });
     // the dead end beyond the machine
     P(m, ['drill'], 60, 9); P(m, ['conestack', 'cone'], 61, 16);
-    thing(m, ['sign'], 56, 16, function* (g) {
+    P(m, ['crate'], 62, 15, { stack: 2 }); P(m, ['barrel'], 62, 8); P(m, ['toolbox'], 61, 13, { solid: false });
+    thing(m, ['sign'], 58, 16, function* (g) {
       yield g.say(null, 'END OF BORE. BEYOND THIS POINT: "THE HEART." Somebody at Lumen thought that was a fun name for a dig site. It is not a fun name. It\'s just the name.');
     });
     // the natural pocket the bore cut through
     crystal(m, 3, 20, 0); crystal(m, 10, 19, 2); P(m, ['root'], 4, 18, { w: 2, seed: 7, solid: false });
+    shroom(m, 2, 17, 1); shroom(m, 9, 21, 3); P(m, ['puddle'], 5, 18, { size: 1.1, solid: false }); P(m, ['pebbles'], 8, 17, { seed: 4, solid: false });
+    stalag(m, 1, 21); P(m, ['lostpile'], 4, 21, { variant: 4, seed: 9, size: 0.7 });
+    m.check(4, 21, function* (g) { yield g.say(null, 'A little pile of toys the bore turned up: a tin robot, three marbles, and a dinosaur with "PROPERTY OF DESMOND" written on its foot in marker.'); });
     critter(m, 'bat_cut', 7, 22, 'bat', 'Bat', ['Squeak. (They drilled straight through my living room. I\'m living in the kitchen now. It\'s fine. I don\'t cook.)']);
     wallDecor(m, 42, 0.14, ['root', 'root', 'pebble', 'stalag', 'item', 'puddle']);
 
@@ -1135,13 +1146,16 @@ function* excavatorScene(g) {
   if (g.flag('ch8.excavator')) return;
   yield g.music && g.music('none');
   yield g.say(null, 'The grinding stops. A yellow machine the size of a house swivels around on its treads. Up in the glass cab, in a perfect gray suit: Victor Lumen.');
-  yield g.say('Victor Lumen', 'Ah. The turtle. And the squirrel, and the hedgehog, and the hamster from the news, and the duck. Of course. Of course it\'s you.');
-  yield g.say('Victor Lumen', 'Do you know what\'s behind this wall? A root knot two hundred years old, splitting every pipe and every foundation and every fountain in Bellwether.');
-  yield g.say('Victor Lumen', 'I put in four fountains. FOUR. And every one of them cracked, because something underneath kept moving.');
-  yield g.say(S, 'Four fountains... I saw them all.');
-  yield g.say(S, 'They cracked because the park was alive... Mr. Lumen. Not broken.');
-  yield g.say('Victor Lumen', 'Then it can be alive somewhere tidier. I love this park. I am going to finish it. Stand aside.');
-  yield g.say(Q, 'It\'s HURTING. It\'s been saying "ow" for nine days! Can\'t you hear it?!');
+  yield g.say('Victor Lumen', 'Ah. The turtle. And the squirrel, and the hedgehog, and the hamster from the news, and the duck. Of course it\'s you.');
+  yield g.say('Victor Lumen', 'I did what you said. I came down last night. I sat by the big root, in the dark, with my coffee, and I listened.');
+  yield g.say('Victor Lumen', 'It said "ow." All night. Very politely. Every time I so much as shifted my weight, it said "ow."');
+  yield g.say(S, '...');
+  yield g.say('Victor Lumen', 'I listened. It\'s worse when you listen. Groundwater, you can fix. A someone... you\'ve been hurting a someone for thirty years.');
+  yield g.say('Victor Lumen', 'So I started the engine. If I finish it, it stops. If it stops, I never have to hear it again.');
+  yield g.say(S, 'Four fountains... I saw them all. And the first one, under the pond. Five.');
+  yield g.say(S, 'They cracked because the park was alive... Mr. Lumen. Not because you built them wrong.');
+  yield g.say('Victor Lumen', 'That\'s very kind. Stand aside, please. I\'d like to be finished before I change my mind.');
+  yield g.say(Q, 'It\'s HURTING. It\'s been saying "ow" for nine days! You HEARD it!');
   yield g.say('Victor Lumen', 'I hear a machine, little duck. My machine. It\'s very loud. I find that helps.');
   yield g.say(H, 'Everybody. Shells up, spines out, cheeks full. HERE WE GO.');
   const r = yield g.battle('excavator', { canRun: false, music: 'boss' });
@@ -1153,14 +1167,15 @@ function* excavatorScene(g) {
   yield g.wait(0.6);
   yield g.say(null, 'THE EXCAVATOR shudders, sighs a long hydraulic sigh, and goes still. The cab door creaks open.');
   yield g.say(null, 'Victor Lumen climbs down and sits on the tread. His suit is dusty. He doesn\'t seem to notice.');
-  yield g.say('Victor Lumen', '...It was quiet, just then. When the engine stopped. Did you hear that?');
+  yield g.say('Victor Lumen', '...It\'s quiet. When the engine stops, it\'s so quiet.');
   yield g.say(null, 'In the quiet, through the wall, through the floor, through everyone: hmmmmmmm.');
-  yield g.say('Victor Lumen', 'Oh.');
-  yield g.say('Victor Lumen', 'I designed the drainage for the whole east lawn around that sound. I thought it was groundwater. For thirty years I thought it was groundwater.');
-  yield g.say('Victor Lumen', 'It was down there before any of us, you know. I said that in a meeting once. I thought it was an argument for moving it.');
-  yield g.say(K, 'And now?');
-  yield g.say('Victor Lumen', 'Now I think it\'s an argument for knocking first.');
-  yield g.say('Victor Lumen', 'Go. It\'s through there. I\'ll follow. I think I owe it an apology, and I\'d like to do it in person.');
+  yield g.say('Victor Lumen', '...There it is.');
+  yield g.say('Victor Lumen', 'All night I kept hoping that if I listened long enough, it would say something else. "It\'s fine." "Go ahead." Anything.');
+  yield g.say(K, 'And?');
+  yield g.say('Victor Lumen', 'It just kept saying the true thing. Over and over. Very politely. I could learn a lot from it.');
+  yield g.say('Victor Lumen', 'Thirty years of building on top of it, and I never once knocked.');
+  yield g.say(K, 'So knock.');
+  yield g.say('Victor Lumen', 'Go. It\'s through there. I\'ll follow. I owe it an apology, and I\'d like to make it in person. ...I\'ll knock.');
   yield g.objective('Enter the Heartroot chamber at the end of the Cut.');
 }
 
@@ -1227,8 +1242,8 @@ defineMap('under_heart', {
     m.npc('heart_kite', 12, 22, { name: 'Skye', ...art('kite'), dir: 'right', wander: 1, when: s => !!s.flag('lf.kite'),
       talk: function* (g) { yield g.say('Skye', 'Whatever you do in there... do it gently. It\'s been let go of, too. It knows how that feels.'); } });
     // the south bowl: an offering pile, critters, a root arch over the way in
-    P(m, ['lostpile', 'leafpile'], 20, 24, { seed: 77, size: 0.6 });
-    m.check(20, 24, function* (g) {
+    P(m, ['lostpile', 'leafpile'], 24, 23, { variant: 4, seed: 77, size: 0.6, solid: false });
+    m.check(24, 23, function* (g) {
       yield g.say(null, 'A little pile of things left for the Heartroot: acorns, a bottle cap, a marble, a dog biscuit, a drawing of a tree in crayon. Animals have been leaving gifts down here for a long time.');
       yield g.say(H, '...Somebody left an acorn. A good one. They didn\'t even name it. ...That\'s so generous.');
     });

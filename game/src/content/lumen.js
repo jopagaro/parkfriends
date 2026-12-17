@@ -7,6 +7,9 @@ import { P, PA, shell, couch, plant, panel, window_, worker, LOOK, elevatorBank,
 import './lumen_floors.js';
 import './lumen_upper.js';
 
+// the Stair Guy's look (same in lumen_upper.js)
+const STAIR_GUY = { skin: 'b', hair: '#5a3a20', shirt: '#e8dca0', pants: '#3a3a4a', accent: '#3a6a3a', accentStyle: 'tie' };
+
 // ======================================================================= LOBBY
 defineMap('lumen_lobby', {
   name: 'Lumen HQ — Lobby', w: 26, h: 19, music: 'hq', bg: 'office', ground: T.TILE,
@@ -39,10 +42,15 @@ defineMap('lumen_lobby', {
     plant(m, 9, 3); plant(m, 16, 3);
     worker(m, 'lumen_elevwait', 7, 4, {
       look: LOOK.worker4, name: 'Accounts Payable', dir: 'up',
-      lines: [['I pressed the button. Then I pressed it again, harder, so it knows I\'m serious.', 'It knows. It\'s taking its time on purpose. They can smell fear. And Accounts.'],
+      lines: [['I pressed the button. Then I pressed it again, harder, so it knows I\'m serious.', 'It knows. It\'s taking its time on purpose. It\'s seen every floor. Nothing impresses it.'],
         ['Elevator etiquette: face the door, say nothing, watch the numbers like they owe you money. They do, actually. I checked.']],
       post7: ['The private elevator went down last night and the regular ones have been confused ever since.', 'They keep opening for nobody. Ding. Nobody. Ding. Nobody. I\'m starting to take it personally.'],
-      post8: 'I took the stairs today. Thirty floors of stairs! I\'m on my way up to 30. I left on Tuesday. Pack a lunch, is my advice.',
+      post8: ['The elevators work perfectly now. Ding. Doors. Floor. I don\'t trust it.', 'A man from Accounts Receivable took the stairs instead. To 30. He said it was "the principle of the thing." He hasn\'t come back down.'],
+    });
+    // Stair Guy (post-ch8 running gag: lobby → 12F → 30F)
+    worker(m, 'lumen_stairguy_l', 9, 4, {
+      look: STAIR_GUY, name: 'Accounts Receivable', dir: 'down', when: post8,
+      lines: 'I\'m taking the stairs to 30. Today\'s the day. I packed a lunch. I packed four lunches.',
     });
     PA(m, ['chair'], 19, 4, { color: '#6a7a9a' }); m.solid(19, 4, 1, 1);
     PA(m, ['chair'], 20, 4, { color: '#6a7a9a' }); m.solid(20, 4, 1, 1);

@@ -179,34 +179,35 @@ function* deb(g) {
   yield g.say(S, lines[st]);
 }
 
-function* gary(g) {
-  const st = stage(g), S = 'Gary';
+function* vonda(g) {
+  // Gary is never seen. Gary is the jackhammer's owner. Gary went on break in March.
+  const st = stage(g), S = 'Vonda';
   if (st <= 3) {
     if (!g.flag('construction.garyQuest')) {
-      yield g.say(S, ['Today\'s the day. I\'m starting.', '...', '...Any minute now.']);
-      yield g.say(S, ['I\'ve been about to start for three years. March, it\'ll be three years.', 'People think it\'s easy. It\'s not. You have to stay ready. You can\'t just START. Then you\'re not about to anymore. Then what are you?']);
+      yield g.say(S, ['Don\'t touch that. That\'s Gary\'s jackhammer.', 'Gary went on break in March. We keep his jackhammer warm.']);
+      yield g.say(S, ['Which March? ...Yes.', 'He said he was about to start. That was three years ago. That\'s Gary. Always about to. Never early, never late. Just about to.']);
       if (st >= 2) {
-        const i = yield g.ask(S, 'Could you hold the jackhammer while I get in the zone?', ['Hold it', 'Absolutely not']);
-        if (i !== 0) { yield g.say(S, 'Smart. Very smart. I\'ve been not-holding it for three years. It\'s a lot of not-holding.'); return; }
+        const i = yield g.ask(S, 'My arms are tired. Could you hold Gary\'s jackhammer for a second? It has to stay warm.', ['Hold it', 'Absolutely not']);
+        if (i !== 0) { yield g.say(S, 'Fair. Gary never held it either. Runs in the jackhammer.'); return; }
         yield g.say(null, 'Shelly puts a flipper on the jackhammer. It is warm. It is vibrating. It is, somehow, offended.');
         yield g.shake(0.5, 2);
-        yield g.say(S, 'Oh no. It\'s never done that. It must have been waiting for someone who meant it.');
+        yield g.say(S, 'Oh no. It\'s never done that. I think it was waiting for Gary, and you\'re not Gary.');
         const r = yield g.battle('construction_garyhammer');
         if (r !== 'win') return;
-        yield g.say(S, ['You did more jackhammering in thirty seconds than I\'ve done in three years.', 'Take my lunch. I wasn\'t going to start it anyway.']);
+        yield g.say(S, ['That jackhammer did more work in thirty seconds than it\'s done in three years.', 'Here. I pack Gary a lunch every day, in case he comes back. He doesn\'t. Take today\'s.']);
         yield g.give('construction_lunchpail');
         g.set('construction.garyQuest');
-      } else yield g.say(S, 'Come back with a hat. Then maybe you can help me get started. Not today. But maybe.');
+      } else yield g.say(S, 'Come back with a hat. Nobody touches Gary\'s jackhammer without a hat. That was his one rule. He only had the one.');
       return;
     }
-    yield g.say(S, st === 3 ? 'I watched you talk Rex down. It was inspiring. I almost started.' : 'Still about to start. You lit a fire in me. A small one. A pilot light.');
+    yield g.say(S, st === 3 ? 'I watched you talk Rex down. Gary would have loved that. He loved anything that meant less jackhammering.' : 'Jackhammer\'s never been this warm. When Gary comes back, he\'s going to feel so supported.');
     return;
   }
   const lines = {
-    4: 'Wildlife Delay. So now I\'m about to start AFTER the delay. It\'s like being about to start, squared.',
-    5: 'Guy in a suit started the big excavator with no warm-up. No stretches. Nothing. That\'s not starting. That\'s just going. There\'s a difference and I\'ve devoted my life to it.',
-    6: 'Garden beds go in Monday. I\'m starting them Monday. ...I\'m about to start them Monday.',
-    7: ['I STARTED.', 'I dug one hole. For a tomato. Then I sat down for an hour. But I started. Three years! Tell everybody!'],
+    4: 'Wildlife Delay. Rex sent everybody home. I\'m staying. If Gary comes back and his jackhammer\'s cold, he\'ll take it personally.',
+    5: 'Guy in a suit started the big excavator with no warm-up. No stretches. Nothing. Gary would have hated that. Gary believed in being about to start. Three years, he believed in it.',
+    6: 'Garden beds go in Monday. I left Gary a note next to his other note. It says "GARDEN, MONDAY." Now they can keep each other company.',
+    7: ['Gary sent a postcard! No picture. Just two words: "I STARTED."', 'No return address. No idea what he started. I\'m so proud of him I could cry. I\'m keeping the jackhammer warm anyway. Just in case it\'s a short thing.'],
   };
   yield g.say(S, lines[st]);
 }
@@ -383,9 +384,9 @@ defineMap('construction', {
     hfence(m, 57, 71, 12);
     hfence(m, 57, 71, 34);
     vfence(m, 57, 13, 21);
-    vfence(m, 57, 25, 33);
+    vfence(m, 57, 26, 33); m.solid(57, 25, 1, 1);
     // booth
-    big(m, ['booth', 'building'], 69, 19, 3, 2, { w: 3, floors: 1, color: '#e8e4ee', roof: '#3a3a5a', sign: 'GATE', ac: false });
+    big(m, ['gatebooth', 'booth', 'building'], 69, 19, 3, 2, { w: 3, floors: 1, color: '#e8e4ee', roof: '#3a3a5a', sign: 'GATE', ac: false });
     m.npc('marisol', 69, 20, { look: LOOK.marisol, dir: 'down', talk: marisol, face: true });
     // orientation trailer
     const ot = big(m, ['trailer'], 63, 16, 5, 3, { sign: 'ORIENTATION', color: '#f4f2f8' });
@@ -483,10 +484,10 @@ defineMap('construction', {
     m.npc('walt', 9, 42, { look: LOOK.walt, dir: 'down', talk: walt });
     P(m, ['barrier'], 4, 36);
 
-    // ---------------- center: cones, barriers, Gary, surveyor
+    // ---------------- center: cones, barriers, Vonda (Gary's jackhammer), surveyor
     for (let x = 9; x <= 29; x += 4) P(m, ['cone'], x, 20);
     for (let x = 36; x <= 42; x += 3) P(m, ['barrier'], x, 27);
-    m.npc('gary', 40, 29, { look: LOOK.gary, dir: 'down', talk: gary });
+    m.npc('vonda', 40, 29, { look: LOOK.vonda, dir: 'down', talk: vonda });
     P(m, ['jackhammer', 'cone'], 41, 29);
     m.check(41, 29, function* (g) { yield g.say(null, 'Gary\'s jackhammer. There\'s a sticky note on it: "TOMORROW." The sticky note is yellowed with age.'); });
     m.npc('pat', 49, 18, { look: LOOK.pat, dir: 'left', talk: pat });
@@ -520,7 +521,7 @@ defineMap('construction', {
     m.present(12, 50, 'feast', 'construction.present.pipes');
     P(m, ['pallets', 'crate'], 22, 49); P(m, ['pallets', 'crate'], 24, 50);
     signCheck(m, 's7', 26, 47);
-    big(m, ['foodtruck', 'pickup'], 31, 44, 4, 2, { color: '#e84a52' });
+    big(m, ['foodtruck', 'pickup'], 31, 44, 4, 2, { color: '#e84a52', text: 'THE LUNCH BOX' });
     m.npc('kev', 31, 46, { look: LOOK.kev, dir: 'down', talk: kev });
     palletBench(m, 35, 48);
     m.phone(37, 48);

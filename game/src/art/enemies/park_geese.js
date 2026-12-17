@@ -315,11 +315,84 @@ const GERALD_BATTLE = trimTop(pad(
     GERALD_CROWN, 19, 1),
 ));
 
+
+// ------------------------------------------------------------ royal guard goose
+// Gerald's honor guard: the regular goose plus a tall bearskin hat, a red sash
+// and a toy ceremonial baton. Same palette so the flock matches.
+const GUARD_C = {
+  ...GOOSE_C,
+  H: '#2e2440', h: '#4e4066',                 // bearskin fur, upper-left sheen
+  Y: '#f6d84a', y: '#c8962a',                 // gold band / knob
+  S: '#e8484e', s: '#a8283c',                 // sash
+  W: '#94603e',                               // baton stick
+};
+const GUARD_HAT_OW = [
+  '.hHH.',
+  'hhHHH',
+  'hHHHH',
+  'hHHHH',
+  'HHHHH',
+  'YyYyY',
+];
+const guardOw = (frame, hx) => {
+  let rows = [...Array(5)].map(() => '.'.repeat(16)).concat(frame);
+  rows = stamp(rows, GUARD_HAT_OW, hx, 0);
+  // sash across the chest, baton held out front
+  rows = stamp(rows, ['S....', '.S...', '..s..', '...s.'], 8, 13);
+  rows = stamp(rows, ['Y', 'W', 'W', 'W', 'W', 'W', 'W'], 15, 11);
+  return rows;
+};
+const GUARD_HAT = [
+  '.....hhHH.H.....',
+  '...hhhHHHHHH.H..',
+  '..hhHHHHHHHHHH..',
+  '.hhHHHHHHHHHHHH.',
+  '.hHHHHHHHHHHHHH.',
+  'hhHHHHHHHHHHHHHH',
+  'hHHHHHHHHHHHHHHH',
+  'hHHHHHHHHHHHHHH.',
+  'hHHHHHHHHHHHHHHH',
+  'HHHHHHHHHHHHHHHH',
+  '.HHHHHHHHHHHHHHH',
+  'HHHHHHHHHHHHHHHH',
+  '.HHHHHHHHHHHHHH.',
+  '.YYyYYyYYyYYyYY.',
+];
+const GUARD_SASH = [...Array(13)].map((_, i) => '.'.repeat(i) + 'SSs');
+const GUARD_BATON = [
+  '.YY.',
+  'YyyY',
+  '.yy.',
+  '.oW.',
+  '.oW.',
+  '.oW.',
+  '.oW.',
+  '.oW.',
+  '.oW.',
+  '.oW.',
+  '.oW.',
+  '.oW.',
+  '.oW.',
+  '.oW.',
+  '.oW.',
+  '.YY.',
+];
+const GUARD_BATTLE = pad(stamp(stamp(stamp(
+  [...Array(12)].map(() => '.'.repeat(39)).concat(GOOSE_BATTLE),
+  GUARD_HAT, 11, 3),
+  GUARD_SASH, 12, 32),
+  GUARD_BATON, 31, 21));
+
 export const PARK_GEESE = {
   goose: {
     colors: GOOSE_C,
     ow: [GOOSE_OW_A, GOOSE_OW_B],
     battle: GOOSE_BATTLE,
+  },
+  royalguard: {
+    colors: GUARD_C,
+    ow: [guardOw(GOOSE_OW_A, 9), guardOw(GOOSE_OW_B, 10)],
+    battle: GUARD_BATTLE,
   },
   gerald: {
     colors: GERALD_C,

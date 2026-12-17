@@ -801,6 +801,18 @@ export const sfx = {
     N({ type: 'lowpass', f: 120, dur: 0.08, vol: 0.2 });
     V({ w: 'sine', f: 62, f1: 40, at: 0.22, dur: 0.11, vol: 0.3 });
   },
+  hum(dur = 1) { // low warm drone (underground roots): slow swell, gentle beating
+    if (!ready() || !gate('hum', 250)) return;
+    const atk = Math.min(0.3, dur * 0.3);
+    V({ w: 'sine', f: 55, dur, vol: 0.2, atk, rel: 'lin', am: 0.25, amRate: 2.5 });
+    V({ w: 'tri', f: 110.6, dur, vol: 0.07, atk, rel: 'lin', lp: 400, echo: 0.2 });
+    V({ w: 'sine', f: 164.5, dur: dur * 0.9, vol: 0.03, atk: atk * 1.5, rel: 'lin', vib: 8, vibRate: 0.7, echo: 0.3 });
+  },
+  whoosh() { // kite / air swoosh: filtered noise sweeping up then away
+    if (!ready() || !gate('whoosh', 80)) return;
+    N({ type: 'bandpass', f: 450, f1: 2400, q: 1.3, dur: 0.16, vol: 0.3, atk: 0.09, rel: 'lin', pan: -0.3 });
+    N({ type: 'bandpass', f: 2400, f1: 600, q: 1.3, at: 0.15, dur: 0.2, vol: 0.24, atk: 0.01, pan: 0.3 });
+  },
 };
 const bell_ = (m, at) => bell(m, at, 0.08, 0.7, 0.2);
 

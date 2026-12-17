@@ -12,7 +12,8 @@ cd "/Users/johnpaulroche/coding projects/parkfriends/game"
 node tools/shot.mjs '<path?query>' <out.png> [steps...]
 ```
 The driver AUTO-WAITS (up to 20s) until the game has booted into a real scene before running your steps,
-so you don't need a leading `wait:`. Before teleporting, clear wandering enemies so they don't start
+so you don't need a leading `wait:`. Long scripted tests (credits, full chapters) can raise the 45s limit
+with `PF_SHOT_TIMEOUT=120 node tools/shot.mjs ...` (max 120s; use sparingly). Before teleporting, clear wandering enemies so they don't start
 battles: `js:(game.overworld.foes.length=0, 1)`.
 Steps (run in order, then a final screenshot is saved to out.png — view it with the Read tool):
 - `wait:<ms>`
