@@ -114,9 +114,9 @@ const ALIGNED_HEAD = [
   '.......MhhooossssooohhM',
   '.......MhhsssssssssShhM',
   '.....MMMhhooossssooohhMMM',
-  '.....mMMhswEEsssswEEShMMM',
-  '.....mMMhsEEessSsEEeShMMM',
-  '.....mMMsssssssSssssSsMMM',
+'.....mMMhowEEossowEEohMMM',
+'.....mMMhoEEeosSoEEeohMMM',
+'.....mMMssooossSsoooSsMMM',
   '......MMsssssssSSsssSsMM',
   '........sssosssssssoSSM',
   '........sssowwwwwwwoSSM',
@@ -173,7 +173,7 @@ const ALIGNED_OW_A = pad([
   '.SS...hssssss...sS..',
   '.SS..hhssssoos..sS..',
   '..SS.MhssssssS..sS..',
-  '..SS.MhssssEEsM.sS..',
+  '..SS.MhssssEwsM.sS..',
   '...SSMhsssssssM.sS..',
   '...SS.sssowwMMM.sS..',
   '....SS.SSS##...sS...',
@@ -202,7 +202,7 @@ const ALIGNED_OW_B = pad(patch(ALIGNED_OW_A, {
   5: '.SS...hssssss...sS..',
   6: '..SS.hhssssoos..sS..',
   7: '..SS.MhssssssS..sS..',
-  8: '..SS.MhssssEEsM.sS..',
+  8: '..SS.MhssssEwsM.sS..',
 }), 20);
 
 export const PARADE_DALE = {
