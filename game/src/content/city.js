@@ -54,7 +54,8 @@ function* pipAmbush(g) {
   if (g.flag('ch4.pipTaken') || g.flag('ch4.done')) return;
   ensurePip(g);
   const ow = g.game.overworld, L = g.player();
-  const lx = L ? Math.floor(L.x / 16) : 40, ly = L ? Math.floor(L.y / 16) : 14;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lx = clamp(L ? Math.floor(L.x / 16) : 40, 37, 45), ly = clamp(L ? Math.floor(L.y / 16) : 14, 14, 15);
   yield g.face('player', 'right');
   yield g.say('Pip', ['There it is. My cart. My beautiful cart.', "Somebody's been keeping the rain off it. Gus. It's Gus. He pretends he doesn't care about anything."]);
   yield* chime(g, 'hazel', 'It has a WOBBLY WHEEL. I love it. Can I ride in it? After. Quack first. Then the cart.');
@@ -80,15 +81,15 @@ function* pipAmbush(g) {
   yield g.say('Pip', ["Shelly. Hazel. Spike. If I don't come back, the cart is yours. The wheel wobbles. Love it anyway.", 'And the handshake. The vending machine. Somebody has to remember it. REMEMBER THE HANDSHAKE!']);
   // Pip steps out of the party and is walked to the alley drain
   const pf = ow?.party?.find(p => p.id === 'pip');
-  const px = pf ? Math.floor(pf.x / 16) : lx, py = pf ? Math.floor(pf.y / 16) : ly + 1;
+  const px = clamp(pf ? Math.floor(pf.x / 16) : lx, 34, 46), py = clamp(pf ? Math.floor(pf.y / 16) : ly + 1, 13, 17);
   yield g.leave('pip');
-  g.spawnNpc('pip_taken', px, py, { party: 'pip', dir: 'left' });
+  g.npc('pip_taken').setPos(px, py);
+  g.set('ch4.pipLeaving');
   yield Promise.all([
     g.walk('pip_taken', [[px, 15], [34, 15], [33, 13], [33, 8]]),
     g.walk('taxA', [[lx - 2, 15], [33, 15], [33, 9]]),
     g.walk('taxB', [[lx - 2, 14], [34, 14], [34, 10], [33, 9]]),
   ]);
-  g.removeNpc('pip_taken');
   g.sfx('door');
   g.set('ch4.pipTaken');
   yield g.wait(0.4);
@@ -387,6 +388,7 @@ defineMap('city', {
 
     // ===================== NPCs: the street
     // Pip + tax raccoons (Ch4)
+    m.npc('pip_taken', 43, 15, { party: 'pip', dir: 'left', when: s => s.flag('ch4.pipLeaving') && !s.flag('ch4.pipTaken'), talk: sign('(Pip is being escorted. He waves with great dignity.)') });
     m.npc('taxA', 33, 12, { ...critter('raccoon'), when: s => s.flag('ch4.taxScene') && !s.flag('ch4.pipTaken'), talk: sign('(The raccoon is assessing your shell. It writes "LUXURY ITEM?" on the clipboard and underlines it twice.)') });
     m.npc('taxB', 34, 12, { ...critter('raccoon'), when: s => s.flag('ch4.taxScene') && !s.flag('ch4.pipTaken'), talk: sign('(The junior assessor is assessing the senior assessor\'s clipboard. Quality control. He has found three typos and is waiting for the right moment.)') });
 

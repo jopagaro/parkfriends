@@ -311,7 +311,7 @@ export function* arrestScene(g) {
   yield g.say(null, 'Meatloaf the basset hound leans on Bev\'s leg and sighs. It is the first opinion he has had in weeks.');
   yield g.say(null, 'Foreman Rex is asleep in his lawn chair. Officer Grumble reads him his rights. Rex says "...fair" without waking up.');
   yield g.say(GR, 'Rex. Three hundred hours of community service. Bellwether Garden Club. Starting today. They need help with the float.');
-  yield g.say(null, 'By noon, Korvac Foods has recalled every bag of Korvac Krisps ever made. The recall notice says "Just Go Along With It." For once, everybody does.');
+  yield g.say(null, 'Officer Grumble makes one phone call. Within the hour, Korvac Foods recalls every bag of Korvac Krisps ever made. The recall notice says "Just Go Along With It." For once, everybody does.');
   yield g.say(null, 'Somebody in a towel taps the microphone on the reviewing stand. Councilwoman Ashby, with a crossword under one arm.');
   yield g.say(ASH, 'Hello. I checked the town charter. Twice. With the mayor in custody, I\'m next. So I\'m Acting Mayor. I had a crossword going.');
   yield g.say('Acting Mayor Ashby', 'I\'ll say a few words at the bandstand. ...And let\'s never put this morning in the minutes.');

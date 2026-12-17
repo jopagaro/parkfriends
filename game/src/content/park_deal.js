@@ -28,7 +28,7 @@ function* closedNotice(g) {
 function* korvacBag(g) {
   yield g.say(null, ['A free bag of Korvac Krisps, left by the bench. Unopened.',
     'KORVAC KRISPS: Just Go Along With It. (The slogan is printed very large. The ingredients are printed very small. One of them is just the word "additive.")']);
-  if (stage(g.state) >= 2 && g.inParty('pip')) yield g.say('Pip', ["Don't. I lived in a vending machine full of those for two days.", 'I licked one bag. ONE lick. I agreed with a mop for an hour.']);
+  if (stage(g.state) >= 2 && g.inParty('pip')) yield g.say('Pip', ["Don't! Those were all over my vending machine.", "I read the slogan once and agreed to stay in there an extra day. Great idea. TERRIBLE idea. Both at once. That's the chips."]);
   else if (g.inParty('hazel')) yield g.say('Hazel', "Free chips. Nobody gives away free chips. Squirrels don't even give away chips, and we LOVE giving things away. We just forget where.");
   yield g.say(null, 'Shelly leaves it where it is. She does not eat things that tell her what to do.');
 }
@@ -75,10 +75,9 @@ function townsperson(m, id, x, y, look, name, table, o = {}) {
 
 // ============================================================ end of Ch1: Thorne's cameo, then Bev's tip-off
 function* thorneCameo(g) {
-  g.set('park.ch1.thorneSeen');
-  if (!g.npc('thorne').exists) return;
-  yield g.say(null, 'At the north gate, a man in a campaign hat is stapling up a notice. He staples it four times. He staples it like it owes him money.');
-  yield g.face('thorne', 'left');
+  if (!g.npc('thorne').exists) { g.set('park.ch1.thorneSeen'); return; }
+  yield g.say(null, 'Across the creek, a man in a campaign hat is stapling up a notice. He staples it four times. He staples it like it owes him money.');
+  yield g.face('thorne', 'down');
   yield g.emote('thorne', '...');
   yield g.say('Chief Ranger Thorne', ['Ah. Wildlife.', "(He writes something on his clipboard without looking down.)"]);
   yield* chime(g, 'hazel', 'Who are YOU?');
@@ -87,14 +86,14 @@ function* thorneCameo(g) {
   yield g.say('Chief Ranger Thorne', ['Bev is a field ranger. Field rangers see the field.', 'I see the big picture. The big picture is the same field, with fewer problems in it.']);
   yield g.say(null, '(He taps the clipboard. Every page is stamped FAILED. None of them have been filled in.)');
   yield g.say('Chief Ranger Thorne', ['Have some chips. Korvac Krisps. Free.', 'Just go along with it.']);
-  yield g.say(null, 'He sets a bag down on the path, like a tip, and walks off toward the ranger station the long way round, without looking at a single tree.');
-  yield g.walk('thorne', [[50, 8], [55, 8]], { speed: 55 });
+  yield g.say(null, 'He sets a bag down on the bank, like a tip, and walks off the long way round, without looking at a single tree.');
+  yield g.walk('thorne', [[50, 6], [56, 6]], { speed: 55 });
   g.npc('thorne').hide();
+  g.set('park.ch1.thorneSeen');   // (set last: his `when` reads it every frame)
   yield* chime(g, 'hazel', "He didn't look at a single tree. Not ONE. Who walks through a park and doesn't look at a tree?");
   yield g.say('Shelly', 'Someone who is counting them.');
 }
 function* bevTip(g, walkIn) {
-  g.set('park.ch1.tipoff');
   const b = g.npc('bev_tip'), p = g.player();
   if (walkIn && p && b.exists) {
     const [tx, ty] = tileOf(p);
@@ -117,6 +116,7 @@ function* bevTip(g, walkIn) {
     "I didn't tell you that. Rangers don't... Just go get that hamster. And be polite to the dog."]);
   yield g.objective(THORNE_OBJ);
   if (walkIn && b.exists) { yield g.walk('bev_tip', [[40, 16]], { speed: 80 }); b.hide(); }
+  g.set('park.ch1.tipoff');       // (set last: Bev's `when` reads it every frame)
 }
 function* northGate(g) {
   if (!g.flag('park.ch1.thorneSeen')) yield* thorneCameo(g);
@@ -126,7 +126,7 @@ function* northGate(g) {
 // ============================================================ build
 export function build(m) {
   // ---- the closure notices (next to Bev's board, at the north gate, at the South Gate)
-  for (const [x, y] of [[48, 15], [45, 7], [45, 64]]) {
+  for (const [x, y] of [[48, 15], [46, 6], [48, 66]]) {
     P(m, ['closed_notice', 'sign'], x, y, { when: DEAL_ON });
     m.check(x - 1, y, closedNotice, { w: 3, when: DEAL_ON });
   }
@@ -145,12 +145,15 @@ export function build(m) {
   // ---- the people eating them
   townsperson(m, 'kk_trent', 71, 24, LOOK.trent, 'Trent', TRENT, { dir: 'left' });
   townsperson(m, 'kk_june', 82, 57, LOOK.june, 'June', JUNE, { dir: 'left' });
-  townsperson(m, 'kk_nadia', 46, 65, LOOK.nadia, 'Nadia', NADIA, { dir: 'up' });
+  townsperson(m, 'kk_nadia', 48, 67, LOOK.nadia, 'Nadia', NADIA, { dir: 'up' });
 
   // ---- end of Ch1: Chief Thorne posting the north-gate notice, then Bev catches up on the bridge
-  m.npc('thorne', 45, 8, { look: 'thorne', name: 'Chief Ranger Thorne', dir: 'up', when: s => TIP_WINDOW(s) && !s.flag('park.ch1.thorneSeen'),
+  m.npc('thorne', 44, 6, { look: 'thorne', name: 'Chief Ranger Thorne', dir: 'right', when: s => TIP_WINDOW(s) && !s.flag('park.ch1.thorneSeen'),
     talk: function* (g) { yield* thorneCameo(g); } });
-  m.npc('bev_tip', 46, 17, { look: LOOK.bev, name: 'Ranger Bev', dir: 'down', when: s => TIP_WINDOW(s) && !s.flag('park.ch1.tipoff'),
-    talk: function* (g) { yield* bevTip(g, false); } });
+  m.npc('bev_tip', 46, 17, { look: LOOK.bev, name: 'Ranger Bev', dir: 'down', when: TIP_WINDOW,
+    talk: function* (g) {
+      if (!g.flag('park.ch1.tipoff')) { yield* bevTip(g, false); return; }
+      yield g.say('Ranger Bev', ['Hedgerow Court. West end. Be polite to the dog.', "And Shelly? If the Chief asks, you were never here. If anybody else asks, you were ALWAYS here. That's just true."]);
+    } });
   m.trigger(37, 7, 7, 5, northGate, { when: s => TIP_WINDOW(s) && !s.flag('park.ch1.tipoff') });
 }

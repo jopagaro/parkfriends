@@ -318,14 +318,14 @@ defineMap('lumen_lobby', {
     m.check(14, 16, function* (g) {
       const s = g.state;
       yield g.say(null, post8(s) ? 'The sample table holds a bowl of apples now. A card: "TAKE ONE. OR DON\'T. YOUR CALL."'
-        : post7(s) ? 'The sample table has been cleared. A sticky note in fountain pen: "NO MORE. — V.L."'
+        : post7(s) ? 'The sample table has been cleared. A memo from the 30th floor is taped to it: "NO MORE. — V.L." Margaret\'s handwriting. His initials.'
         : ['FREE SAMPLES! KORVAC KRISPS. "Just Go Along With It."', 'A small card: "Please take a bag for everyone you love. Please take one for everyone you disagree with. Especially them."']);
     });
     worker(m, 'lumen_sampler', 15, 16, { name: 'Sample Intern', look: LOOK.worker3, dir: 'left',
       talk: function* (g) {
         const s = g.state;
         if (post8(s)) return yield g.say('Sample Intern', ['Korvac recalled every bag. Somebody asked if I was okay with that.', 'I said "no." Then I said "wait, actually, yes." I MEANT both of them. Is that what thinking is?']);
-        if (post7(s)) return yield g.say('Sample Intern', 'Mr. Lumen came down and took every bag himself. I said "sounds good!" He said "it isn\'t." Nobody has ever said that to me.');
+        if (post7(s)) return yield g.say('Sample Intern', 'Margaret came down from 30 with a trash bag and took every bag. I said "sounds good!" She said "it isn\'t, dear." Nobody has ever said that to me.');
         yield g.say('Sample Intern', ['Free Korvac Krisps! Just Go Along With It!', 'I\'ve had nine bags today. Sounds good! Sorry. I say that now. Sounds good!']);
         const a = yield g.ask('Take a bag?', ['Take one.', 'No thanks.']);
         if (a === 0) yield g.say(null, 'The bag says JUST GO ALONG WITH IT. Shelly looks at it for a long time and puts it back. She has never once gone along with anything.');

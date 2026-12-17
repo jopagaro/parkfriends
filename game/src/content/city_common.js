@@ -94,11 +94,14 @@ export function ensurePip(g) {
 }
 // The Drain Hall rejoin: custom line instead of a second "Pip joined the party!".
 export function* rejoinPip(g, npcId) {
+  const s = g.state;
   if (npcId) g.npc(npcId).hide();
   g.set('ch4.pipBack');
-  if (restorePip(g.state)) g.game.overworld?.rebuildParty();
-  g.sfx?.('friend');
-  yield g.say(null, 'Pip is back in the party! (He kept his level. He kept his gear. He kept a Mystery Bag in his cheek the whole time.)');
+  if (!s.members.pip) { s.addMember('pip', Math.max(5, s.members[s.party[0]]?.lv || 5)); s.party = s.party.filter(p => p !== 'pip'); }
+  yield g.join('pip');                // existing record is kept as-is (level, EXP, gear, skills)
+  s.party = s.party.filter(p => p !== 'pip'); s.party.splice(Math.min(2, s.party.length), 0, 'pip');   // his usual 3rd slot
+  g.game.overworld?.rebuildParty();
+  yield g.say(null, '(He kept his level. He kept his gear. He kept a Mystery Bag in his cheek the whole time.)');
 }
 
 // ---- interior room scaffold

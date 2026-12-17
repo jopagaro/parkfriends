@@ -13,8 +13,12 @@ function ensureMembers() {
     if (!MEMBERS[id]) MEMBERS[id] = { id, ...stub(n) };
 }
 
-const JOIN_CH = { hazel: 2, spike: 3, pip: 5, quack: 7 };   // in party from this chapter on (debug boot)
-const JOIN_LV = { hazel: 3, spike: 6, pip: 11, quack: 17 };
+// in party from this chapter on (debug boot). Insertion order = marching order: Shelly, Hazel, Pip, Spike, Quack.
+// Pip is rescued in Ch2 (Chief Thorne's house, flags pip.rescued + conspiracy.handshake); a ?ch=2 boot gets him
+// only if those flags are passed (&flags=pip.rescued).
+const JOIN_CH = { hazel: 2, pip: 3, spike: 3, quack: 7 };
+const JOIN_LV = { hazel: 3, pip: 5, spike: 6, quack: 17 };
+const JOIN_FLAGS = { pip: ['pip.rescued', 'conspiracy.handshake'] };
 const CH_LV = [1, 3, 6, 9, 11, 14, 17, 21, 25, 30];
 
 function enterWorld(mapId, a, b, dir) {
@@ -79,11 +83,16 @@ export function startDebug(p) {
   const ch = +(p.get('ch') || 0);
   const lv = +(p.get('lv') || CH_LV[ch] || 1);
   st.chapter = ch;
-  st.addMember('shelly', lv);
-  for (const [id, c] of Object.entries(JOIN_CH)) if (ch >= c && MEMBERS[id]) st.addMember(id, Math.max(JOIN_LV[id], lv - 1));
   if (ch >= 1) { st.set('prologue.started'); st.set('prologue.done'); }
   for (let i = 1; i < ch; i++) st.set(`ch${i}.done`);
   for (const f of (p.get('flags') || '').split(',').filter(Boolean)) st.set(f);
+  st.addMember('shelly', lv);
+  for (const [id, c] of Object.entries(JOIN_CH)) {
+    const joined = ch >= c || (JOIN_FLAGS[id] && st.flag(JOIN_FLAGS[id][0]));   // e.g. ?ch=2&flags=pip.rescued
+    if (!joined || !MEMBERS[id]) continue;
+    st.addMember(id, Math.max(JOIN_LV[id], lv - 1));
+    for (const f of JOIN_FLAGS[id] || []) st.set(f);
+  }
   st.coins = 50 + ch * 120;
   const give = (id, n = 1) => { if (ITEMS[id]) st.give(id, n); };
   give('cookie', 3); give('pbj', 2); give('crumbs', 3); give('juice', 1);

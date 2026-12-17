@@ -44,6 +44,7 @@ function* meatloafScene(g) {
     yield g.say(null, 'Meatloaf lay back down across the cage, exactly where he was, to the inch. He is a professional.');
     yield g.say('Meatloaf', 'Woof. (Come back with a better argument. Or a sandwich.)');
     yield* aside(g, 'hazel', "Regroup! He's very long, Shelly. We need a plan for the middle part.");
+    yield g.walk('player', [[15, 8]]);   // step back out of the trigger, so walking up again is the rematch
     return;
   }
   yield g.say(null, 'Meatloaf sat down. Then he lay down. Then he rolled over, slowly, presenting a belly the size of a throw pillow.');
@@ -166,12 +167,14 @@ defineMap('suburb_thorne', {
       if (CAGED(g.state)) { yield* pipCage(g); return; }
       yield g.say(null, 'An empty hamster cage marked EVIDENCE. Pip left one sunflower seed in the wheel, "as a tip."');
     });
-    m.npc('meatloaf', 15, 5, { critter: 'meatloaf', dir: 'left', when: GUARD, talk: meatloafScene });
+    m.npc('meatloaf', 15, 5, { critter: 'meatloaf', dir: 'left', when: GUARD, talk: function* (g) {
+      yield g.say('Meatloaf', 'Woof. (Halt. Step back and approach the evidence properly. There is a procedure.)');
+    } });
     m.npc('meatloaf_nap', 18, 9, { critter: 'meatloaf_sleep', dir: 'left', when: NAPPING, talk: function* (g) {
       yield g.say('Meatloaf', 'Zzz... (watching... the evidence... zzz...)');
       yield* aside(g, 'pip', "He's not a bad dog. He just had a bad boss. That's most dogs, honestly. Most people too.");
     } });
-    m.trigger(13, 6, 5, 1, meatloafScene, { when: GUARD });
+    m.trigger(12, 4, 7, 3, meatloafScene, { when: GUARD });   // anywhere near the cage
 
     m.onEnter(enterHouse);
   },

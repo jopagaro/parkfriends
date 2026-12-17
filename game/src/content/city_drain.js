@@ -6,7 +6,7 @@
 // Pip is already in the party (Ch2). The raccoons took him on the street (ch4.pipTaken); the party finds him in the
 // Waiting Room (ch4.pipFound, he hands over a Mystery Bag for the toll) and he rejoins at the hearing (ch4.pipBack,
 // rejoinPip keeps his record). Their hoard holds Korvac crates addressed to Chief Thorne (conspiracy.slips).
-// Flags read: ch4.pipTaken, ch4.done, ch5.started/ch5.done, stage(); old saves: ch4.pipJoined (migrated on enter).
+// Flags read: ch4.pipTaken, ch4.done, ch5.started/ch5.done, stage(). Old-story saves (Pip held but in the party) migrate on enter.
 // Flags set:  ch4.pipFound, ch4.pipBack, conspiracy.slips, ch4.tollPaid, ch4.trashleyBeaten, ch4.done, city.p.drain_* presents,
 //             city.drain.arrived, city.rot.* (rotating remarks).
 // city.js imports this file.
@@ -118,7 +118,8 @@ function* tollBlock(g) {
 
 // ============================================================== scripts: Trashley
 function* bossScene(g) {
-  if (g.flag('ch4.done') || !g.flag('ch4.pipFound')) return;
+  if (g.flag('ch4.done')) return;   // (the trigger only fires once Pip has been found: ch4.pipFound)
+  const pipOnTrial = g.flag('ch4.pipTaken') && !g.flag('ch4.pipBack');
   const L = g.player(), ltx = L ? Math.floor(L.x / 16) : 14;
   if (ltx < 13 || ltx > 16) yield g.walk('player', [[ltx, 9], [14, 9]]);
   else yield g.walk('player', [[14, 9]]);
@@ -158,9 +159,11 @@ function* bossScene(g) {
   yield g.say('Mayor Trashley', 'The Chair moves that the hamster and his associates be ASSESSED. All in favor?');
   yield g.say(null, 'Every raccoon in the room raises a tiny hand. Several rats in the gallery raise theirs too, to feel included.');
   yield g.say('Mayor Trashley', 'The motion carries. Bailiff! Council! ASSESS THEM!');
-  if (!g.inParty('pip')) {   // Pip vaults the defendant's rail and rejoins (record intact) for the fight
-    yield g.say('Pip', "Assess THEM? Then assess ME. We're partners. That's how partnerships work. I read it on a napkin.");
-    yield g.walk('h_pip', [[13, 9]]);
+  if (!g.flag('ch4.pipBack')) {   // Pip vaults the defendant's rail and rejoins (record intact) for the fight
+    if (pipOnTrial) {
+      yield g.say('Pip', "Assess THEM? Then assess ME. We're partners. That's how partnerships work. I read it on a napkin.");
+      yield g.walk('h_pip', [[13, 9]]);
+    }
     yield* rejoinPip(g, 'h_pip');
   }
   const r = yield g.battle('trashley');
@@ -286,7 +289,7 @@ defineMap('city_drain', {
     else { m.rect(T.BRICK, 20, 27, 8, 3); m.solid(20, 27, 8, 3); m.warp(24, 30, 1, 1, 'city_drainhall', 'entrance'); }
 
     m.onEnter(function* (g) {
-      if (g.flag('ch4.pipJoined') && !g.flag('ch4.pipFound')) { g.set('ch4.pipFound'); g.set('ch4.pipBack'); }   // pre-Ch2-Pip saves
+      if (pipHeld(g.state) && g.inParty('pip')) { g.set('ch4.pipFound'); g.set('ch4.pipBack'); }   // old-story saves: Pip already rejoined in the drain
       ensurePip(g);
       if (g.flag('ch4.done')) {   // raccoons are friends now: no more raccoon assessors in the tunnels
         const ow = g.game.overworld;
@@ -624,7 +627,7 @@ defineMap('city_drainhall', {
   build(m) {
     room(m, { w: 30, h: 24, floor: T.WOOD, wall: 'brick', doorX: 14, to: 'city_drain', spawn: 'fromHall' });
     m.onEnter(function* (g) {
-      if (g.flag('ch4.pipJoined') && !g.flag('ch4.pipFound')) { g.set('ch4.pipFound'); g.set('ch4.pipBack'); }   // pre-Ch2-Pip saves
+      if (pipHeld(g.state) && g.inParty('pip')) { g.set('ch4.pipFound'); g.set('ch4.pipBack'); }   // old-story saves: Pip already rejoined in the drain
       ensurePip(g);
     });
     // Pip at the defendant's spot, under escort, until he vaults the rail at the hearing

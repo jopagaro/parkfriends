@@ -781,7 +781,7 @@ defineMap('park_ranger', {
 
     // ---- the Chief's office (the Bellwether Heights deal): locked door, brass nameplate, the dented vending machine
     P(m, 'door_in', 18, WALL_ROW, { dy: 1, color: '#4a3a2e' });
-    wall(m, 'chiefplate', 18, 26, { dx: 0 });
+    decal(m, 'chiefplate', 18, WALL_ROW, { lift: 18, dy: 3 });   // sorts in front of the door
     m.check(18, 2, look({
       0: ['A heavy door with a brass nameplate: CHIEF.', "Locked. From under the door comes cold air-conditioning and the smell of new carpet. The park hasn't been allowed in there in years."],
       1: ['CHIEF. Locked.', "Through the keyhole: a very large chair, turned to face away from the only window that looks out at the park."],
@@ -804,7 +804,7 @@ defineMap('park_ranger', {
     decal(m, 'dogbed', 18, 4, { dx: -3, dy: -2, when: s => stage(s) >= 8 });
     m.npc('meatloaf', 18, 4, { critter: 'meatloaf_sleep', name: 'Meatloaf', dir: 'down', when: s => stage(s) >= 8, talk: function* (g) {
       yield g.say(null, ["Meatloaf, Acting Deputy Chief, is asleep in the doorway of his new office.", "A jar-lid badge hangs from his collar. It says GOOD DOG in crayon. Dmitri made it. Meatloaf has not taken it off."]);
-      yield* chime(g, 'pip', "Hi, Meatloaf. ...He guarded me for two whole days and I'm not even mad. He was SO committed.");
+      yield* chime(g, 'pip', "Hi, Meatloaf. ...He guarded my cage the WHOLE time and I'm not even mad. He was SO committed.");
     } });
   },
 });

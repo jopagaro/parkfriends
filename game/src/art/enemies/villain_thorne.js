@@ -17,9 +17,9 @@ const THORNE_C = {
   G: '#e4e2ee', g: '#a8a6bc', q: '#6e6a88',   // graying hair
   n: '#26306a', N: '#4a64c8', m: '#9ad0f4',   // mirrored lenses
   Y: '#f6d84a', y: '#c8962a', Z: '#fff09a',   // polished gold
-  A: '#f8e6b4', C: '#e4c88a', c: '#c4a466', x: '#94783e', // khaki shirt
+  A: '#7a8650', C: '#5e6a3c', c: '#4e5a32', x: '#36402a', // dark olive shirt (matches NAMED_LOOKS.thorne #4e5a32)
   E: '#3f7a4e', e: '#2f5a3a', f: '#1f3a28',   // forest green (epaulettes, tie)
-  I: '#3f7a4e', J: '#2f5a3a', i: '#1f3a28',   // forest green pants (crease / main / shade)
+  I: '#3e4430', J: '#2e3424', i: '#1e2218',   // near-black olive pants (matches #2e3424)
   B: '#3a3448', b: '#8a88a6', D: '#221a2c',   // black boots / belt
   P: '#b07a44', p: '#7a4e2e',                 // clipboard board
   W: '#fbeec8', l: '#b4b2c8', R: '#d84850',   // paper, lines, red stamp
@@ -27,9 +27,9 @@ const THORNE_C = {
 
 // Left half (22 cols -> 44 wide), no arms (stamped separately).
 const THORNE_HALF = [
-  '....................UU', // 0  pinched peak
-  '...................UUv',
-  '..................uUUv',
+  '...................UU.', // 0  pinched peak (two lobes)
+  '..................UUUv',
+  '.................uUUUv',
   '.................uuUUv',
   '................uuuUUv',
   '................uuuUUu', // 5
@@ -38,20 +38,20 @@ const THORNE_HALF = [
   '..............LLLLLLLL', //    leather band
   '....HHHHHHHHHHHHHHHHHH', //    flat brim
   '..hhhhhhhhhhhhhhhhhhhh', // 10
-  '..............Gttttttt', //    brim shadow
-  '..............GSSsssss',
-  '..............GYYYYYYY', //    aviator bar
-  '.............sGnnnnnnS',
-  '.............tgNNNNNNs', // 15
-  '.............sgsmmmmms',
-  '..............gssmmmss',
-  '..............gsssssss',
-  '..............Ssssssss',
-  '..............ssssssss', // 20
-  '..............ssssssss',
-  '..............ssssssss',
-  '..............ssssssss',
-  '...............sssssss', //    square chin
+  '............GGtttttttt', //    brim shadow
+  '............GSSSssssss',
+  '............GyyyyyyyyY', //    aviator bar
+  '...........sGsnnnnnnnS',
+  '...........tgsnnnnnnNs', // 15
+  '...........sgssNNNNNNs',
+  '............gsssmmmmss',
+  '............gsssssssss',
+  '............gSssssssss',
+  '............ssssssssss', // 20
+  '............ssssssssss',
+  '............ssssssssss',
+  '............ssssssssss',
+  '.............sssssssss', //    square chin
   '...........ACCCCCAttee', // 25 collar + tie knot
   '........EEEEECCCCCAAeE', //    epaulettes
   '........EEEEECCCCCCAAE',
@@ -137,9 +137,9 @@ const THORNE_STAR = [
   '.Y...y.',
 ];
 const THORNE_SMIRK = [
-  '......o',
-  'oooooo.',
-  '.tttt..',
+  '.......ot',
+  'ooooooo..',
+  '.ttttt...',
 ];
 
 const THORNE_BATTLE = (() => {
@@ -151,45 +151,44 @@ const THORNE_BATTLE = (() => {
   r = stamp(r, ['DwDwwD'], 12, 30);                 // name bar
   r = stamp(r, ['Y'], 12, 26); r = stamp(r, ['y'], 31, 26); // epaulette buttons
   r = stamp(r, ['ZYYy', 'Yyyy'], 20, 42);           // belt buckle
-  r = stamp(r, ['w', '', ''], 19, 14);              // lens glints
-  r = stamp(r, ['.w', 'w.'], 17, 15);
-  r = stamp(r, ['w'], 27, 14);
-  r = stamp(r, ['gggq'], 24, 12);                   // one raised brow
+  r = stamp(r, ['..wm', '.w..', 'w...'], 17, 14);  // diagonal lens glint
+  r = stamp(r, ['w.', '.m'], 28, 14);
+  r = stamp(r, ['ggggq'], 24, 12);                  // one raised brow
   r = stamp(r, ['St', 'St', 'tt'], 21, 18);         // nose
-  r = stamp(r, THORNE_SMIRK, 19, 21);
+  r = stamp(r, THORNE_SMIRK, 18, 21);
   return r;
 })();
 
 // Overworld: facing right, clipboard tucked under the arm. 18 x 24.
 const THORNE_OW_A = [
-  '........UU........',
-  '.......UUUv.......',
+  '........Uv........',
+  '.......UUvv.......',
   '......uUUuvv......',
   '......LLLLLLL.....',
   '..HHHHHHHHHHHHHHH.',
   '.hhhhhhhhhhhhhhhhj',
-  '.....GGttttttttt..',
-  '.....GGsYYYYYYYY..',
-  '.....GtssSnnnnnS..',
-  '.....GtssswNNNss..',
-  '.....gsssssmmmsss.',
-  '......sssssssooos.',
-  '......tsssssssss..',
-  '.......CCtttCEc...',
-  '.....CCeeeCCCEcc..',
-  '.....CCCCCCCYEcc..',
-  '..PWWWWCCCWWWPcc..',
-  '..PWlllCCClWWPcc..',
-  '..ppppCCCCppppc...',
-  '......SsSsCCCc....',
-  '.....DDDDDDDYDD...',
-  '......eeeeeeeef...',
-  '......eeee.eeef...',
+  '.....gGtttttttt...',
+  '.....gGsyyyyyyyY..',
+  '.....gtssSnnnnnS..',
+  '.....gtsssnwNNNs..',
+  '.....gsssssNmmmss.',
+  '......sssssssoost.',
+  '......tsssssssst..',
+  '.......CCtttEc....',
+  '.....CCeeeCCEYc...',
+  '...ggPPCCCCPEcc...',
+  '..PWWWWCCCCWEcc...',
+  '..PWlllCCCCWEcc...',
+  '..PWWWWcCCcWEc....',
+  '..pppppSSsspEc....',
+  '.....DDDDDDYDD....',
+  '......JJJIJJJJi...',
+  '......JJJI.JJJi...',
   '.....BBBBD.BBBBD..',
 ];
 const THORNE_OW_B = patch(THORNE_OW_A, {
-  21: '......eeeeeeef....',
-  22: '.......eeeeef.....',
+  21: '......JJJIJJJi....',
+  22: '.......JJIJJi.....',
   23: '......BBBBBBD.....',
 });
 

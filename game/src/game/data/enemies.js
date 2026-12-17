@@ -118,7 +118,7 @@ register(ENEMIES, {
   },
   gerald: {
     name: 'Grand Goose Gerald', the: false, art: 'gerald',
-    lv: 9, hp: 460, pp: 10, off: 23, def: 18, spd: 17, guts: 12, luck: 8,
+    lv: 9, hp: 490, pp: 10, off: 25, def: 18, spd: 17, guts: 12, luck: 8,
     exp: 760, coins: 155,
     moves: [
       { w: 3, name: 'Wing of State', text: '{user} knighted {target} with one great wing. It was more ceremony than {target} wanted.', kind: 'damage', power: 1.2, target: 'one' },
@@ -233,7 +233,7 @@ register(ENEMIES, {
   },
   gnorman: {
     name: 'Gnorman', the: false, art: 'gnorman',
-    lv: 8, hp: 240, pp: 12, off: 19, def: 10, spd: 10, guts: 12, luck: 8,
+    lv: 8, hp: 280, pp: 12, off: 21, def: 10, spd: 10, guts: 12, luck: 8,
     exp: 627, coins: 140,
     moves: [
       { w: 3, name: 'Pointy Hat Headbutt', text: '{user} lowered his hat and bonked {target}. A gentle, firm bonk.', kind: 'damage', power: 1.25, target: 'one' },
@@ -349,11 +349,11 @@ register(ENEMIES, {
   },
   trashley: {
     name: 'Mayor Trashley', the: false, art: 'trashley',
-    lv: 11, hp: 540, pp: 20, off: 26, def: 19, spd: 20, guts: 14, luck: 10,
+    lv: 11, hp: 648, pp: 20, off: 30, def: 19, spd: 20, guts: 14, luck: 10,
     exp: 1070, coins: 185,
     moves: [
-      { w: 3, name: 'Gavel of Office', text: '{user} brought the gavel down on the issue of {target}!', kind: 'damage', power: 1.4, target: 'one' },
-      { w: 2, name: 'Filibuster', text: '{user} began a filibuster. It covered municipal drainage. All of it.', kind: 'status', status: 'dozing', chance: 0.2, target: 'all' },
+      { w: 5, name: 'Gavel of Office', text: '{user} brought the gavel down on the issue of {target}!', kind: 'damage', power: 1.6, target: 'one' },
+      { w: 1, name: 'Filibuster', text: '{user} began a filibuster. It covered municipal drainage. All of it.', kind: 'status', status: 'dozing', chance: 0.2, target: 'all' },
       { w: 2, name: 'Line-Item Veto', text: '{user} vetoed everyone\'s offense, line by line.', kind: 'debuff', stat: 'off', amount: 1, max: 1, target: 'all' },
       { w: 1, name: 'Emergency Session', text: '{user} called an emergency session. A council member scurried in.', kind: 'call', call: 'raccoon' },
       { w: 1, name: 'Snack Recess', text: '{user} called a brief recess for snacks.', kind: 'heal', power: 0.08, target: 'self' },
@@ -366,7 +366,7 @@ register(ENEMIES, {
   },
   bigsal: {
     name: 'Big Sal', the: false, art: 'bigsal',
-    lv: 13, hp: 1150, pp: 15, off: 48, def: 25, spd: 23, guts: 15, luck: 10,
+    lv: 13, hp: 1150, pp: 15, off: 48, def: 25, spd: 23, guts: 15, luck: 10, scaleFrom: 14,
     exp: 1430, coins: 215,
     moves: [
       { w: 3, name: 'Rooftop Swoop', text: '{user} swooped off the ledge at {target}. Forty years of swooping. Still got it.', kind: 'damage', power: 1.4, target: 'one' },
@@ -383,7 +383,7 @@ register(ENEMIES, {
   },
   vending: {
     name: 'Possessed Vending Machine', art: 'vending',
-    lv: 14, hp: 1220, pp: 20, off: 42, def: 29, spd: 12, guts: 14, luck: 12,
+    lv: 14, hp: 1220, pp: 20, off: 42, def: 29, spd: 12, guts: 14, luck: 12, scaleFrom: 12,
     exp: 1620, coins: 230,
     moves: [
       { w: 4, name: 'Notarize', text: '{user} stamped {target}. It is now legally binding.', kind: 'damage', power: 1.3, target: 'one', status: 'embarrassed', chance: 0.3 },
@@ -839,10 +839,10 @@ register(ENEMIES, {
   // Ch2 mini-boss at Chief Thorne's house in Green Shire: Shelly + Hazel only (Pip is in the cage)
   meatloaf: {
     name: 'Meatloaf', the: false, art: 'meatloaf',
-    lv: 6, hp: 170, pp: 0, off: 15, def: 9, spd: 6, guts: 10, luck: 6,
+    lv: 6, hp: 280, pp: 0, off: 22, def: 9, spd: 6, guts: 10, luck: 6,
     exp: 330, coins: 0,
     moves: [
-      { w: 3, name: 'Bark Of Duty', text: '{user} barked one deep, official bark at {target}. It was in the line of duty.', kind: 'damage', power: 1.2, target: 'one' },
+      { w: 4, name: 'Bark Of Duty', text: '{user} barked one deep, official bark at {target}. It was in the line of duty.', kind: 'damage', power: 1.2, target: 'one' },
       { w: 2, name: 'Lie Down On You', text: '{user} lay down on {target}. All of him. He is committed to staying.', kind: 'status', status: 'pinned', chance: 0.7, target: 'one' },
       { w: 2, name: 'Drool', text: '{user} drooled on {target}\'s foot. It is warm. It is going to stay warm.', kind: 'status', status: 'embarrassed', chance: 0.6, target: 'one' },
       { w: 2, name: 'Sniff Out', text: '{user} sniffed {target} all over and found every snack they were hiding.', kind: 'debuff', stat: 'def', amount: 1, max: 2, target: 'one' },
@@ -866,7 +866,7 @@ register(ENEMIES, {
       { w: 1, name: 'Smile', text: '{user} smiled. It did not reach anywhere.', kind: 'nothing' },
     ],
     drops: [{ item: 'korvac_krisps', chance: 0.35 }, { item: 'juice', chance: 0.1 }],
-    flavor: 'Visor, apron, tray. Has handed out free samples for weeks and has never once been asked what is in them.',
+    flavor: 'Visor, polo, sample tray. Has handed out free samples for weeks and has never once been asked what is in them.',
     defeat: '{user} ran out of samples and remembered it was technically on break.',
     bg: 'city',
   },

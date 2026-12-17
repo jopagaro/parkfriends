@@ -12,9 +12,10 @@ const layers = (base, list) => list.reduce((acc, [rows, dx, dy]) => stamp(acc, r
 const REP_C = {
   s: '#ffd4ac', S: '#eeac80', R: '#f07a6a',               // skin, blush
   h: '#b07a44', H: '#7c4a26', i: '#d29c5c',               // hair
-  U: '#f8b860', O: '#e88838', Q: '#b8582a',               // Korvac orange polo
-  V: '#7a4aa8', v: '#a878d8', q: '#4a2a6e',               // Korvac purple trim
-  Z: '#f2d24a',                                           // K logo
+  U: '#f47a50', O: '#e8582a', Q: '#a8361a',               // Korvac red polo (matches korvac_stand / korvac_bag)
+  V: '#f6c838', v: '#fde27a', q: '#c89a28',               // Korvac yellow trim + visor
+  Z: '#f2d24a',                                           // lanyard
+  X: '#b8301c',                                           // red K on the yellow visor
   g: '#5e5a72', G: '#3e3a50',                             // slacks
   e: '#4e4460', f: '#6c6888',                             // shoes
   T: '#dcdae6', t: '#b4b2c8', x: '#8a88a6',               // steel tray
@@ -81,7 +82,7 @@ const REP_BODY = pad([
   ...REP_TORSO,
 ], 40);
 
-const K_LOGO = ['Z.Z', 'ZZ.', 'Z.Z'];
+const K_LOGO = ['X.X', 'XX.', 'X.X'];
 const K_CHEST = ['V.V', 'VV.', 'V.V'];
 
 const REP_BT = layers(REP_BODY, [
@@ -129,7 +130,7 @@ const REP_BT = layers(REP_BODY, [
 const REP_OW_A = pad([
   '...hhhhh........',
   '..hiihhhh.......',
-  '.VVVVVVZVV......',
+  '.VVVVVVXVV......',
   '.VVVVVVVVvvvv...',
   '.hhhSSSSSq......',
   '.hhhsswwws......',

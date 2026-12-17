@@ -588,6 +588,6 @@ export function* onEnter(g) {
   if (g.flag('ch1.done') && !g.flag('park.hazelJoined')) g.set('park.hazelJoined');
   if (g.flag('ch1.done') && !g.flag('park.crewBeaten')) g.set('park.crewBeaten');
   if ((g.flag('ch2.started') || g.flag('ch2.done') || g.flag('pip.rescued')) && !g.flag('park.ch1.tipoff')) { g.set('park.ch1.tipoff'); g.set('park.ch1.thorneSeen'); }
-  if (g.flag('ch2.done') && !g.flag('ch3.started')) { yield* ch3Opener(g); return; }
+  if (g.flag('ch2.done') && !g.flag('ch3.started') && !g.flag('ch3.done')) { yield* ch3Opener(g); return; }
 }
 export { southGateBlocked };

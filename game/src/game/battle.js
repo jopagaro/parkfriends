@@ -257,6 +257,14 @@ class BattleScene {
       spr, flashT: 0, shake: 0, alpha: appear ? 0 : 1, appear: appear ? 0.5 : 0,
       gone: false, dying: 0, friend: 0, x: 0, y: 0, tx: 0, phase: Math.random() * 6, counter: 0, taunt: 0,
     };
+    // order-independent bosses (the Ch5 stamp trio) scale to the party: tuned for an average party level of
+    // d.scaleFrom; +7% HP / +5% OFF per level above it, less below it (clamped)
+    if (d.scaleFrom && this.state?.partyMembers) {
+      const ms = this.state.partyMembers();
+      const dl = ms.reduce((a, m) => a + m.lv, 0) / Math.max(1, ms.length) - d.scaleFrom;
+      e.hp = e.maxhp = Math.round(d.hp * clamp(1 + 0.07 * dl, 0.8, 1.4));
+      e.off = Math.round(d.off * clamp(1 + 0.05 * dl, 0.85, 1.25));
+    }
     e.white = tintCanvas(spr.canvas, '#ffffff');
     this.enemies.push(e);
     return e;
