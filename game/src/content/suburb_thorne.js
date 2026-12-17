@@ -11,7 +11,7 @@
 import { defineMap } from '../world/map.js';
 import { T } from '../art/terrain.js';
 import { P, room, exitDoor, restScript, stage, aside } from './suburb_kit.js';
-import { labObjective, BRINE_DUSTED } from './suburb_korvac.js';
+import { labObjective, grumbleCollectsBrine } from './suburb_korvac.js';
 
 const SH = 'Shelly';
 const S = s => stage(s);
@@ -25,7 +25,6 @@ const HATCH = [5, 10];
 const CAN_KEY = s => (s.flag('ch5.tip') || s.flag('ch5.done')) && S(s) < 9;
 const OPEN = s => !!s.flag('lab.hatchOpen') || S(s) >= 9;
 const LIFT_UP = s => !!s.flag('boss.brine') || S(s) >= 9;
-const GRUMBLE = { skin: 'a', hair: '#6a4a3a', shirt: '#3a5aa8', pants: '#2a3a6a', hat: 'police', hatColor: '#2a3a6a', accent: '#f2d24a', accentStyle: 'badge' };
 const wallDecor = (m, name, x, o = {}) => P(m, name, x, 1, o);
 const rug = (m, x, y, w, h, color) => P(m, 'rug', x, y, { w, h, color, dx: -8, dy: -16, solid: false });
 
@@ -209,12 +208,12 @@ defineMap('suburb_thorne', {
     down.when = OPEN;
     down.blocked = hatchCheck;
     m.spawn('fromLab', hx + 1, hy, 'right');
-    rug(m, 2, 4, 2, 2, '#7a7a88');
+    m.rect(T.OFFICE, 2, 4, 2, 2);   // the steel plate on top of the goods lift
     m.check(2, 4, liftPlate, { w: 2, h: 2 });
     m.spawn('fromLift', 3, 5, 'right');
 
     m.onEnter(enterHouse);
-    m.onEnter(grumbleArrives);
+    m.onEnter(function* (g) { yield* grumbleCollectsBrine(g, HATCH); });   // Ch5 end (step 7): the scene lives in suburb_korvac.js
   },
 });
 
@@ -294,76 +293,6 @@ function* liftPlate(g) {
   yield* aside(g, 'spike', 'A floor that goes down. Every garage has secrets. Most of them are paint.');
 }
 
-// ------------------------------------------------------------------ Ch5 end: Grumble collects Dr. Brine (TEST_KITCHEN.md step 7)
-function* grumbleArrives(g) {
-  if (!g.flag('boss.brine') || g.flag('lab.grumble') || S(g.state) >= 9) return;
-  const late = g.flag('ch5.done');   // an old save: Grumble opened the site gate back in Ch5, so no radio call
-  const [hx, hy] = HATCH;
-  yield g.wait(0.4);
-  yield g.say(null, 'Clank. Clank. Clank. Something is coming up the ladder behind them, one polite rung at a time.');
-  g.spawnNpc('brine_up', hx, hy, { look: BRINE_DUSTED, dir: 'down' });
-  yield g.walk('brine_up', [[hx - 1, hy]]);
-  yield g.face('player', 'left');
-  yield g.emote('player', '!');
-  yield g.say(null, 'Dr. Brine climbs out of the hatch, orange from head to toe, and stands politely in the garage. He was asked to come quietly. He came very quietly. All the way up.');
-  yield* aside(g, 'hazel', 'HOW LONG HAS HE BEEN BEHIND US?!');
-  yield g.say('Dr. Brine', 'The whole way. You said quietly. I was quiet. It sounded good.');
-  yield* aside(g, 'pip', "I heard breathing on the ladder. I assumed it was me. I'm going to start counting my own breathing.");
-  g.sfx('bump'); yield g.wait(0.35); g.sfx('bump'); yield g.wait(0.35); g.sfx('bump');
-  yield g.say(null, 'Knock. Knock. Knock. Slow, official knocks, from the front door.');
-  yield g.say('Officer Grumble', [
-    "Bellwether Police. Officer Grumble. Off duty. Mostly.",
-    "I'm not coming in. I don't have a warrant. I'm just a man, standing on a driveway, for no reason at all.",
-  ]);
-  yield g.say('Dr. Brine', 'Oh! A guest! Come in!');
-  yield g.wait(0.7);
-  g.sfx('door');
-  g.spawnNpc('grumble_up', 15, 11, { look: GRUMBLE, dir: 'up' });
-  yield g.walk('grumble_up', [[15, 8], [10, 8]]);
-  yield g.face('grumble_up', 'left');
-  yield g.say('Officer Grumble', ['...He invited me in.', "No warrant needed. He invited me in. He said 'Sounds good.'"]);
-  yield g.say(null, 'Grumble looks at the open hatch. He looks down the ladder. He looks at Dr. Brine, who is orange. He takes out the small notebook and writes for a long time. He underlines something three times.');
-  if (g.flag('lab.log')) {
-    yield g.say(SH, 'There is a book downstairs. The drums go to Warehouse B. Every batch is signed "D."');
-    yield g.say('Officer Grumble', [
-      'Warehouse B. Site One. My gate.',
-      "Two nights a week I've been guarding the mailbox of a chip factory. Waving the van through. Lonnie always waves back.",
-      "...And 'D.' I know a lot of D's. I'll get to all of them. I've got a notebook.",
-    ]);
-  } else {
-    yield g.say(SH, 'The orange powder goes in the chips.');
-    yield g.say('Officer Grumble', ["And the chips go everywhere.", "There'll be a ledger down there. There's always a ledger. My people will find it. My people love a ledger."]);
-  }
-  yield g.say('Officer Grumble', 'Dr. Lyle Brine. You are coming with me.');
-  yield g.say('Dr. Brine', 'Sounds good.');
-  yield g.say('Officer Grumble', 'You have the right to remain silent. Do you understand?');
-  yield g.say('Dr. Brine', 'Sounds good.');
-  yield g.say('Officer Grumble', "...I'm going to need a different form for this.");
-  if (!late) {
-    yield g.say(null, 'He picks up his radio.');
-    yield g.say('Officer Grumble', [
-      'Site One, this is Grumble. Open the west gate. Four visitors coming through. Same four.',
-      "...Yes. Them. No, I don't like it. I'm starting to respect it, though. Grumble out.",
-    ]);
-    g.set('ch5.done');
-    yield g.say('Officer Grumble', ["Gate's open. Go find your duck.", '...And turtle. Thanks for filling out a basement correctly. Nobody ever does.']);
-  } else {
-    yield g.say('Officer Grumble', "The site gate's already open for you. I keep forgetting I did that. It was a weird day. They're all weird days.");
-  }
-  g.set('lab.grumble');
-  yield g.walk('grumble_up', [[15, 8], [15, 11]]);
-  g.removeNpc('grumble_up');
-  yield g.walk('brine_up', [[8, 8], [15, 8], [15, 11]]);
-  yield g.say('Dr. Brine', 'Goodbye! This was lovely! ...Was it? Sounds good.');
-  g.removeNpc('brine_up');
-  g.sfx('door');
-  if (g.has('k7_jar') && !g.flag('plumb.k7')) yield* aside(g, 'spike', 'That jar we took. Professor Plumb would want a look. He likes anything with a lid and a mystery in it. He lives at the far end of the Drive.');
-  if (!late) {
-    yield* aside(g, 'hazel', 'The GATE! The gate is OPEN! Quack, we are COMING! Everybody walk fast! Shelly, walk medium!');
-    yield g.say(SH, 'West, then. Through the park, through the city.');
-    yield g.objective('Grumble opened the site gate. Head back through the park and the city, west to the Lumen construction site.');
-  }
-}
 
 function* crateCheck(g) {
   yield g.say(null, 'Crates of Korvac Krisps, stacked to the ceiling. "JUST GO ALONG WITH IT." The shipping labels have been peeled off, carefully, by someone who owns a label maker.');

@@ -909,12 +909,13 @@ register(ENEMIES, {
   },
 
   // ── Ch5 part 2: the Test Kitchen under Thorne's house (docs/TEST_KITCHEN.md) ──
-  // Lab regulars sit between the Ch5 city foes (Lv12-13) and the construction site (Lv15-17). EXP is a bit
-  // under the construction rate: the lab has eight visible foes, and a full clear should be ~+1-2 levels, not 3.
+  // Lab regulars sit between the Ch5 city foes (Lv12-13) and the construction site (Lv15-17) in strength, but EXP
+  // is deliberately low: the whole Test Kitchen (8 visible foes + Brine) is budgeted at about +1 level, so the
+  // party still reaches Rex near his tuned level. Full clear: 4x korvac_lab + 4x korvac_vats + brine = ~555 EXP each.
   lab_tech: {
     name: 'Lab Tech', art: 'lab_tech',
     lv: 15, hp: 138, pp: 0, off: 33, def: 27, spd: 19, guts: 10, luck: 6,
-    exp: 200, coins: 24,
+    exp: 65, coins: 24,
     moves: [
       { w: 3, name: 'Clipboard Shuffle', text: '{user} shuffled the clipboard at {target}. A staple came loose and found {target}.', kind: 'damage', power: 1.1, target: 'one' },
       { w: 2, name: 'Write You Up', text: '{user} wrote {target} up for Unauthorized Presence In A Clean Room. Twice, for neatness.', kind: 'status', status: 'embarrassed', chance: 0.5, target: 'one' },
@@ -932,7 +933,7 @@ register(ENEMIES, {
   taste_tester: {
     name: 'Taste Tester', art: 'taste_tester',
     lv: 15, hp: 124, pp: 0, off: 30, def: 23, spd: 14, guts: 9, luck: 7,
-    exp: 170, coins: 14,
+    exp: 55, coins: 14,
     moves: [
       { w: 3, name: 'Enthusiastic Nod', text: '{user} nodded at {target} so hard it counted as a headbutt.', kind: 'damage', power: 1.05, target: 'one' },
       { w: 2, name: 'Sounds Good!', text: '{user} said "Sounds good!" to {target}. {target} almost said it back.', kind: 'status', status: 'agreeable', chance: 0.35, target: 'one' },
@@ -948,16 +949,16 @@ register(ENEMIES, {
   dr_brine: {
     name: 'Dr. Brine', the: false, art: 'dr_brine',
     lv: 17, hp: 1560, pp: 20, off: 56, def: 34, spd: 23, guts: 16, luck: 10,
-    exp: 2300, coins: 270,
+    exp: 1000, coins: 270,
     moves: [
       { w: 3, name: 'Flavor Profile', text: '{user} read {target}\'s flavor profile aloud. Notes of panic. A long, nervous finish.', kind: 'damage', power: 1.35, target: 'one' },
       { w: 2, name: 'Taste Test', text: '{user} held out a little spoon of orange powder. {target} tasted it before deciding to.', kind: 'status', status: 'agreeable', chance: 0.6, target: 'one' },
       { w: 2, name: 'Palate Alignment', text: '{user} wafted a beaker under everyone\'s noses. "There. Now we all like the same things."', kind: 'debuff', stat: 'off', amount: 1, max: 1, target: 'all' },
       { w: 1, name: 'Season To Taste', text: '{user} seasoned himself to taste. A pinch of confidence. Then a much bigger pinch.', kind: 'buff', stat: 'off', amount: 1, max: 2, target: 'self' },
-      { w: 1, name: 'Sample Mist', text: '{user} misted the room with ZESTY (K). Everyone tasted it with their eyes.', kind: 'damage', power: 0.85, target: 'all', status: 'agreeable', chance: 0.15 },
+      { w: 1, name: 'Sample Mist', text: '{user} misted the room with ZESTY (K). Everyone tasted it with their eyes.', kind: 'damage', power: 0.85, target: 'all', status: 'agreeable', chance: 0.12 },
       // at half HP he goes for the drawer: telegraphed one turn ahead, at most twice (PP)
       { w: 5, lowHp: 0.5, pp: 10, name: 'The Drawer', text: '{user} unlocked a drawer marked PROPRIETARY and measured very, very carefully. (Something BIG is coming next turn!)', kind: 'charge', then: 'Proprietary Blend' },
-      { name: 'Proprietary Blend', charged: true, text: '{user} flung a whole fistful of his Proprietary Blend. It got into everything, including opinions.', kind: 'damage', power: 1.35, target: 'all', status: 'agreeable', chance: 0.25 },
+      { name: 'Proprietary Blend', charged: true, text: '{user} flung a whole fistful of his Proprietary Blend. It got into everything, including opinions.', kind: 'damage', power: 1.35, target: 'all', status: 'agreeable', chance: 0.2 },
     ],
     drops: [{ item: 'burrito', chance: 1.0 }, { item: 'energy', chance: 0.3 }],
     flavor: 'Dr. Lyle Brine, Korvac\'s Head of Flavor Science. Invented Additive K-7. Has never eaten a free sample.',
