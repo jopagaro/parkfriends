@@ -300,6 +300,7 @@ export function* arrestScene(g) {
   yield g.say(null, 'Officer Grumble, in a Hawaiian shirt, with a hot dog in one hand and a manila folder as thick as a phone book in the other.');
   yield g.say(GR, 'I\'m not on duty. I want that clear. Day off. ...I brought the paperwork anyway. I always bring the paperwork.');
   yield g.say(GR, 'One rezoning order, dated before the safety review. Shipping slips, courtesy of the raccoons. One clipboard, three jobs. And one hamster, who was in a vending machine at the time.');
+  if (g.flag('conspiracy.lab')) yield g.say(GR, 'Plus one batch log and one jar of orange powder, from a lab under the Chief Ranger\'s garage. The chemist is already in a cell. He was very agreeable about it.');
   yield g.say(I, 'I sneezed. It was a very important sneeze.');
   yield g.say(GR, 'Mayor Johnson. You\'re under arrest. Fraud, conspiracy, and putting something in the chips.');
   yield g.say(MJ, 'Can I at least cut a ribbon on the way out? There\'s one right there. It\'s a very good ribbon.');

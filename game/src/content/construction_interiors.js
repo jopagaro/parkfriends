@@ -146,7 +146,8 @@ function* rex(g) {
     g.set('conspiracy.clipboard');
     yield* line(g, 'pip', ['THAT\'S THEM. That\'s the handshake! I was IN the vending machine! I SNEEZED!', 'This is the most important sneeze of my life.']);
     yield g.say(S, ['Take it. I\'m done digging.', 'The duck\'s in Warehouse B, behind the old crane. Since Tuesday. Won\'t let anybody near. She\'s got something with her. It glows.',
-      'Warehouse B isn\'t even mine. It\'s Korvac\'s. The chip people. Trucks in and out all night. I stopped asking what\'s in the crates.']);
+      'Warehouse B isn\'t even mine. I rent it to Korvac. The chip people. Vans bring drums in at two in the morning, and they run the big tumbler till dawn. Only the free bags. Never the ones in the shops.',
+      'Never ate one. Union rule: never eat anything that\'s free and has a slogan. I stopped asking what\'s in the drums.']);
     yield g.give('construction_warehousekey');
     yield g.say(S, ['Be gentle. She\'s had a week.', 'I\'m gonna sit here. Just for a minute. Don\'t tell Pam.']);
     yield g.say('Pam (Scheduling)', 'I can hear you.');
@@ -315,6 +316,26 @@ function* lint(g) {
   else yield g.say('Lint (Dust Bunny)', 'The dust bunny has a tiny hard hat now. It\'s a thimble. Somebody started a thimble business.');
 }
 
+// the seasoning tumbler: where the K-7 from the Test Kitchen goes onto the FREE SAMPLE bags (STORY.md, step 3)
+function* tumbler(g) {
+  if (g.flag('epilogue.done')) {
+    yield g.say(null, ['The tumbler is switched off. Police tape across the hopper: EVIDENCE.', 'Someone has added, in Officer Grumble\'s handwriting: "DO NOT SEASON."']);
+    return;
+  }
+  yield g.say(null, ['KORVAC — SEASONING TUMBLER. A big steel drum on a stand, turning slowly, with a hopper on top. Orange dust puffs out every time it goes round.',
+    'In on the left: plain Korvac Krisps from the factory. Out of the chute: the same chips, dusted orange, sealed into bags that say FREE SAMPLE! Just Go Along With It.',
+    'A label on the hopper: "ZESTY (K) — FREE BAGS ONLY. RETAIL STAYS PLAIN. NIGHT SHIFT ONLY."']);
+  yield* line(g, 'hazel', ['Plain chips in. Free bags out.', 'The ones in the shops are just chips. They only put the stuff on the ones they GIVE you. Every bench. Every bake sale.']);
+}
+
+// drums of K-7, trucked in from under Chief Thorne's garage
+function* k7Drums(g) {
+  yield g.say(null, ['Steel drums with bright orange labels: ZESTY (K). Seasoning, concentrated.', 'Stencilled on every lid: FROM: HEDGEROW CT. NIGHT DELIVERY. DO NOT STACK. DO NOT LICK.']);
+  if (!g.flag('boss.brine')) return;
+  if (g.inParty('pip')) yield g.say(g.name('pip'), ['That\'s MY mop powder.', 'Those are the drums from the Vat Room! Under the Chief\'s garage! They drive them here and shake them on the free ones!']);
+  else yield* line(g, 'hazel', 'Those are the drums from the Vat Room. Under the Chief\'s garage. They bring them here at night.');
+}
+
 defineMap('construction_warehouse', {
   name: 'Warehouse B', w: 28, h: 20, music: 'construction', ground: T.CONCRETE, dark: 0.35,
   build(m) {
@@ -346,7 +367,7 @@ defineMap('construction_warehouse', {
       P(m, ['pallet'], x, y, { dy: -6 });
       P(m, ['korvac_crate', 'crate'], x, y, { stack: 2 });
     }
-    for (const [x, y] of [[5, 7], [5, 11], [22, 11], [22, 15]]) P(m, ['barrel'], x, y, { color: (x + y) % 2 ? '#3a7ae0' : '#e8762a' });
+    for (const [x, y] of [[5, 7], [5, 11], [22, 11]]) P(m, ['barrel'], x, y, { color: (x + y) % 2 ? '#3a7ae0' : '#e8762a' });
     P(m, ['sandbags'], 10, 18); P(m, ['sandbags'], 18, 18);
     P(m, ['conestack'], 9, 16); P(m, ['conestack'], 19, 16);
     P(m, ['toolbox'], 21, 4, { color: '#e84a52' });
@@ -363,11 +384,20 @@ defineMap('construction_warehouse', {
     m.check(23, 13, function* (g) { yield g.say(null, 'A crate stenciled CEREMONIAL SHOVEL (GOLD) — EMPTY. Someone already picked it up.'); }, { w: 3 });
     m.check(19, 5, function* (g) { yield g.say(null, 'A rack of bread crusts, neatly arranged by size. Someone has been feeding someone. A note: "for the duck — H." '); }, { w: 3 });
     P(m, ['pipes'], 4, 17, { color: '#a8a4b8' });
-    P(m, ['pipes'], 24, 17);
     P(m, ['barrier'], 10, 16); P(m, ['barrier'], 18, 16);
     P(m, ['cone'], 11, 11); P(m, ['cone'], 17, 11);
-    P(m, ['dirtpile'], 21, 17, { seed: 4 });
     P(m, ['forklift', 'pickup'], 9, 17, { color: '#f2a23a' });
+    // ---- the dosing line (southeast): plain Krisps in, K-7 from the Test Kitchen on, FREE SAMPLE bags out
+    P(m, ['seasoning_tumbler', 'labmachine'], 22, 16, { color: '#9aa0b0' });
+    m.solid(21, 15, 3, 2);
+    m.light(22, 15, 34, '#ffb060');
+    m.check(21, 15, tumbler, { w: 3, h: 2 });
+    P(m, ['crate'], 20, 16, { stack: 2 });                     // in: plain chips from the factory
+    m.check(20, 16, function* (g) { yield g.say(null, ['A crate stamped KORVAC KRISPS — PLAIN — FROM FACTORY. Ordinary chips. The same ones they sell in the shops.', 'An arrow on the side points at the tumbler: THIS WAY TO "FREE."']); });
+    for (const [x, y] of [[22, 17], [23, 17]]) P(m, ['korvac_bag'], x, y, { solid: false, flip: x === 23 });   // out: free bags, still warm
+    for (const [x, y] of [[25, 16], [26, 16], [26, 17]]) P(m, ['k7_drum', 'barrel'], x, y, { color: '#e8762a' });
+    m.check(25, 16, k7Drums, { w: 2 });
+    m.check(26, 17, k7Drums);
     m.check(9, 16, function* (g) { yield g.say(null, 'A forklift. On the seat, a sticky note: "FORKLIFTS HAVE FEELINGS. — B.O." It is the most cared-for forklift you have ever seen.'); });
     P(m, ['counter'], 22, 3, { w: 3, color: '#6a6a7a', top: '#8a8a9a' , dx: -8 });
     m.check(22, 3, function* (g) { yield g.say(null, 'A workbench. A half-built birdhouse, very good, in the shape of a pond. It has a tiny wooden duck on the roof.'); }, { w: 3 });

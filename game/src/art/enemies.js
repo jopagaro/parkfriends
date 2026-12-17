@@ -36,6 +36,7 @@ import { VILLAIN_MEATLOAF } from './enemies/villain_meatloaf.js';
 import { VILLAIN_THORNE } from './enemies/villain_thorne.js';
 import { VILLAIN_MAYOR } from './enemies/villain_mayor.js';
 import { VILLAIN_SAMPLE } from './enemies/villain_sample.js';
+import { VILLAIN_BRINE } from './enemies/villain_brine.js';
 import { PARADE_SYNCED } from './enemies/parade_synced.js';
 import { PARADE_DALE } from './enemies/parade_dale.js';
 
@@ -44,13 +45,13 @@ export const ENEMY_ZONES = {
   office: OFFICE, underground: { ...UNDERGROUND, ...UNDERGROUND_BOSSES },
   // sub-groups for focused review
   city_bosses: CITY_BOSSES, underground_bosses: UNDERGROUND_BOSSES,
-  villains: { ...VILLAIN_MEATLOAF, ...VILLAIN_THORNE, ...VILLAIN_MAYOR, ...VILLAIN_SAMPLE },
-  villain_meatloaf: VILLAIN_MEATLOAF, villain_thorne: VILLAIN_THORNE, villain_mayor: VILLAIN_MAYOR, villain_sample: VILLAIN_SAMPLE,
+  villains: { ...VILLAIN_MEATLOAF, ...VILLAIN_THORNE, ...VILLAIN_MAYOR, ...VILLAIN_SAMPLE, ...VILLAIN_BRINE },
+  villain_meatloaf: VILLAIN_MEATLOAF, villain_thorne: VILLAIN_THORNE, villain_mayor: VILLAIN_MAYOR, villain_sample: VILLAIN_SAMPLE, villain_brine: VILLAIN_BRINE,
   parade: { ...PARADE_SYNCED, ...PARADE_DALE }, parade_synced: PARADE_SYNCED, parade_dale: PARADE_DALE,
   bonus: { ...BONUS_OGOOSE, ...BONUS_GATOR, ...BONUS_MULLIGAN }, bonus_mulligan: BONUS_MULLIGAN, bonus_ogoose: BONUS_OGOOSE, bonus_gator: BONUS_GATOR,
   park_geese: PARK_GEESE, park_critters: PARK_CRITTERS, park_chief: PARK_CHIEF,
 };
-const DEFS = Object.assign({}, VILLAIN_MEATLOAF, VILLAIN_THORNE, VILLAIN_MAYOR, VILLAIN_SAMPLE, PARADE_SYNCED, PARADE_DALE, BONUS_OGOOSE, BONUS_GATOR, BONUS_MULLIGAN, PARK, PARK_GEESE, PARK_CRITTERS, PARK_CHIEF, SUBURB, CITY, CITY_BOSSES, CONSTRUCTION, OFFICE, UNDERGROUND, UNDERGROUND_BOSSES);
+const DEFS = Object.assign({}, VILLAIN_MEATLOAF, VILLAIN_THORNE, VILLAIN_MAYOR, VILLAIN_SAMPLE, VILLAIN_BRINE, PARADE_SYNCED, PARADE_DALE, BONUS_OGOOSE, BONUS_GATOR, BONUS_MULLIGAN, PARK, PARK_GEESE, PARK_CRITTERS, PARK_CHIEF, SUBURB, CITY, CITY_BOSSES, CONSTRUCTION, OFFICE, UNDERGROUND, UNDERGROUND_BOSSES);
 
 export const ENEMY_ART_IDS = Object.keys(DEFS);
 

@@ -347,7 +347,12 @@ defineMap('parade', {
     m.npc('p_grumble', 54, 14, {
       look: LOOK.grumble, dir: 'left', when: arrested,
       talk: function* (g) {
-        if (!g.flag('parade.grumbleBook')) { g.set('parade.grumbleBook'); yield g.say('Officer Grumble', 'Three arrests. On my day off. A mayor, a chief ranger and a foreman. I didn\'t even put down the hot dog. I\'d like that in the minutes.'); }
+        if (!g.flag('parade.grumbleBook')) {
+          g.set('parade.grumbleBook');
+          yield g.say('Officer Grumble', 'Three arrests. On my day off. A mayor, a chief ranger and a foreman. I didn\'t even put down the hot dog. I\'d like that in the minutes.');
+          // Dr. Brine has been in custody since the night of the Test Kitchen (Ch5 part 2)
+          if (g.flag('boss.brine')) yield g.say('Officer Grumble', ['Four. Counting the one who said "Sounds good."', 'The flavor scientist. He\'s been in a holding cell since the night under the Chief\'s garage. Easiest prisoner I ever had. Agrees with the walls.']);
+        }
         yield g.say('Officer Grumble', 'Day off. Hawaiian shirt. Hot dog. I\'m not on duty. If a goose commits a crime in front of me today, I am going to say "good for you."');
         yield g.say('Officer Grumble', 'I only ever wanted one day where nothing weird happened.');
         yield g.say('Officer Grumble', '...Turns out I wanted one day where everything weird happened, but nicely. Who knew. Not me. Pass the mustard.');
@@ -698,7 +703,8 @@ const CREDIT_CARDS = [
   ['FEATURING', 'Grand Goose Gerald (Sovereign of the Fountain, Emeritus) — Big Sal and Rooftop Flock Local 212 — Gnorman and Gnome Local 9 (now with dental).'],
   ['Mayor Trashley and the Raccoon Municipal Government — Acting Mayor Ashby (seven across: TURTLE) — Officer Grumble (day off; three arrests anyway) — Dale (Fully Aligned, briefly; Community Joy, again).', 'Professor Percival Plumb and Mr. Buttons — Victor Lumen, landscape architect, again — Ranger Bev, who wrote it all down, and Meatloaf (basset hound, adopted, off the chips).'],
   ['COMMUNITY SERVICE', 'Foreman Rex and the Bellwether Garden Club. Three hundred hours. He has asked for three hundred more.'],
-  ['IN CUSTODY', 'Mayor Johnson (ribbon-cutting suspended) — Chief Ranger Thorne (finally looked at the park; liked the pond) — Korvac Krisps (recalled, every bag).'],
+  g => ['IN CUSTODY', 'Mayor Johnson (ribbon-cutting suspended) — Chief Ranger Thorne (finally looked at the park; liked the pond) — Korvac Krisps (recalled, every bag).',
+    ...(g.flag('boss.brine') ? ['And, since the night of the Test Kitchen: Dr. Lyle Brine — Korvac Foods, Head of Flavor Science. How does he plead? "Sounds good."'] : [])],
   ['THE LOST & FOUND', 'Mitts, Lefty and Righty, Skye, Disco, Gloria, Car Keys, Shades, Homework, and 4,118,203 others. Still waiting. Less lonely.'],
   ['UNDERGROUND', 'Mackenzie (intern) and Deborah (mushroom) — Dirk Molesworth (realtor) — Linda (worm) — Hector (a vibe) — Clarence (has never seen any of this, and is doing great).'],
   ['ALSO STARRING', 'The Town of Bellwether, as itself, in towels. Four hundred and twelve towels. Mr. Pell had six.'],

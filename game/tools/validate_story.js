@@ -4,6 +4,7 @@
 //  3. new props / overworld sprite ids resolve to art wherever content uses them
 //  4. conspiracy / pip / boss flags are set somewhere and not required before the chapter that sets them
 //  5. no "Pemberton" left in src/content
+//  6. the Test Kitchen (Ch5 part 2, docs/TEST_KITCHEN.md): flags set in the right files, key items given, lab maps built
 
 const uniq = a => [...new Set(a)];
 // earliest chapter in which the player is in each region (park is revisited, so park reads are never "too early")
@@ -169,6 +170,56 @@ export async function runStory(X) {
     for (const [p, t] of Object.entries(SRCTEXT)) if (/^src\/content\//.test(p)) t.split('\n').forEach((ln, i) => { if (/pemberton/i.test(ln)) hits.push({ file: p.slice(4), at: `${p.slice(4)}:${i + 1}` }); });
     out.push(hits.length ? `NO  "Pemberton" still in src/content: ${hits.map(h => h.at).join(', ')}` : 'OK  no "Pemberton" left in src/content');
     for (const [file, hs] of Object.entries(hits.reduce((o, h) => ((o[h.file] ||= []).push(h.at), o), {}))) add('warn', file, `story: "Pemberton" is still mentioned at ${hs.join(', ')} — the mayor is Mayor Johnson now`);
+  }
+
+  // ---------------------------------------------------------------- 6. the Test Kitchen (Ch5 part 2; ids in docs/TEST_KITCHEN.md)
+  {
+    let REG = {}, MAPDEFS = {};
+    try { REG = await import('../src/game/data/registry.js'); } catch {}
+    try { MAPDEFS = (await import('../src/world/map.js')).MAPS || {}; } catch {}
+    const ITEMS = REG.ITEMS || {};
+    const setFiles = f => uniq([...(SETS.get(f) || [])].map(fileOf).filter(Boolean));
+    const staticSets = (f, file) => USES.filter(u => u.kind === 'set' && u.id === f && u.file === file && !u.engine).map(u => `${u.file}:${u.line}`);
+    // flags that must be set in a given file
+    for (const [f, file, why] of [
+      ['ch5.tip', 'content/city_ch5.js', 'Grumble\'s off-the-record tip after his fight (step 2)'],
+      ['boss.brine', 'content/suburb_korvac.js', 'after the Dr. Brine fight in his office (step 6)'],
+      ['ch5.done', 'content/suburb_korvac.js', 'when Grumble collects Brine and opens the site gate (step 7)'],
+    ]) {
+      const files = setFiles(f);
+      if (files.includes(file)) out.push(`OK  ${f}: set in ${file}`);
+      else { out.push(`NO  ${f}: not set in ${file}${files.length ? ` (set in ${files.join(', ')})` : ' (not set anywhere)'}`); add('error', file, `story (Test Kitchen): flag '${f}' must be set in ${file}, ${why}${files.length ? ` — it is only set in ${files.join(', ')}` : ''}`); }
+    }
+    // ch5.done moved out of the Grumble fight: the site gate stays shut until the lab is done
+    {
+      const left = staticSets('ch5.done', 'content/city_ch5.js');
+      if (!left.length) out.push('OK  ch5.done: no longer set in content/city_ch5.js');
+      else { out.push(`NO  ch5.done: still set in content/city_ch5.js (${left.join(', ')})`); add('error', 'content/city_ch5.js', `story (Test Kitchen): g.set('ch5.done') at ${left.join(', ')} — Grumble now sets ch5.tip instead; ch5.done is set in suburb_korvac.js after the lab, or the site gate opens before the Test Kitchen`); }
+    }
+    // the batch log is evidence: conspiracy.lab is set somewhere
+    {
+      const files = setFiles('conspiracy.lab');
+      if (files.length) out.push(`OK  conspiracy.lab: set in ${files.join(', ')}`);
+      else { out.push('NO  conspiracy.lab: never set'); add('error', 'content/suburb_korvac.js', 'story (Test Kitchen): flag \'conspiracy.lab\' is never set (reading the batch log in suburb_korvac_vats should set it)'); }
+    }
+    // key items exist and something hands them out
+    for (const id of ['k7_jar', 'thorne_hatchkey']) {
+      if (!ITEMS[id]) { out.push(`NO  item '${id}' not in ITEMS`); add('error', 'game/data/items.js', `story (Test Kitchen): key item '${id}' is not defined in ITEMS`); continue; }
+      const src = uniq([
+        ...USES.filter(u => !u.engine && u.kind === 'item' && u.verb === 'give' && u.id === id).map(u => `g.give in ${u.file}:${u.line}`),
+        ...AUD.gives.filter(r => r.id === id).map(r => `given on ${r.map || '?'}`),
+        ...Object.entries(BUILT).flatMap(([mid, m]) => m.npcs.filter(n => n.kind === 'present' && n.item === id).map(() => `present on ${mid}`)),
+        ...Object.entries(ENEMIES).filter(([, e]) => (e.drops || []).some(d => d.item === id)).map(([eid]) => `drop from ${eid}`),
+      ]);
+      if (src.length) out.push(`OK  item '${id}': ${src.slice(0, 3).join('; ')}${src.length > 3 ? ` +${src.length - 3}` : ''}`);
+      else { out.push(`NO  item '${id}' exists but nothing gives it`); add('error', id === 'k7_jar' ? 'content/suburb_korvac.js' : 'content/suburb_thorne.js', `story (Test Kitchen): key item '${id}' is defined but no script, present or drop gives it`); }
+    }
+    // the three lab maps
+    for (const id of ['suburb_korvac_lab', 'suburb_korvac_vats', 'suburb_korvac_office']) {
+      if (BUILT[id]) out.push(`OK  map '${id}' built`);
+      else if (MAPDEFS[id]) { out.push(`NO  map '${id}' defined but did not build`); add('error', 'content/suburb_korvac.js', `story (Test Kitchen): map '${id}' is defined but did not build`); }
+      else { out.push(`NO  map '${id}' not defined`); add('error', 'content/suburb_korvac.js', `story (Test Kitchen): map '${id}' is not defined (new file src/content/suburb_korvac.js, imported from suburb.js)`); }
+    }
   }
   return { lines: out, issues: iss };
 }

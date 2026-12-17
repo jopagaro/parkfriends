@@ -111,6 +111,29 @@ function* labCutscene(g) {
   yield g.objective('Return to Bellwether Park and head for the South Gate. Quack went south.');
 }
 
+// Ch5 part 2 (optional): the jar of K-7 from the Test Kitchen, under the microscope. Sets plumb.k7.
+function* plumbK7(g) {
+  yield g.say(SH, 'Professor. This was under Chief Thorne\'s garage.');
+  yield g.say(null, 'Shelly sets the jar of ZESTY (K) on the bench. It is very orange. It is the orange of a smile that wants something.');
+  yield g.say('Professor Plumb', [
+    "Under his GARAGE? Good heavens. I've had a cable in the ground for nine days and I thought half that hum was his dishwasher.",
+    "Gloves. Goggles. Hand cream. ...The hand cream isn't protocol. The hand cream is me.",
+  ]);
+  if (g.inParty('pip')) {
+    yield g.say(g.name('pip'), 'Can I lick it? For science?');
+    yield g.say('Professor Plumb', 'No.');
+  }
+  yield g.say(null, 'He taps one grain onto a glass slide and tucks it under a brass microscope with a duck sticker on it. He looks for a long time. He says "hm" eleven times.');
+  yield g.say('Professor Plumb', [
+    "Oh, that's clever. That's horrible and clever. Mostly horrible.",
+    "It doesn't make you obedient. It makes you agreeable. Which is worse.",
+    "Obedient people know somebody's giving the orders. Agreeable people think it was their own idea. They agree with you, and then with whoever spoke last.",
+  ]);
+  yield g.say(null, "He hands the jar back to Shelly very gently, the way you'd hand back a sleeping wasp.");
+  yield g.say('Professor Plumb', "Keep it sealed. It's evidence. And if anyone offers you a free snack with a slogan on it, Shelly, be a turtle about it. Slowly. Read the bag.");
+  g.set('plumb.k7');
+}
+
 function* plumbTalk(g) {
   const s = st(g);
   if (!g.flag('suburb.spikePassword') && !g.flag('ch2.rootphone')) {
@@ -128,6 +151,7 @@ function* plumbTalk(g) {
     if (yield g.give('suburb_handcream')) g.set('suburb.handcream');
     return;
   }
+  if (g.has('k7_jar') && !g.flag('plumb.k7')) { yield* plumbK7(g); return; }
   if (s <= 3) {
     yield g.say('Professor Plumb', g.random([
       "The South Gate. Quack went south. Whatever's in your way, be polite to it first. Then be a turtle about it.",

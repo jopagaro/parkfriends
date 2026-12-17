@@ -448,7 +448,8 @@ defineMap('lumen_lab', {
 function* korvacFile(g) {
   g.state.set('conspiracy.korvac');
   yield g.say(null, ['Inside: a share certificate. KORVAC FOODS, INC., a wholly owned subsidiary of LUMEN DEVELOPMENT CORP. Managing director (on the side): Dale.',
-    'A spec sheet: "KORVAC KRISPS, Sea Salt. Additive K-7 (agreeableness), 4 mg per bag. Side effects: nodding, signing things, saying \"Sounds good!\""',
+    'A spec sheet: "ADDITIVE K-7 (agreeableness). Formulated by Dr. L. Brine, Test Kitchen (Hedgerow). Applied at Depot B: 4 mg per FREE SAMPLE bag. Retail bags: none. Side effects: nodding, signing things, saying \"Sounds good!\""',
+    'Stamped at the bottom, in green ink: "Approved. — D."',
     'And a memo: "SYNERGY SIGNAL — PILOT. Broadcast is effective only where Krisps saturation exceeds 80%. Bellwether: 91% and rising."']);
 }
 
@@ -530,6 +531,16 @@ function* daleBoss(g) {
   yield g.say('Dale', ['Free samples. For weeks. Every bench, every bake sale, every town meeting.',
     'People who eat Korvac Krisps go along with things. Closures. Rezonings. Forms they did not read. It is not mind control. It is alignment.']);
   if (inParty(s, 'pip')) yield g.say('Pip', 'Those are the crates from the ranger station! The Mayor, the Chief and Rex shook hands over a stack of those. Additive K-7. THAT\'S what made me agree with the mop.');
+  // the batch log under Thorne's garage was signed "Approved. — D." (Test Kitchen, Ch5 part 2)
+  if (s.flag('conspiracy.lab')) {
+    if (inParty(s, 'hazel')) yield g.say('Hazel', '"Approved. — D." Same as every page of the batch log under the Chief\'s garage. D is DALE. You signed every single batch!');
+    else yield g.say('Shelly', '"Approved. — D." Like the batch log under the Chief\'s garage. You are D.');
+    yield g.say('Dale', 'I initial everything. It is a best practice.');
+  }
+  if (s.flag('boss.brine')) {
+    yield g.say('Shelly', 'Dr. Brine was arrested. I asked if he would come quietly. He said "Sounds good."');
+    yield g.say('Dale', '...That\'s on brand.');
+  }
   yield g.say('Shelly', 'Does Victor know?');
   yield g.say('Dale', 'Mr. Lumen asked the Mayor to "make it easy." He did not ask how. Nobody ever asks me how. That is the beauty of a process.');
   if (inParty(s, 'quack')) yield g.say('Quack', 'You could give it to him. To Mr. Lumen. The folder. You could just... carry it upstairs.');

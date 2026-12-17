@@ -4520,6 +4520,281 @@ function hamsterCage(o, empty) {
   return { frames: [c], ax: 19, ay: base, col: [-17, -6, 34, 7] };
 }
 
+
+// ================================================================== KORVAC TEST KITCHEN (Ch5 part 2: the lab under Thorne's garage; Warehouse B)
+// Clean, slightly sinister food science: brushed steel, white enamel, K-7 orange.
+Object.assign(T3, { '(': '0110101001', ')': '1001010110', 7: '111001010010010' });
+const K7 = tone('#f5922a', 0.3, 0.35), K7_FOAM = '#ffd27a';
+const STEEL = tone('#b4bac8', 0.28, 0.4);
+const HAZ_Y = '#f2c230', HAZ_K = '#2a2838', SHAFT = ['#5a5068', '#3e3650', '#2a2238', '#16101e'];
+const K_WOOD = tone('#b07a48', 0.3, 0.3), K_BRASS = tone('#e0b040', 0.3, 0.35), K_LAB = tone('#eef0f4', 0.2, 0.3);
+// steel frame (26x16) sunk in the floor around the hatch opening (22x12 inside)
+function k_hatchFrame(pc, ox, oy) {
+  const s = STEEL;
+  pc.rect(ox, oy, 26, 16, s.b);
+  pc.hline(ox, ox + 25, oy, s.l); pc.vline(ox, oy, oy + 15, s.l);
+  pc.hline(ox, ox + 25, oy + 15, s.d); pc.vline(ox + 25, oy, oy + 15, s.d);
+  for (const [x, y] of [[1, 1], [24, 1], [1, 14], [24, 14]]) pc.set(ox + x, oy + y, s.dd);
+}
+// brass padlock hanging from the hasp staple on the frame's front edge (x = left of the body)
+function k_padlock(pc, x, y, open) {
+  const b = K_BRASS, s = STEEL;
+  if (open) { pc.vline(x, y - 3, y - 1, s.l); pc.set(x + 1, y - 4, s.l); pc.set(x + 2, y - 4, s.b); } // shackle swung free
+  else { pc.vline(x + 1, y - 2, y - 1, s.l); pc.vline(x + 3, y - 2, y - 1, s.d); pc.hline(x + 1, x + 3, y - 3, s.b); }
+  pc.rect(x, y, 5, 4, b.b); pc.hline(x, x + 4, y, b.l); pc.vline(x + 4, y + 1, y + 3, b.d);
+  pc.set(x + 2, y + 2, '#5a3a1a');
+}
+
+Object.assign(BUILD, {
+  // padlocked hatch in Thorne's garage floor: steel frame, plank lid, strap hinges, a
+  // Korvac sticker, and a warm orange glow leaking up through the gap. Flat, walk-over.
+  // Centred on its tile (anchor = bottom-centre of the tile it covers).
+  floor_hatch(o) {
+    const W = 28, H = 23, pc = new Pix(W, H), w = K_WOOD, s = STEEL;
+    k_hatchFrame(pc, 1, 1);
+    pc.frame(3, 3, 22, 12, '#2e2236');                           // the gap round the lid
+    for (const [x, y] of [[3, 8], [3, 9], [8, 14], [9, 14], [19, 14], [24, 6]]) pc.set(x, y, '#d8762a');
+    pc.rect(4, 4, 20, 10, w.b); pc.hline(4, 23, 4, w.l); pc.hline(4, 23, 13, w.d);
+    for (const x of [8, 13, 18]) pc.vline(x, 5, 12, w.d);       // planks
+    for (const x of [6, 20]) {                                   // strap hinges from the back edge
+      pc.rect(x, 2, 2, 5, s.l); pc.vline(x + 1, 3, 6, s.b); pc.set(x, 5, s.d);
+    }
+    // the sticker (round, red-rimmed Korvac face) with one corner peeling
+    pc.ellipse(16.5, 9, 3.6, 3.6, KV.red.b); korvacLogo(pc, 14, 6, KV.yel.b, '#8a2414'); pc.set(19, 6, '#fff6d8');
+    // hasp across the gap + the padlock
+    pc.rect(13, 12, 2, 5, s.l); pc.vline(14, 13, 16, s.d);
+    k_padlock(pc, 11, 18, false);
+    pc.outline('#2e2a40');
+    return { frames: [pc.toCanvas()], ax: 14, ay: 17, col: null, flat: true };
+  },
+  // the same hatch, open: lid stood up at the back (underside showing), ladder down into the dark.
+  // Same anchor as floor_hatch; the lid rises 10px into the tile behind it.
+  floor_hatch_open(o) {
+    const oy = 10, W = 28, H = 23 + oy, pc = new Pix(W, H), w = K_WOOD, s = STEEL;
+    // lid, upright: planks, a top and bottom batten; the hasp tongue now points up
+    pc.rect(4, 2, 20, 10, w.b); pc.hline(4, 23, 2, w.l); pc.vline(23, 3, 11, w.d);
+    for (const x of [8, 13, 18]) pc.vline(x, 3, 11, w.d);
+    for (const y of [3, 9]) { pc.hline(4, 23, y, w.l); pc.hline(4, 23, y + 1, w.d); }
+    pc.rect(13, 0, 2, 3, s.l); pc.set(14, 1, s.d);
+    for (const x of [6, 20]) { pc.rect(x, 8, 2, 4, s.l); pc.set(x + 1, 10, s.b); }
+    // frame + the hole: a lit lip on the far wall, then dark; ladder rungs fading out
+    k_hatchFrame(pc, 1, 1 + oy);
+    pc.rect(3, 3 + oy, 22, 12, SHAFT[3]); pc.hline(3, 24, 3 + oy, SHAFT[0]); pc.hline(3, 24, 4 + oy, SHAFT[1]);
+    const rung = [s.l, s.b, s.d, SHAFT[1]];
+    for (let k = 0; k < 4; k++) {
+      const y = 5 + oy + k * 3;
+      pc.vline(9, y - 1, y + 1, rung[k]); pc.vline(18, y - 1, y + 1, rung[k]);
+      pc.hline(10, 17, y, rung[k]);
+    }
+    for (const x of [6, 20]) pc.rect(x, 1 + oy, 2, 2, s.l);       // hinge knuckles on the back edge
+    pc.rect(13, 13 + oy, 2, 4, s.d);                               // hasp staple on the front edge
+    k_padlock(pc, 12, 18 + oy, true);
+    pc.outline('#2e2a40');
+    return { frames: [pc.toCanvas()], ax: 14, ay: 17 + oy, col: null, flat: true };
+  },
+
+  // big steel vat of K-7, bubbling (2x2 tiles; collider = the base, walk behind it)
+  k7_vat(o) {
+    const W = 36, H = 44, cx = 18, base = 41, rx = 15, rimY = 9, bot = 31, N = 6, frames = [], s = STEEL;
+    const bubbles = [[-7, 1, 0], [1, 0, 2], [7, 2, 4], [-2, 2, 3]];   // dx, dy, phase
+    const inside = (x, y) => {
+      const nx = (x + 0.5 - cx) / rx;
+      return Math.abs(nx) <= 1 && y >= rimY && y <= bot + 4.5 * Math.sqrt(1 - nx * nx);
+    };
+    for (let f = 0; f < N; f++) {
+      const pc = new Pix(W, H);
+      for (const x of [5, 28]) { pc.rect(x, bot, 3, base - bot, s.d); pc.vline(x, bot, base - 1, s.b); pc.hline(x - 1, x + 3, base - 1, s.dd); }
+      pc.shape(cx - rx, rimY, cx + rx, bot + 5, inside, s, { sd: [3, 0], rim: true, sdown: 2 });
+      for (const hy of [16, 27]) for (let x = cx - rx; x < cx + rx; x++) {   // hoops, curved round the body
+        const nx = (x + 0.5 - cx) / rx, y = hy + Math.round(4.5 * Math.sqrt(Math.max(0, 1 - nx * nx)));
+        pc.set(x, y - 1, nx > 0.75 ? s.b : s.l); pc.set(x, y, nx > 0.75 ? s.dd : s.d);
+      }
+      // rim, dark inside wall, then the liquid a step lower
+      pc.ellipse(cx, rimY, rx + 0.5, 5, s.l);
+      pc.ellipse(cx, rimY, rx - 1.5, 3.6, s.dd);
+      pc.ellipseFn(cx, rimY + 1, rx - 2.5, 2.8, (x, y, nx, ny) => ny < -0.45 ? K7.l : nx > 0.6 ? K7.d : K7.b);
+      for (const [dx, dy, ph] of bubbles) {
+        const x = cx + dx, y = rimY + dy, st = (f + ph) % N;
+        if (st === 0) pc.set(x, y, K7.l);
+        else if (st === 1) { pc.hline(x, x + 1, y - 1, K7_FOAM); pc.hline(x, x + 1, y, K7.l); }
+        else if (st === 2) { pc.hline(x - 1, x + 1, y - 1, K7_FOAM); pc.set(x, y - 2, K7_FOAM); pc.set(x - 1, y, K7.l); pc.set(x + 1, y, K7.l); pc.set(x, y, K7.b); }
+        else if (st === 3) { pc.set(x - 2, y - 1, K7_FOAM); pc.set(x + 2, y - 1, K7_FOAM); pc.set(x, y - 2, K7_FOAM); pc.set(x - 1, y, K7.l); pc.set(x + 1, y, K7.l); }
+        else if (st === 4) { pc.set(x - 2, y, K7.l); pc.set(x + 2, y, K7.l); }
+      }
+      // an orange drip down the side, the K-7 plate, a gauge, and the drain valve
+      pc.vline(8, 13, 19, K7.b); pc.vline(9, 13, 15, K7.b); pc.set(8, 20, K7.l); pc.set(8, 13, K7.l);
+      pc.rect(12, 18, 13, 7, '#f6f4ee'); pc.hline(12, 24, 24, '#c8c6d0'); pc.vline(24, 18, 24, '#c8c6d0');
+      t3(pc, 'K-7', 13, 19, '#d8621a');
+      pc.ellipse(28.5, 20.5, 3, 3, s.dd); pc.ellipse(28.5, 20.5, 2, 2, '#f6f4ee'); pc.set(28, 20, '#d84a3a'); pc.set(29, 19, '#d84a3a');
+      pc.rect(17, 31, 3, 4, s.b); pc.vline(19, 31, 34, s.d);
+      pc.hline(15, 21, 30, '#d84a3a'); pc.set(18, 29, '#d84a3a'); pc.set(18, 31, '#a8302a');
+      frames.push(done(pc, [cx, base, 16, 2.5]));
+    }
+    return { frames, fps: 6, ax: cx, ay: base, col: [-15, -12, 30, 13] };
+  },
+
+  // steel drum of ZESTY (K): orange label stencilled (K) (1x1)
+  k7_drum(o) {
+    const W = 17, H = 21, cx = 8, base = 19, pc = new Pix(W, H), s = tone('#8e98ae', 0.3, 0.35);
+    pc.pgon([[1, 4], [16, 4], [16, 19], [1, 19]], s, { sd: [2, 0], rim: true });
+    for (const y of [7, 17]) { pc.hline(2, 14, y, s.l); pc.hline(1, 15, y + 1, s.d); }
+    // label band
+    pc.rect(1, 10, 15, 6, K7.b); pc.hline(1, 15, 10, K7.l); pc.vline(14, 11, 15, K7.d); pc.vline(15, 10, 15, K7.dd);
+    t3(pc, '(K)', 4, 11, '#3a1e14');
+    const lid = tone(mix('#8e98ae', '#c8ccd8', 0.45), 0.3, 0.3);
+    pc.blob(8.5, 4.5, 7.5, 2.4, lid, { flat: true });
+    pc.hline(3, 13, 2, lid.l); pc.rect(4, 4, 2, 1, lid.d); pc.rect(11, 3, 2, 1, lid.d);
+    pc.set(13, 5, K7.b);                                           // a little orange spill on the rim
+    return { frames: [done(pc, [cx, base, 7, 1.5])], ax: cx, ay: base, col: [-7, -5, 15, 6] };
+  },
+
+  // big seasoning tumbler: a drum on two steel posts, a hopper of K-7 on top, dusted
+  // krisps dribbling out of a chute into a tray. Animated (drum turns, dust puffs). 3x2 tiles.
+  seasoning_tumbler(o) {
+    const HR = 6, W = 54, H = 46 + HR, cx = 27, base = 43 + HR, N = 8, frames = [], s = STEEL;
+    const dx0 = 10, dx1 = 43, cy = 26 + HR, ry = 8;
+    for (let f = 0; f < N; f++) {
+      const pc = new Pix(W, H);
+      // two steel posts carry the axle; a rail joins their feet
+      for (const ax of [7, 46]) {
+        pc.rect(ax - 2, cy, 4, base - 2 - cy, s.b); pc.vline(ax - 2, cy, base - 3, s.l); pc.vline(ax + 1, cy, base - 3, s.d);
+        pc.rect(ax - 5, base - 3, 10, 2, s.d); pc.hline(ax - 5, ax + 4, base - 3, s.b);
+      }
+      pc.hline(12, 41, base - 6, s.d); pc.hline(12, 41, base - 7, s.b);
+      // the drum: lit top, shaded belly, end flanges
+      for (let y = cy - ry; y <= cy + ry; y++) {
+        const k = (y + 0.5 - cy) / ry;
+        pc.hline(dx0, dx1, y, k < -0.55 ? s.l : k > 0.55 ? s.d : s.b);
+      }
+      pc.clear(dx0, cy - ry); pc.clear(dx1, cy - ry); pc.clear(dx0, cy + ry); pc.clear(dx1, cy + ry);
+      // ribs turning (8 ribs, the loop turns 45 degrees)
+      for (let r = 0; r < 8; r++) {
+        const a = (r + f / N) * TAU / 8, c = Math.cos(a);
+        if (c < 0.25) continue;
+        const y = Math.round(cy - ry * Math.sin(a));
+        if (y <= cy - ry + 1 || y >= cy + ry - 1) continue;
+        pc.hline(dx0 + 3, dx1 - 3, y, s.dd); pc.hline(dx0 + 3, dx1 - 3, y + 1, y < cy ? s.l : s.b);
+      }
+      for (const x of [dx0, dx0 + 1, dx1 - 1, dx1]) pc.vline(x, cy - ry, cy + ry, x === dx0 ? s.l : s.d);
+      pc.vline(dx0 + 2, cy - ry + 1, cy + ry - 1, s.dd); pc.vline(dx1 - 2, cy - ry + 1, cy + ry - 1, s.dd);
+      for (const ax of [7, 46]) { pc.ellipse(ax - 0.5, cy + 0.5, 3, 3, s.d); pc.ellipse(ax - 0.5, cy + 0.5, 2, 2, s.l); pc.set(ax - 1, cy, s.dd); }
+      // orange dust caked on the lower drum (static specks)
+      for (const [x, y] of [[16, 5], [24, 6], [31, 5], [37, 6], [20, 7], [34, 7]]) pc.set(x, cy + y - 1, K7.b);
+      // hopper with a heap of K-7 in the mouth
+      const ht = HR + 2;
+      pc.pgon([[9, ht + 2], [27, ht + 2], [21, ht + 11], [15, ht + 11]], s, { sd: [1, 1], rim: true });
+      pc.rect(15, ht + 11, 6, cy - ry - ht - 11, s.b); pc.vline(20, ht + 11, cy - ry - 1, s.d);
+      pc.ellipse(18, ht + 2, 9, 2.2, s.dd);
+      pc.ellipseFn(18, ht + 2.4, 7.5, 1.6, (x, y, nx, ny) => ny < 0 ? K7.l : K7.b);
+      pc.hline(13, 23, ht + 5, K7.b); pc.hline(14, 22, ht + 6, K7.d);
+      korvacLogo(pc, 16, ht + 7, KV.yel.b, '#b8301c');
+      // outlet chute + tray of dusted krisps at the front
+      pc.pgon([[30, cy + ry], [37, cy + ry], [36, cy + ry + 4], [31, cy + ry + 4]], s, { sd: [1, 0] });
+      pc.box(27, base - 5, 14, 5, s, { top: false }); pc.hline(27, 40, base - 5, s.l);
+      for (let x = 28; x < 40; x++) { const hgt = 2 - Math.round(Math.abs(x - 33.5) / 4); for (let y = 0; y < hgt; y++) pc.set(x, base - 6 - y, (x + y) % 3 ? '#e8b04a' : K7.b); }
+      // one krisp mid-drop
+      pc.set(33 + (f & 1), cy + ry + 5 + (f % 4 < 2 ? 0 : 1), '#e8b04a');
+      const body = done(pc, [cx, base, 25, 2]);
+      // dust puffs (no outline): off the hopper mouth and the drum's end seams
+      const dust = new Pix(W, H);
+      for (let i = 0; i < 6; i++) {
+        const st = (f + i * 3) % N, x0 = [11, 15, 19, 23, 26, 13][i], y0 = ht + 1;
+        if (st < 5) dust.set(x0 + (i & 1 ? -(st >> 1) : st >> 1), y0 - st, st < 3 ? K7.l : K7_FOAM);
+      }
+      for (const [x, dir] of [[dx0 - 1, -1], [dx1 + 1, 1]]) {
+        const st = (f + (dir > 0 ? 4 : 0)) % N;
+        if (st < 3) { dust.set(x + dir * st, cy + 3 - st, K7.l); if (st) dust.set(x + dir * (st - 1), cy + 5 - st, K7_FOAM); }
+      }
+      const c = makeCanvas(W, H), g = c.getContext('2d');
+      g.drawImage(body, 0, 0); g.drawImage(dust.toCanvas(), 0, 0);
+      frames.push(c);
+    }
+    return { frames, fps: 8, ax: cx, ay: base, col: [-24, -10, 48, 11] };
+  },
+
+  // freight lift: tread-plate platform with a hazard-striped edge, mesh cage at the back,
+  // folding gate pulled aside, call box on the post. Flat (walk on), 2x2 tiles.
+  goods_lift(o) {
+    const W = 34, H = 35, ay = 34, frames = [], s = STEEL;
+    for (let f = 0; f < 2; f++) {
+      const pc = new Pix(W, H);
+      // back cage: posts, top rail, mesh over the dark shaft
+      pc.rect(3, 4, 28, 11, SHAFT[2]);
+      for (let y = 4; y <= 14; y++) for (let x = 3; x <= 30; x++) if (((x + y) & 3) === 0 || ((x - y) & 3) === 0) pc.set(x, y, (x + y) & 4 ? s.b : s.d);
+      pc.rect(1, 2, 32, 2, s.l); pc.hline(1, 32, 3, s.b);
+      for (const x of [1, 31]) { pc.rect(x, 2, 2, 14, s.b); pc.vline(x, 2, 15, s.l); }
+      pc.rect(3, 13, 28, 2, s.b); pc.hline(3, 30, 14, s.d);
+      // platform: tread plate inside a hazard-striped edge
+      pc.rect(1, 16, 32, 17, s.b);
+      for (let y = 17; y < 31; y += 2) for (let x = 4 + ((y >> 1) & 1) * 2; x < 30; x += 4) { pc.set(x, y, s.l); pc.set(x + 1, y, s.d); }
+      for (let y = 16; y <= 32; y++) for (let x = 1; x <= 32; x++) {
+        if (x > 3 && x < 30 && y < 30) continue;
+        pc.set(x, y, ((x + y) >> 2) & 1 ? HAZ_K : HAZ_Y);
+      }
+      pc.hline(1, 32, 16, s.d);
+      // folding gate, pulled open and bunched against the left post
+      pc.rect(1, 16, 6, 17, s.dd);
+      for (const x of [1, 3, 5]) { pc.vline(x, 17, 31, s.l); pc.vline(x + 1, 17, 31, s.d); }
+      pc.rect(1, 16, 6, 1, s.b); pc.rect(1, 32, 6, 1, s.d);
+      // call box on the right post
+      pc.rect(26, 5, 5, 7, HAZ_Y); pc.hline(26, 30, 5, '#fff0a8'); pc.vline(30, 6, 11, '#c89a20');
+      pc.set(28, 7, f ? '#ff6a4a' : '#8a2a2a'); pc.set(28, 9, '#4ac06a');
+      pc.outline(INK);
+      frames.push(pc.toCanvas());
+    }
+    return { frames, fps: 1.5, ax: 17, ay, col: null, flat: true };
+  },
+
+  // tasting booth: little lab table with a TASTE header, paper cups, opened sample bags (2x1)
+  tasting_booth(o) {
+    const W = 38, H = 33, cx = 19, base = 31, pc = new Pix(W, H), wt = K_LAB, r = KV.red, s = STEEL;
+    // back partition with the header
+    for (const x of [2, 34]) { pc.rect(x, 1, 2, 22, s.b); pc.vline(x, 1, 22, s.l); }
+    pc.rect(4, 2, 30, 13, wt.b); pc.vline(33, 2, 14, wt.d);
+    pc.rect(4, 2, 30, 7, r.b); pc.hline(4, 33, 2, r.l); pc.hline(4, 33, 8, r.d);
+    t3(pc, 'TASTE', 19 - Math.round(t3w('TASTE') / 2), 3, KV.cream);
+    korvacLogo(pc, 6, 9, KV.yel.b, '#b8301c');
+    // table: white top, steel edge and legs
+    pc.rect(1, 15, 36, 6, wt.b); pc.hline(1, 36, 15, wt.l); pc.hline(1, 36, 20, wt.d);
+    pc.rect(1, 21, 36, 2, s.b); pc.hline(1, 36, 22, s.d);
+    for (const x of [3, 33]) { pc.rect(x, 23, 2, base - 23, s.d); pc.vline(x, 23, base - 1, s.b); }
+    pc.hline(5, 32, 27, s.d);
+    // paper cups with K-7-orange samples
+    for (const [x, y] of [[5, 14], [9, 16], [30, 15]]) { pc.rect(x, y, 3, 4, '#ffffff'); pc.hline(x, x + 2, y, K7.b); pc.vline(x + 2, y + 1, y + 3, '#d0d0dc'); }
+    // an opened bag standing up, one tipped over with krisps spilling
+    pc.rect(15, 11, 6, 8, r.b); pc.hline(15, 20, 15, KV.yel.b); pc.vline(20, 11, 18, r.d);
+    pc.set(15, 10, r.l); pc.set(17, 10, r.l); pc.set(19, 10, r.l); pc.hline(16, 19, 11, '#e8b04a'); pc.set(17, 11, K7.b);
+    pc.rect(22, 16, 6, 4, r.b); pc.vline(22, 16, 19, KV.yel.b); pc.hline(23, 27, 19, r.d);
+    for (const [x, y] of [[28, 17], [29, 19], [31, 18], [33, 19]]) pc.set(x, y, '#e8b04a');
+    pc.set(30, 18, K7.b);
+    return { frames: [done(pc, [cx, base, 18, 2])], ax: cx, ay: base, col: [-17, -9, 34, 10] };
+  },
+
+  // steel coat rack hung with white paper hats (the volunteers' uniform). 1x2 tiles.
+  paper_hat_rack(o) {
+    const W = 26, H = 40, cx = 13, base = 38, pc = new Pix(W, H), s = STEEL;
+    // folded paper hat (same as the taste testers wear), centred on x, cuff bottom on row y
+    const hat = (x, y) => pc.ascii([
+      '...AAa...',
+      '..AAkAa..',
+      '.AAAAAAa.',
+      'cccccccCC',
+      'cccccccCC',
+    ], { A: '#fffdf4', a: '#d8d4e4', k: KV.red.b, c: '#e4e0ec', C: '#b8b4c8' }, x - 4, y - 4);
+    // foot, pole, peg arms angled up
+    pc.hline(cx - 6, cx + 5, base - 1, s.d); pc.hline(cx - 5, cx + 4, base - 2, s.b); pc.set(cx - 6, base - 2, s.l); pc.set(cx + 5, base - 2, s.l);
+    pc.rect(cx - 1, 6, 2, base - 8, s.b); pc.vline(cx - 1, 6, base - 3, s.l);
+    for (const [y, d] of [[13, -1], [15, 1], [23, 1]]) pc.line(cx + (d < 0 ? -2 : 1), y, cx + d * 7, y - 3, s.b);
+    // a white lab coat on the lower-left hook
+    pc.pgon([[cx - 6, 18], [cx - 2, 18], [cx - 1, 33], [cx - 9, 33], [cx - 8, 21]], K_LAB, { sd: [1, 0] });
+    pc.vline(cx - 4, 20, 32, K_LAB.d); pc.set(cx - 5, 19, '#b8b4c8'); pc.set(cx - 3, 19, '#b8b4c8'); pc.set(cx - 3, 24, KV.red.b);
+    hat(cx, 6);                                       // one on top of the pole
+    hat(cx - 7, 11); hat(cx + 7, 13);
+    hat(cx + 7, 21);
+    return { frames: [done(pc, [cx, base, 7, 1.5])], ax: cx, ay: base, col: [-5, -4, 10, 5] };
+  },
+});
+
 BUILD.cattail = BUILD.reeds;
 BUILD.streetlight = () => BUILD.lamp({ lit: true });
 
