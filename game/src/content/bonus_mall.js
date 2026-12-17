@@ -380,16 +380,40 @@ function stopWhere() {
   if (!STOP_WHERE) { try { buildMap('city'); } catch (e) { /* fall through */ } }
   return STOP_WHERE || 'the blue bus shelter downtown';
 }
-// nearest tile to (tx,ty) whose 3x3 neighbourhood is empty, so a sign / standing NPC never pinches a path
-function freeNear(m, tx, ty, r, okTerrain) {
-  const bad = occupancy(m), W = m.w, H = m.h;
+// a lighter occupancy for small hint signs: solid collision, actors, checks, warps and spawns (non-solid decor is ignored)
+function occLight(m) {
+  const W = m.w, H = m.h, bad = new Uint8Array(W * H);
+  const mark = (px, py, pw, ph, pad = 0) => {
+    const x0 = Math.max(0, Math.floor(px / TS) - pad), y0 = Math.max(0, Math.floor(py / TS) - pad);
+    const x1 = Math.min(W - 1, Math.floor((px + pw - 1) / TS) + pad), y1 = Math.min(H - 1, Math.floor((py + ph - 1) / TS) + pad);
+    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) bad[j * W + i] = 1;
+  };
+  for (const p of m.props) { const c = p.p.col; if (c && p.solid !== false) mark(p.x + c[0], p.y + c[1], c[2], c[3]); }
+  for (const s of m.solids) mark(...s);
+  for (const w of m.warps) mark(w.x, w.y, w.w, w.h, 1);
+  for (const c of m.checks) mark(c.x, c.y, c.w, c.h);
+  for (const t of m.triggers) mark(t.x, t.y, t.w, t.h);
+  for (const n of m.npcs) mark(n.x - 8, n.y - 14, 16, 16, 1);
+  for (const e of m.enemies) mark(e.x - 8, e.y - 14, 16, 16, 1);
+  for (const sp of Object.values(m.spawnPoints)) mark(sp.x - 8, sp.y - 14, 16, 16, 1);
+  return bad;
+}
+// nearest good tile to (tx,ty) for a hint. Never pinches a path: either the whole 3x3 around it is clear,
+// or it sits against a wall (the row above is solid) with the 3x2 below-and-beside clear. Wall spots win ties.
+function freeNear(m, tx, ty, r, okTerrain, pole = false) {
+  const bad = occLight(m), W = m.w, H = m.h;
   const free = (i, j) => i > 0 && j > 0 && i < W - 1 && j < H - 1 && !bad[j * W + i] && okTerrain(m.get(i, j));
+  const wall = (i, j) => j < 0 || isSolidTerrain(m.get(i, j)) || m.get(i, j) === T.VOID;
   let best = null, bs = Infinity;
-  for (let y = Math.max(1, ty - r); y <= Math.min(H - 2, ty + r); y++) for (let x = Math.max(1, tx - r); x <= Math.min(W - 2, tx + r); x++) {
+  for (let y = Math.max(1, ty - r); y <= Math.min(H - 3, ty + r); y++) for (let x = Math.max(1, tx - r); x <= Math.min(W - 2, tx + r); x++) {
+    // a thin pole (streetsign) can't pinch anything: it only needs its own tile and a reading spot below
+    if (pole) { if (free(x, y) && free(x, y + 1)) { const sc = Math.hypot(x - tx, y - ty); if (sc < bs) { bs = sc; best = [x, y]; } } continue; }
     let ok = true;
-    for (let j = -1; j <= 1 && ok; j++) for (let i = -1; i <= 1 && ok; i++) if (!free(x + i, y + j)) ok = false;
+    for (let j = 0; j <= 1 && ok; j++) for (let i = -1; i <= 1 && ok; i++) if (!free(x + i, y + j)) ok = false;
     if (!ok) continue;
-    const sc = Math.hypot(x - tx, y - ty);
+    const against = wall(x - 1, y - 1) && wall(x, y - 1) && wall(x + 1, y - 1);
+    if (!against && !(free(x - 1, y - 1) && free(x, y - 1) && free(x + 1, y - 1))) continue;
+    const sc = Math.hypot(x - tx, y - ty) - (against ? 2 : 0);
     if (sc < bs) { bs = sc; best = [x, y]; }
   }
   return best;
@@ -404,11 +428,12 @@ function flyer(where) {
   };
 }
 function cityHints(m, where) {
-  // 1) Merle's flyer on a noticeboard just inside the park gate (everyone walks past it)
+  // 1) a GALLERIA SHUTTLE street sign with Merle's flyer taped to the pole, just inside the park gate
+  //    (the gate plaza is crowded, so it's a thin pole, not a board: it can't block anybody)
   const pk = m.spawnPoints.fromPark;
-  const fp = pk && freeNear(m, Math.floor(pk.x / TS) + 3, Math.floor(pk.y / TS) + 5, 9, WALKABLE);
+  const fp = pk && freeNear(m, Math.floor(pk.x / TS) + 3, Math.floor(pk.y / TS) + 1, 9, WALKABLE, true);
   if (fp) {
-    P(m, 'noticeboard', fp[0], fp[1], { when: open5 }) || P(m, 'sign', fp[0], fp[1], { when: open5 });
+    P(m, 'streetsign', fp[0], fp[1], { text: 'GALLERIA', when: open5 }) || P(m, 'sign', fp[0], fp[1], { when: open5 });
     m.check(fp[0], fp[1], flyer(where), { when: open5 });
   }
   // 2) Philippa, a Strider on her mandatory Outdoor Day, loitering in the City Hall forecourt (the main plaza)
@@ -715,7 +740,7 @@ defineMap('bonus_mall_court', {
     for (const [x, y] of [[17, 20], [27, 20], [31, 13], [39, 9], [12, 20], [31, 27]]) P(m, 'lamp', x, y, {});
     // customer service waiting area + lost & found
     P(m, 'sofa', 4, 20, { color: '#6a7a9a' }); P(m, 'sofa', 8, 20, { color: '#6a7a9a' });
-    sayc(m, 4, 20, 'A waiting-area couch. It has been sat on so much it has a personality now. The personality is "tired."');
+    sayc(m, 4, 20, 'A waiting-area couch, sat in for so many years it has taken the exact shape of somebody waiting. You sit down and immediately feel like you\'re expecting news.');
     D(m, 'plant', 2, 20); D(m, 'plant', 13, 20);
     P(m, 'watercooler', 11, 23, {});
     sayc(m, 11, 23, 'A water cooler. Every eleven minutes it goes "glorp." Barnaby says it\'s the closest thing he has to a coworker.');
@@ -726,7 +751,7 @@ defineMap('bonus_mall_court', {
     });
     folk(m, 'bonus_mall_stroller', 12, 27, 'Renata', { look: { skin: 'b', hair: '#3a2a1a', hairStyle: 'bun', shirt: '#4a9a9a', pants: '#3a3a5a' }, dir: 'left', wander: 2 }, [
       'My son walks now. I still bring the stroller. I put the bags in it. I put my feelings in it. It\'s a very good stroller.',
-      'We come here because it\'s air conditioned and nobody looks at you. That sounds sad. It\'s not. It\'s restful.',
+      'We come here because it\'s air-conditioned and nobody looks at you. My therapist calls that "avoidance." I call it "the Galleria." We\'re both right. Mine has pretzels.',
     ]);
     P(m, 'bench', 6, 28, {}); P(m, 'bin', 8, 28, {});
     sayc(m, 6, 28, 'A bench with a brass plaque: "IN MEMORY OF THE ORANGE JULIUS. 1987–2016. IT WAS GOOD." Someone has left a straw on it, like a flower.');
@@ -767,7 +792,7 @@ defineMap('bonus_mall_court', {
     P(m, 'planter', 13, 25, {}); P(m, 'bench', 15, 25, {}); P(m, 'bench', 17, 25, {}); P(m, 'planter', 19, 25, {});
     (folk(m, 'bonus_mall_benchsitter', 15, 25, 'Marvella', { look: { skin: 'd', hair: '#d8d8d8', hairStyle: 'bun', shirt: '#c85a8a', pants: '#3a3a5a' }, dir: 'down' }, [
       'I\'m not shopping. I\'m sitting. The Galleria has the best benches in the city. I\'ve tried them all. This one is the champion. Don\'t tell the others.',
-      'Forty years I\'ve sat here. I\'ve seen it all go by. Mostly the Striders. They go by a lot.',
+      'Forty years on this bench. I\'ve watched the Striders go by maybe two hundred thousand times. I have never once seen them arrive anywhere.',
       g => done(g.state) ? 'Santa sat with me this morning. Didn\'t say a word. Shared his tuna sandwich. Best bench day I\'ve had since 1991.' : 'You look like you need to sit down. Not here. This is my bench. But somewhere. You should sit somewhere.',
     ])).y += 2;
     // coin ride: Rudy the Reindeer
@@ -800,7 +825,7 @@ defineMap('bonus_mall_court', {
     ]);
     // mall walkers doing laps of the Grand Court
     folk(m, 'bonus_mall_cwalker1', 36, 14, 'Mall Walker', { look: LOOKS.mallwalker, wander: 5 }, [
-      'Can\'t stop. Lap nine. The Grand Court is for warm-ups. Concourse 2 is for serious people. I\'m working up to Concourse 2.',
+      'Can\'t stop. Lap nine. The Grand Court is the minor leagues. Concourse 2 is the show. I\'ve been about to get called up since 2004.',
       'Pump the arms! Dolores says it. Now I say it. Now you\'re going to say it. That\'s how it spreads.',
     ]);
     folk(m, 'bonus_mall_cwalker2', 20, 25, 'Mall Walker', { look: LOOKS.mallwalker3, wander: 5 }, [
@@ -808,6 +833,14 @@ defineMap('bonus_mall_court', {
       'I walked here from Lot F. Lot F doesn\'t exist anymore. I still park in it. In my heart.',
     ]);
     P(m, 'planter', 30, 20, {}); D(m, 'plant', 41, 23);
+    // ---- polish wave 2: east hall + south strip were thin
+    m.npc('bonus_mall_snail', 37, 10, { critter: 'snail', dir: 'left', talk: say(null,
+      'A snail is crossing the Grand Court. It set out from the fountain in March. Clint has put a tiny cone beside it. For a snail, in a mall, it is making excellent time.') });
+    D(m, 'flowerpot', 41, 25); D(m, 'plant', 41, 29);
+    folk(m, 'bonus_mall_rudykid', 13, 29, 'Kid Waiting For Rudy', { look: { skin: 'c', hair: '#3a2a1a', shirt: '#4ac87a', pants: '#3a5aa8', kid: true }, dir: 'right' }, [
+      'I\'m waiting for Rudy. I don\'t have a coin. I\'m waiting for Rudy to make the first move.',
+      'Grown-ups ride Rudy after closing. I\'ve seen the security tapes. Clint showed me. Clint is on the security tapes.',
+    ]);
     m.onEnter(function* (g) {
       if (!g.flag('bonus.mall.firstEnter')) {
         g.set('bonus.mall.firstEnter');
@@ -1071,6 +1104,13 @@ defineMap('bonus_mall_wing', {
     m.spawns([{ x: 25, y: 28, w: 8, h: 5 }, { x: 41, y: 28, w: 5, h: 5 }], [['bonus_mall_mannequin', 2], ['bonus_mall_balloon', 2], ['bonus_mall_sample', 1]], 3);
     m.spawns([{ x: 19, y: 7, w: 12, h: 3 }], [['bonus_mall_balloon', 2], ['bonus_mall_walker', 2]], 2);
 
+    // ---- polish wave 2: top of the Long Escalator + Kip's end of the East Landing
+    rug(m, 39, 10, 4, 1, '#5a5a7a');
+    D(m, 'flowerpot', 46, 7); D(m, 'balloons', 36, 8, { colors: ['#f2d24a', '#4a7ae8'] });
+    P(m, 'crate', 46, 30, {});
+    sayc(m, 46, 30, 'A crate stenciled "KIP — PERSONAL EFFECTS." Underneath, in marker: "DO NOT ESCALATE."');
+    D(m, 'flowerpot', 42, 33); P(m, 'lamp', 44, 29, {});
+
     m.onEnter(function* (g) {
       if (!g.flag('bonus.mall.wingSeen')) {
         g.set('bonus.mall.wingSeen');
@@ -1179,7 +1219,7 @@ defineMap('bonus_mall_upper', {
 
     // ---- storefronts (west -> east)
     signc(m, 2, 5, 'CINNABUNNY. The heavenly smell of cinnamon still hangs here. There have been no buns since 2016. It is a smell ghost.');
-    m.check(1, 5, say(null, 'The Cinnabunny sign. Its bunny mascot is winking. Mall walkers have rubbed its paw shiny for luck.'));
+    m.check(1, 5, say(null, 'The Cinnabunny sign. The bunny mascot winks. The Striders high-five its paw every lap for luck and have worn it down to a smooth beige nub. The bunny keeps winking through the pain.'));
     m.trigger(1, 4, 3, 14, function* (g) {
       if (!lap || lap.cp) return;
       lap.cp = true;
@@ -1201,7 +1241,7 @@ defineMap('bonus_mall_upper', {
     m.present(20, 8, 'lucky_dice', 'bonus.mall.present_arcade');
     m.npc('bonus_mall_arcadekid', 16, 8, { look: LOOKS.kid, dir: 'up', talk: rot('Kid', 'kid', [
       'Shh. I\'m going for the duck. I\'ve been going for the duck since I was six. I\'m nine now. Three years. The duck knows me.',
-      'My mom works at the RadioShed. Worked. She works at the airport now. She drops me off here on Saturdays. It\'s still the best place in the world.',
+      'My mom used to work at the RadioShed. Now she works at the airport. She says it\'s the same job, but the cords are longer and everybody\'s leaving.',
       g => g.flag('bonus.golf.retainer') ? 'You found it?? It was at MINI GOLF? I\'ve never been to mini golf. ...Don\'t tell Mom that part either.' : 'Also I lost my retainer. Mom\'s going to be SO calm about it. That\'s the scary part.',
       g => done(g.state) ? 'Santa came through and said I\'m on the Nice list. I said "In JULY?" and he said "Especially in July." That\'s pretty cool of him.' : 'Santa sometimes comes out and plays Galaxy Defender with me. He\'s bad at it. He\'s SO bad at it. It\'s the best.',
     ]) });
@@ -1236,8 +1276,8 @@ defineMap('bonus_mall_upper', {
       ['bonus_mall_strider2', 45, 11, LOOKS.mallwalker3, 'Strider Vern'], ['bonus_mall_strider3', 42, 12, LOOKS.mallwalker2, 'Strider Inez'],
       ['bonus_mall_strider4', 46, 12, LOOKS.mallwalker, 'Strider Winifred']];
     const lines = {
-      'Strider Opal': ['We walk in formation because it\'s efficient. And because it looks incredible.', 'Talk to Dolores. Dolores does the talking. I do the walking. And the knee.'],
-      'Strider Vern': ['Forty laps a day. Thirty years. That\'s... a lot of laps. I don\'t do math. I do laps.', 'I\'m the only man in the Striders. I was voted "Best Calves" eleven years running. There was no vote. Dolores just said it.'],
+      'Strider Opal': ['We walk in a V so the leader takes the headwind. There is no wind in a mall. Dolores takes it anyway. On principle.', 'Talk to Dolores. Dolores does the talking. I do the walking. Vern does the knee noises.'],
+      'Strider Vern': ['Forty laps a day for thirty years. I had my pedometer professionally appraised. The man got very quiet and asked if I was okay.', 'I\'m the only man in the Striders. I was voted "Best Calves" eleven years running. There was no vote. Dolores just said it.'],
       'Strider Inez': ['Hydrate or die-drate. That\'s what we say. We say it a lot. It doesn\'t make sense. It\'s too late to stop.', 'I used to be an Olympic speed walker. Alternate. I was the alternate. I never walked. I\'m walking now, though.'],
       'Strider Winifred': ['I\'m the back of the V. The back of the V does the most work. Nobody thanks the back of the V. Geese know. Geese thank each other.', 'Pedometer says 31,000 steps today. It\'s 11 a.m. I\'m not bragging. I\'m warning you.'],
     };
@@ -1325,7 +1365,7 @@ defineMap('bonus_mall_upper', {
       'We\'re just watching Brent. Brent is the best show in town. Don\'t tell him. If he knew we were watching he\'d pitch us the mop.',
     ]);
     folk(m, 'bonus_mall_couple2', 27, 10, 'Leonard', { look: { skin: 'a', hair: '#9a9a9a', hairStyle: 'bald', shirt: '#4a6ab8', pants: '#c8b890' }, dir: 'left' }, [
-      'I still have the tickets stub from 1981. Henrietta doesn\'t know. Don\'t tell her. She\'d cry and then I\'d cry and then Brent would come over.',
+      'I still have the ticket stub from 1981. Henrietta doesn\'t know. Don\'t tell her. She\'d cry and then I\'d cry and then Brent would come over.',
       'Forty laps a day, those Striders. I did one once. Dolores said I had "a beautiful stride for a man who sits down that much."',
     ]);
     m.npc('bonus_mall_muffin', 50, 12, { critter: 'cat', dir: 'left', wander: 2, talk: function* (g) {
@@ -1340,8 +1380,13 @@ defineMap('bonus_mall_upper', {
     D(m, 'balloons', 52, 11, { colors: ['#f2d24a', '#e84a52'] });
     folk(m, 'bonus_mall_upperwalker', 20, 12, 'Strider (Lapping)', { look: LOOKS.mallwalker3, wander: 6 }, [
       'Can\'t talk. Lap thirty-one. Dolores is counting. Dolores is always counting.',
-      'Pump. The. Arms. That\'s all I have to say. That\'s all any of us have to say.',
+      'Passing on your left. ...And again. That was a lap. You have just been lapped by a woman with two titanium hips and a fanny pack full of almonds.',
     ]);
+    // ---- polish wave 2: the lobby's east corner + the lane's east end
+    D(m, 'flowerpot', 48, 4);
+    PS(m, ['vending'], 52, 4, { color: '#c83a3a' });
+    m.check(52, 4, say(null, 'HOT COCOA (SEASONAL). It\'s July, so somebody has filled it with iced tea. The cup still says "CAUTION: HOT." The cup is lying, and it knows it.'));
+    sayc(m, 52, 11, 'Two balloons tied to a potted plant: "HAPPY RETIREMENT, GLORIA!" Gloria retired in 2018. The balloons did not. The balloons will never retire.');
     m.onEnter(function* (g) {
       lap = null;
       if (!g.flag('bonus.mall.upperSeen')) {
@@ -1505,6 +1550,15 @@ defineMap('bonus_mall_santa', {
     sayc(m, 16, 13, 'Tamsin\'s gift-wrap station. Tape, scissors, a phone with 4% battery, and a stack of paper printed with tiny Santas holding tiny gift-wrap printed with tiny Santas.');
     D(m, 'balloons', 6, 4, { colors: ['#e84a52', '#f6f0e2'] });
     D(m, 'plant', 1, 15); D(m, 'plant', 22, 15);
+    // ---- polish wave 2: the strip by the exit
+    P(m, 'bin', 6, 15, {});
+    sayc(m, 6, 15, 'A bin of candy canes. A sign: "TAKE ONE." They are from 2019. Nobody takes one. It would feel like taking it from a museum.');
+    P(m, 'crate', 19, 15, {});
+    sayc(m, 19, 15, 'SANTA\'S LOST & FOUND. Eleven mittens, a pacifier, and a letter that just says "you know what you did." It is not signed. Santa has kept it for nine years. He does know.');
+    m.npc('bonus_mall_elfmouse', 21, 14, { critter: 'mouse', dir: 'left', talk: say(null,
+      'A mouse wearing a tiny felt elf hat. Tamsin made it. The mouse did not agree to the hat, but it has come to accept the hat.') });
+    D(m, 'flowerpot', 9, 15, { color: '#d83a3a' }); D(m, 'flowerpot', 14, 15, { color: '#d83a3a' });
+    D(m, 'balloons', 17, 15, { colors: ['#e84a52', '#4ac87a'] }); D(m, 'papers', 20, 14);
     m.onEnter(function* (g) {
       if (!g.flag('bonus.mall.santaSeen')) {
         g.set('bonus.mall.santaSeen');

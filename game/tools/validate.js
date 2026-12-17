@@ -267,6 +267,7 @@ say('checking maps…');
 const SUMMARY = [];
 const REACH = {}; // mapId -> { W: Walk, union: reachable cells from any spawn }
 const SOFTLOCK = []; // spawns with no walkable exit; resolved after the smoke runs (a reachable script may g.warp out)
+const UNREACH = [];  // warps unreachable from some spawn; re-checked after the smoke runs with scripted in-map warps
 const PRESENT_FLAGS = new Map(); // flag -> [where]
 const SCRIPTWARPS = {}; // mapId -> Set('to:spawn')
 const ACTOR_IDS = m => new Set([...m.npcs.map(n => n.id), ...Object.keys(MEMBERS), ...PARTY_IDS, 'player', 'leader', '_pal', ...m.enemies.map(e => e.id)]);
@@ -427,9 +428,9 @@ for (const [id, m] of Object.entries(BUILT)) {
     const miss = unreachFrom.get(w); const f = itemSrc(w, id);
     const lbl = `${w.door ? 'door' : 'warp'} → ${w.to}:${w.spawn ?? `(${w.tx},${w.ty})`} @ ${where(m, w.x, w.y)} (rect ${w.w}x${w.h}px)`;
     if (miss.length === seeds.length) {
-      // is it reachable when conditional props are solid? (only matters for info) / is it just a 1-cell miss?
-      E(f, 'reach', `${lbl} is UNREACHABLE from every spawn (${seeds.map(s => s[0]).join(', ')})`);
-    } else if (miss.length) W(f, 'reach', `${lbl} unreachable from spawn(s) ${miss.map(s => `'${s}'`).join(', ')} (reachable from others)`);
+      const msg = `${lbl} is UNREACHABLE from every spawn (${seeds.map(s => s[0]).join(', ')})`;
+      E(f, 'reach', msg); UNREACH.push({ id, w, miss, msg });
+    } else if (miss.length) { const msg = `${lbl} unreachable from spawn(s) ${miss.map(s => `'${s}'`).join(', ')} (reachable from others)`; W(f, 'reach', msg); UNREACH.push({ id, w, miss, msg }); }
     else {
       // reachable optimistically; pessimistic?
       let okP = false; for (const [, s] of seeds) { const k = W2.snap(s.x, s.y, 6); if (k >= 0 && W2.reachWarp(W2.flood([k]), w)) { okP = true; break; } }
@@ -614,14 +615,14 @@ function mockG(st, ctx, variant) {
     warp(map, a, b) {
       if (!MAPS[map]) { dyn(regionPending(map) ? 'warn' : 'error', ctx, 'warp', map, `warp('${map}'): map does not exist${regionPending(map) ? ` (${guessRegion(map)} not loaded yet)` : hint(map, Object.keys(MAPS))}`); return; }
       (SCRIPTWARPS[ctx.home] ||= new Set()).add(`${map}:${typeof a === 'string' ? a : ''}`);
-      if (ctx.cur?.id === ctx.home) audRec(AUD.warps, { to: map, spawn: typeof a === 'string' ? a : `(${a},${b})` });
+      if (ctx.cur?.id === ctx.home) audRec(AUD.warps, { to: map, spawn: typeof a === 'string' ? a : `(${a},${b})`, tx: typeof a === 'number' ? a : undefined, ty: typeof a === 'number' ? b : undefined });
       const tm = BUILT[map];
       if (tm && typeof a === 'string' && !tm.spawnPoints[a]) dyn('error', ctx, 'warp', map + ':' + a, `warp('${map}','${a}'): spawn not defined (has: ${Object.keys(tm.spawnPoints).join(', ')})`);
       if (tm && typeof a === 'number' && !(a >= 0 && b >= 0 && a < tm.w && b < tm.h)) dyn('error', ctx, 'warp', map, `warp('${map}', ${a}, ${b}): out of bounds (${tm.w}x${tm.h})`);
       if (tm) ctx.cur = tm;
     },
     shop(id) { audRec(AUD.shops, { id, map: ctx.cur?.id }); if (!SHOPS[id]) dyn('error', ctx, 'shop', id, `shop('${id}'): unknown shop${hint(id, Object.keys(SHOPS))}`); },
-    chapter(n, t) { if (typeof n !== 'number') dyn('warn', ctx, 'chapter', '', `chapter(${JSON.stringify(n)}): n not a number`); if (typeof t !== 'string') dyn('warn', ctx, 'chapter', '', `chapter(${n}): missing title`); st.chapter = n; },
+    chapter(n, t) { if (typeof n !== 'number' && !(typeof n === 'string' && n.trim())) dyn('warn', ctx, 'chapter', '', `chapter(${JSON.stringify(n)}): n must be a number or a heading string (menus.js chapterCard)`); if (typeof t !== 'string') dyn('warn', ctx, 'chapter', '', `chapter(${n}): missing title`); st.chapter = n; },
     objective(t) { const b = L.badText(t); if (b) dyn('warn', ctx, 'objective', '', `objective(): ${b}`); st.objective = t; },
     toast(t) { const b = L.badText(t); if (b) dyn('warn', ctx, 'toast', '', `toast(): ${b}`); },
     music(n) { audRec(AUD.music, { id: n, map: ctx.cur?.id }); if (!MUSIC_OK(n)) dyn('warn', ctx, 'music', n, `music('${n}'): no such track (MUSIC: ${Object.keys(MUSIC).join(',')})`); },
@@ -701,26 +702,39 @@ if (LOOPS.length) I('various', 'script', `${LOOPS.length} script runs did not fi
 AUD.cur = null;
 PHASE = 'post';
 // soft-lock spawns: fine if something reachable from the spawn runs a g.warp to another map
-// (in-map script warps, e.g. a crawl pipe to another spawn, extend the walkable area first)
+// (in-map script warps, e.g. a crawl pipe or a kite ride to another spot, extend the walkable area first)
 const objReachIn = (Wk, seen, r) => r.obj && (r.okind === 'npc' ? Wk.reachTalk(seen, r.obj) : r.okind === 'check' ? Wk.reachCheck(seen, r.obj) : r.okind === 'trigger' ? Wk.reachRect(seen, r.obj) : false);
 const objName = r => `${r.okind}${r.obj?.id ? ` '${r.obj.id}'` : ''} @ ${L.tileOf(r.obj.x, r.obj.y)}`;
-for (const sl of SOFTLOCK) {
-  let seen = sl.seen; const seeds = [sl.k], via = [];
-  for (let it = 0; it < 10; it++) {
+function scriptFlood(id, k0, seen0) {
+  const m = BUILT[id], Wk = REACH[id].W;
+  const seeds = [k0], via = [];
+  let seen = seen0 || Wk.flood(seeds);
+  const dest = w => w.spawn ? m.spawnPoints[w.spawn] : (typeof w.tx === 'number' ? { x: w.tx * 16 + 8, y: w.ty * 16 + 14 } : null);
+  for (let it = 0; it < 12; it++) {
     let grew = false;
-    for (const r of AUD.warps) if (r.home === sl.id && r.to === sl.id && objReachIn(sl.W, seen, r)) {
-      const sp = sl.m.spawnPoints[r.spawn]; if (!sp) continue;
-      const k2 = sl.W.snap(sp.x, sp.y, 6); if (k2 >= 0 && !seen[k2]) { seeds.push(k2); via.push(`${objName(r)} → ${r.spawn}`); grew = true; }
-    }
-    if (!grew) break; seen = sl.W.flood(seeds);
+    const hop = (d, why) => { if (!d) return; const k2 = Wk.snap(d.x, d.y, 6); if (k2 >= 0 && !seen[k2]) { seeds.push(k2); if (why) via.push(why); grew = true; } };
+    for (const w of m.warps) if (w.to === id && Wk.reachWarp(seen, w)) hop(dest(w));
+    for (const r of AUD.warps) if (r.home === id && r.to === id && objReachIn(Wk, seen, r)) hop(dest(r), `${objName(r)} → ${r.spawn}`);
+    if (!grew) break; seen = Wk.flood(seeds);
   }
+  return { seen, via: [...new Set(via)] };
+}
+for (const sl of SOFTLOCK) {
+  const { seen, via } = scriptFlood(sl.id, sl.k, sl.seen);
   const walkOut = sl.exits.find(w => sl.W.reachWarp(seen, w));
   const out = AUD.warps.find(r => r.home === sl.id && r.to !== sl.id && objReachIn(sl.W, seen, r));
   if (walkOut || out) {
     I(sl.f, 'reach', `spawn '${sl.id}:${sl.sn}' has no walkable exit, but leaves by script: ${via.length ? via.join(', ') + (walkOut ? ` then walks to ${walkOut.to}:${walkOut.spawn}` : '') : ''}${out && !walkOut ? `${via.length ? ', then ' : ''}${objName(out)} warps to ${out.to}:${out.spawn}` : ''}`);
-    // per-warp "unreachable from spawn 'X' (reachable from others)" notes for this spawn are explained too
-    for (const i of ISSUES) if (i.cat === 'reach' && i.sev === 'warn' && i.msg.includes(`@ ${sl.id} tile`) && i.msg.endsWith(`unreachable from spawn(s) '${sl.sn}' (reachable from others)`)) { i.sev = 'info'; i.msg += ' — fine: that spawn leaves by script'; }
   } else E(sl.f, 'reach', sl.msg);
+}
+// warps unreachable from some spawns: reachable once scripted in-map warps are followed?
+for (const u of UNREACH) {
+  const m = BUILT[u.id], Wk = REACH[u.id].W;
+  const vias = [];
+  const ok = u.miss.every(sn => { const sp = m.spawnPoints[sn] || m.start; const k = sp ? Wk.snap(sp.x, sp.y, 6) : -1; if (k < 0) return false; const r = scriptFlood(u.id, k); vias.push(...r.via); return Wk.reachWarp(r.seen, u.w); });
+  if (!ok) continue;
+  const iss = ISSUES.find(i => i.msg === u.msg && i.cat === 'reach');
+  if (iss) { iss.sev = 'info'; iss.msg += ` — fine: reachable via scripted warp (${[...new Set(vias)].join(', ') || 'in-map warp'})`; }
 }
 
 // ------------------------------------------------------------------ world links (ARCHITECTURE.md table)
@@ -804,6 +818,15 @@ if (neverRead.length) I('various', 'flag', `${neverRead.length} flags are set bu
 for (const d of DYNSET) I(L.fileOf(d.src), 'flag', `templated flag set at ${d.src} (pattern ${d.re.source}) — counted as setting any matching flag`);
 for (const f of new Set([...SETS.keys(), ...READS.keys()])) if (typeof f === 'string' && !f.includes('.') && !/^_/.test(f)) I([...(SETS.get(f) || READS.get(f) || [])].map(l => L.fileOf(l?.replace(/ \(.*\)$/, '') || ''))[0] || 'unknown', 'flag', `flag '${f}' doesn't follow '<region>.<thing>' naming`);
 
+// ------------------------------------------------------------------ known / intentional (confirmed by the owner or the lead): shown as info
+const KNOWN = [
+  [/npc 'cell_(pigeon|raccoon|gnome|mime)' @ city_police tile/, 'jail-cell NPCs are behind bars by design (city_ch5)'],
+  [/@ under_pond tile .*unreachable from/, 'the pond is crossed by the kite script (underground)'],
+  [/spawn 'city_drain:pipeIn'|@ city_drain tile .*unreachable from spawn\(s\) 'pipeIn'/, 'the crawl pipe exits by script warp (city)'],
+];
+let knownCount = 0;
+for (const i of ISSUES) if (i.sev !== 'info') { const k = KNOWN.find(([re]) => re.test(i.msg)); if (k) { i.sev = 'info'; i.msg += ` — known/intentional: ${k[1]}`; knownCount++; } }
+
 // ------------------------------------------------------------------ report
 const SEV = ['error', 'warn', 'info'];
 const counts = Object.fromEntries(SEV.map(s => [s, ISSUES.filter(i => i.sev === s).length]));
@@ -814,6 +837,7 @@ const counts2 = { maps: Object.keys(MAPS).length, built: Object.keys(BUILT).leng
 
 let txt = `PARK FRIENDS VALIDATION @ ${stamp} (${elapsed}s)\n`;
 txt += `errors ${counts.error}  warnings ${counts.warn}  info ${counts.info}\n`;
+if (knownCount) txt += `(${knownCount} known/intentional issues moved to info: see KNOWN in tools/validate.js)\n`;
 if (skippedStatic) txt += `(static id checks skipped for ${skippedStatic} uses in files not loaded: ${[...NOTLOADED].join(', ')})\n`;
 txt += Object.entries(counts2).map(([k, v]) => `${k}=${v}`).join('  ') + '\n';
 for (const s of SEV) {

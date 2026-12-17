@@ -10,6 +10,14 @@
 // and measures whether the CSS upscale of the low-res canvas is nearest-neighbour (hard pixel
 // edges) or interpolated (blurry). Writes <out>/<name>.png, <name>-zoom.png and report.json.
 //
+// Two paths are checked, because macOS shows the compositor's output while takeSnapshot is a
+// software paint:
+//   "verdict"           pixel analysis of the takeSnapshot image (WebKit's paint of the canvas)
+//   "compositorVerdict" the live CoreAnimation layer tree (UI-side compositing keeps it in this
+//                       process): either the canvas is painted into device-resolution tiles
+//                       (no compositor scaling, so the paint path decides) or it has its own layer,
+//                       in which case that layer's magnificationFilter must be "nearest".
+//
 // Build + run: mac/tools/sharpness-check.sh [out-dir]
 import AppKit
 import WebKit
@@ -41,12 +49,11 @@ func progress(_ s: String) { FileHandle.standardError.write(Data("[snapshot] \(s
 struct Shot { let name: String; let query: String; let settle: Double; let ready: String }
 
 @MainActor
-final class SnapshotRunner: NSObject, WKNavigationDelegate {
+final class SnapshotRunner: NSObject {
     let gameDir: URL, outDir: URL, size: NSSize, scale: CGFloat
     var window: OffscreenWindow!
     var webView: WKWebView!
     var report: [String: Any] = [:]
-    private var navDone: CheckedContinuation<Void, Never>?
 
     init(gameDir: URL, outDir: URL, size: NSSize, scale: CGFloat) {
         self.gameDir = gameDir; self.outDir = outDir; self.size = size; self.scale = scale
@@ -61,7 +68,6 @@ final class SnapshotRunner: NSObject, WKNavigationDelegate {
         window.isExcludedFromWindowsMenu = true
         window.collectionBehavior = [.transient, .ignoresCycle, .fullScreenNone]
         window.backgroundColor = .black
-        progress("window created")
 
         // Same configuration as AppDelegate.makeWebView(), except the throwaway data store.
         let config = WKWebViewConfiguration()
@@ -73,32 +79,23 @@ final class SnapshotRunner: NSObject, WKNavigationDelegate {
         NativeBridge(savesDirectory: outDir.appendingPathComponent("unused-saves"))
             .install(into: config.userContentController, blockContextMenu: true, muted: true)
         webView = WKWebView(frame: NSRect(origin: .zero, size: size), configuration: config)
-        webView.navigationDelegate = self
         webView.underPageBackgroundColor = .black
         if webView.responds(to: NSSelectorFromString("setDrawsBackground:")) { webView.setValue(false, forKey: "drawsBackground") }
         window.contentView = webView
-        progress("web view attached")
 
         // Keep WebKit rendering even though the window is not on a screen (test-only SPI). KVC can't
         // reach these underscore setters, so call the methods directly.
         if callSetter(webView, "_setWindowOcclusionDetectionEnabled:", bool: false) { report["occlusionDetection"] = "disabled" }
-        progress("occlusion set")
         // Off-screen windows may not get a retina backing; force the page's device scale (test-only SPI).
         if window.backingScaleFactor != scale, callSetter(webView, "_setOverrideDeviceScaleFactor:", cgFloat: scale) {
             report["overrideDeviceScaleFactor"] = scale
         }
-        progress("scale set")
         window.orderBack(nil)   // ordered in (WebKit needs a visible window) but off every display
-        progress("ordered back")
         if NSScreen.screens.contains(where: { $0.frame.intersects(window.frame) }) { window.orderOut(nil); return false }
         report["windowFrame"] = NSStringFromRect(window.frame)
         report["windowBackingScale"] = window.backingScaleFactor
         return true
     }
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { navDone?.resume(); navDone = nil }
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) { navDone?.resume(); navDone = nil }
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) { navDone?.resume(); navDone = nil }
 
     func run(_ shots: [Shot]) async {
         var results: [[String: Any]] = []
@@ -125,16 +122,10 @@ final class SnapshotRunner: NSObject, WKNavigationDelegate {
             } else {
                 r["snapshot"] = "failed"
             }
-            // The on-screen path: WebKit's takeSnapshot on macOS is a software paint, while the
-            // display shows CoreAnimation compositing (layer magnification filter). Grab what the
-            // window server composited for this off-screen window too (silent, -x).
-            if let comp = windowServerCapture(name: shot.name) {
-                var c = analyze(comp, info: info, name: shot.name + "-window")
-                c["pixels"] = [comp.width, comp.height]
-                r["windowServerCapture"] = c
-            } else {
-                r["windowServerCapture"] = "unavailable"
-            }
+            // The on-screen path (the window server can't capture an off-screen window, so read the layers).
+            let layers = layerReport()
+            r["compositorLayers"] = layers
+            r["compositorVerdict"] = compositorVerdict(layers, info: info)
             results.append(r)
         }
         report["shots"] = results
@@ -150,7 +141,7 @@ final class SnapshotRunner: NSObject, WKNavigationDelegate {
       const c = document.getElementById('screen'), b = c.getBoundingClientRect(), cs = getComputedStyle(c);
       return { dpr: devicePixelRatio, inner: [innerWidth, innerHeight], canvasPx: [c.width, c.height],
                cssRect: [b.left, b.top, b.width, b.height], imageRendering: cs.imageRendering,
-               inlineImageRendering: c.style.imageRendering, scale: window.game ? undefined : null,
+               inlineImageRendering: c.style.imageRendering,
                scenes: (window.game && game.scenes || []).map(s => s.name || '?'),
                map: window.game && game.state && game.state.map, audioCtor: typeof window.AudioContext };
     })()
@@ -170,15 +161,44 @@ final class SnapshotRunner: NSObject, WKNavigationDelegate {
         return image.cgImage(forProposedRect: &rect, context: nil, hints: nil)
     }
 
-    private func windowServerCapture(name: String) -> CGImage? {
-        let url = outDir.appendingPathComponent(name + "-window.png")
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-        p.arguments = ["-x", "-o", "-l", String(window.windowNumber), url.path]
-        guard (try? p.run()) != nil else { return nil }
-        p.waitUntilExit()
-        guard p.terminationStatus == 0, let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-        return CGImageSourceCreateImageAtIndex(src, 0, nil)
+    /// With UI-side compositing WebKit's CALayer tree lives in this process. Report the big layers
+    /// that carry contents (the canvas) and their scaling filters: "nearest" = hard pixel edges on
+    /// screen, "linear" = blurry.
+    private func layerReport() -> [[String: Any]] {
+        var out: [[String: Any]] = []
+        func walk(_ l: CALayer, _ depth: Int) {
+            let b = l.bounds.size
+            if b.width >= 300, b.height >= 150 {
+                out.append(["class": String(describing: type(of: l)), "depth": depth,
+                            "bounds": [Double(b.width), Double(b.height)], "contentsScale": Double(l.contentsScale),
+                            "magnificationFilter": l.magnificationFilter.rawValue,
+                            "minificationFilter": l.minificationFilter.rawValue,
+                            "hasContents": l.contents != nil, "name": l.name ?? ""])
+            }
+            for s in l.sublayers ?? [] where out.count < 40 { walk(s, depth + 1) }
+        }
+        if let root = webView.layer { walk(root, 0) }
+        return out
+    }
+
+    /// Large layers with contents at the canvas's size = the canvas has its own composited layer, so
+    /// CoreAnimation scales it and its magnificationFilter decides. Otherwise the canvas is painted
+    /// into page tiles; if those tiles are at device scale nothing is scaled by the compositor.
+    private func compositorVerdict(_ layers: [[String: Any]], info: [String: Any]) -> String {
+        let css = info["cssRect"] as? [Double] ?? []
+        guard css.count == 4 else { return "unknown" }
+        let canvasLayers = layers.filter {
+            ($0["hasContents"] as? Bool) == true && (($0["bounds"] as? [Double]) ?? []).elementsEqual([css[2], css[3]]) { abs($0 - $1) < 1 }
+        }
+        if !canvasLayers.isEmpty {
+            let nearest = canvasLayers.allSatisfy { ($0["magnificationFilter"] as? String) == CALayerContentsFilter.nearest.rawValue }
+            return nearest ? "SHARP (own layer, nearest filter)" : "BLURRY (own layer, linear filter)"
+        }
+        let tiles = layers.filter { ($0["name"] as? String ?? "").hasPrefix("tile at") }
+        if !tiles.isEmpty, tiles.allSatisfy({ abs(($0["contentsScale"] as? Double ?? 0) - Double(scale)) < 0.01 }) {
+            return "SHARP (painted into \(Int(scale))x device tiles; no compositor scaling)"
+        }
+        return "unknown"
     }
 
     private func write(_ cg: CGImage, to name: String) {

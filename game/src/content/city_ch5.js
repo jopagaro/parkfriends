@@ -93,8 +93,6 @@ const rot = (who, key, list) => function* (g) {
 // party member line, only if they're here
 function* chime(g, id, text) { if (g.inParty(id)) yield g.say(g.name(id), text); }
 
-// prefer a region-specific track when the music module has it (missing ids are ignored)
-const music = id => function* (g) { yield g.music(id); };
 
 // ============================================================== data
 register(ITEMS, {
@@ -1117,8 +1115,8 @@ function shifted(m, ox, oy) {
   });
 }
 const hallFloor = (id, name, w, h, ox, oy, fn) => defineMap(id, {
-  name, w, h, ground: T.VOID, music: 'interior', bg: 'city',
-  build(m) { m.onEnter(music('cityhall')); m.onEnter(maybeIntro); fn(shifted(m, ox, oy)); },
+  name, w, h, ground: T.VOID, music: 'cityhall', bg: 'city',
+  build(m) { m.onEnter(maybeIntro); fn(shifted(m, ox, oy)); },
 });
 hallFloor('city_hall', 'City Hall', 28, 22, 1, 23, buildLobby);
 hallFloor('city_hall_2f', 'City Hall — Forms & Records', 24, 18, 31, 23, build2F);
@@ -1252,9 +1250,8 @@ function chairs(m, y, xs, color = '#5a7ab8') { for (const x of xs) { P(m, 'chair
 
 // ============================================================== SUBWAY map
 defineMap('city_subway', {
-  name: 'Bellwether Subway', w: 60, h: 44, ground: T.VOID, music: 'underground', bg: 'city',
+  name: 'Bellwether Subway', w: 60, h: 44, ground: T.VOID, music: 'subway', bg: 'city',
   build(m) {
-    m.onEnter(music('subway'));
     m.onEnter(maybeIntro);
     // ---- concourse (x2..21, y2..12); stairs up to the street at x10..11
     room(m, 2, 2, 20, 11, T.TILE, 'brick', [10, 11]);
@@ -1413,9 +1410,8 @@ function* nadia(g) {
 
 // ============================================================== ROOFTOP map
 defineMap('city_rooftop', {
-  name: 'Rooftops — Local 212', w: 64, h: 44, ground: T.VOID, music: 'city', bg: 'city',
+  name: 'Rooftops — Local 212', w: 64, h: 44, ground: T.VOID, music: 'rooftop', bg: 'city',
   build(m) {
-    m.onEnter(music('rooftop'));
     m.onEnter(maybeIntro);
     // ---- Roof A: the fire escape landing (x2..17, y30..41)
     m.rect(T.CONCRETE, 2, 30, 16, 12);

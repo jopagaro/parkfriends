@@ -506,14 +506,14 @@ register(SHOPS, {
   },
   city_store: {
     name: 'Gus\'s Corner Store',
-    greeting: 'Everything in here has a name and a price. That\'s called a store.',
+    greeting: 'Pick something with a name on it. That\'s my one rule. That and don\'t touch the hot dog roller. That\'s my other one rule.',
     again: 'What else. Batteries? Everybody forgets batteries.',
     farewell: 'Come back. Not with bags. With money.',
     items: ['hotdog', 'burrito', 'energy', 'bandaid', 'mint', 'postcard', 'pep', 'waterballoon', 'stinkbomb', 'popper', 'crumbs', 'birdseed', 'crackers'],
   },
   city_thrift: {
     name: 'Second Chances Thrift',
-    greeting: 'Everything here had a first life. It went great. Mostly. Have a look, hon.',
+    greeting: 'Have a look, hon. If something speaks to you, buy it. If something actually speaks, that\'s the floral sofa. Just say hi back.',
     again: 'Anything else catch your eye? Something always catches your eye. That\'s the business model.',
     farewell: 'Wear it like you mean it! Or like you found it. Both work.',
     items: ['oven_mitt', 'bucket_hat', 'rain_boots', 'sports_socks', 'city_cardigan', 'cardboard_armor', 'city_bowling_shoes', 'city_feather_boa',
@@ -521,7 +521,7 @@ register(SHOPS, {
   },
   city_giftshop: {
     name: 'Bellwether General Gift Shop',
-    greeting: 'Welcome, dear. Everything in here says "get well" in some way. The bear says it loudest.',
+    greeting: 'Take your time, dear. A hospital is mostly waiting. You may as well wait near something nice.',
     again: 'Anything else? We have cards for every occasion, as long as the occasion is "unwell."',
     farewell: 'Get well! Or stay well. Either way, come visit.',
     items: ['city_getwell', 'city_teddy', 'bandaid', 'postcard', 'mint', 'pep', 'cookie'],
@@ -590,6 +590,7 @@ const LK = {
   dana: { skin: 'd', hair: '#e8c060', shirt: '#5a8ae8', pants: '#3a3a4a' },
   benji: { skin: 'c', hair: '#2a1a10', shirt: '#e84a52', pants: '#3a5a8a', kid: true },
   earl: { skin: 'a', hair: '#8a6a4a', shirt: '#7a8a5a', pants: '#4a4a3a', hat: 'cap', hatColor: '#c8443a' },
+  sol: { skin: 'c', hair: '#d8d8d8', hairStyle: 'short', shirt: '#7a8aa8', pants: '#4a5a6a', hat: 'cap', hatColor: '#4a5a6a', accent: '#f2d24a', accentStyle: 'badge' },
 };
 const hatLady = (hat, hatColor) => ({ skin: 'c', hair: '#1a1210', hairStyle: 'long', shirt: '#e8a040', pants: '#3a5a8a', hat, hatColor });
 
@@ -611,7 +612,7 @@ const JUNIPER = {
   5: ['Officer Grumble came in at opening. Decaf. Sat by the window an hour. Didn\'t look at his phone once.', 'Whatever you did to him, he looked rested. I\'ve never seen that. And I\'ve seen things.'],
   6: ['You have a duck now.', 'I have no policy on ducks. I\'m writing one. It says "yes."'],
   7: ['Half my regulars work at Lumen. They all came in at once, ordered nothing, and sat very still.', 'One of them whispered "ow." I gave him a cookie. On the house. Don\'t tell Tad. He\'ll want one too.'],
-  8: ['Parade day. Everybody wants it iced and to go. Floats need fuel.', 'I made a cup for the park. Don\'t know why. I put it on the windowsill. It\'s getting sun.'],
+  8: ['Parade day. Every order is iced and to go. A man dressed as a giant acorn wanted a straw that reaches through the costume. I taped four together. That\'s hospitality.', 'I made a cup for the park. Don\'t know why. I put it on the windowsill. It\'s getting sun.'],
 };
 function* juniperTalk(g) {
   const st = stage(g.state), k = 'city.cafe.jun' + st;
@@ -645,11 +646,11 @@ const TAD = {
 };
 const Q1 = {
   3: ['I\'m first in line. I\'ve been first in line for eleven minutes.', 'He hasn\'t said "next." I\'m not going up until he says it. That\'s the system. I respect the system. The system is killing me.'],
-  4: ['Still first. Different day, same spot. I come here for the stability.'],
+  4: ['Still first. Tad said "next" once, but he was on the phone with his mom at the time.', 'I didn\'t go. You can\'t answer a phone "next." That\'s not a real next. There are rules.'],
   5: ['Tad said "next" today, but he was looking at the lady behind me. I went anyway. It felt like a crime. I\'d do it again.'],
   6: ['I heard there\'s a duck. Is the duck ahead of me? I need to know where I stand. Ethically.'],
   7: ['I work at Lumen. Worked? I\'m on a "pause." I\'m spending it in this line. It\'s the only thing I\'m sure of.'],
-  8: ['I got my coffee forty minutes ago. I\'m still standing here. Out of respect.'],
+  8: ['I got my coffee forty minutes ago. I\'m still standing here. Out of respect.', '(He offers you a hand.) Howard. Nobody in this line has ever asked. The app guy back there calls me Doug. I\'ve decided to let him have that.'],
 };
 const Q2 = {
   3: ['The man in front of me is going to order a "medium drip." That\'s it. That\'s the whole order.', 'I\'ve been building mine since 7 AM. Nine parts. Oat, half-caf, extra hot, one pump of something sad. I\'m ready. I was born ready.'],
@@ -659,10 +660,10 @@ const Q2 = {
 };
 const Q3 = {
   3: ['I\'m in a queue. I\'m building an app to fix queues.', 'You open the app and it tells you you\'re in a line. Seed round closes Friday.'],
-  4: ['Pivoted. Now the app tells you who\'s ahead of you. It\'s the man in the coat. It\'s always the man in the coat.'],
+  4: ['Pivoted. Now the app tells you who\'s ahead of you. It\'s the man in the tie. It\'s always the man in the tie.'],
   6: ['Lumen wanted to buy my app. They want to "queue the park." I said no. Not on principle. They offered stock.'],
   7: ['My app crashed. Every phone in the building just displays "ow." I\'m standing in a physical line now. Like an animal. It\'s... nice?'],
-  8: ['Deleted the app. I just stand in lines now. You meet people. That man\'s name is Doug! Doug!', '(The man in the coat does not turn around. He has never been named Doug.)'],
+  8: ['Deleted the app. I just stand in lines now. You meet people. That man\'s name is Doug! Doug!', '(The man in the tie does not turn around. He has never been named Doug.)'],
 };
 const WRITER = {
   3: ['I\'m writing a screenplay. It\'s about a city. And the city is... also a character.', 'Nobody has ever done this. Please don\'t look that up.'],
@@ -697,12 +698,12 @@ const MARV = {
   8: ['Today she handed me an empty cup and said "go to the parade." So I\'m going.', 'It\'s the usual.'],
 };
 const DOT = {
-  3: ['I came in for the WiFi in 2017. Stayed for the news.', 'Raccoons with a government, now. In MY day raccoons just had a vibe.'],
+  3: ['I came in for the WiFi in 2017. I don\'t own a computer. I just like knowing it\'s there.', 'Raccoons with a government, now. In MY day raccoons just had a vibe.'],
   4: ['Raccoon budget\'s balanced. Mine isn\'t. I\'m not saying I want them running things. I\'m saying I want their accountant.'],
   5: ['They had Officer Grumble on. Well, a photo of him. Sitting on a bench. Smiling. I didn\'t know his face did that.'],
   6: ['Parade and a groundbreaking on the same day? That\'s like a wedding and a funeral in one church. Somebody\'s gonna cry in the wrong pew.'],
-  7: ['"Down where?" Ha! That reporter\'s been saying it for an hour. I love him. I would die for him.'],
-  8: ['A duck said good morning to the weatherman. He\'s still crying. On air. Best TV I\'ve seen since 1985.'],
+  7: ['"Down where?" Ha! That reporter\'s been saying it for an hour. Chet Vance, Channel 4. Hair like a helmet. Questions like a toddler.', 'I\'ve written him eleven letters. I\'ve mailed zero. That\'s called restraint.'],
+  8: ['A duck said good morning to the weatherman. He\'s still crying. On air. Best TV I\'ve seen since 1985.', 'Chet Vance is covering the parade. I\'m bringing all eleven letters. I\'m going to hand him one. Maybe two. Let\'s not get crazy.'],
 };
 const BEA = {
   3: ['Zzz...', '(She\'s asleep on a textbook called URBAN PLANNING: WHY.)'],
@@ -737,7 +738,11 @@ defineMap('city_cafe', {
       3: ['OPEN MIC THURSDAY!', 'Last week: one poem, two guitars, and a man who read his grocery list with great intensity. Standing ovation.'],
       8: 'OPEN MIC THURSDAY — CANCELLED FOR PARADE. RESCHEDULED: ALSO THE PARADE.',
     });
-    wall(m, 'window', 18, { curtain: '#5a8a4a' }, 'A view of the street. Somebody is parallel parking. It\'s been eleven minutes. The whole café is quietly rooting for her.');
+    wall(m, 'window', 18, { curtain: '#5a8a4a' }, {
+      3: 'A view of the street. Somebody is parallel parking. It\'s been eleven minutes. The whole café is quietly rooting for her.',
+      5: 'The parallel parker is still out there. She has gotten one wheel onto the curb and is reconsidering everything. Over by the sofa, Tamale lets out one small, supportive whine.',
+      8: ['The parallel parker did it. Six inches from the curb. Perfectly straight. The whole café stood up and applauded.', 'She came in, untied one chihuahua, said "I\'m sorry, it was a very hard spot," and left for the parade in tears.'],
+    });
     wall(m, 'city_poster', 20, { kind: 'notice' }, {
       3: 'LOST: SILVER KAZOO. Sentimental value. Answers to nothing. It\'s a kazoo.',
       6: ['LOST: SILVER KAZOO.', 'Someone has added: "a duck was looking at it in the window of the thrift store. very interested. just saying."'],
@@ -792,10 +797,11 @@ defineMap('city_cafe', {
     // ---- the line
     P(m, 'sign', 1, 8, { face: '#fbf6e8' });
     ex(m, 1, 8, 'A little sign: "PLEASE WAIT HERE UNTIL CALLED." Someone added: "(he will call you eventually) (be strong)."');
-    person(m, 'q1', 3, 7, LOOK.commuter1, 'up', talk('Man in Line', Q1));
+    person(m, 'q1', 3, 7, LOOK.commuter1, 'up', function* (g) { yield* talk(stage(g.state) >= 8 ? 'Howard' : 'Man in Line', Q1)(g); });
     person(m, 'q2', 3, 8, LOOK.commuter3, 'up', talk('Woman in Line', Q2));
     person(m, 'q3', 3, 9, LOOK.techbro, 'up', talk('Founder', Q3, function* (g, st) {
       if (st === 3) yield* chime(g, 'spike', 'I\'ve been in a line. In 2016 I waited four hours to be judged by a man in a bow tie. I won. The line was still worse.');
+      if (st === 4) yield* chime(g, 'pip', 'Love a pivot. I pivoted four times this morning. I\'m facing the exact way I started. That\'s called a full pivot.');
     }));
     person(m, 'marv', 10, 6, LK.marv, 'left', talk('Marv', MARV, function* (g, st) {
       if (st === 3) yield* chime(g, 'spike', 'I\'ll have whatever he\'s having.');
@@ -811,7 +817,7 @@ defineMap('city_cafe', {
     P(m, 'table', 13, 4, { color: '#8a5a3c', mug: false });
     P(m, 'city_trinket', 13, 4, { kind: 'vase', on: 'table' });
     P(m, 'chair', 12, 4, { color: '#5a3a2a' }); P(m, 'chair', 14, 4, { color: '#5a3a2a' });
-    ex(m, 13, 4, 'An empty window table with a single flower in a jar. Somebody gets dumped at this table about once a week. The flower has seen it all.');
+    ex(m, 13, 4, 'An empty window table with one flower in a jar. Somebody gets dumped at this table about once a week. Juniper has started bringing over a free scone before they sit down.');
     seat(m, 19, 3, '#5a3a2a');
     P(m, 'table', 19, 4, { color: '#8a5a3c' });
     P(m, 'city_trinket', 19, 4, { kind: 'laptop', on: 'table' });
@@ -832,7 +838,9 @@ defineMap('city_cafe', {
     seat(m, 12, 8, '#7a4a3a'); seat(m, 14, 8, '#7a4a3a');
     ex(m, 13, 8, 'A candle and a basket of bread rolls. Theo keeps rotating the basket so the best roll faces Rosa.');
     person(m, 'rosa', 12, 8, LOOK.date1, 'right', talk('Rosa', ROSA));
-    person(m, 'theo', 14, 8, LOOK.date2, 'left', talk('Theo', THEO));
+    person(m, 'theo', 14, 8, LOOK.date2, 'left', talk('Theo', THEO, function* (g, st) {
+      if (st === 8) yield* chime(g, 'hazel', 'I DID tell her. It\'s the best name. Feed it every day and tell it it\'s doing great. That\'s the whole secret. That\'s how you get a tree.');
+    }));
 
     // ---- sleeping student
     seat(m, 16, 8, '#5a3a2a');
@@ -853,6 +861,21 @@ defineMap('city_cafe', {
     P(m, 'sofa', 19, 12, { color: '#6a8a5a', pillow: '#f2c43a' });
     ex(m, 18, 12, 'A squashy green sofa with a dent the exact shape of someone who has been sitting here since the 90s. They\'re just not in it right now.', { w: 3 });
     P(m, 'plant', 16, 3, {});
+    // Tamale: a chihuahua leashed to the sofa while his person parallel parks (window, x18). Collected at stage 8.
+    m.npc('ci_tamale', 17, 12, {
+      ...critter('chihuahua'), dir: 'right', when: s => stage(s) < 8,
+      talk: function* (g) {
+        const st = stage(g.state);
+        yield g.say(null, pick(g.state, {
+          3: ['(A chihuahua in a cable-knit sweater, leashed to the sofa leg. His tag: "TAMALE. MY PERSON IS PARKING THE CAR. SHE WILL BE RIGHT BACK.")', '(Out the window, someone is still trying to parallel park. Tamale watches every attempt. He believes in her completely.)'],
+          4: '(Tamale has been here for days. Juniper has opened a tab for him. It\'s all water. He tips in eye contact.)',
+          5: '(Tamale is watching the window. His person has gotten one wheel onto the curb. His whole body is wagging, starting from the tail and working forward.)',
+          6: g.inParty('quack') ? '(Tamale sees Quack and barks once, then looks horrified at himself. Quack nods. Tamale nods back. Something has been settled.)' : '(Tamale is asleep with one eye open, pointed at the window.)',
+          7: '(Tamale is trembling, but not from cold. He has one ear pressed to the floorboards. Juniper has put a second, smaller sweater on over the first.)',
+        }));
+        if (st <= 4) yield* chime(g, 'spike', 'Toy Group. I beat three of his cousins at Regionals. He knows. Look at him. He knows.');
+      },
+    });
 
     // ---- left side: condiments, notices, bins
     L(m, 'counter', 5, 11, { w: 2, top: '#f4ece0', color: '#8a5a3c' });
@@ -860,12 +883,12 @@ defineMap('city_cafe', {
     ex(m, 5, 11, 'The milk & sugar station. Fourteen kinds of sweetener. One of them is just a sugar cube wearing a tiny paper tuxedo.', { w: 2 });
     P(m, 'noticeboard', 2, 12, {});
     ex(m, 1, 12, {
-      3: ['COMMUNITY BOARD: "Guitar lessons (I only know one song)." "Lost: patience. Reward."', '"FREE: Mystery Bag. Opened. Still a mystery."'],
+      3: ['COMMUNITY BOARD: "Guitar lessons. I know one song. By the end, so will you." "ROOM FOR RENT. It\'s a closet, but a confident closet."', '"FREE: Mystery Bag. Opened. Still a mystery."'],
       5: 'COMMUNITY BOARD: "PIGEON UNION LOCAL 212 — SOLIDARITY BAKE SALE. Bread crumbs only. We know what we like."',
       8: 'COMMUNITY BOARD: "PARADE VOLUNTEERS NEEDED." Every slot is filled. The last one just says "the park (+1)."',
     }, { w: 3 });
     P(m, 'trashcan', 8, 13, { color: '#5a5a70' });
-    ex(m, 8, 13, 'Three bins: TRASH. RECYCLING. COMPOST. A fourth, smaller one is handwritten: FEELINGS. It\'s the fullest.');
+    ex(m, 8, 13, ['Three bins: TRASH. RECYCLING. COMPOST. Taped above them, in Juniper\'s handwriting: "IF YOU HAVE TO ASK, IT\'S TRASH."', 'Underneath, in Tad\'s handwriting: "sorry"']);
     P(m, 'newsbox', 14, 13, { color: '#e84a52' });
     ex(m, 14, 13, {
       3: 'BELLWETHER BUGLE: "RACCOONS PASS TRASH TAX; CITY HALL \'LOOKING INTO IT\'"',
@@ -911,7 +934,7 @@ function* gusTalk(g) {
       'Back again. What do you need. Don\'t say "a mystery."',
       'Lou\'s been "due" since I opened this store. Don\'t buy him a ticket. It only encourages the numbers.',
       'Receipt likes you. I can tell. She\'s ignoring you specifically.',
-      'Batteries are by the register. Everybody forgets batteries. Then they come back. For batteries.',
+      'Hot dogs have been rolling since Tuesday. Not this Tuesday. They\'re fine. The rolling keeps them honest.',
     ]));
   }
   yield g.shop('city_store');
@@ -920,7 +943,7 @@ const SODA = {
   3: ['These two sodas are the same brand, same flavor, same size, same price.', 'But one of them is on the left. I need to be sure.'],
   4: ['I bought the left one yesterday. Today I\'m giving the right one a chance. It\'s only fair.'],
   5: ['The right one was the same. Exactly the same. I don\'t know how to feel about that.'],
-  6: ['I\'ve moved on to comparing waters. Water is the final boss of comparing.'],
+  6: ['I\'ve moved on to waters. One says "spring." One says "natural spring."', 'I\'ve been standing here since lunch. I think the second one is just bragging.'],
   7: ['The ground hummed and both sodas fizzed at the exact same time. I think they\'re connected. I think everything is connected.'],
   8: ['I bought both. I\'m drinking them at the same time at the parade.', 'I\'ve grown.'],
 };
@@ -985,7 +1008,7 @@ defineMap('city_store', {
     ex(m, 10, 3, 'Soup, beans, and one dented can with no label. Gus calls it "the can." Nobody has bought the can. Gus would be sad if anyone did.', { w: 3 });
     P(m, 'city_basket', 12, 4, { shop: true });
     m.solid(12, 4, 1, 1);
-    ex(m, 12, 4, 'A stack of red shopping baskets. The bottom one has been there since the store opened. It\'s load-bearing now.');
+    ex(m, 12, 4, 'A stack of red shopping baskets. The bottom one has been here since 1991 and has never held a single item. Gus says it holds the other baskets. Gus says that counts.');
 
     // ---- the counter
     L(m, 'shelf', 13, 3, { w: 4, seed: 37, color: '#e8d8c0' });
@@ -1017,14 +1040,16 @@ defineMap('city_store', {
       else yield g.say(null, 'Receipt looks at your hand, then at you, then at the "NO SERVICE" sign. Message received.');
       if (st >= 4) yield* chime(g, 'hazel', 'She looked at me like I owe her money. Do I owe her money? I owe a lot of people acorns. Not money.');
     });
-    person(m, 'lou', 12, 6, LK.lou, 'right', talk('Lou', LOU));
+    person(m, 'lou', 12, 6, LK.lou, 'right', talk('Lou', LOU, function* (g, st) {
+      if (st === 4 || st === 5) yield* chime(g, 'pip', 'You know what has better odds than a scratch ticket? A Mystery Bag. Nobody knows the odds. That\'s what makes them such good odds.');
+    }));
 
     // ---- aisles
     L(m, 'shelf', 1, 7, { w: 4, seed: 51 });
     ex(m, 1, 7, ['AISLE 1: Snacks. The chips are arranged by crunch. Gus did it with a stopwatch and a microphone.'], { w: 4 });
     L(m, 'shelf', 6, 7, { w: 4, seed: 63 });
     ex(m, 6, 7, {
-      3: 'AISLE 2: Canned goods. Every can faces forward. Gus faces them every morning.',
+      3: 'AISLE 2: Canned goods, every label facing out. Gus does it at 6 AM with a ruler and the radio on low. It is the only quiet part of his day. Do not touch the cans.',
       7: 'AISLE 2: The cans have all shuffled forward an inch, toward the park. Every single one.',
     }, { w: 4 });
     L(m, 'shelf', 1, 11, { w: 4, seed: 77, color: '#e8d8c8' });
@@ -1036,7 +1061,11 @@ defineMap('city_store', {
     }, { w: 4 });
     person(m, 'soda', 7, 4, LOOK.commuter2, 'up', talk('Mitch', SODA));
     person(m, 'ollie', 8, 8, LOOK.kid1, 'up', kidTalk);
-    m.npc('ci_rummage', 3, 9, { ...critter('raccoon'), dir: 'left', wander: 1, when: s => stage(s) >= 4, talk: talk('Councilman Rummage', RUMMAGE) });
+    m.npc('ci_rummage', 3, 9, { ...critter('raccoon'), dir: 'left', wander: 1, when: s => stage(s) >= 4, talk: talk('Councilman Rummage', RUMMAGE, function* (g, st) {
+      if (st > 5 || !g.inParty('pip')) return;
+      yield g.say('Councilman Rummage', 'Also: Mr. Pip. The Council notes that your forty coins remain outstanding.');
+      yield g.say('Pip', 'Outstanding! Thank you! I work very hard.');
+    }) });
 
     // ---- front of store
     P(m, 'arcade', 16, 8, { color: '#e84a8a' });
@@ -1119,10 +1148,10 @@ const GORDON = {
 const KEVIN = {
   3: ['My hand is in a pickle jar. It is not stuck.', 'I am choosing to keep it in there until I am seen.'],
   4: ['Still not stuck. I want to be clear. The pickles and I have an arrangement.'],
-  5: ['Day three. I\'ve named the pickles. The one by my thumb is Gary. Gary knows what he did.'],
-  6: ['A nurse offered to help. I said no. This is between me and Gary.'],
+  5: ['Day three. I\'ve named the pickles. The one by my thumb is Vernon. Vernon knows what he did.'],
+  6: ['A nurse offered to help. I said no. This is between me and Vernon.'],
   7: ['The ground hummed and the lid loosened a little. Like the universe was saying, "you can let go now."', 'I didn\'t. But I heard it.'],
-  8: ['It came off! On its own! At the exact moment the parade started!', 'I\'m keeping Gary. He\'s family now.'],
+  8: ['It came off! On its own! At the exact moment the parade started!', 'I\'m keeping Vernon. Smaller jar, on a shelf, where he can see me and I can see him and we both think about what we\'ve learned.'],
 };
 const PENNY = {
   3: ['Everybody\'s signing my cast! It\'s the best cast in the whole hospital!'],
@@ -1170,12 +1199,26 @@ const ALBRIGHT = {
   3: ['Welcome to the gift shop, dear. I\'m Mrs. Albright. I\'ve volunteered here forty-one years.', 'Everything here says "get well." The bear says it loudest.'],
   5: ['We have balloons that say GET WELL SOON. And one that says GET WELL EVENTUALLY. For the realists.'],
   6: ['A duck! Oh, I knew a duck once. Lovely girl. Terrible singer. Brave as anything. You remind me of her, dear.'],
-  7: ['Everybody\'s buying cards today. Not for anyone in particular. Just... to have one ready. Funny times.'],
+  7: ['Everybody\'s buying blank cards today. Not for anyone in particular.', 'A young man from Lumen bought six and wrote "sorry" in every one before he\'d decided who they were for. I gave him a seventh. On the house.'],
   8: ['Parade day! I\'ve sold every balloon. Forty-one years and that\'s never happened.', 'I sold the last one to a tiny raccoon in a tie. He said it was "for the record." I didn\'t ask which record.'],
+};
+const SOL = {
+  3: ['Mind the wet patch. It isn\'t wet. I just like people to slow down in here.', 'Those little notes around the building? "SOON." "Also hi." That\'s me. Nobody reads a hospital wall unless the wall talks back.'],
+  4: ['A raccoon tracked in mud this morning. The footprints were shaped like a signature. I mopped around them. Felt legally binding.'],
+  5: ['Dr. Pratt asked who keeps writing on the eye chart. I said, "The eye chart." He wrote that down. He\'s publishing it.'],
+  6: ['Mopped a trail of little wet duck footprints this morning. Left the last three. Some things you don\'t mop.'],
+  7: ['The floor hums under the mop now. So I mop slower. Feels rude to rush a thing that\'s hurting.'],
+  8: ['Last note of the day. Taped it to the front door: "CLOSED FOR PARADE. GET WELL. SEE YOU THERE."', 'Thirty years of notes. That one\'s my favorite. Nobody has to wait for it.'],
 };
 function* albrightTalk(g) {
   const k = 'city.hosp.alb' + stage(g.state);
-  if (!g.flag(k)) { g.set(k); yield* talk('Mrs. Albright', ALBRIGHT)(g); }
+  if (!g.flag(k)) {
+    g.set(k); yield* talk('Mrs. Albright', ALBRIGHT)(g);
+    if (stage(g.state) === 6 && g.inParty('quack')) {
+      yield g.say('Quack', '(very quietly) ...I\'m not brave. I just didn\'t have anywhere else to be.');
+      yield g.say('Mrs. Albright', 'Oh, dear. That\'s all brave ever is. Nobody tells you that part.');
+    }
+  }
   else yield g.say('Mrs. Albright', 'Back again, dear? Something for someone? Something for you? Both is allowed.');
   yield g.shop('city_giftshop');
 }
@@ -1188,7 +1231,7 @@ defineMap('city_hospital', {
     m.rect(T.CARPET, 16, 10, 7, 4);
 
     // ---- waiting room
-    wall(m, 'city_poster', 2, { kind: 'heart' }, 'A poster of a cartoon heart giving a thumbs up: "YOUR HEART: IT\'S DOING ITS BEST." Someone added: "same."');
+    wall(m, 'city_poster', 2, { kind: 'heart' }, 'A poster of a cartoon heart giving a thumbs up: "YOUR HEART: IT\'S DOING ITS BEST." A patient has given it a tiny Band-Aid. Nobody has had the heart to take it off.');
     wall(m, 'city_clock', 6, {}, 'The waiting room clock. Someone has taped a note over the numbers: "SOON."');
     m.phone(1, 3);
     P(m, 'tv', 4, 3, {});
@@ -1204,11 +1247,15 @@ defineMap('city_hospital', {
       if (x === 3 || x === 4) seat(m, x, 7, '#5a8ac8'); else P(m, 'chair', x, 7, { color: '#5a8ac8' });
       if (x === 2 || x === 6) seat(m, x, 10, '#5a8ac8'); else P(m, 'chair', x, 10, { color: '#5a8ac8' });
     }
-    ex(m, 5, 7, 'A waiting room chair. It\'s still warm. Nobody has sat in it for an hour. Hospital chairs just do that.');
+    ex(m, 5, 7, 'An empty chair with a cardigan draped over it. Walt is saving it "for whoever comes in after me." He has saved it every day since 2019. Everybody sits somewhere else, out of respect.');
     ex(m, 4, 10, 'A chair with a magazine on it: "MODERN WAITING — Issue 212: Waiting For The Next Issue."');
-    person(m, 'walt', 3, 7, LK.walt, 'up', talk('Walt', WALT));
+    person(m, 'walt', 3, 7, LK.walt, 'up', talk('Walt', WALT, function* (g, st) {
+      if (st === 3) yield* chime(g, 'shelly', ['I have outlived four fountains.', 'Waiting is mostly just staying. You are very good at staying.']);
+    }));
     person(m, 'gordon', 4, 7, LOOK.commuter4, 'up', talk('Gordon', GORDON));
-    person(m, 'kevin', 2, 10, LK.kevin, 'up', talk('Kevin', KEVIN));
+    person(m, 'kevin', 2, 10, LK.kevin, 'up', talk('Kevin', KEVIN, function* (g, st) {
+      if (st <= 4) yield* chime(g, 'hazel', 'Is there an acorn in there? ...No? Then I don\'t see the appeal. Respectfully. Good luck with your jar.');
+    }));
     person(m, 'penny', 6, 10, LK.penny, 'up', pennyTalk);
     P(m, 'plant', 1, 13, {}); P(m, 'plant', 7, 13, {});
     P(m, 'bench', 4, 13, { color: '#5a8ac8' });
@@ -1240,7 +1287,7 @@ defineMap('city_hospital', {
     person(m, 'nurse', 11, 5, LOOK.nurse, 'down', nurseTalk);
 
     // ---- exam area
-    wall(m, 'city_poster', 15, { kind: 'chart' }, ['An eye chart. The bottom line reads: "IF YOU CAN READ THIS YOU\'RE TOO CLOSE."', 'Under it, very small: "also hi."']);
+    wall(m, 'city_poster', 15, { kind: 'chart' }, ['An eye chart. Line one: E. Line four: R U O K. Line seven, very small: "WALT, WE KNOW YOU\'VE MEMORIZED IT."','Under that, smaller still: "also hi."']);
     P(m, 'fridge', 16, 3, { color: '#eef4f4' });
     ex(m, 16, 3, 'A medicine fridge. Inside, between the insulin and the vaccines: a single labeled yogurt. "DR. PRATT\'S. DO NOT."');
     wall(m, 'city_lightbox', 19, { film: 'shell' }, {
@@ -1288,6 +1335,19 @@ defineMap('city_hospital', {
     ex(m, 21, 13, 'Stuffed bears in tiny T-shirts. One wears a sash. It looks exactly like a goose who once ruled a fountain.', { w: 2 });
     P(m, 'plant', 15, 13, {});
     m.present(17, 13, 'pep', 'city.p.hosp_gift');
+
+    // ---- the middle of the floor: Sol the janitor (author of every handwritten note in the building) + the water cooler
+    P(m, 'bucket', 10, 10, { kind: 'mop' });
+    ex(m, 10, 10, 'A mop bucket. The water in it is the cleanest water in the building. Sol changes it every hour, "out of respect for the floor."');
+    person(m, 'sol', 9, 10, LK.sol, 'right', talk('Sol', SOL, function* (g, st) {
+      if (st === 3) yield* chime(g, 'hazel', 'You write notes? I write notes! To acorns. Mostly reminders. They never write back. It\'s a one-sided correspondence and I\'m at peace with it.');
+      if (st === 6) yield* chime(g, 'quack', '(very quietly) ...those were mine. Sorry. Thank you.');
+    }));
+    P(m, 'watercooler', 14, 8, {});
+    ex(m, 14, 8, {
+      3: 'A water cooler. The paper cones are so small they hold exactly one sip. Walt takes one every hour, on the hour. It\'s how the waiting room tells time.',
+      8: 'A water cooler. Nobody has taken a cone all morning. Without Walt, the waiting room has no idea what time it is. It\'s been 10:15 for hours.',
+    });
   },
 });
 
@@ -1344,11 +1404,11 @@ const DIGGER = {
   8: ['"Sounds of the Park, 1974." FOUND IT. Side B, the fountain... there\'s a turtle on it. You can hear her. Slow footsteps. Very slow.', '...Was that you?'],
 };
 const JEN = {
-  3: ['It\'s giving grandma.'],
-  4: ['It\'s giving grandma who joined a raccoon city council.'],
+  3: ['It\'s giving grandma.', '(whispering) I want it so bad. Don\'t tell Kat. Kat thinks I\'m being mean about it. I\'m being jealous about it.'],
+  4: ['It\'s giving grandma who joined a raccoon city council.', '(whispering) I tried it on while Kat was in the bathroom. It fit. It fit SO well. I had to sit down.'],
   5: ['It\'s giving grandma who has a permit for this.'],
   6: ['It\'s giving grandma who feeds the ducks. Respectfully. No bread.'],
-  7: ['It\'s giving grandma who knew something was under the park the whole time and never said.'],
+  7: ['It\'s giving grandma who knew something was under the park the whole time and never said.', '(quietly) ...Kat\'s grandma taught me to knit. I never told Kat that. I should tell Kat that.'],
   8: ['It\'s giving grandma at the parade, front row, folding chair, since 6 AM. Iconic.'],
 };
 const KAT = {
@@ -1404,7 +1464,7 @@ defineMap('city_thrift', {
     P(m, 'city_mannequin', 12, 4, { shirt: '#f4f4f0', pants: '#2a2a3a', tie: '#2a2a3a', when: s => stage(s) < 6 });
     P(m, 'city_mannequin', 12, 4, { shirt: '#8a8a9a', pants: '#3a3a5a', when: s => stage(s) >= 6 });
     ex(m, 12, 4, {
-      3: 'A mannequin in a tuxedo T-shirt. Formal from the front. Party from the... also the front.',
+      3: 'A mannequin in a tuxedo T-shirt, worn with total confidence. It has been to more weddings than Roxanne. It was invited to none of them.',
       6: 'A mannequin in a gray Lumen hoodie. Sign: "CORPORATE CASUAL, NOW EXTRA CASUAL."',
       8: 'The mannequin in the Lumen hoodie now also wears a flower crown. The sign says "REDEMPTION ARC."',
     });
@@ -1418,7 +1478,7 @@ defineMap('city_thrift', {
     P(m, 'plant', 18, 3, {});
     person(m, 'roxanne', 16, 5, LOOK.thrift, 'down', roxanneTalk);
     P(m, 'register', 17, 6, {});
-    ex(m, 17, 6, 'An old brass register. Its bell rings every time it opens. Roxanne says it rings "for the item\'s second chance."');
+    ex(m, 17, 6, ['An old brass register that rings like a church bell. Roxanne bought it in 1983 from a bank that was closing down.', '"Everything gets a second chance," she says. "Even the bank. It\'s a frozen yogurt place now. It\'s doing great."']);
     P(m, 'city_trinket', 15, 6, { kind: 'bell', on: 'counter' });
     ex(m, 15, 6, 'A bell: RING FOR SERVICE. You ring it. Roxanne, three feet away, says "Yes?"');
     P(m, 'city_trinket', 18, 6, { kind: 'dish', on: 'counter' });
@@ -1433,7 +1493,7 @@ defineMap('city_thrift', {
       yield* chime(g, 'shelly', 'Hm.');
     }, { w: 3 });
     L(m, 'city_rack', 2, 11, { w: 3, seed: 14, colors: ['#3a3a5a', '#6a4a3a', '#2a2a3a', '#8a8a9a', '#5a6a3a'] });
-    ex(m, 2, 11, 'A rack of jackets. One has a ticket stub in the pocket: a concert in 1979 by a band called "The Park Rangers."', { w: 3 });
+    ex(m, 2, 11, 'A rack of jackets. Every pocket still has something in it: a ticket stub, a mint, a note that just says "YES, BUT ALSO NO." Roxanne leaves them in. "It comes with a past," she says. "No extra charge."', { w: 3 });
     L(m, 'city_rack', 11, 8, { w: 3, seed: 21, colors: ['#e84a52', '#f4f4f0', '#2a2a3a'] });
     ex(m, 11, 8, {
       3: 'Formalwear. Tuxedos, gowns, and one bowtie in a little glass box. The card says: "BEST IN SHOW, 2016. DONATED ANONYMOUSLY. (it was a hedgehog.)"',
@@ -1441,7 +1501,9 @@ defineMap('city_thrift', {
     }, { w: 3 });
 
     // ---- friends arguing over a mannequin
-    person(m, 'jen', 6, 11, LOOK.commuter5, 'right', talk('Jen', JEN));
+    person(m, 'jen', 6, 11, LOOK.commuter5, 'right', talk('Jen', JEN, function* (g, st) {
+      if (st === 3) yield* chime(g, 'spike', 'It\'s giving runner-up.');
+    }));
     P(m, 'city_mannequin', 7, 11, { shirt: '#c84a6a', pants: '#e8d8b0', skirt: true });
     ex(m, 7, 11, 'A mannequin in a sequined cardigan and a pleated skirt. It has started an argument. It seems pleased.');
     person(m, 'kat', 8, 11, LK.kat, 'left', talk('Kat', KAT));
@@ -1456,11 +1518,18 @@ defineMap('city_thrift', {
 
     // ---- big stuff for sale
     P(m, 'piano', 17, 12, { color: '#4a2a2a' });
-    ex(m, 16, 12, ['FREE PIANO. YOU MOVE IT.', 'It has been here eleven years. Nobody has managed to move it. It may be load-bearing now. Roxanne isn\'t taking chances.'], { w: 3 });
+    ex(m, 16, 12, ['FREE PIANO. YOU MOVE IT.', 'Eleven years. Four moving companies. One of the movers is technically still on the job. Roxanne sends him a fruit basket every Christmas.'], { w: 3 });
     P(m, 'sofa', 13, 12, { color: '#d8a0b0', pillow: '#5ac8b0' });
     ex(m, 12, 12, 'A floral sofa. Tag: "$40. SLIGHTLY HAUNTED (by a nice lady)." The cushion is warm. The nice lady says hi.', { w: 3 });
     P(m, 'lamp', 11, 13, { lit: true });
-    ex(m, 11, 13, ['A streetlamp. An actual streetlamp. For sale. $30.', 'A note taped to it: "Don\'t ask."'], {});
+    ex(m, 11, 13, ['A streetlamp. An actual, full-size streetlamp. For sale. $30.', 'The tag says "CITY PROPERTY?" The question mark is doing a lot of work.'], {});
+    // a bin of board games in the open floor between the racks and the records
+    P(m, 'crate', 13, 10, {});
+    ex(m, 13, 10, {
+      3: ['A crate of board games, 50¢ each. Every single box is missing exactly one piece.', 'Roxanne keeps the missing pieces in a jar by the register, "in case they want to visit."'],
+      7: 'A crate of board games. Someone has set up MONOPOLY on top and abandoned it mid-game. Every property is owned by the same player. The player is labeled "LUMEN?" in pencil.',
+      8: 'A crate of board games. Somebody finally found all the pieces for one of them. It\'s a jigsaw of the park. It\'s been assembled on the crate lid and nobody is allowed to touch it.',
+    });
     P(m, 'tv', 2, 13, {});
     ex(m, 2, 13, 'A TV playing a VHS: "AEROBICS WITH DONNA (1987)." Donna is still going. Donna has been going this whole time. Donna will outlast us all.');
     P(m, 'plant', 4, 13, {});
@@ -1539,7 +1608,7 @@ defineMap('city_apt', {
     // ---- LOBBY
     m.rect(T.CARPET, 7, 14, 7, 4);
     wall(m, 'city_poster', 4, { y: 10, kind: 'notice' }, 'A brass plate by the door: "2A — B. OKONJO (TUBA)." Someone has added "(TUBA)" in pen. Someone else has added "(GOOD)".');
-    wall(m, 'city_poster', 16, { y: 10, kind: 'train' }, 'A brass plate by the door: "2B — W. ABERNATHY." Below it, a tiny sticker of a steam engine.');
+    wall(m, 'city_poster', 16, { y: 10, kind: 'train' }, 'A brass plate by the door: "2B — W. ABERNATHY." Below it, a tiny steam engine sticker, applied perfectly level. A ruler was involved. Possibly two rulers, checking each other.');
     L(m, 'city_mailboxes', 7, 10, { w: 3, solid: false });
     ex(m, 7, 10, {
       3: ['The mailboxes. 1A: H. RUIZ (SUPER). 2A: B. OKONJO. 2B: W. ABERNATHY. 3C: ???', 'Mailbox 3C is quietly chewing something.'],
@@ -1566,13 +1635,22 @@ defineMap('city_apt', {
     P(m, 'city_trinket', 4, 14, { kind: 'bell', on: 'table' });
     ex(m, 2, 14, ['The front desk. A logbook: "Visitors: a turtle (?), a squirrel (urgent), a hedgehog (judged the lobby, gave it a 6)."', 'The CRT is open to a solitaire game paused in 2011.'], { w: 3 });
     person(m, 'hector', 9, 12, LOOK.super, 'left', talk('Hector', HECTOR));
-    person(m, 'odalys', 7, 12, LK.odalys, 'right', talk('Odalys', ODALYS));
+    person(m, 'odalys', 7, 12, LK.odalys, 'right', talk('Odalys', ODALYS, function* (g, st) {
+      if (st === 4) yield* chime(g, 'pip', 'Forty? That\'s the standard rate. Trust me. I\'ve been not paying it for months.');
+    }));
     P(m, 'sofa', 17, 14, { color: '#c8a060', pillow: '#c84a6a' });
     ex(m, 16, 14, 'The lobby sofa has been wrapped in plastic since 1971. If you sit exactly right, it squeaks the national anthem.', { w: 3 });
     P(m, 'table', 17, 16, { color: '#6a4a3a', mug: false });
     P(m, 'city_trinket', 17, 16, { kind: 'flowers', on: 'table' });
     ex(m, 17, 16, 'A lobby table with fresh flowers. A card: "FROM 2B, FOR THE BUILDING. FOR NO REASON." It\'s been there every week for twenty years.');
     P(m, 'plant', 1, 17, {}); P(m, 'plant', 20, 17, {});
+    // packages for 3C, a unit nobody has ever seen (there is no third floor)
+    P(m, 'crate', 3, 16, { stack: 2 });
+    ex(m, 3, 16, {
+      3: ['A stack of packages addressed to "3C." The Margot has no third floor. The packages keep coming anyway.', 'One is marked FRAGILE, THIS SIDE UP, and, in much smaller letters, "thank you Hector."'],
+      7: 'The packages for 3C have been opened. Neatly. From the inside. Each box has been folded flat and stacked for recycling, which is more than most tenants manage.',
+      8: ['The packages for 3C are gone. In their place: a thank-you card addressed to the whole building, signed with a very small, very neat "3C."', 'Hector has framed it. He won\'t say where 3C is. He has a look on his face like he\'s finally been told.'],
+    });
     m.npc('ci_biscuits', 13, 15, {
       prop: 'city_cat', propOpts: { color: '#9a9aa8' }, wander: 2, dir: 'down',
       talk: function* (g) {
@@ -1703,7 +1781,7 @@ const EARL = {
 const WASHERS = [
   'Washer #1: OUT OF ORDER. It\'s been "out of order" since 2016. It still works. It just doesn\'t want to.',
   'Washer #2: someone\'s whites and someone\'s one red sock. A tragedy in progress. Everything will be pink. Everything.',
-  'Washer #3: empty, door open. Breathing.',
+  'Washer #3: empty, door propped open, airing out. Last week somebody washed an entire goose costume in it. It needs a minute.',
   'Washer #4: a single sneaker thumping against the glass. It sounds like a heartbeat. It sounds like it wants out.',
   'Washer #5: "RESERVED FOR GLORIA, TUESDAYS." It\'s Tuesday. Gloria\'s at group. The washer waits.',
   'Washer #6: a load of identical gray hoodies, all saying SYNERGY, all spinning in perfect alignment.',
@@ -1753,7 +1831,9 @@ defineMap('city_laundromat', {
 
     // ---- the philosopher
     seat(m, 15, 5, '#c8c8d8');
-    person(m, 'thaddeus', 15, 5, LOOK.preacher, 'up', talk('Thaddeus', THADDEUS));
+    person(m, 'thaddeus', 15, 5, LOOK.preacher, 'up', talk('Thaddeus', THADDEUS, function* (g, st) {
+      if (st === 3) yield* chime(g, 'shelly', ['I have watched the same pond for forty years.', 'It watches back. You get used to it.']);
+    }));
 
     // ---- folding tables
     L(m, 'counter', 2, 7, { w: 4, top: '#f4f4f0', color: '#a8acc0' });
@@ -1771,14 +1851,17 @@ defineMap('city_laundromat', {
     // ---- lost sock support group (circle of chairs, empty basket in the middle)
     rug(m, 3, 9, 3, 3, '#5a8a9a');
     P(m, 'city_basket', 4, 10, { empty: true, color: '#c8c8d8' });
-    m.check(4, 10, function* (g) {
+    // the circle of chairs hides the basket from every side, so it's read from the circle's open left edge
+    m.check(2, 9, function* (g) {
       yield g.say(null, pick(g.state, {
         3: 'An empty laundry basket in the middle of the circle. A card in it: "FOR THE ONES WHO COULDN\'T BE HERE TODAY."',
         8: 'The basket in the middle of the circle has one argyle sock in it. Phil keeps checking it\'s still there.',
       }));
-    });
+    }, { h: 3 });
     seat(m, 4, 9, '#e8a040'); seat(m, 3, 10, '#e8a040'); seat(m, 5, 10, '#e8a040'); seat(m, 4, 11, '#e8a040');
-    person(m, 'gloria', 4, 9, LK.gloria, 'down', talk('Gloria', GLORIA));
+    person(m, 'gloria', 4, 9, LK.gloria, 'down', talk('Gloria', GLORIA, function* (g, st) {
+      if (st === 6) yield* chime(g, 'quack', '(very quietly) ...I lost nine days once. I hid in a warehouse. It isn\'t a sock. But thank you for having me.');
+    }));
     person(m, 'phil', 3, 10, LK.phil, 'right', talk('Phil', PHIL));
     person(m, 'dana', 5, 10, LK.dana, 'left', talk('Dana', DANA));
     person(m, 'benji', 4, 11, LK.benji, 'up', talk('Benji', BENJI, function* (g, st) {
@@ -1815,11 +1898,31 @@ defineMap('city_laundromat', {
     });
     P(m, 'cone', 11, 10, {});
     ex(m, 11, 10, {
-      3: 'CAUTION: WET FLOOR. The floor is dry. The sign has been here so long it\'s load-bearing.',
-      8: 'CAUTION: WET FLOOR. Someone stuck a tiny rainbow flag in the top. The cone has never looked happier.',
+      3: 'CAUTION: WET FLOOR. The floor has been dry since 2009. The cone stays. "Floors remember," says Thaddeus, without looking up.',
+      8: 'CAUTION: WET FLOOR. Someone has stuck a little Bellwether Day pennant in the top. The cone is technically in the parade now. It has never been this dry or this proud.',
     });
     P(m, 'city_basket', 8, 5, { empty: true, color: '#8ad0c8' });
     ex(m, 8, 5, ['A laundry basket with exactly one sock in it.', 'It\'s just sitting there. Waiting. You know the feeling, probably.']);
+    // ---- by the dryers: the lost & found box, and a dust bunny that escaped a lint trap
+    P(m, 'crate', 18, 6, {});
+    ex(m, 18, 6, {
+      3: ['A box marked LOST & FOUND. Forty-one single socks, a retainer, a library book from 1996, and a note taped inside the lid:', '"Came back for my wedding ring. It was here. THANK YOU. THANK YOU. THANK YOU." The note is from 2015. Gloria reads it to the group on bad days.'],
+      8: 'The LOST & FOUND box is empty. Gloria carried every sock down to the big Lost & Found under the park, "so they can be with their people."',
+    });
+    m.npc('ci_dustbunny', 11, 6, {
+      ...critter('dustbunny'), dir: 'left', wander: 1,
+      talk: function* (g) {
+        const st = stage(g.state);
+        yield g.say(null, pick(g.state, {
+          3: '(A dust bunny the size of a dinner roll, escaped from a dryer\'s lint trap. It rolls toward you, thinks better of it, and rolls back.)',
+          5: '(The dust bunny has grown. It has absorbed a sock, a receipt, and what looks like a raccoon tax notice. It seems proud of its paperwork.)',
+          6: g.inParty('quack') ? '(The dust bunny is hiding behind Quack. It has never seen anything that soft that wasn\'t a towel.)' : '(The dust bunny is asleep in a patch of dryer-warm floor.)',
+          7: '(The dust bunny is vibrating gently in time with the floor. It looks like it\'s trying to purr. It does not know how. It\'s trying anyway.)',
+          8: '(The dust bunny is wearing a tiny parade ribbon. Benji says Doug adopted it. Doug is a sock. It\'s a modern family.)',
+        }));
+        if (st <= 5) yield* chime(g, 'spike', 'Don\'t. I can see all of you about to say it. We are not related.');
+      },
+    });
     m.present(1, 9, 'superballoon', 'city.p.laundro_corner');
   },
 });

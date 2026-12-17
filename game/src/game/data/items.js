@@ -142,7 +142,6 @@ register(ITEMS, {
   stamp_notary: { name: 'Notary Stamp', kind: 'key', desc: 'From a vending machine that is certain it is a notary. Legally dubious.' },
   stamp_raccoon: { name: 'Raccoon Seal', kind: 'key', desc: 'Official seal of the Raccoon Municipal Government. Smells like a dumpster. Proudly.' },
   splinter: { name: 'Heartroot Splinter', kind: 'key', desc: 'A glowing chip of the Heartroot. It\'s warm. It\'s saying something.' },
-  gate_key: { name: 'South Gate Key', kind: 'key', desc: 'A big iron key. Formerly royal property.' },
   keycard: { name: 'Lumen Keycard', kind: 'key', desc: 'Access: EXECUTIVE. Photo: an intern making a face.' },
   site_pass: { name: 'Site Pass', kind: 'key', desc: 'Hard hat area. Grants access to the construction site. Name on the pass: HAL. Close enough.' },
 });

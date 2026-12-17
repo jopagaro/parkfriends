@@ -927,20 +927,22 @@ function findJumps(buf, i0, thr = 0.003) {
   return out;
 }
 
-// Discontinuity scan: |x[i+1] - 2x[i] + x[i-1]| far above its +-6ms neighbourhood average.
-// Smooth (band-limited) audio never does that; hard gain/phase jumps do. Returns times in seconds.
-function findClicks(buf, i0, minAbs = 0.003, ratio = 12) {
-  const sr = buf.sampleRate, W = 256, hits = [];
+// Discontinuity scan (full mode): |x[i+1] - 2x[i] + x[i-1]| compared with the LARGEST such value in
+// the surrounding +-26ms (skipping +-1.5ms around i). Periodic waveform features (triangle corners,
+// pulse edges) recur inside that window and match it; a real pop stands far above everything nearby.
+// Block maxima keep it O(n). Returns times in seconds. Envelope-level problems: use opts.probe.
+function findClicks(buf, i0, minAbs = 0.003, ratio = 4) {
+  const sr = buf.sampleRate, B = 64, K = Math.ceil(0.026 * sr / B), hits = [];
   for (let c = 0; c < buf.numberOfChannels; c++) {
-    const x = buf.getChannelData(c), n = x.length, ps = new Float64Array(n + 1);
-    for (let i = 1; i < n - 1; i++) ps[i + 1] = ps[i] + Math.abs(x[i + 1] - 2 * x[i] + x[i - 1]);
-    ps[n] = ps[n - 1];
+    const x = buf.getChannelData(c), n = x.length, nb = Math.ceil(n / B), bm = new Float32Array(nb);
+    const e2 = i => Math.abs(x[i + 1] - 2 * x[i] + x[i - 1]);
+    for (let i = 1; i < n - 1; i++) { const e = e2(i), j = (i / B) | 0; if (e > bm[j]) bm[j] = e; }
     for (let i = Math.max(1, i0); i < n - 1; i++) {
-      const e = Math.abs(x[i + 1] - 2 * x[i] + x[i - 1]);
+      const e = e2(i);
       if (e < minAbs) continue;
-      const a = Math.max(1, i - W), b = Math.min(n - 1, i + W);
-      const near = ps[Math.min(n - 1, i + 3)] - ps[Math.max(1, i - 2)];
-      const ref = (ps[b] - ps[a] - near) / Math.max(1, b - a - 5);
+      const j = (i / B) | 0;
+      let ref = 0;
+      for (let k = j - K; k <= j + K; k++) if (k >= 0 && k < nb && (k < j - 1 || k > j + 1) && bm[k] > ref) ref = bm[k];
       if (e > ratio * ref) hits.push((i - i0) / sr);
     }
   }

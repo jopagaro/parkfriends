@@ -78,11 +78,11 @@ export async function runAudit(X) {
     for (const m of t.matchAll(/pals(?:\.([A-Za-z_]\w*)|\[\s*['"`]([\w]+)['"`]\s*\])\s*=(?!=)/g)) grants.push({ pal: m[1] || m[2], at: `${p.slice(4)}:${t.slice(0, m.index).split('\n').length}` });
   }
   const snackSrc = []; // filled after item sources are known
-  const palRows = [], palBad = [];
+  const palRows = [], palBad = [], palMissable = [];
   for (const [pid, p] of Object.entries(PALS)) {
     const ens = Object.entries(ENEMIES).filter(([, e]) => e.pal === pid);
     const how = [];
-    let ok = false;
+    let ok = false, firm = false;
     const why = [];
     if (!ens.length) why.push(`no enemy has pal:'${pid}'`);
     for (const [eid, e] of ens) {
@@ -92,11 +92,14 @@ export async function runAudit(X) {
       const good = locs.filter(x => x.ok);
       if (!good.length) { why.push(`enemy '${eid}' only appears where the player can't get (${uniq(locs.map(x => x.map)).join(', ')})`); continue; }
       ok = true;
+      if (good.some(x => x.how.startsWith('roaming') || (x.how.startsWith('visible foe') && !/one-time|conditional/.test(x.how)))) firm = true;
       const byHow = {}; for (const x of good) (byHow[x.how] ||= new Set()).add(x.map + (x.at && x.how.startsWith('visible') ? ' ' + x.at : ''));
       how.push(`befriend '${eid}' (rate ${e.befriend ?? 0.3}) — ${Object.entries(byHow).map(([h, s]) => `${h}: ${[...s].slice(0, 6).join(', ')}${s.size > 6 ? ` +${s.size - 6}` : ''}`).join('; ')}`);
     }
     for (const g of grants.filter(g => g.pal === pid)) { ok = true; how.push(`scripted grant at ${g.at}`); }
-    palRows.push(`${ok ? 'OK ' : 'NO '} ${pid} (${p.name || pid}): ${ok ? how.join(' | ') : why.join('; ')}`);
+    const missable = ok && !firm && !grants.some(g => g.pal === pid);
+    if (missable) { palMissable.push(pid); route(regFile('ENEMIES', ens.find(([, e]) => !e.boss)?.[0]) || regFile('PALS', pid), `pal '${pid}' is missable: its enemies only appear in story-gated (when) or one-time fights — add one to a spawn table or an unconditional foe`); }
+    palRows.push(`${ok ? (missable ? 'MISS' : 'OK  ') : 'NO  '} ${pid} (${p.name || pid}): ${ok ? how.join(' | ') : why.join('; ')}`);
     if (!ok) {
       palBad.push(pid);
       const f = ens.length ? regFile('ENEMIES', ens[0][0]) : regFile('PALS', pid);
@@ -165,6 +168,8 @@ export async function runAudit(X) {
   const seenG = new Set();
   for (const r of AUD.gives) { const k = r.id + '|' + r.label; if (seenG.has(k)) continue; seenG.add(k); add(r.id, `given by ${whereRec(r)}${r.late ? ' [late state]' : ''}`); }
   for (const u of USES) if (!u.engine && u.kind === 'item' && u.verb === 'give') add(u.id, `g.give in ${u.file}:${u.line}`);
+  // Friend Book milestones (data/pals.js PAL_MILESTONES): auto ones are given by battle.js friendMilestones(), the rest by Prof. Glimm
+  try { const { PAL_MILESTONES } = await import('../src/game/data/pals.js'); for (const ms of PAL_MILESTONES || []) if (ms.reward) add(ms.reward, `pal milestone (${ms.count} pals${ms.auto ? ', auto after a won battle' : `, from ${ms.who || 'NPC'}`})`); } catch {}
   for (const [eid, e] of Object.entries(ENEMIES)) for (const d of e.drops || []) add(d.item, `drop from ${eid} (${d.chance ?? '?'})${(EW.get(eid) || []).some(x => x.ok) ? '' : ' (enemy never met)'}`);
   // literal mentions (reward tables etc.) outside the item's own definition and outside has/take/count
   const mentions = (id) => {
@@ -271,13 +276,19 @@ export async function runAudit(X) {
     AUD.text.get(k).set(`${mid}|${n.id}`, { map: mid, npc: n.id, file: itemSrc(n, mid), tile: tile(n), cond: !!n.when, phone: n.kind === 'phone' });
   }
   const fileOfLoc = l => l.replace(/:\d+$/, ''), lineOfLoc = l => +l.match(/:(\d+)$/)[1];
-  const dupCross = [], dupFar = []; let dupNear = 0;
+  const dupCross = [], dupFar = [], dupKnown = []; let dupNear = 0;
+  // owner-confirmed intentional duplicates (mutually exclusive branches): [regex over the joined locations, reason]
+  const KNOWN_DUP = [
+    [/^content\/underground_(parade|synergy)\.js:\d+, content\/underground_(parade|synergy)\.js:\d+$/, 'parade fallback intro vs. post-Dale main path: only one plays (underground owner)'],
+  ];
   const listed = new Set();
   for (const [s, locs] of LIT) if (locs.length > 1) {
     const spoken = AUD.text.get(s);
     const maps = spoken ? uniq([...spoken.values()].map(v => v.map)) : [];
     const files = uniq(locs.map(fileOfLoc));
     const row = `"${short(s, 90)}" — written ${locs.length}x: ${locs.join(', ')}${maps.length ? ` — spoken on ${maps.join(', ')}` : ''}`;
+    const kd = KNOWN_DUP.find(([re]) => re.test(locs.join(', ')));
+    if (kd) { dupKnown.push(`${row} — known: ${kd[1]}`); listed.add(s); continue; }
     if (files.length > 1 || maps.length > 1) {
       dupCross.push(row); listed.add(s);
       for (const f of files) route(f, `duplicate line "${short(s, 60)}" appears word-for-word at ${locs.join(', ')}${maps.length ? ` (spoken on ${maps.join(', ')})` : ''}`);
@@ -304,13 +315,14 @@ export async function runAudit(X) {
     ...dupShared.slice(0, 40).map(d => `"${short(d.s, 80)}" — ${d.n} NPCs on ${d.maps.length} maps (${d.ex.join(', ')}${d.n > 4 ? ' …' : ''}) [${d.files.join(', ')}]${d.allCond ? ' (all conditional: probably one character who moves between maps)' : ''}`),
     `-- same file, 10+ lines apart (${dupFar.length}):`, ...dupFar,
     `-- same file within 10 lines (${dupNear}): not listed (state variants of one NPC/sign)`,
+    `-- known/intentional (${dupKnown.length}):`, ...dupKnown,
   ];
   const dupRows = dupCross;
 
   // ---------------------------------------------------------------- summary text
   const bad = rows => rows.filter(r => r.startsWith('NO ')).length;
   const summary = [
-    `pals: ${Object.keys(PALS).length - palBad.length}/${Object.keys(PALS).length} obtainable${palBad.length ? ` — missing: ${palBad.join(', ')}` : ''}`,
+    `pals: ${Object.keys(PALS).length - palBad.length}/${Object.keys(PALS).length} obtainable${palBad.length ? ` — missing: ${palBad.join(', ')}` : ''}${palMissable.length ? ` — missable (only story-gated/one-time fights): ${palMissable.join(', ')}` : ''}`,
     `items: ${Object.keys(ITEMS).length - itemBad.length}/${Object.keys(ITEMS).length} have a source and a use${itemBad.length ? ` — NO: ${itemBad.join(', ')}` : ''}${itemMaybe.length ? ` — unverified (listed in a table the smoke run didn't reach): ${itemMaybe.join(', ')}` : ''}${keepsakes.length ? ` — key items never checked (keepsakes): ${keepsakes.join(', ')}` : ''}`,
     `shops: ${Object.keys(SHOPS).length - bad(shopRows)}/${Object.keys(SHOPS).length} reachable with a working menu${bad(shopRows) ? ` — problems: ${shopRows.filter(r => r.startsWith('NO ')).map(r => r.split(' ')[1]).join(', ')}` : ''}`,
     `music: ${Object.keys(BUILT).length - musBad.length}/${Object.keys(BUILT).length} maps have music${musBad.length ? ` — none: ${musBad.join(', ')}` : ''}`,

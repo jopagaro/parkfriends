@@ -9,7 +9,7 @@ import { extendMap, MAPS } from '../world/map.js';
 import { T, TS, isSolidTerrain } from '../art/terrain.js';
 import { PROP_NAMES } from '../art/props.js';
 import { ENEMY_ART_IDS } from '../art/enemies.js';
-import { ITEMS, SHOPS, register } from '../game/data/registry.js';
+import { ITEMS, SHOPS, PALS, register } from '../game/data/registry.js';
 import { makeCanvas } from '../core/gfx.js';
 let CRITTER_IDS = [];
 try { CRITTER_IDS = (await import('../art/critters.js')).CRITTER_IDS || []; } catch (e) { /* ambient critters optional */ }
@@ -231,6 +231,9 @@ register(ITEMS, {
   sq_salt:         { name: 'City Salt', kind: 'key', price: 0, desc: 'One packet of salt from a hot dog cart. Mom says city salt "has seen things."' },
   sq_union_form:   { name: 'Membership Form', kind: 'key', price: 0, desc: 'Local 212 associate membership application. Needs three rank-and-file signatures: park, suburb, job site.' },
   sq_ficus:        { name: 'Carl (Ficus)', kind: 'key', price: 0, desc: 'An office ficus named Carl. Has never seen the sun. Has seen a lot of PowerPoint.', useText: 'Carl leans toward the nearest window. Carl leans toward everything, a little.' },
+  sq_sticky:       { name: 'Sticky Note', kind: 'key', price: 0, desc: 'A note between Ingrid and Stuart, 7F breakroom. The pen went through. It\'s mostly hole and feelings.', useText: 'You read the note again. It hasn\'t gotten nicer. Notes don\'t, on their own.' },
+  sq_cone:         { name: 'Runaway Cone', kind: 'key', price: 0, desc: 'The fortieth cone. Found at the top of the scaffold, looking at the city. It leans toward you a little.' },
+  sq_word:         { name: 'Unclaimed Word', kind: 'key', price: 0, desc: '"Thanks." Still in its wrapper. Nobody ever came back for it.', useText: 'You almost say it. You save it. It\'s for someone.' },
   sq_card:         { name: 'Retirement Card', kind: 'key', price: 0, desc: '"HAPPY RETIREMENT HAL!" Needs signatures: Frankie, Cap\'n Murl, Prof. Glimm, and Marcel the mime.' },
   // --- gear & charms
   sq_pell_hat:       { name: 'Brown Hat', kind: 'gear', price: 0, stats: { def: 6, luck: 4 }, desc: 'Mr. Pell\'s hat. Thirty years of patience, mostly in the brim.' },
@@ -245,6 +248,11 @@ register(ITEMS, {
   sq_recipe_card:    { name: 'Recipe Card', kind: 'charm', price: 0, stats: { guts: 6, def: 3 }, desc: 'Great-Grandma\'s Lettuce Soup, in Mom\'s handwriting. Somehow you can feel her being proud of you.' },
   sq_union_card:     { name: 'Union Card', kind: 'charm', price: 0, stats: { def: 5, guts: 5 }, desc: 'Local 212, Associate Member. Entitles the bearer to solidarity, breaks, and crumbs.' },
   sq_chlorophyll_pin:{ name: 'Sunlight Pin', kind: 'charm', price: 0, stats: { def: 4, luck: 5, spd: 2 }, desc: 'Carl the ficus grew a leaf just for you. You had it laminated. Carl understands.' },
+  sq_headphones:     { name: 'IT Headphones', kind: 'gear', price: 0, stats: { def: 8, spd: 4, guts: 3 }, desc: 'Nigel wore these through four reorganizations and didn\'t hear a single one. Blocks noise, memos and most bad news.' },
+  sq_note_vest:      { name: 'Sticky Note Vest', kind: 'gear', price: 0, stats: { def: 9, luck: 4 }, desc: 'Six years of fridge notes, laminated. The ones on the outside say "PER MY LAST NOTE." The ones on the inside say "sorry."' },
+  sq_hivis:          { name: 'Hi-Vis Vest', kind: 'gear', price: 0, stats: { def: 7, luck: 6 }, desc: 'Wanda\'s spare. Thirty percent more visible. Great for being found. Terrible for hide-and-seek.' },
+  sq_bookmark:       { name: 'Loyal Bookmark', kind: 'charm', price: 0, stats: { guts: 8, luck: 6 }, desc: 'Spent forty years on page one of "A Book." It does not give up its place. Neither will you.' },
+  sq_echo_shell:     { name: 'Echo Shell', kind: 'charm', price: 0, stats: { spd: 7, luck: 7, def: 2 }, desc: 'Hold it to your ear and it says "thanks." Twice. Once for you, once for the walls.' },
   sq_hal_hardhat:    { name: 'Hal\'s Hard Hat', kind: 'gear', price: 0, stats: { def: 10 }, desc: '41 years on the job. Covered in stickers. One says "I SURVIVED THE 1998 CONE SHORTAGE."' },
 });
 
@@ -404,7 +412,7 @@ function* dorisTalk(g) {
     yield g.say('Delegate Doris', g.random([
       'Remember: a pigeon alone is a bird. A pigeon in a union is a lot of birds.',
       'Big Sal says hi. Big Sal says it with his whole chest.',
-      'If anyone asks, you\'re management-adjacent. It\'s a compliment. Sort of.',
+      'If anyone asks, you\'re management-adjacent. Don\'t let it go to your head. It went to Sal\'s head. Sal bought a tie. He wears it on his foot.',
       'Doris at Window One? No relation. We\'re both in records. It\'s a Doris thing.',
     ]));
     return;
@@ -462,7 +470,7 @@ function* hankTalk(g) {
     yield* reward(g, 'pbj', 1, 15); return;
   }
   yield g.say('Hank', staged(g.state, {
-    0: 'Hank. Local 212, Job Site Liaison. I liaise.',
+    0: 'Hank. Local 212, Job Site Liaison. I liaise. Mostly with sandwiches. The sandwiches have been very receptive.',
     6: 'Rex went home and slept for nineteen hours. I sat on his truck the whole time. Solidarity.',
     8: 'They\'re filling the hole back in. I\'m supervising. Nobody asked me to. That\'s leadership.',
   }));
@@ -495,7 +503,7 @@ function* pruittTalk(g) {
   if (g.has('sq_frisbee')) {
     yield g.say('Mr. Pruitt', ['Is that a FRISBEE?', 'Commissioner! COMMISSIONER! ...My dog. He\'s asleep under the deck. He\'s been asleep since the sprinklers got deputized. A frisbee could bring him back.']);
     const r = yield g.ask('Mr. Pruitt', 'Trade you for this kite. The kite and my tree have a relationship I\'m not part of.', ['Trade', 'Keep the frisbee']);
-    if (r !== 0) { yield g.say('Mr. Pruitt', 'Respect. A frisbee is a commitment.'); return; }
+    if (r !== 0) { yield g.say('Mr. Pruitt', 'Respect. A frisbee is a commitment. You throw it, and then you have to see it through.'); return; }
     if (!swap(g, 'sq_frisbee', 'sq_kite')) { yield g.say(null, 'The bag is too full to trade. (Make some room and come back.)'); return; }
     g.set('sq.trade.2');
     yield g.say(null, `${leadName(g)} traded the Old Frisbee for a Tangled Kite!`);
@@ -651,7 +659,7 @@ function* murlTalk(g) {
     if (total >= 12) sqToast(g, 'Bottle Caps complete!');
     return;
   }
-  if (handed >= 12) { yield g.say("Cap'n Murl", 'Twelve caps in the jar. I sleep next to the jar. The jar and I are very happy.'); return; }
+  if (handed >= 12) { yield g.say("Cap'n Murl", 'Twelve caps in the jar. I sleep next to the jar now. My doctor says that\'s "a lot." My doctor doesn\'t have a jar.'); return; }
   // hint: which regions still have caps
   const left = {};
   for (const c of CAP_SITES) if (!g.flag('sq.cap' + c.i)) left[c.region] = (left[c.region] || 0) + 1;
@@ -821,7 +829,7 @@ function* frankieTalk(g) {
 function* gusTalk(g) {
   if (yield* deliver(g, 'gus', 'Otis', ['Frankie\'s! Thank you. I\'ve been waiting for the 14 since Tuesday.', 'Not this Tuesday. A Tuesday.'])) return;
   yield g.say('Otis', staged(g.state, {
-    0: 'Waiting for the 14. It\'ll come. I believe in the 14.',
+    0: 'Waiting for the 14. It\'ll come. Some people have faith. I have a bus schedule from 2009. Same thing, but laminated.',
     5: 'Still waiting for the 14. A guy came by and said the route was "re-imagined." I\'m re-imagining it coming.',
     8: 'They\'re running a special bus for the parade. The 14! The 14 is coming! ...It\'s a float. I\'ll take it.',
   }));
@@ -1036,7 +1044,7 @@ function* carlTalk(g) {
     'They say there\'s a park out there. With a big old tree. Could you... take me? Just to look?',
   ]);
   const r = yield g.ask('Carl', 'I\'m light. I\'m mostly planter.', ['Take Carl', 'Not now']);
-  if (r !== 0) { yield g.say('Carl', 'I get it. I\'ll be here. Photosynthesizing the fluorescent lights. It\'s like eating cardboard.'); return; }
+  if (r !== 0) { yield g.say('Carl', 'I get it. I\'ll be here. Photosynthesizing the fluorescent lights. It\'s like living on rice cakes that hum.'); return; }
   const ok = yield g.give('sq_ficus');
   if (!ok) return;
   g.set('sq.ficus.taken');
@@ -1100,6 +1108,352 @@ function* halTalk(g) {
   sqToast(g, '"Happy Retirement, Hal": get 4 signatures (Frankie, Cap\'n Murl, Prof. Glimm, the mime).');
 }
 
+// ============================================================================ pals as rewards
+// Puts an existing Friend Book pal in the book (no battle). Returns false if it's already there.
+function* givePal(g, id, line) {
+  const pal = PALS[id];
+  if (!pal || g.state.pals[id]) return false;
+  if (line) yield g.say(null, line);
+  g.state.pals[id] = true;
+  if (!g.state.pal) g.state.pal = id;
+  yield g.say(null, `${pal.name} was added to the Friend Book!${g.state.pal === id ? ` ${pal.name} is now your Pal.` : ''}`);
+  return true;
+}
+// Put a quest check on an existing prop, ahead of any check its owner put there (active only while `when`).
+// Prefers a copy of the prop with open floor in front of it. Returns its tile, or null.
+function propCheck(m, names, when, script) {
+  const A = analyse(m);
+  for (const name of [].concat(names)) {
+    const ps = m.props.filter(p => p.name === name && !p.when);
+    if (!ps.length) continue;
+    const box = p => {
+      const pp = p.p, f = pp && pp.frames && pp.frames[0];
+      const x0 = Math.floor((f ? p.x - pp.ax : p.x - 8) / TS), x1 = Math.floor(((f ? p.x - pp.ax + f.width : p.x + 8) - 0.01) / TS);
+      return { x0, x1, y: Math.floor((p.y - 1) / TS) };
+    };
+    const open = b => { for (let x = b.x0; x <= b.x1; x++) { const i = A.idx(x, b.y + 1); if (b.y + 1 < A.H && A.reach[i] && !A.blocked[i]) return true; } return false; };
+    const p = ps.find(q => open(box(q))) || ps[0], b = box(p);
+    m.checks.unshift({ x: b.x0 * TS, y: b.y * TS, w: (b.x1 - b.x0 + 1) * TS, h: TS, script, when });
+    return [b.x0, b.y];
+  }
+  return null;
+}
+
+// ============================================================================ 14. PLEASE REMOVE ME FROM THIS THREAD (Lumen)
+// Nigel from IT: every appliance in the building has an email account, and they are all replying-all.
+const THREAD = [
+  { key: 'vend', map: 'lumen_lobby', props: ['vending'], where: 'the vending machine in the Lobby',
+    before: ['(The vending machine\'s little screen says: "RE: RE: RE: RE: RE: RE: ok." 4,118 unread.)', '(Under that, it has typed: "Please remove me from this thread. Sent from my Vending Machine.")'],
+    after: '(The machine shudders with relief and drops a free cookie. It has wanted to do that for years. Policy never let it.)', gift: 'cookie' },
+  { key: 'fridge', map: 'lumen_breakroom', props: ['fridge'], where: 'the smart fridge on 7F Wellness',
+    before: ['(The fridge\'s door screen reads: "Per my last email, the oat milk has expired."', '(It has been replying-all about the oat milk since March. The oat milk is fine. The oat milk is thriving. The oat milk has a LinkedIn.)'],
+    after: '(The fridge hums a whole octave lower. It sounds like a fridge that just closed its laptop on a Friday.)' },
+  { key: 'printer', map: 'lumen_lab', props: ['printer'], where: 'the printer in the 12F Synergy Lab',
+    before: ['(The printer is printing every reply in the thread. It ran out of paper on Tuesday. It has been printing onto nothing since.)', '(The stack of nothing is three feet high. Somebody has stapled it.)'],
+    after: '(The printer stops. It thinks about it. It prints one last page, on paper it did not have: "ok".)' },
+];
+const threadLive = () => THREAD.filter(d => MAPS[d.map]);
+const threadLeft = g => threadLive().filter(d => !g.flag('sq.thread.' + d.key));
+function* threadDevice(g, d) {
+  yield g.say(null, d.before);
+  yield g.say(null, `${leadName(g)} found a button marked UNSUBSCRIBE, about the size of a lentil, and pressed it with conviction.`);
+  yield g.say(null, d.after);
+  g.set('sq.thread.' + d.key);
+  if (d.gift) yield* reward(g, d.gift, 1, 10);
+  const left = threadLeft(g).length;
+  sqToast(g, left ? `unsubscribed! ${left === 1 ? 'One more' : left + ' more'} to go.` : 'all three unsubscribed. Tell Nigel on 4F.');
+}
+function* nigelTalk(g) {
+  if (g.flag('sq.thread.done')) {
+    yield g.say('Nigel', g.random([
+      'Inbox zero. Day four. I keep refreshing it just to watch nothing happen. It\'s like a fireplace.',
+      'The printer emails me every morning now. Just me. Subject line: "hi." I print them out. On paper. Together we have become very bad for the environment.',
+      'Someone replied-all yesterday. Out of habit. Nothing happened. No one replied. It just sat there. It was the most peaceful thing I\'ve ever seen.',
+      'I put in for a vacation. HR said "per your last email." I didn\'t send a last email. I\'ve decided to take that as a yes.',
+    ]));
+    return;
+  }
+  const left = threadLeft(g);
+  if (g.flag('sq.thread.start') && !left.length) {
+    yield g.say(null, '(Nigel is staring at his monitor. It is very white.)');
+    yield g.say('Nigel', [
+      'Inbox zero. I\'ve never seen it. Fourteen years. I thought it was a myth, like the Loch Ness Monster or a meeting that could have been an email and WAS.',
+      'Is this what heaven looks like? A blank screen and a little picture of a beach?',
+      '...Oh no. A new email. It\'s from the printer. Subject: "thanks." It\'s not a reply-all. It\'s just to me.',
+      '(He wipes his eyes with a mouse pad.)',
+    ]);
+    yield g.say('Nigel', 'Here. IT issued me these in 2011 so I could "focus." I wore them through four reorganizations and didn\'t hear a single one. Best years of my life.');
+    yield g.give('sq_headphones');
+    yield* reward(g, 'lumen_coldbrew', 2, 30);
+    g.set('sq.thread.done');
+    sqToast(g, '"Please Remove Me From This Thread" complete!');
+    return;
+  }
+  if (g.flag('sq.thread.start')) {
+    yield g.say('Nigel', [`Still replying-all: ${left.map(d => d.where).join('; ')}.`, 'Look for UNSUBSCRIBE. It\'s tiny. They made it tiny on purpose. That\'s a design choice. Somebody got promoted for it.']);
+    return;
+  }
+  yield g.say('Nigel', [
+    'Nigel. IT. Interim. Since 2011.',
+    'Somebody replied-all "ok" to the entire company. Then four thousand people replied-all "please remove me from this thread." Then four thousand people replied-all "STOP REPLYING ALL."',
+    'The email server is now just the word "stop," screaming, in a room.',
+    'I can\'t fix it from here. Every appliance in this building has an email account. Don\'t ask me why. It was a synergy initiative. The vending machine has a LinkedIn. It has more connections than me.',
+  ]);
+  const r = yield g.ask('Nigel', `Three of them are still going: ${threadLive().map(d => d.where).join(', ')}. Each one has an UNSUBSCRIBE button. Press it like you mean it.`, ['On it', 'Not now']);
+  if (r !== 0) { yield g.say('Nigel', 'Sure. I\'ll be here. Watching the unread count go up. It\'s like a clock, but for despair.'); return; }
+  g.set('sq.thread.start');
+  yield g.say('Nigel', 'Use the elevator. Don\'t email the elevator. The elevator is also on the thread, but it only ever says "going up," which honestly is the most positive voice we have.');
+  sqToast(g, `"Please Remove Me From This Thread": unsubscribe ${threadLive().map(d => d.where).join(', ')}.`);
+}
+
+// ============================================================================ 15. THE YOGURT INCIDENT (Lumen 7F breakroom)
+// Ingrid and Stuart haven't spoken in six years. Carry the notes. You may edit them on the way.
+const NOTE_NAME = { ingrid: 'Ingrid', stuart: 'Stuart' };
+const NOTE_MEAN = {   // what each one writes back when the note arrives unedited
+  stuart: [
+    '(Stuart reads it without moving his head. He writes back: "INGRID. It is called SHARING. Look it up. In a dictionary. Which I will NOT be borrowing. -S.")',
+    '(Stuart writes: "Per my last note." That\'s the whole note. He underlined it until the pen gave up.)',
+    '(Stuart writes back: "NOTED." It\'s in a font. He doesn\'t have a printer. He did the font by hand. It took eleven minutes.)',
+  ],
+  ingrid: [
+    '(Ingrid reads it and writes: "STUART. Sharing is when someone OFFERS. You did not offer. You ATE. -I.")',
+    '(Ingrid writes: "As previously discussed." Nothing was previously discussed. That\'s the point. That\'s the knife.)',
+    '(Ingrid writes "Kind regards." It is the least kind thing you have ever seen in writing.)',
+  ],
+};
+const NOTE_AFTER = {
+  ingrid: ['Stuart and I have lunch together now. Out loud. With our mouths. HR has asked us to keep it down.', 'We took all the notes off the fridge. Underneath, it\'s a perfectly nice fridge. It was there the whole time. Like Stuart.'],
+  stuart: ['I still buy her a yogurt every Monday. Now she knows. Now she buys me one Tuesdays. We have more yogurt than we can eat. We are thriving.', 'Six years of notes. We\'re having them bound. Volume one is called "Per My Last Note." Volume two is called "Sorry."'],
+};
+function* notesResolve(g) {
+  yield g.say(null, '(Ingrid and Stuart look at the note. Then at each other. Then, for the first time in six years, out loud:)');
+  yield g.say('Ingrid', '...Stuart.');
+  yield g.say('Stuart', 'Ingrid.');
+  yield g.say('Ingrid', 'It was strawberry. The yogurt.');
+  yield g.say('Stuart', [
+    'I know. I\'ve known for six years.',
+    'I ate it by accident, the first time. Then I felt so bad I bought you a new one every Monday. You kept labeling it "INGRID\'S" and I kept thinking, yes. Yes it is.',
+  ]);
+  yield g.say('Ingrid', '...You\'ve been buying my yogurt. For six years.');
+  yield g.say('Stuart', 'It comes to about nine hundred dollars. I have the receipts. I\'m in Accounts.');
+  yield g.say('Ingrid', 'That\'s the nicest thing anyone has ever done in this breakroom. Including the time somebody cleaned the microwave.');
+  yield g.say(null, '(They peel every note off the fridge. Underneath, it\'s a perfectly nice fridge.)');
+  g.take('sq_sticky');
+  yield g.say('Stuart', 'We laminated the notes into a vest. Don\'t ask why. We\'re in Accounts. We laminate when we\'re emotional.');
+  yield g.give('sq_note_vest');
+  yield* reward(g, 'sundae', 1, 80);
+  g.set('sq.notes.done');
+  sqToast(g, '"The Yogurt Incident" complete!');
+}
+function* notesTalk(g, me) {
+  const Me = NOTE_NAME[me], other = me === 'ingrid' ? 'stuart' : 'ingrid', Other = NOTE_NAME[other];
+  if (g.flag('sq.notes.done')) { yield g.say(Me, g.random(NOTE_AFTER[me])); return; }
+  if (!g.flag('sq.notes.start')) {
+    if (me === 'stuart') {
+      yield g.say('Stuart', ['Stuart. Accounts. I don\'t want to talk about Ingrid.', '(He is looking directly at Ingrid. Ingrid is three tables away. Ingrid is writing a sticky note with enough force to dent the table.)']);
+      return;
+    }
+    yield g.say('Ingrid', [
+      'Ingrid. Accounts. Could you give this to Stuart? He\'s right there. Third table.',
+      'We don\'t speak. We haven\'t spoken since the Yogurt Incident of 2019.',
+      'We communicate through notes on the fridge. It\'s very efficient. It\'s been six years. The fridge is mostly notes now. The notes are load-bearing.',
+    ]);
+    const r = yield g.ask('Ingrid', '(She holds out a sticky note. It has been underlined so hard it\'s mostly hole.)', ['Deliver it', 'Not now']);
+    if (r !== 0) { yield g.say('Ingrid', 'Fine. I\'ll put it on the fridge. On top of the other ones. The fridge door doesn\'t close anymore. That\'s on Stuart.'); return; }
+    yield g.give('sq_sticky');
+    g.set('sq.notes.start'); g.set('sq.notes.to', 'stuart');
+    yield g.say(null, '(The note says: "STUART. Some of us LABEL our yogurt. Some of us are THIEVES. -I." Nobody said you couldn\'t make some edits on the way.)');
+    sqToast(g, '"The Yogurt Incident": carry notes between Ingrid and Stuart in the 7F breakroom. Editing is allowed.');
+    return;
+  }
+  if (g.flag('sq.notes.to') !== me) {
+    yield g.say(Me, g.random([`Did you give ${Other} the note? ${other === 'stuart' ? 'He\'s' : 'She\'s'} RIGHT there.`, `I'm waiting for ${Other} to respond. Through the proper channels. The proper channel is you.`]));
+    return;
+  }
+  if (!g.has('sq_sticky')) g.state.give('sq_sticky');
+  const r = yield g.ask(null, `(Hand ${Me} the note as written, or make it a little nicer on the way?)`, ['As written', 'Make it nicer']);
+  if (r === 0) {
+    const n = Number(g.flag('sq.notes.mean')) || 0;
+    yield g.say(null, NOTE_MEAN[me][n % NOTE_MEAN[me].length]);
+    g.set('sq.notes.mean', n + 1);
+    g.set('sq.notes.to', other);
+    if (n >= 1) yield g.say(null, '(This could go on for another six years. The notes might need an editor.)');
+    return;
+  }
+  const nice = (Number(g.flag('sq.notes.nice')) || 0) + 1;
+  g.set('sq.notes.nice', nice);
+  if (nice >= 2) {
+    yield g.say(null, `(${leadName(g)} crosses out everything except "${Me.toUpperCase()}" and writes, underneath: "I miss talking to you." Technically that's forgery. It's the nice kind.)`);
+    yield* notesResolve(g);
+    return;
+  }
+  yield g.say(null, `(${leadName(g)} adds "please" in three places and draws a small cat at the bottom. The cat is doing its best.)`);
+  yield g.say(null, `(${Me} reads it. Reads it again. Writes back, slowly: "${Other}. I liked the cat. -${Me[0]}." There's a cat on this one too. It's worse. It's trying.)`);
+  g.set('sq.notes.to', other);
+}
+
+// ============================================================================ 16. THE FORTIETH CONE (job site + Scaffold & Crane)
+function* wandaTalk(g) {
+  if (g.flag('sq.cone.done')) {
+    yield g.say('Wanda', g.random([
+      'Forty cones on the insurance form. Thirty-nine cones and one bucket on the site. Nobody reads the insurance form. I wrote the insurance form.',
+      'I added a page to the safety manual. Page two: "Cones don\'t climb. Except the one. The one can do what it wants."',
+      'How\'s the cone? Is it eating? Do cones eat? Don\'t tell me. Tell me.',
+    ]));
+    return;
+  }
+  if (g.has('sq_cone')) {
+    yield g.say('Wanda', 'FORTY. Forty cones! (She counts it four times. Then once more, for luck.) ...Hold on. It\'s warm. Cones aren\'t warm. Why is it leaning toward you like that?');
+    yield g.say(null, `(The cone is leaning toward ${leadName(g)}. Just slightly. The way a plant leans toward a window.)`);
+    yield g.say('Wanda', 'Oh no. It\'s imprinted on you. Like a duckling. A forty-dollar, injection-molded duckling.');
+    if (g.inParty('quack')) yield g.say('Quack', 'For the record, ducklings are a lot more work than that.');
+    yield g.say('Wanda', 'Take it. The form says forty cones on site. It doesn\'t say they have to be cones. (She turns a bucket upside down.) There. Forty. Don\'t tell insurance.');
+    g.take('sq_cone');
+    const got = yield* givePal(g, 'cone', '(The cone hops into your Friend Book like it\'s been waiting its whole life to be asked.)');
+    if (!got) yield g.say(null, '(You already have a cone in the Friend Book. This one goes back on the stack. It keeps facing you, though. It will always face you.)');
+    yield g.say('Wanda', 'And take this. Hi-vis. Makes you thirty percent more visible, which is great for being found and terrible for hide-and-seek.');
+    yield g.give('sq_hivis');
+    g.set('sq.cone.done');
+    sqToast(g, '"The Fortieth Cone" complete!');
+    return;
+  }
+  if (g.flag('sq.cone.start')) {
+    yield g.say('Wanda', ['Scaffold & Crane, top level. If it\'s up there directing traffic for birds, I don\'t want to know.', '...I do want to know. Tell me everything.']);
+    return;
+  }
+  yield g.say('Wanda', [
+    'Wanda. Site Safety. Insurance says this site has forty cones. I count thirty-nine.',
+    'I\'ve counted nine times. Once I counted myself, just to get to forty. It didn\'t feel honest.',
+    'Somebody saw it heading up the scaffold. Cones don\'t climb. It\'s on page one of the safety manual. I wrote the safety manual. Page one is just "Cones don\'t climb."',
+  ]);
+  const r = yield g.ask('Wanda', 'Would you go look? Scaffold & Crane, up the ladders, top level. Hard hats required. Shells count.', ['I\'ll look', 'Not now']);
+  if (r !== 0) { yield g.say('Wanda', 'Okay. I\'ll keep counting. Maybe it\'ll come back on its own. They say if you love a cone, set it free.'); return; }
+  g.set('sq.cone.start');
+  sqToast(g, '"The Fortieth Cone": find the runaway cone at the top of the Scaffold & Crane and bring it back to Wanda.');
+}
+function* coneTalk(g) {
+  if (!g.flag('sq.cone.start')) {
+    yield g.say(null, ['(A traffic cone, alone at the top of the scaffold, looking out at the city. It is being very orange about it.)', '(Somebody down at the site is probably missing this.)']);
+    return;
+  }
+  yield g.say(null, '(It\'s the fortieth cone. It\'s looking out over the whole city. It has never seen anything that wasn\'t a road.)');
+  const r = yield g.ask(null, '(Carry it back down to Wanda?)', ['Carry it down', 'Give it a minute']);
+  if (r !== 0) { yield g.say(null, '(You both look at the city for a minute. It\'s a good minute. The cone seems to agree.)'); return; }
+  yield g.give('sq_cone');
+  g.set('sq.cone.got');
+  g.npc('sq_cone40')?.hide();
+}
+
+// ============================================================================ 17. THE GLOW CLUB (Root Tunnels)
+// Glowworms can glow, which is great for reading. They can't turn pages, which is not.
+// Turn a page, leave the tunnels, come back: they read slowly.
+function* glendaTalk(g) {
+  const p = Number(g.flag('sq.book.p')) || 0, waiting = !!g.flag('sq.book.wait');
+  if (g.flag('sq.book.done')) {
+    yield g.say('Glenda', g.random([
+      'We\'ve picked our next book. It\'s a phone book. Forty years of reading, at least. We\'re so excited. Somebody named Aardvark is on page one.',
+      'Still no idea what Doris did. We have a theory board now. It\'s mostly string. We can\'t pin string. We are worms.',
+      'Shh. We\'re re-reading the copyright page. It holds up.',
+    ]));
+    return;
+  }
+  if (p > 0 && waiting) {
+    yield g.say('Glenda', p === 1
+      ? ['Shh. Reading. We\'re on the second word. It\'s "rights."', 'Go for a walk. Leave the tunnels and come back. We\'ll be ready.']
+      : ['Shh. We\'re on "Doris." There\'s a lot in "Doris."', 'Take a walk. Come back. Out of the tunnels and in again.']);
+    return;
+  }
+  if (p === 0) {
+    yield g.say('Glenda', [
+      'Shh. Book club. ...Oh. You have hands. Or flippers. Paws? Something with a grip?',
+      'We\'re glowworms. We can glow, which is wonderful for reading. We cannot turn a page, which is less wonderful for reading.',
+      'We\'ve been on page one for forty years. It\'s the title page. It says "A Book." We\'ve discussed it a great deal. We have theories.',
+    ]);
+    const r = yield g.ask('Glenda', 'Would you turn the page? Gently. This is a big moment for us.', ['Turn the page', 'Not now']);
+    if (r !== 0) { yield g.say('Glenda', 'Of course. Forty years. What\'s forty-one.'); return; }
+    yield g.say(null, `(${leadName(g)} turns the page. Forty years of tension leaves the tunnel all at once.)`);
+    yield g.say('Glenda', ['Page two. Oh, it\'s the copyright page. "All rights reserved."', '...Chilling.', 'Okay. Shh. We read slowly. Go for a walk. Leave the tunnels and come back, and we\'ll be ready for the next page.']);
+    g.set('sq.book.p', 1); g.set('sq.book.wait');
+    sqToast(g, '"The Glow Club": leave the Root Tunnels and come back, then turn the next page.');
+    return;
+  }
+  if (p === 1) {
+    yield g.say('Glenda', ['We finished the copyright page. Pim cried.', '(A very small worm at the back is still crying.)']);
+    const r = yield g.ask('Glenda', 'Next page?', ['Turn the page', 'Not yet']);
+    if (r !== 0) { yield g.say('Glenda', 'Yes. Let it breathe.'); return; }
+    yield g.say(null, `(${leadName(g)} turns the page.)`);
+    yield g.say('Glenda', ['The dedication. It says: "For Doris. You know what you did."', '...WHAT DID DORIS DO?', 'Shh. Shh. Go. Walk. Come back. We need to sit with Doris.']);
+    g.set('sq.book.p', 2); g.set('sq.book.wait');
+    return;
+  }
+  yield g.say('Glenda', 'We have twelve theories about Doris. Three of them are good. One is about a canoe.');
+  const r = yield g.ask('Glenda', 'Last page. I can feel it. Turn it?', ['Turn the page', 'Not yet']);
+  if (r !== 0) { yield g.say('Glenda', 'Good call. Make it last.'); return; }
+  yield g.say(null, `(${leadName(g)} turns the last page. It says: "The End.")`);
+  yield g.wait(0.8);
+  yield g.say('Glenda', [
+    '...That\'s it? A title, a copyright page, a dedication and "The End"?',
+    '...',
+    'It\'s perfect. Nobody died. Nobody left. Doris is never explained. Ten out of ten.',
+    'Forty years. Here. Take my bookmark. It\'s been on page one so long it doesn\'t know how to be anywhere else. Very loyal. Like us.',
+  ]);
+  yield g.give('sq_bookmark');
+  const got = yield* givePal(g, 'glowworm', '(Pim wiggles out of the club. He wants to see what happens next. In general. In life.)');
+  if (got) { g.set('sq.book.pim'); g.npc('sq_pim')?.hide(); }
+  if (!got) yield g.say('Glenda', 'Pim wanted to go with you, but he says he\'s already in your Friend Book. He\'s re-read his own entry eleven times. He says it\'s a page-turner.');
+  g.unset('sq.book.wait');
+  g.set('sq.book.done');
+  sqToast(g, '"The Glow Club" complete!');
+}
+
+// ============================================================================ 18. ECHO, ECHO (The Cut + the Lost & Found)
+// A bat who has never said a word of his own. The Lost & Found keeps everything nobody came back for.
+function* echoTalk(g) {
+  const lf = ((MAPS[lostMap] && MAPS[lostMap].name) || 'the Lost & Found').replace(/^The /, 'the ');
+  if (g.flag('sq.echo.done')) {
+    yield g.say('Echo', g.random(['Thanks!', 'Thanks! ...Thanks.', 'Thanks!!']));
+    yield g.say(null, g.random([
+      '(He says it first now. To everyone. A mole walked past earlier and got thanked four times. The mole is having a great day.)',
+      '(The walls say it back to him. He waits for them to finish every time. He\'s very polite about it.)',
+    ]));
+    return;
+  }
+  if (g.has('sq_word')) {
+    yield g.say(null, `(${leadName(g)} holds out the word.)`);
+    yield g.say(null, '(Echo looks at it for a long time. Then, very quietly, before anyone has said anything at all:)');
+    yield g.say('Echo', '...Thanks.');
+    yield g.say(null, '(Nobody said it first. He did.)');
+    yield g.say('Echo', ['Thanks. THANKS. Thanks!']);
+    yield g.say(null, '(It bounces all the way down the tunnel. For the first time in his life, the walls are repeating HIM.)');
+    g.take('sq_word');
+    yield g.say(null, '(Echo drops something from the roots. A little shell, worn smooth. Hold it to your ear and it says "thanks." Twice.)');
+    yield g.give('sq_echo_shell');
+    g.set('sq.echo.done');
+    sqToast(g, '"Echo, Echo" complete!');
+    return;
+  }
+  if (g.flag('sq.echo.met')) {
+    yield g.say('Echo', g.random(['...found? found.', '...word? word. word.', '...own? own.']));
+    yield g.say(null, `(He's waiting. The box of unclaimed words is in ${lf}, on a shelf.)`);
+    return;
+  }
+  const r = yield g.ask('Echo', '...ello? ...ello?', ['Hello!', 'Who are you?']);
+  yield g.say('Echo', r === 0 ? 'Hello! hello. ...ello.' : '...you? you. you.');
+  yield g.say(null, [
+    '(A small bat hangs from a root, repeating the last thing anyone said. He looks a little embarrassed about it.)',
+    '(Someone has carved into the root: "ECHO. Has never said a word of his own. Be nice." Under it, newer: "The Lost & Found keeps everything nobody came back for. Maybe even a word?")',
+  ]);
+  g.set('sq.echo.met');
+  sqToast(g, `"Echo, Echo": find Echo a word of his own. Try the unclaimed words in ${lf}.`);
+}
+function* wordBox(g) {
+  yield g.say(null, [
+    '(On the shelf: a shoebox labeled UNCLAIMED WORDS. It\'s mostly "um." A lot of "actually." One "fetch" a dog never came back for.)',
+    '(At the very bottom, still in its wrapper: "thanks." Nobody ever came back for it.)',
+  ]);
+  yield g.give('sq_word');
+}
+
 // ============================================================================ looks
 const L = {
   lou:      { skin: 'a', hair: '#c8a878', hairStyle: 'short', shirt: '#e8484e', pants: '#f2d24a', hat: 'cap', hatColor: '#f2f2f2' },
@@ -1112,6 +1466,10 @@ const L = {
   desmond:  { skin: 'b', hair: '#2a2a2a', hairStyle: 'short', shirt: '#dfe4ee', pants: '#3a4050', accent: '#3a5a9a', accentStyle: 'tie' },
   marcel:   { skin: 'd', hair: '#1a1a1a', hairStyle: 'short', shirt: '#f2f2f2', pants: '#1a1a1a', hat: 'beanie', hatColor: '#1a1a1a', accent: '#e8484e', accentStyle: 'badge' },
   lorraine: { skin: 'c', hair: '#5a3a2a', hairStyle: 'bun', shirt: '#e88a3a', pants: '#3a4a6a', hat: 'hardhat', hatColor: '#f2d24a', accent: '#c8f04a', accentStyle: 'vest' },
+  nigel:    { skin: 'b', hair: '#5a4a3a', hairStyle: 'short', shirt: '#c8d0e0', pants: '#4a4a5a', hat: 'headphones', hatColor: '#2a2a3a', glasses: true, accent: '#3a7ae8', accentStyle: 'badge' },
+  ingrid:   { skin: 'a', hair: '#d8b060', hairStyle: 'bun', shirt: '#e8e0f0', pants: '#4a4060', glasses: true, accent: '#e84a8a', accentStyle: 'badge' },
+  stuart:   { skin: 'c', hair: '#3a2a20', hairStyle: 'short', shirt: '#e0ecf0', pants: '#3a4050', accent: '#4a6aa8', accentStyle: 'tie' },
+  wanda:    { skin: 'd', hair: '#2a1a1a', hairStyle: 'ponytail', shirt: '#4a6a8a', pants: '#3a3a4a', hat: 'hardhat', hatColor: '#e8e8e8', accent: '#f0f04a', accentStyle: 'vest' },
   hal:      { skin: 'a', hair: '#d8d8d8', hairStyle: 'short', shirt: '#8a6a4a', pants: '#3a4a6a', hat: 'hardhat', hatColor: '#e8e8e8', accent: '#e88a3a', accentStyle: 'vest' },
 };
 
@@ -1137,6 +1495,8 @@ function* boardTalk(g, region) {
     add(done(s, 5) && !g.flag('sq.union.applied'), '"LOCAL 212 IS RECRUITING. Ask for Delegate Doris. She is on a sign."');
     add(!g.flag('sq.trade.3'), '"Man on lunch break looking at the sky. Not a notice. Just an observation."');
     add(done(s, 5) && !g.flag('sq.hal.start'), '"Job site west of downtown: someone named Hal is retiring. Nobody has noticed."');
+    add(done(s, 5) && !g.flag('sq.cone.start'), '"SAFETY NOTICE: one (1) traffic cone missing from Lumen Site 1. Answers to \'Cone.\' If found, see Wanda. -Site Safety"');
+    add(done(s, 6) && !g.flag('sq.thread.start'), '"LUMEN HQ IT DESK, 4F: Is your appliance emailing you? See Nigel. Bring patience. Do NOT reply-all to this notice."');
   }
   if (prog(s) >= 4 && prog(s) < 6) notes.push('"LOST: one (1) normal day. Last seen before Tuesday. Return to Officer Grumble. No questions. PLEASE no questions."');
   yield g.say(null, '(A community bulletin board.)');
@@ -1159,12 +1519,12 @@ const AMBIENT = {
     ['duckling', C('duckling'), N, { 0: '(A duckling is following you. It has decided you are its mother. You are a turtle. It does not care.)' }],
     ['kid', A({ skin: 'd', hair: '#e8c85a', hairStyle: 'wild', shirt: '#f2d24a', pants: '#3a6aaa', kid: true }), 'Kid', { 0: 'Are you a turtle? A REAL turtle? Can you do a flip? You can\'t do a flip. That\'s okay. I can\'t either.', 4: 'My class hamster ran away. Mrs. Okafor says he "went to live on a farm." There\'s no farm in the city. I\'m onto her.', 8: 'I\'m in the parade! I\'m a tree! I have one line! It\'s "rustle"!' },
       function* (g) { const p = prog(g.state); if (p >= 4 && p < 8 && g.inParty('pip')) yield g.say('Pip', '(whispering) Tell Mrs. Okafor the farm is going GREAT.'); }],
-    ['rabbit', C('rabbit'), N, { 0: '(A rabbit freezes, absolutely still, convinced that this makes it invisible. You politely pretend it does.)' }],
+    ['rabbit', C('rabbit'), N, { 0: '(A rabbit is eating one blade of grass with enormous concentration, like it\'s reading the terms and conditions.)' }],
     ['dogwalker', A({ skin: 'b', hair: '#3a2a1a', hairStyle: 'bun', shirt: '#9a6aca', pants: '#3a3a4a' }), 'Dog Walker', { 0: 'I walk six dogs. Today they\'re walking me. We\'re all fine with it.', 2: 'The dogs won\'t go near the fountain since the goose thing. Neither will I. We\'ve agreed.' }],
     ['dog', C('dog_small'), 'Small Dog', { 0: 'Arf! (Translation: "Have you seen a ball. Any ball. I\'ll take a theoretical ball.")', 3: 'Arf arf! (Translation: "The goose is nice now. I still don\'t trust him. I don\'t trust anyone taller than a bench.")' }],
     ['frog', C('frog'), N, { 0: '(A frog sits on a rock and ribbits once, slowly, like it\'s closing a meeting.)' }],
-    ['butterfly', C('butterfly_big'), N, { 0: '(A butterfly lands on your shell, rests, and leaves. You feel briefly chosen.)' }],
-    ['sparrow', C('sparrow'), N, { 0: '(A sparrow is eating a crumb bigger than its head. It has cleared its whole afternoon for this.)' }],
+    ['butterfly', C('butterfly_big'), N, { 0: '(A butterfly lands on a dandelion, decides against it, and tries the next dandelion. It is a very particular butterfly.)' }],
+    ['sparrow', C('sparrow'), N, { 0: '(A sparrow is taking a dust bath with the quiet dignity of someone at a very expensive spa.)' }],
     ['chipmunk', C('chipmunk'), 'Chipmunk', { 0: '(Cheeks full. It tries to say hello. It comes out "mmf." It nods, satisfied with the conversation.)' }],
   ],
   suburb: [
@@ -1178,7 +1538,7 @@ const AMBIENT = {
     ['mailcarrier', A({ skin: 'd', hair: '#5a3a2a', hairStyle: 'short', shirt: '#6a8aca', pants: '#3a4a7a', hat: 'cap', hatColor: '#3a4a7a' }), 'Mail Carrier', { 0: 'Neither rain nor sleet nor bylaw-enforcing sprinklers. Okay. The sprinklers slowed me down.', 5: 'I delivered a letter to a gnome today. It was from another gnome. On the same lawn. They\'re pen pals.' }],
     ['rabbit_s', C('rabbit'), N, { 0: '(A rabbit is eating a lawn worth more than your log. It has no regrets.)' }],
     ['dog_s', C('dog_small'), 'Small Dog', { 0: 'ARF! (Translation: "MAIL. MAIL. MAIL." It is not looking at the mail. It just likes the word.)' }],
-    ['squirrel_s', C('squirrel'), N, { 0: '(A suburban squirrel. It has a bird feeder and an attitude.)' }],
+    ['squirrel_s', C('squirrel'), N, { 0: '(A suburban squirrel is sitting in a bird feeder like it signed a lease. The birds filed a complaint with the HOA. The HOA is also scared of it.)' }],
   ],
   city: [
     ['commuter', A({ skin: 'b', hair: '#2a2a2a', hairStyle: 'short', shirt: '#3a3a4a', pants: '#2a2a3a', accent: '#e8484e', accentStyle: 'tie' }), 'Commuter', { 0: 'Can\'t talk. Late. Always late. I was born late. My mom said I was "fashionably due."', 6: 'My building got "synergized." I don\'t know what floor I work on anymore. I just ride the elevator. It\'s nice in there.' }],
@@ -1369,6 +1729,62 @@ if (fountainMap) extendMap(fountainMap, m => {
   if (t) m.present(t[0], t[1], 'sq_seashell', 'sq.gnome.shell');
 });
 
+// --- Lumen: Nigel (IT, 4F), Ingrid & Stuart (7F), and three appliances that will not stop replying-all
+onMap(['lumen_office', /^lumen_.*office/], m => {
+  addNpc(m, 'sq_nigel', [{ near: ['printer', 'filing_cabinet', 'tv'], dx: 1, dy: 1 }, { frac: [0.25, 0.7] }], { look: L.nigel, talk: nigelTalk, place: { up: 1 } });
+});
+for (const d of THREAD) if (MAPS[d.map]) extendMap(d.map, m => {
+  const when = s => !!s.flag('sq.thread.start') && !s.flag('sq.thread.' + d.key);
+  const run = function* (g) { yield* threadDevice(g, d); };
+  if (propCheck(m, d.props, when, run)) return;
+  const b = addProp(m, d.props[0], [{ frac: [0.5, 0.6] }], {}, 2);   // no such appliance on this floor: bring one
+  if (b) m.check(b.x, b.y, run, { when });
+});
+onMap(['lumen_breakroom', /^lumen_.*(break|wellness)/], m => {
+  const notes = me => function* (g) { yield* notesTalk(g, me); };
+  const a = addNpc(m, 'sq_ingrid', [{ near: 'fridge', dx: 1, dy: 3 }, { near: 'table', dx: 1, dy: 1 }, { frac: [0.3, 0.6] }], { look: L.ingrid, talk: notes('ingrid'), place: { up: 1 } });
+  const ax = a ? Math.floor(a.x / TS) : Math.round(m.w * 0.3), ay = a ? Math.floor(a.y / TS) : Math.round(m.h * 0.6);
+  addNpc(m, 'sq_stuart', [[ax + 5, ay], [ax - 5, ay], [ax, ay + 4], [ax, ay - 4], { frac: [0.6, 0.6] }], { look: L.stuart, dir: 'left', talk: notes('stuart'), place: { up: 1, r: 4 } });
+});
+
+// --- job site: Wanda counts cones; the fortieth is at the top of the scaffold
+onMap('construction', m => {
+  addNpc(m, 'sq_wanda', [{ near: 'conestack', dx: 1, dy: 1 }, { near: 'conestack', dx: -1, dy: 1, nth: 1 }, { near: 'cone', dx: 1, dy: 1 }, { frac: [0.4, 0.6] }], { look: L.wanda, talk: wandaTalk });
+});
+onMap(['construction_crane', /^construction_.*(crane|scaffold)/], m => {
+  const top = Object.entries(m.spawnPoints).sort((a, b) => a[1].y - b[1].y)[0];   // the highest landing
+  const prefs = top ? [[Math.floor(top[1].x / TS) + 2, Math.floor(top[1].y / TS)], [Math.floor(top[1].x / TS) - 2, Math.floor(top[1].y / TS)]] : [];
+  addNpc(m, 'sq_cone40', [...prefs, { frac: [0.5, 0.15] }], {
+    ...(hasProp('cone') ? { prop: 'cone' } : critter('cone')), name: 'Traffic Cone', when: s => !s.flag('sq.cone.got'), talk: coneTalk, place: { up: 1, r: 6 },
+  });
+});
+
+// --- underground: the Glow Club (Root Tunnels), Echo (The Cut), the box of unclaimed words (Lost & Found)
+onMap(['under_roots', /^under_.*root/], m => {
+  const g0 = addNpc(m, 'sq_glenda', [{ near: 'rootbench', dx: 2, dy: 1 }, { near: 'lamp', dx: 2, dy: 1 }, { frac: [0.4, 0.5] }], {
+    ...(CRITTER_IDS.includes('worm') ? { critter: 'worm' } : critter('glowworm', 'worm')), name: 'Glenda', talk: glendaTalk, wander: 0, place: { up: 1 },
+  });
+  if (!g0) return;
+  const gx = Math.floor(g0.x / TS), gy = Math.floor(g0.y / TS);
+  m.light(gx, gy, 46, '#c8f07a');
+  addNpc(m, 'sq_pim', [[gx + 2, gy], [gx - 2, gy], [gx, gy + 2]], {
+    ...(CRITTER_IDS.includes('worm') ? { critter: 'worm' } : critter('glowworm', 'worm')), name: 'Pim', when: s => !s.flag('sq.book.pim'), place: { up: 1, r: 3 },
+    talk: function* (g) { yield g.say('Pim', g.flag('sq.book.p') ? '(sniff) It\'s just... so good. Shh. Sorry. Shh.' : 'Shh. Book club. Talk to Glenda. She\'s the president. She has the bookmark.'); },
+  });
+  m.onEnter(function* (g) { if (g.flag('sq.book.wait')) g.unset('sq.book.wait'); });   // they've read the page while you were out
+});
+onMap(['under_cut', /^under_(?!lost|root|entry)/], m => {
+  addNpc(m, 'sq_echo', [{ near: 'rootbench', dx: 2, dy: 0 }, { near: 'root', dx: 1, dy: 1 }, { frac: [0.5, 0.5] }], {
+    ...(CRITTER_IDS.includes('bat') ? { critter: 'bat' } : critter('bat', 'pigeon')), name: 'Echo', talk: echoTalk, place: { up: 1 },
+  });
+});
+if (lostMap) extendMap(lostMap, m => {
+  const when = s => !!s.flag('sq.echo.met') && !s.flag('sq.echo.done') && !s.has('sq_word');
+  if (propCheck(m, ['shelf', 'bookshelf', 'crate'], when, wordBox)) return;
+  const b = addProp(m, 'crate', [{ frac: [0.5, 0.4] }], {}, 2);
+  if (b) m.check(b.x, b.y, wordBox, { when });
+});
+
 // --- parade: everyone you helped turns up for Bellwether Day
 onMap('parade', m => {
   const say = (who, line) => function* (g) { yield g.say(who, line); };
@@ -1384,6 +1800,8 @@ onMap('parade', m => {
     ['lou', s => s.flag('sq.trade.1'), { look: L.lou }, say('Lost & Found Lou', 'I set up the lost & found booth. Nobody\'s lost anything today. Everybody\'s here. I\'m just sitting next to an empty box, feeling great.')],
     ['carl', s => s.flag('sq.ficus.done'), CARL(), say('Carl', 'They put me on a float! In the SUN! In front of a crowd! This is the best quarterly review of my life.')],
     ['doris', s => s.flag('sq.union.done'), critter('unionpigeon'), say('Delegate Doris', 'Local 212, marching! We negotiated the route. One snack break every forty feet. We are on break nine.')],
+    ['nigel', s => s.flag('sq.thread.done'), { look: L.nigel }, say('Nigel', 'I took a day off. My first since 2011. My out-of-office reply says "ok." Nobody has replied-all to it. That\'s growth. That\'s the whole town growing.')],
+    ['wanda', s => s.flag('sq.cone.done'), { look: L.wanda }, say('Wanda', 'Forty cones on the parade route. I counted. Then I counted the cone in your Friend Book. Forty-one. I\'m going to let it go. I\'m practicing.')],
     ['morty', () => true, { look: MORTY.look }, say('Morty', 'I\'m on the Gary float. Gary\'s not on it. Nobody\'s seen Gary. People keep putting things on the float for him. A jackhammer. An IT ticket. A yard sale sign. ...I think the whole town owes Gary stuff back.')],
   ];
   // the parade map scripts its own Mr. Pell & Doug on the bench: don't double him
@@ -1455,4 +1873,5 @@ export const SQ_SCRIPTS = {
   pellTalk, dougTalk, waltTalk, dorisTalk, beverlyTalk, hankTalk, louTalk, pruittTalk, desmondTalk, lorraineTalk, clerkTalk,
   glimmTalk, murlTalk, fernsbyTalk, marcelTalk, frankieTalk, gusTalk, pamTalk, marjorieTalk, statueTalk, momPhone, carlTalk, halTalk,
   plantCarl, boardTalk, momHook, unionBench,
+  nigelTalk, threadDevice, notesTalk, wandaTalk, coneTalk, glendaTalk, echoTalk, wordBox,
 };

@@ -152,8 +152,6 @@ register(ITEMS, {
     desc: "From Professor Plumb. Smells like trust. It's not luck. It's moisturizer." },
   suburb_ribbon: { name: 'Best In Show Ribbon', kind: 'charm', price: 0, who: ['spike'], stats: { off: 3, guts: 3 },
     desc: "1st Place, Greater Bellwether Small Mammal Exhibition. Spike only. He gets very upright wearing it." },
-  suburb_mrbuttons_note: { name: 'Reward Note', kind: 'key', price: 0,
-    desc: "\"THANK YOU FOR FINDING MR. BUTTONS.\" Mr. Buttons has not acknowledged being found." },
 });
 
 // ------------------------------------------------------------------ encounters

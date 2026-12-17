@@ -10,7 +10,7 @@
 import { defineMap } from '../world/map.js';
 import { T } from '../art/terrain.js';
 import { register, SHOPS } from '../game/data/registry.js';
-import { P, critter, stage, lines, rotate, chime, room } from './city_common.js';
+import { P, critter, stage, pick, lines, rotate, chime, room } from './city_common.js';
 
 // ============================================================== helpers
 const RAC = () => critter('raccoon');
@@ -38,11 +38,25 @@ function wall(m, x0, x1, y, gaps = [], floor = C) {
 const lamp = (m, x, y, r = 56, color = '#ffd890') => { P(m, 'lamp', x, y, { lit: true }); m.light(x, y, r, color); };
 const preDone = s => !s.flag('ch4.done');
 const postDone = s => s.flag('ch4.done');
+// party asides layered onto NPC talk: { npcId: [memberId, text | stage table | (g)=>text] }.
+// The NPC speaks first; the aside only plays if that member is in the party.
+function asides(m, table) {
+  for (const n of m.npcs) {
+    const a = table[n.id];
+    if (!a || !n.talk) continue;
+    const base = n.talk, [who, text] = a;
+    n.talk = function* (g) {
+      yield* base(g);
+      let t = typeof text === 'function' ? text(g) : pick(g.state, text);
+      if (t) yield* chime(g, who, t);
+    };
+  }
+}
 
 register(SHOPS, {
   city_drainshop: {
     name: 'The Rat Bodega',
-    greeting: 'Everything here fell in from somewhere. Everything is still good. Mostly.',
+    greeting: 'Everything here fell through a grate. Up top they call that "locally sourced" and charge double.',
     items: ['pizza', 'hotdog', 'juice', 'coffee', 'bandaid', 'mint', 'waterballoon', 'stinkbomb', 'crackers'],
   },
 });
@@ -157,7 +171,8 @@ function* bossScene(g) {
   yield g.say('Mayor Trashley', 'The motion carries. Bailiff! Council! ASSESS THEM!');
   const r = yield g.battle('trashley');
   if (r === 'lose') return;
-  yield g.say(null, 'Mayor Trashley sits down hard on his bucket. The council members look at each other. Nobody has ever voted against a Trashley motion and survived the paperwork.');
+  yield g.say(null, 'The scuffle winds down. One by one, the council lower their tiny hands. Their arms are tired. Historically, this is how most motions fail.');
+  yield g.say(null, 'Mayor Trashley sits down on his bucket, very slowly, the way you sit down when the paperwork has turned against you.');
   yield g.say('Mayor Trashley', ['The motion... has failed.', 'I\'ve never had a motion fail. We only make motions we know will pass. That is the secret of government.']);
   yield g.say('Shelly', '...');
   yield g.say('Shelly', 'You run a very organized city.');
@@ -292,7 +307,7 @@ defineMap('city_drain', {
       2: ['NOTICE OF TRASH TAX. Payable in trash.', 'Fine print: "Trash must be sorted. Trash must be dry. Trash must be YOURS. — Dept. of Trash Revenue"'],
       4: ['NOTICE OF TRASH TAX. Payable in trash.', 'Pinned beneath it, new: "THE GOVERNMENT HAS BEEN RECOGNIZED (BY A TURTLE). WELL DONE, EVERYONE."'],
       5: ['NOTICE OF TRASH TAX. Payable in trash.', 'New: "CITY HALL HAS ACCEPTED OUR STAMP. THEY DID NOT ACCEPT OUR STAMP COLLECTION. ONE THING AT A TIME."'],
-      8: ['NOTICE: PARADE DAY. The Raccoon Municipal Government will march. Please bring your own trash.'],
+      8: ['NOTICE: PARADE DAY. All municipal offices closed.', '(Municipal offices were also closed yesterday. Today it is on purpose.)'],
     });
     thing(m, 'sign', 26, 2, { color: '#5a566e', face: '#e8e0c8' }, ['A municipal sign: "WELCOME TO THE STORM DRAINS — MUNICIPAL DISTRICT. POPULATION: US."', 'Underneath, in smaller paint: "DRAIN HALL: KEEP GOING DOWN. EVERYTHING DOES."']);
     P(m, 'barrel', 19, 7); P(m, 'crate', 30, 7, { stack: 2 }); P(m, 'crate', 29, 8);
@@ -300,10 +315,10 @@ defineMap('city_drain', {
     P(m, 'trash', 21, 8, { seed: 2 }); P(m, 'papers', 28, 5, { seed: 3, color: '#d8d0b8' }); P(m, 'trash', 31, 5, { seed: 5, flip: true });
     P(m, 'bin', 18, 5); P(m, 'manhole', 26, 5, { solid: false });
     npc(m, 'd_greeter', 22, 3, RAC(), 'Welcome Raccoon', {
-      2: ['Welcome to the Storm Drains! Municipal District!', 'Please keep to the walkways. The water is not municipal. The water is just water.'],
+      2: ['Welcome to the Storm Drains! Municipal District!', 'Please keep to the walkways. The water is not municipal. We have tried. It will not fill out the forms.'],
       4: ['Welcome back, friends of the government!', 'I have been told to say "friends of the government" now. I like it. It has a ring. Like a bottle cap.'],
       5: ['The Mayor is up at City Hall a lot these days. Getting recognized. He comes home and lies on the floor and says "they stamped it" over and over.'],
-      6: ['You found your duck? A duck in the drains is bad luck. A duck found is great luck. We\'re having a little party about it. It\'s mostly trash.'],
+      6: ['You found your duck! We\'re having a potluck about it. Everybody brought something they found.', 'So it\'s the same thing we do every day. But with intent.'],
       8: ['Parade day! Everyone\'s going up the ladder! It\'s the most raccoons that have used a ladder at once. Engineering says it\'s fine. Engineering is a rat named Lou.'],
     }, { dir: 'down' });
     npc(m, 'd_rat_a', 25, 6, RAT(), 'Commuter Rat', {
@@ -314,7 +329,7 @@ defineMap('city_drain', {
     npc(m, 'd_rat_b', 27, 6, RAT(), 'Barry (Rat)', {
       2: ['It\'s the leaves. I keep telling him. Every autumn. The leaves.', 'Also it\'s spring.'],
       4: ['A toll waiver. From raccoons. Mark my words, there\'s a form at the end of this.'],
-      6: ['I don\'t want to talk about Line 4.'],
+      6: ['Line 4 was on time. Do you understand what that means?', 'It means it CAN be on time. It means every other day, it\'s been choosing.'],
     }, { dir: 'left', wander: 1 });
 
     // ---------------------------------------------------------- WAITING ROOM (Pip)
@@ -322,12 +337,13 @@ defineMap('city_drain', {
     for (const x of [4, 5, 6]) P(m, 'chair', x, 7, { color: '#5a7a9a' });
     for (const x of [9, 10, 11]) P(m, 'chair', x, 7, { color: '#5a7a9a' });
     P(m, 'chair', 7, 4, { color: '#5a7a9a' }); P(m, 'chair', 6, 4, { color: '#8a5a4a' });
-    thing(m, 'desk', 11, 3, {}, null);
+    thing(m, 'desk', 11, 3, { dx: -8 }, null);   // nudged left so the receptionist (12,2) isn't hidden behind the monitor
     P(m, 'plant', 2, 8); P(m, 'plant', 13, 8);
+    thing(m, 'tv', 5, 2, {}, ['A television, mounted at an angle nobody can see from any chair. It is playing a video called "WAITING: KNOW YOUR RIGHTS."', 'The video is four hours long. Nobody has seen the end. Rumor says the ending is "you may now proceed."']);
     thing(m, 'table', 7, 8, { color: '#8a6a4a' }, ['A low table with magazines. "TRASH QUARTERLY." "BOTTLE CAP COLLECTOR." "RECEIPTS & YOU."', 'Every one of them is from 2009. That is how you know it is a real waiting room.']);
     thing(m, 'sign', 3, 5, {}, {
       2: ['A paper sign: "NOW SERVING: 3". Somebody has drawn a tiny clock next to it, crying.'],
-      4: ['"NOW SERVING: 4". Progress.'],
+      4: ['"NOW SERVING: 4". The tiny crying clock has been redrawn. It is now just sniffling. Progress.'],
       8: ['"NOW SERVING: 9". Underneath: "PIP, IF YOU SEE THIS, YOU\'RE UP. (THE RECEPTIONIST SAYS HI.)"'],
     });
     P(m, 'papers', 10, 5, { seed: 7, color: '#e8e0c8' }); P(m, 'trash', 4, 3, { seed: 8 });
@@ -335,7 +351,7 @@ defineMap('city_drain', {
       party: 'pip', dir: 'down', when: s => !s.flag('ch4.pipJoined'), talk: pipScene,
     });
     m.trigger(12, 2, 2, 7, pipScene, { when: s => !s.flag('ch4.pipJoined') });
-    npc(m, 'd_reception', 11, 2, RAC(), 'Receptionist', {
+    npc(m, 'd_reception', 12, 2, RAC(), 'Receptionist', {
       2: g => g.flag('ch4.pipJoined')
         ? ['Zzz... number nine... number nine... zzz.', '(On the desk: a stack of waiting-room tickets and a half-eaten bagel, filed under B.)']
         : ['Zzz... please take a number... zzz.', '(The receptionist is asleep sitting up, like a professional.)'],
@@ -352,7 +368,7 @@ defineMap('city_drain', {
     lamp(m, 36, 3, 48, '#a8d8ff'); m.light(42, 5, 56, '#a8d8ff');
     thing(m, 'valve', 37, 4, {}, ['A big red valve labeled "DO NOT TURN". Below that: "SERIOUSLY". Below that, very small: "ok maybe a little".', 'You do not turn it. Spike looks a little disappointed.']);
     thing(m, 'pipes', 40, 3, { color: '#a89a8a' }, ['Three pipes, labeled: "HOT", "COLD", and "GERALDINE".', 'You knock on Geraldine. Geraldine knocks back. You both agree not to do that again.']);
-    thing(m, 'valve', 44, 4, { color: '#4a7ae8' }, 'A blue valve. A sticky note: "Department of Pipes — closed for lunch since 1987. Back soon."');
+    thing(m, 'valve', 44, 4, { color: '#4a7ae8' }, ['A blue valve. A sticky note: "DEPT. OF PIPES — BACK IN 5 MINUTES."', 'Under it, an older sticky note: "BACK IN 5 MINUTES." Under that, another. There are eleven layers. It is a geological record of lunch.']);
     P(m, 'pipes', 45, 7); P(m, 'toolbox', 39, 6); P(m, 'ladder', 42, 3); P(m, 'bucket', 36, 7); P(m, 'puddle', 41, 6, { color: '#5a7aa8' });
     P(m, 'barrel', 46, 6); P(m, 'crate', 35, 6);
     m.present(46, 3, 'crackers', 'city.p.drain_46');
@@ -368,7 +384,7 @@ defineMap('city_drain', {
     m.light(24, 13, 50, '#ffd890'); m.light(8, 13, 40, '#ffd890');
     thing(m, 'pipes', 4, 10, { color: '#8a8a9a' }, 'The outflow pipe. Everything that rains on downtown ends up coming out of here, eventually, looking a bit embarrassed.');
     thing(m, 'sign', 23, 11, {}, ['"BRIDGE. MUNICIPAL. PLEASE DO NOT BOUNCE."', 'Hazel bounces once, very slightly, out of principle.']);
-    thing(m, 'sign', 10, 11, {}, 'Spray-painted on a board: "WEST BRIDGE — the long way. it\'s nice though."');
+    thing(m, 'sign', 10, 11, {}, ['Spray-painted on a board: "WEST BRIDGE — SCENIC ROUTE."', 'The scenery is the east bridge. It is a very nice bridge. You can see it from here.']);
     ex(m, 16, 9, ['Graffiti on the brick: "ROOFTOP FLOCK LOCAL 212 WAS HERE."', 'Under it, in neater handwriting: "AND WAS TAXED. — RMG"']);
     ex(m, 36, 9, ['Graffiti, very large, very proud: "TRASH IS JUST TREASURE THAT GOT TIRED."', 'It has been signed by eleven different raccoons, like a petition.']);
     P(m, 'crate', 14, 10); P(m, 'barrel', 15, 10); P(m, 'trash', 18, 11, { seed: 11 }); P(m, 'papers', 33, 11, { seed: 12, color: '#e8e0c8' });
@@ -382,7 +398,7 @@ defineMap('city_drain', {
     }, { dir: 'down' });
     npc(m, 'd_raccoon_bank', 34, 10, RAC(), 'Raccoon Inspector', {
       2: ['Inspector of Puddles, Third Class.', 'That one\'s a 6. That one\'s a 4. That one\'s a 9 but it knows it, so it\'s really a 7.'],
-      4: ['Third Class to Second Class! The Mayor promoted everyone after the session. He said we deserved it for being so organized.'],
+      4: ['Second Class now! The Mayor promoted everyone after the session. Everyone is Second Class. There is no First Class. Nobody wanted to go first.'],
       6: ['There\'s a new puddle near the platform. It\'s a 10. I don\'t give 10s. I gave it a 10. I don\'t know who I am anymore.'],
     }, { dir: 'left', wander: 2 });
 
@@ -391,6 +407,13 @@ defineMap('city_drain', {
     ex(m, 40, 16, 'A broken little bridge stub. A sign hangs from it: "CLOSED FOR REPAIRS (1994)". The repairs have not been rushed.');
     P(m, 'barrel', 40, 15); P(m, 'crate', 6, 15, { stack: 2 }); P(m, 'trash', 11, 16, { seed: 21 }); P(m, 'puddle', 19, 16, { color: '#5a7aa8' });
     P(m, 'papers', 28, 15, { seed: 23, color: '#d8d0b8' }); P(m, 'bucket', 44, 15); P(m, 'trash', 33, 16, { seed: 24, flip: true });
+    thing(m, 'rowboat', 34, 14, { dy: -3 }, ['A municipal rowboat, tied to a pipe. There is a parking ticket under the oar.', 'The offense: "FLOATING IN A NO-FLOATING ZONE." The whole channel is a no-floating zone. The rowboat has never stood a chance.']);
+    ex(m, 29, 17, ['Painted on the brick in careful council lettering: "PUBLIC MEETING TONIGHT RE: TOO MANY PUBLIC MEETINGS."', 'Under it, in pen: "can we just do this by memo". Under that: "A MEMO IS A MEETING ON PAPER, DENISE."']);
+    npc(m, 'd_jogger', 38, 16, RAT(), 'Jogging Rat', {
+      2: ['Morning jog. Same loop every day. Bank, bridge, other bank, other bridge.', 'Six years. Never once arrived anywhere. That\'s how you know it\'s exercise.'],
+      4: ['The raccoons made the jogging loop an official municipal route. Now I need a permit to go in a circle. I applied. I\'m jogging while I wait.'],
+      8: ['Parade route\'s up top. One straight line. No loop. I\'m nervous. What if I just keep going? What if I end up somewhere?'],
+    }, { dir: 'left', wander: 2 });
 
     // ---------------------------------------------------------- SW NOOK (dead end)
     m.light(4, 20, 44, '#ffe0a0');
@@ -414,7 +437,7 @@ defineMap('city_drain', {
       ['I haven\'t opened the smaller bag. If I open it and there\'s an even smaller bag, I don\'t think my heart can take it.'],
       ['The Department of Shiny Things wants the bag for the collection. I said no. I said this one is personal.'],
     ] : [
-      ['Toll paid. Go on through. (He is holding the smaller bag up to the light.)'],
+      ['Go on through. I\'m not on break. I\'m looking at the bag. If you look at something professionally, it counts as work.', '(He is holding the smaller bag up to the light.)'],
       ['A bag. In a bag. I keep thinking about it.'],
     ])(g); }, { dir: 'left', when: s => s.flag('ch4.tollPaid') });
     npc(m, 'd_queue', 10, 20, RAT(), 'Rat in Line', {
@@ -443,7 +466,7 @@ defineMap('city_drain', {
       2: ['Line 4, now boarding! Line 4 is a river. Boarding is jumping on a pizza box. Please jump responsibly.'],
       4: ['The Mayor rode Line 4 last night. Whole way. Waved at everybody. Said "my city" about forty times. Lovely man. Wet.'],
       6: ['Line 4 is extending service! To the same places, but more often! That\'s how service works down here.'],
-      8: ['No service today. Line 4 is in the parade. We are floating the pizza box up the ladder. Engineering says this is fine. Engineering is a rat named Lou.'],
+      8: ['No service today. Line 4 is in the parade. You can\'t get a river up a ladder, so we\'re sending a bucket of it.', 'It\'s symbolic. It\'s also leaking. Engineering says the leaking is also symbolic.'],
     }, { dir: 'down' });
     npc(m, 'd_plat_rat1', 19, 22, RAT(), 'Platform Rat', {
       2: ['(She is reading a soggy paperback called "The Rat Who Waited.") It\'s about me. It\'s not about me. It feels about me.'],
@@ -498,7 +521,7 @@ defineMap('city_drain', {
     npc(m, 'd_landlord', 44, 29, RAT(), 'Rat Landlord', {
       2: ['Oh! A visitor. You found my apartment.', 'It\'s rent-controlled. By me. I control the rent. The rent is zero. I\'m a fantastic landlord.'],
       4: ['The raccoons tried to tax my apartment. I said "you\'d have to crawl through the pipe." They said "we\'ll come back." That was a year ago.'],
-      8: ['I\'m going to the parade. First time out of the apartment since the Clinton administration. Wish me luck.'],
+      8: ['I\'m going to the parade. First time out of the apartment in eleven years. I\'m told they\'ve added weather. Wish me luck.'],
     }, { dir: 'right' });
 
     // ---------------------------------------------------------- CIVIC PLAZA (outside Drain Hall)
@@ -512,13 +535,15 @@ defineMap('city_drain', {
       4: ['"DRAIN HALL. SEAT OF THE RACCOON MUNICIPAL GOVERNMENT."', 'A new plaque: "RECOGNIZED BY: ONE TURTLE." It has been polished to a mirror shine.'],
     });
     thing(m, 'sandbags', 13, 33, {}, 'Sandbags, stacked neatly. In case of flooding. In a storm drain. It is a very optimistic stack.');
+    thing(m, 'statue', 15, 31, {}, ['A bronze statue of a man in a long coat, pointing heroically at a wall. He is far too big to have fallen through any grate. Nobody knows how he got down here.', 'The plaque has been replaced: "OUR FOUNDER." Under it, smaller: "BY A VOTE OF 11 TO 0, HE IS A RACCOON. HE HAS NOT OBJECTED."']);
     P(m, 'planter', 26, 33); P(m, 'trash', 11, 28, { seed: 81 }); P(m, 'papers', 33, 33, { seed: 82, color: '#e8e0c8' });
     P(m, 'barrel', 9, 33); P(m, 'crate', 10, 33); P(m, 'puddle', 16, 27, { color: '#5a7aa8' }); P(m, 'bin', 38, 33);
     P(m, 'manhole', 35, 27, { solid: false }); P(m, 'trash', 31, 26, { seed: 84, flip: true }); P(m, 'bucket', 40, 30);
     // the Rat Bodega (east)
     P(m, 'counter', 34, 29, { w: 3, color: '#8a5a3a', top: '#d8c8a8' });
-    P(m, 'shelf', 34, 27, { w: 2, color: '#8a7a6a' });
+    P(m, 'shelf', 34, 27, { w: 2, color: '#8a7a6a', dy: -4 });
     P(m, 'crate', 38, 28, { stack: 2 });
+    thing(m, 'cart', 38, 30, {}, ['A shopping cart: the Rat Bodega\'s entire delivery fleet.', 'One wheel only turns left. The Bodega has redrawn its delivery zone to match. Business is about adapting.']);
     const bodega = npc(m, 'd_shopkeep', 35, 28, RAT(), 'Bodega Rat', function* (g) {
       yield g.say('Bodega Rat', pickLine(g, {
         2: 'The Rat Bodega. Open twenty-five hours. We found an extra one down a grate.',
@@ -527,24 +552,25 @@ defineMap('city_drain', {
       }));
       yield g.shop('city_drainshop');
     }, { dir: 'down' });
+    bodega.y -= 10;  // stand between shelf and counter (outside both colliders) so he shows over the counter, not behind it
     m.check(34, 29, function* (g) { yield* bodega.talk(g); }, { w: 3 }); // talk across the counter
     // the Hall door guards (ceremonial)
     npc(m, 'd_guard1', 22, 31, RAC(), 'Hall Guard', {
       2: g => g.flag('ch4.pipJoined')
         ? ['The council is in session. You may enter. You may not leave until you have been recognized. Joking. You may leave. Probably.']
         : ['The council is in session. Public seating is in the back. Please be very quiet. The Mayor is speaking to himself and it is going well.'],
-      4: ['Go on in. Anybody who recognized the Mayor can go anywhere they like. Except the Archive. Everybody hates the Archive.'],
+      4: ['Go on in. Anyone who recognized the Mayor has clearance for every room in the building.', 'There is one room in the building. But you have clearance for it. That\'s not nothing.'],
       6: ['The Mayor gave a speech about you this morning. It was mostly about him. But you were in it.'],
     }, { dir: 'down' });
     npc(m, 'd_guard2', 26, 31, RAC(), 'Hall Guard', {
       2: ['(He is standing at attention, holding a fork like a spear.) It is a ceremonial fork.'],
-      4: ['Ceremonial spoon now. We voted. It\'s friendlier.'],
+      4: ['Ceremonial spoon now. The fork was found "too pointy for a friendly government." Eleven to nothing. The fork abstained.'],
       8: ['Ceremonial flag! For the parade! It\'s a napkin on a fork. Full circle.'],
     }, { dir: 'down' });
     npc(m, 'd_plaza_rat1', 13, 28, RAT(), 'Gallery Regular', {
       2: ['I go to every council session. Every one. It\'s better than television. The Mayor once filibustered for nine hours about a lid.'],
       4: ['Did you SEE it? The motion FAILED. In thirty years I\'ve never seen a motion fail. I\'m going to tell my grandchildren. I have four hundred.'],
-      8: ['The council is marching in the parade! I\'m going to watch them march and then go home and watch them come back.'],
+      8: ['The council is marching in the parade! I\'ve been saving a spot on the curb since Tuesday. With a sock. The sock has had a very big week.'],
     }, { dir: 'right', wander: 2 });
     npc(m, 'd_plaza_raccoon', 15, 28, RAC(), 'Junior Assessor', {
       2: g => g.flag('ch4.pipJoined')
@@ -557,6 +583,17 @@ defineMap('city_drain', {
       4: ['The Mayor took a meeting! He said "this is excellent cheese." He said "no." But he SAID it. Progress.'],
       8: ['Cheese float in the parade. My idea. It\'s just a cheese. On a box. People are going to love it.'],
     }, { dir: 'left', wander: 1 });
+
+    // ---------------------------------------------------------- party asides
+    asides(m, {
+      d_rat_b: ['spike', 'Barry has held one opinion his entire life, and he has never once let it down. I respect that in a rat.'],
+      d_waiter: ['pip', { 2: 'I could get that ticket dismissed. I know a guy. I\'m the guy. Five coins.', 8: 'A free bicycle. From a government. ...I need to get into tickets.' }],
+      d_plumber: ['hazel', 'Can I name one of the pipes? I\'m naming the cold one Mabel. She seems like a Mabel. Hi, Mabel.'],
+      d_fisher: ['quack', g => (stage(g.state) >= 6 && stage(g.state) < 8) ? ['...That\'s mine. From the night with the truck.', 'Keep it. It should be lucky for somebody.'] : null],
+      d_raccoon_bank: ['spike', 'That is exactly how a Best In Show judge scores. Harsh. Arbitrary. Correct. I would have lost to that puddle.'],
+      d_sorter1: ['hazel', 'For the record, Steven is NOT shiny. I need everyone in this room to know Steven is not shiny. So nobody gets ideas.'],
+      d_plaza_rat2: ['pip', { 2: 'A lobbyist. Do you take hamster clients? I have a bag. I need it to be legal in more places.', 8: 'A cheese float. ...I should have done a bag float. A float, in a bag. Next year.' }],
+    });
 
     // ---------------------------------------------------------- enemies (off the chokepoints)
     m.enemy('rat', 9, 11, { wander: 3 });
@@ -591,6 +628,7 @@ defineMap('city_drainhall', {
       4: ['The Bucket Throne. Someone has added a cushion. The cushion is a sandwich. The candy cane remains.'],
     });
     P(m, 'bucket', 13, 4); P(m, 'bucket', 17, 4, { color: '#c8c0a8' });
+    ex(m, 17, 4, ['A bucket labeled "GAVEL (OFFICIAL)". Inside is a soup ladle.', 'A second label: "DO NOT USE FOR SOUP DURING SESSION." It has clearly been used for soup during session.']);
     P(m, 'flagpole', 11, 4, { colors: ['#7a8a8a', '#c8c0a8', '#3a7a5a'] }); P(m, 'flagpole', 19, 4, { colors: ['#7a8a8a', '#c8c0a8', '#3a7a5a'] });
     P(m, 'stringlights', 1, 3, { w: 13, colors: ['#f2d24a', '#c8c0a8', '#8ac8f0'] }); P(m, 'stringlights', 16, 3, { w: 13, colors: ['#f2d24a', '#c8c0a8', '#8ac8f0'] });
     thing(m, 'noticeboard', 2, 4, {}, {
@@ -654,7 +692,7 @@ defineMap('city_drainhall', {
       8: ['Snack table for the parade. I\'ve been preparing since Thursday. Don\'t look under the cloth. It\'s a surprise. It\'s crackers.'],
     }, { dir: 'right' });
     npc(m, 'h_gutters', 24, 7, RAC(), 'Councilraccoon Gutters', {
-      2: ['Councilraccoon Gutters, Ward of Rainspout. I represent everyone who lives in a gutter. All forty of them. Very loyal base.'],
+      2: ['Councilraccoon Gutters, Ward of Rainspout. Forty constituents, all of whom live in a gutter.', 'Turnout is a hundred percent. The polling place is also the gutter. You can\'t not vote.'],
       4: ['The turtle said we were organized. My constituents have asked me to frame it. I said "on what." They said "the gutter." I said "fine."'],
       6: ['The hum\'s different in the gutters lately. Softer. Like the ground is waiting to be told something. We\'re all waiting. It\'s nice to wait together.'],
       8: ['Gutter float. It\'s a gutter. On a skateboard. It\'s going to rain a little. It\'s going to be perfect.'],
@@ -708,10 +746,18 @@ defineMap('city_drainhall', {
     }, { dir: 'down' });
 
     // ---------------------------------------------------------- the public gallery (pews)
-    for (const y of [14, 17, 20]) for (const x of [4, 7, 10, 19, 22, 25]) P(m, 'bench', x, y, { color: '#8a6a4a' });
-    const gal = (id, x, y, name, table, dir = 'up') => { const n = npc(m, id, x, y, RAT(), name, table, { dir }); n.y -= 3; return n; };
+    // A gallery rat sits on six of the pews. Those pews swap their collider for two end caps, so the rat
+    // can sit just in front of the backrest (drawn over the pew instead of hidden behind it) without
+    // standing inside solid collision; the rat's own body blocks the middle of the pew.
+    const seated = new Set(['10,14', '19,14', '4,17', '7,17', '25,17', '22,20']);
+    for (const y of [14, 17, 20]) for (const x of [4, 7, 10, 19, 22, 25]) {
+      const sit = seated.has(x + ',' + y);
+      P(m, 'bench', x, y, { color: '#8a6a4a', solid: !sit });
+      if (sit) { m.solidPx(x * 16 - 6, y * 16 + 8, 6, 9); m.solidPx(x * 16 + 16, y * 16 + 8, 6, 9); }
+    }
+    const gal = (id, x, y, name, table, dir = 'up') => { const n = npc(m, id, x, y, RAT(), name, table, { dir }); n.y += 3; return n; };
     gal('h_gladys', 10, 14, 'Gladys (Gallery)', {
-      2: ['Front row. Always. I bring my own pretzel. I go up top for them. The ones up top are better. Don\'t tell the council.'],
+      2: ['Front row, every session, six years. I\'ve understood two of them. Both were about pretzels.', 'I go up top for my pretzels. Don\'t tell the council. Leaving the drain without a form is technically emigrating.'],
       4: ['That duck I saw, flying west. I think about her a lot. She looked like she knew exactly where she was going and didn\'t want to go there.'],
       6: ['You found her! I knew you would. I said so. Out loud. To a pretzel.'],
     });
@@ -739,12 +785,12 @@ defineMap('city_drainhall', {
     npc(m, 'h_usher', 12, 21, RAT(), 'Usher Rat', {
       2: g => g.flag('ch4.pipJoined') && !g.flag('ch4.done')
         ? ['Welcome to Drain Hall. The council is waiting for you. They\'re very excited. They\'ve never had a hamster on the agenda in person.']
-        : ['Welcome to Drain Hall. Public seating is on the pews. Please no gnawing on the pews. The pews are municipal.'],
+        : ['Welcome to Drain Hall. Public seating is in the pews. No gnawing on the pews, please.', 'They\'re a public asset. Gnaw on a public asset and it\'s a whole hearing. Nobody wants the hearing. The hearing is in here.'],
       4: ['Welcome back! You can sit anywhere! You\'re basically council now! You\'re not council. But basically.'],
       8: ['The Hall is closed for the parade. You can still come in. It\'s nice when it\'s quiet. I\'m staying. Somebody has to keep the pews company.'],
     }, { dir: 'up' });
     npc(m, 'h_janitor', 26, 21, RAC(), 'Custodian', {
-      2: ['I keep the Hall tidy. Which means I move trash from one good spot to another good spot. Very important work. It\'s all good spots.'],
+      2: ['I keep the Hall tidy. Which means I move trash from one good spot to another good spot.', 'Down here, cleaning is just rearranging with confidence.'],
       4: ['After the session I found a tiny scrap of paper under the dais. It says "very organized." I gave it to the Mayor. He kept it. He keeps everything. That\'s why we\'re here.'],
     }, { dir: 'left', wander: 2 });
 
@@ -753,7 +799,12 @@ defineMap('city_drainhall', {
     P(m, 'plant', 1, 8); P(m, 'plant', 28, 8);
     P(m, 'barrel', 28, 15); P(m, 'crate', 1, 15); P(m, 'trash', 16, 18, { seed: 99 }); P(m, 'trash', 13, 12, { seed: 98, flip: true });
     ex(m, 1, 18, 'A framed photo: the entire Raccoon Municipal Government posing in a dumpster. Everyone is looking at a different camera. There was one camera.');
-    ex(m, 28, 18, 'A suggestion box. It is a shoebox. The slot has been chewed open. Inside: thirty suggestions, all of which say "more snacks."');
+    asides(m, {
+      h_peel: ['shelly', ['Two frogs on my pond argued like that.', 'Thirty years.', 'They are married now.']],
+      h_rind: ['hazel', 'Is the Committee on Snacks taking members? I have SO much experience. I bury snacks professionally. Finding them again is a different committee.'],
+      h_gal2: ['spike', { 2: 'Take the over. Always take the over on a politician.', 4: 'I would have taken the over. You always take the over on a politician.' }],
+    });
+    ex(m, 28, 18, ['A suggestion box. It is a shoebox. The slot has been chewed open. Inside: thirty suggestions.', 'Twenty-nine say "more snacks." One says "fewer meetings." It has been added to the agenda as item five, where it will never be reached.']);
 
     // ---------------------------------------------------------- the boss scene
     m.trigger(1, 8, 28, 1, bossScene, { when: s => s.flag('ch4.pipJoined') && !s.flag('ch4.done') });

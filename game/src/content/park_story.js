@@ -535,6 +535,9 @@ export function build(m) {
   for (const [x, y] of [[86, 43], [90, 39], [88, 58], [61, 65], [72, 64], [47, 63], [76, 40], [52, 40]])
     m.enemy('park_honkguard', x, y, { encounter: g_enc(x), when: c3, wander: 3 });
 
+  // ex-Royal Guard geese loiter after the abdication (the Goose pal is befriendable from here on)
+  for (const [x, y] of [[84, 42], [79, 59], [56, 66], [30, 54]])
+    m.enemy('goose', x, y, { encounter: 'park_goose', when: s => !!s.flag('ch3.done'), wander: 3 });
   // ---- wild critters (Lv 1-4)
   m.spawns([{ x: 4, y: 52, w: 16, h: 14 }], [['wasp', 2], ['bush', 3], ['frisbee', 1], ['pigeon', 1]], 4);
   m.spawns([{ x: 80, y: 9, w: 15, h: 9 }], [['wasp', 2], ['bush', 2], ['pigeon', 1]], 3);

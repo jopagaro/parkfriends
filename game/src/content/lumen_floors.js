@@ -12,7 +12,7 @@ function pcol(m, x, y, h, color = '#9aa4bc') {
   }
 }
 // a wall poster: just an examine spot on the wall band
-function poster(m, x, y, lines) { m.check(x, y, function* (g) { yield g.say(null, lines); }); }
+function poster(m, x, y, lines) { P(m, 'city_poster', x, y, { solid: false }); m.check(x, y, function* (g) { yield g.say(null, lines); }); }
 // a 2-tile table (prop centred on x+1), solid, optional examine
 function table2(m, x, y, o = {}, text) {
   if (!PA(m, ['table'], x, y, { dx: 8, solid: false, ...o })) m.rect(T.WOOD, x, y, 2, 1);
@@ -40,10 +40,12 @@ defineMap('lumen_office', {
     });
 
     // ---- posters on the wall band
-    poster(m, 2, 2, ['A poster: a lone rowboat on a misty lake. "SYNERGY: The whole is greater than the sum of its departments."',
-      'Someone has drawn a second rowboat, very small, rowing away.']);
+    poster(m, 2, 2, ['A poster: two rowboats tied together on a misty lake. "SYNERGY: Two boats. One direction. Zero oars."',
+      'Someone has drawn a third rowboat, very small, rowing away as fast as it can.']);
     poster(m, 11, 2, ['A poster: an eagle mid-flight. "INITIATIVE: Somebody should really do something."', 'Signed by eleven people who did not.']);
     poster(m, 18, 2, ['A poster: a mountain. "PERSEVERANCE: The meeting will end eventually."']);
+    P(m, 'city_clock', 12, 2, { solid: false });
+    m.check(12, 2, function* (g) { yield g.say(null, 'A wall clock, set four minutes fast so meetings start "on time." Everyone knows. Everyone adds four minutes. The meetings start eight minutes late.'); });
     poster(m, 27, 2, ['A poster: a single dew drop on a blade of grass. "OWNERSHIP: If you touched it, it\'s on your roadmap."',
       'The grass in the photo is from a stock site. It is captioned "generic lawn (corporate use)."']);
 
@@ -75,7 +77,7 @@ defineMap('lumen_office', {
     pod(m, 19, 5, [
       { id: 'lumen_hal', name: 'Hal', look: LOOK.worker4,
         lines: [['I\'ve been building this spreadsheet for four years. It has forty tabs. Tab 31 is just the word "why."'],
-          ['Pivot tables are like children. You love them, they don\'t do what you want, and one of them is named after my dad.']],
+          ['Tab 12 calculates team morale. The formula references itself. Excel warns me every morning: "circular reference."', 'I click "ignore." That\'s also how I handle morale.']],
         post7: 'I ran the numbers on "removing the root obstruction." There\'s a cell that just says #REF!. I\'ve never been so scared of a cell.',
         post8: 'New tab. "Trees, Bellwether, Count of." It keeps going up. I don\'t know who\'s planting them. I don\'t want to know. I want it to keep going up.' },
       { id: 'lumen_lanyard_guy', name: 'Curtis', look: LOOK.worker1,
@@ -164,7 +166,7 @@ defineMap('lumen_office', {
     }, { w: 3 });
     const standup = [
       [13.5, 11, 'worker1', 'Scrum Master', ['We\'re doing a quick standup. Very quick. It\'s been three hours. Nobody\'s allowed to sit, so technically it\'s still quick.']],
-      [15, 11.6, 'worker4', 'Developer', ['Yesterday I worked on the ticket. Today I\'ll work on the ticket. Blockers: the ticket.']],
+      [15, 11.6, 'worker4', 'Developer', ['Yesterday I moved my ticket from "In Progress" to "Blocked." Today I\'ll move it back to "In Progress." That\'s called velocity.']],
       [16.5, 11, 'worker2', 'Designer', ['My update is I made the logo 4% more trustworthy. Nobody can tell. That\'s how you know it worked.']],
     ];
     for (const [x, y, lk, nm, lines] of standup) worker(m, 'lumen_su_' + nm.replace(/ /g, ''), x, y, { name: nm, look: LOOK[lk], dir: 'up', lines,
@@ -231,8 +233,8 @@ defineMap('lumen_office', {
     });
     const meet = [
       [9.5, 18, 'down', 'worker2', 'VP of Ideas', ['What if... Bellwether Heights... but with a moat.', 'Write that down. Somebody write that down.']],
-      [11.5, 18, 'down', 'worker4', 'Associate', ['I\'m the one who writes things down. My hand has been cramping since the moat.']],
-      [9.5, 20, 'up', 'worker3', 'Strategist', ['There are no bad ideas. That\'s the rule. It\'s ruining my life. There have been SO many bad ideas.']],
+      [11.5, 18, 'down', 'worker4', 'Associate', ['I take the notes. Every idea gets a sticky note. We ran out of wall at 11. We\'re on the ceiling now. The moat is on the ceiling.']],
+      [9.5, 20, 'up', 'worker3', 'Strategist', ['We\'re in the "no bad ideas" phase. It\'s been the "no bad ideas" phase since March.', 'There have been SO many bad ideas. We\'re not allowed to throw any of them away. One of them is a zipline.']],
       [11.5, 20, 'up', 'brett', 'Intern (Marketing)', ['I suggested "maybe don\'t dig up the park" and they all laughed and said "classic intern." Then nobody looked at me for a while.']],
       [13, 19, 'left', 'desmond', 'Facilitator', ['Let\'s park that. Ha. "Park" that. Okay, nobody laughed at that in the meeting either.']],
     ];
@@ -261,7 +263,7 @@ defineMap('lumen_office', {
     PA(m, ['papers'], 18, 20, { solid: false });
     worker(m, 'lumen_phone1', 18, 19, { name: 'Account Exec', look: LOOK.worker4, wander: 2,
       lines: [['(on phone) Yes. Yes. No. Totally. Let\'s circle— no, YOU circle. I circled last time.'],
-        ['(on phone) Can you hear me now? ...Can you hear me now? I\'m going to keep asking until one of us dies of old age.']],
+        ['(on phone) Sorry, you cut out. You said "per my last email" and then I lost you. ...Per your WHICH last email? You\'ve sent nine last emails.']],
       post8: '(on phone) Mom? Yeah. No, nothing\'s wrong. I just wanted to call. ...I know. I know. I love you too.' });
     worker(m, 'lumen_phone2', 20, 18, { name: 'Project Lead', look: LOOK.worker3, dir: 'left', wander: 2,
       lines: [['(on phone) The excavator is booked for tomorrow at nine. Yes, during the parade. No, I don\'t know why it has to be during the parade.', '...Because Victor said it has to be "finished by Bellwether Day." He says it like it\'s a birthday.']],
@@ -347,7 +349,7 @@ function* toddTalk(g) {
   yield g.say('Todd', g.random([
     ['Head up to 7 for the All-Hands! Let\'s circle back after. Let\'s circle back on everything. That\'s my whole job. I\'m a circle.'],
     ['My door is always open. It\'s glass. You can see me in here not doing anything. Transparency!'],
-    ['Pro tip: if someone asks for a "quick sync," it will not be quick and you will not sync.'],
+    ['Pro tip: never schedule a meeting called "Quick Sync." The last Quick Sync went four hours. Two people got engaged. One of them was the projector.'],
   ]));
 }
 
@@ -417,9 +419,11 @@ defineMap('lumen_breakroom', {
     m.check(8, 5, function* (g) { yield g.say(null, 'A drinks fridge. Every bottle is sparkling water in a flavor nobody asked for: "Cucumber Ambition," "Lime Pivot," "Unflavored (Bold)."'); });
     m.npc('lumen_chef', 4, 4, { look: LOOK.chef, dir: 'down', talk: chefTalk });
     m.check(1, 5, chefTalk, { w: 5 });
+    P(m, 'city_menuboard', 2, 2, { dx: -8, solid: false });
+    P(m, 'city_poster', 9, 2, { solid: false });
     m.check(9, 2, function* (g) {
       yield g.say(null, ['TODAY AT NOURISH™:', 'Grain Bowl (it\'s grains) · Kombucha (Jory\'s) · Cold Brew (20 hrs) · Leftover Catering (from a meeting that ended, we think)',
-        'SOUP OF THE DAY: Soup of Yesterday.']);
+        'SOUP OF THE DAY: Soup of Yesterday. (Pairs well with Bread of Last Week.)']);
     });
     // the lunch line (facing the register)
     const line = [[6, 6, 'worker1', 'Hungry Analyst', 'I\'ve been in this line since 11:30. I\'ve made friends. I\'ve made enemies. I don\'t remember what I ordered.'],
@@ -447,7 +451,7 @@ defineMap('lumen_breakroom', {
       lines: [['Do you know how hard it is to get a seat on Taco Tuesday? People camp. Literally. Someone brought in a tent.'],
         ['I\'m doing a cleanse. It\'s just kombucha. I\'ve been cleansed for nine days. I can see through time.']] });
     worker(m, 'lumen_diner3', 2.5, 13, { name: 'Sales', look: LOOK.desmond, dir: 'down',
-      lines: [['Lunch-and-learn. I\'m learning that this sandwich is mostly lettuce. That was the whole session.']],
+      lines: [['Lunch-and-learn. Today\'s topic: "Unlocking Your Inner Stakeholder." I unlocked mine. He wants to go home.']],
       post7: 'Did you hear? Mr. Lumen went down the shaft himself. In a suit. Without a hard hat. Legal\'s having kittens. Real ones, I think. Floor 9 smells like kittens.' });
     worker(m, 'lumen_diner4', 6.5, 16, { name: 'Payroll', look: LOOK.worker2, dir: 'down',
       lines: [['There\'s an intern who runs payroll. I\'m Payroll. I don\'t know what I do. I eat lunch here and I\'m very nice to Kendall.']],
@@ -492,7 +496,7 @@ defineMap('lumen_breakroom', {
         'One microwave is running with nothing in it. It has been for a while. Nobody wants to be the one to open it.']);
     }, { w: 2 });
     worker(m, 'lumen_micro', 16, 6, { name: 'Coordinator', look: LOOK.worker2, dir: 'left', wander: 1,
-      lines: [['Waiting for the microwave. It\'s been running empty for twenty minutes. Some kind of ritual. I don\'t want to interrupt it.']],
+      lines: [['Waiting for the microwave. It\'s been running empty for twenty minutes. Facilities says it\'s "warming up the room for Q4."', 'I have a frozen burrito. It has been here longer than the temp.']],
       post8: 'Somebody finally opened the microwave. It was empty. We all clapped. Big day for Floor 7.' });
     plant(m, 9, 7); plant(m, 16, 9);
 
@@ -504,6 +508,13 @@ defineMap('lumen_breakroom', {
       yield g.say(null, ['FUN COMMITTEE corkboard. Upcoming: "Hawaiian Shirt Friday (Mandatory)." "Bring Your Dog To Work Day (Cancelled — see: The Incident)." "Trust Fall Tuesday."',
         'A flyer for the Bellwether Day Parade, with "WE ARE NOT ALLOWED TO GO (groundbreaking)" written across it in sad pencil.']);
     });
+    if (P(m, 'lumen_banner', 13, 12, {})) {
+      m.solid(13, 12, 1, 1);
+      m.check(13, 12, function* (g) {
+        yield g.say(null, post8(g.state) ? 'The SYNERGY banner has been turned around. On the back, in paint marker: "GONE TO THE PARK. BACK NEVER (KIDDING) (MOSTLY)."'
+          : 'A SYNERGY banner with a smiley face. Four committees approved the smile. Each one made it a little smaller. It is now legally a "neutral expression."');
+      });
+    }
     table2(m, 12, 15, { color: '#3a8a5a', mug: false });
     table2(m, 14, 15, { color: '#3a8a5a', mug: false });
     m.check(12, 15, function* (g) {
@@ -512,7 +523,7 @@ defineMap('lumen_breakroom', {
       if (g.state.party.includes('pip')) yield g.say('Pip', 'I could play ping-pong. I\'d have to be the ball. I\'ve thought about it a lot. I\'d be a great ball.');
     }, { w: 4 });
     worker(m, 'lumen_pingpong', 16.5, 15, { name: 'Dana', look: LOOK.worker3, dir: 'left',
-      lines: [['I\'m playing ping-pong. Alone. Against the wall of not-working. The wall is winning. The score is eight years to nothing.']],
+      lines: [['I\'m playing ping-pong against myself. I\'m up 21 to 21. I\'m also down 21 to 21.', 'I put it in my self-review. "Exceeds expectations. Also meets them. Also fails to."']],
       post8: 'Somebody played me. Todd. He\'s terrible. I\'ve never been happier. We\'re on game forty.' });
     couch(m, 10, 19, { color: '#5a8ac8' });
     PA(m, ['bed'], 12, 19, { color: '#c8d8e8', wood: '#d8dce8' });
@@ -593,14 +604,24 @@ defineMap('lumen_breakroom', {
           : ['The screen reads: "Q3 ALL-HANDS — Finishing What Nature Started." A countdown clock reads 00:00. It has read 00:00 for a while.',
             'Next slide preview: "Q4 OKRs: increase vibes 40%."']);
     }, { w: 3 });
+    P(m, 'city_clock', 20, 2, { solid: false });
+    m.check(20, 2, function* (g) {
+      yield g.say(null, 'The Town Hall clock. It has a second, smaller face underneath labeled "ALL-HANDS TIME," which runs at about a third of the speed.');
+    });
     PA(m, ['bookshelf'], 19, 4, { color: '#7a5a3a' });
     m.solid(19, 4, 1, 1);
     m.check(19, 4, function* (g) { yield g.say(null, 'A lectern\'s worth of printed agendas. Every one has "Item 3: Q&A" — and under it, pre-printed: "(no questions)."'); });
     for (const y of [6, 8]) for (const x of [18, 19, 20, 24, 25, 26]) PA(m, ['chair'], x, y, { solid: false, color: '#4a5a8a' });
     m.solid(18, 6, 3, 1); m.solid(24, 6, 3, 1); m.solid(18, 8, 3, 1); m.solid(24, 8, 3, 1);
     // seated attendees (they stay; nobody told them they could leave)
-    const seats = [[18, 6, 'worker1', 'Analyst'], [20, 6, 'worker4', 'Associate'], [25, 6, 'worker3', 'Coordinator'], [19, 8, 'worker2', 'Specialist'], [24, 8, 'desmond', 'Director']];
-    for (const [x, y, lk, title] of seats) {
+    const seats = [
+      [18, 6, 'worker1', 'Analyst', ['I\'m here for the pastries. Pastry consumption is an engagement KPI. We\'re down 12% in croissants this quarter.', 'I\'ve had four. I\'m doing my part. For the team.']],
+      [20, 6, 'worker4', 'Associate', ['I prepare a question for Q&A every quarter. Six years. Never asked one.', 'This quarter\'s: "Is the parking garage haunted?" It is. I just want it in the minutes.']],
+      [25, 6, 'worker3', 'Coordinator', ['I\'m live-posting the All-Hands to the company intranet. Four followers. Three are bots. One is my manager, who is mostly a bot.']],
+      [19, 8, 'worker2', 'Specialist', ['I\'m the one who starts the clapping. It\'s in my job description: "Initiates applause."', 'Too early is a disaster. Too late is a different disaster. I have trained my whole life for this.']],
+      [24, 8, 'desmond', 'Director', ['Directors sit in the back row so we can leave early "for a call." There is no call.', 'I go sit in the stairwell. It\'s lovely in the stairwell. Nobody\'s aligned in there.']],
+    ];
+    for (const [x, y, lk, title, pre] of seats) {
       m.npc('lumen_seat_' + x + '_' + y, x, y, {
         look: LOOK[lk], dir: 'up', talk: function* (g) {
           const s = g.state;
@@ -610,11 +631,7 @@ defineMap('lumen_breakroom', {
             ['Dale said "take it offline." I took it offline. It\'s in my car. I don\'t know what to do with it.'],
             ['Did the turtle ask a question? I\'ve never seen anyone ask a question. I didn\'t know we could.'],
           ]));
-          yield g.say(title, g.random([
-            ['Got here early for a good seat. Every seat is the same seat. I got here early anyway.'],
-            ['I brought a notepad. I always bring a notepad. I write "All-Hands" at the top and then I draw a horse.'],
-            ['Is this the meeting about the meeting? Or the meeting? I can never tell until someone says "great question."'],
-          ]));
+          yield g.say(title, pre);
         },
       });
     }

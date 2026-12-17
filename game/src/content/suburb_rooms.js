@@ -62,6 +62,7 @@ function* labCutscene(g) {
   ]);
   yield g.face('plumb', 'down');
   g.sfx('blip', 0.6);
+  yield g.music('mystery');
   yield g.shake(0.8, 2);
   yield g.say(null, 'The Rootphone crackled. The floor hummed. A cable down the hole in the floor went taut, then slack.');
   yield g.wait(0.6);
@@ -176,7 +177,7 @@ function* plumbTalk(g) {
 }
 
 defineMap('suburb_lab', {
-  name: "Plumb's Lab", w: 22, h: 14, music: 'mystery', bg: 'suburb', ground: T.TILE,
+  name: "Plumb's Lab", w: 22, h: 14, music: 'lab', bg: 'suburb', ground: T.TILE,
   build(m) {
     room(m, 22, 14, T.TILE, { wall: 'lab', exitX: 11 });
     exitDoor(m, 11, 14, 'suburb', 'fromLab');
@@ -313,7 +314,7 @@ function* gloriaTalk(g) {
   }
 }
 defineMap('suburb_spike', {
-  name: "Spike's House", w: 16, h: 11, music: 'interior', bg: 'suburb', ground: T.CARPET,
+  name: "Spike's House", w: 16, h: 11, music: 'home', bg: 'suburb', ground: T.CARPET,
   build(m) {
     room(m, 16, 11, T.CARPET, { wall: 'wallpaper', exitX: 8 });
     exitDoor(m, 8, 11, 'suburb', 'fromSpike');
@@ -475,7 +476,7 @@ function* valveCheck(g) {
   yield g.objective('Tell Darlene, the HOA President, the sprinklers are off.');
 }
 defineMap('suburb_hoa', {
-  name: 'Green Shire HOA Clubhouse', w: 24, h: 15, music: 'interior', bg: 'suburb', ground: T.OFFICE,
+  name: 'Green Shire HOA Clubhouse', w: 24, h: 15, music: 'suburb', bg: 'suburb', ground: T.OFFICE,
   build(m) {
     room(m, 24, 15, T.OFFICE, { wall: 'office', exitX: 7 });
     exitDoor(m, 7, 15, 'suburb', 'fromHOA');
@@ -601,7 +602,7 @@ function* ruthTalk(g) {
   }
 }
 defineMap('suburb_feldman', {
-  name: 'The Feldmans', w: 16, h: 11, music: 'interior', bg: 'suburb', ground: T.WOOD,
+  name: 'The Feldmans', w: 16, h: 11, music: 'home', bg: 'suburb', ground: T.WOOD,
   build(m) {
     room(m, 16, 11, T.WOOD, { wall: 'wallpaper', exitX: 8 });
     exitDoor(m, 8, 11, 'suburb', 'fromFeldman');
@@ -693,7 +694,7 @@ function* lindaTalk(g) {
   }
 }
 defineMap('suburb_doug', {
-  name: "Doug & Linda's", w: 14, h: 10, music: 'interior', bg: 'suburb', ground: T.WOOD,
+  name: "Doug & Linda's", w: 14, h: 10, music: 'home', bg: 'suburb', ground: T.WOOD,
   build(m) {
     room(m, 14, 10, T.WOOD, { wall: 'wallpaper', color: '#cfe4b8', exitX: 7 });
     exitDoor(m, 7, 10, 'suburb', 'fromDoug');
@@ -807,7 +808,7 @@ function* dadTalk(g) {
   yield g.say('Mr. Nguyen-Hollis', DAD_LINES[i]);
 }
 defineMap('suburb_nguyen', {
-  name: 'The Nguyen-Hollis House', w: 14, h: 10, music: 'interior', bg: 'suburb', ground: T.CARPET,
+  name: 'The Nguyen-Hollis House', w: 14, h: 10, music: 'home', bg: 'suburb', ground: T.CARPET,
   build(m) {
     room(m, 14, 10, T.CARPET, { wall: 'wallpaper', color: '#d8d0e8', exitX: 7 });
     exitDoor(m, 7, 10, 'suburb', 'fromNguyen');
@@ -955,7 +956,7 @@ const GNOMES = {
   },
 };
 defineMap('suburb_gnome_hq', {
-  name: 'Gnome Local 9', w: 18, h: 13, music: 'interior', bg: 'suburb', ground: T.WOOD, dark: 0.22,
+  name: 'Gnome Local 9', w: 18, h: 13, music: 'gnomes', bg: 'suburb', ground: T.WOOD, dark: 0.22,
   build(m) {
     room(m, 18, 13, T.WOOD, { wall: 'wood', exitX: 9 });
     exitDoor(m, 9, 13, 'suburb', 'fromShed');

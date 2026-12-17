@@ -1283,7 +1283,7 @@ class FriendsPanel {
     const ms = nextMilestone(st, got);
     let head = `${got}/${this.ids.length} friends`, hcol = f.dim;
     if (ms?.ready) {
-      head += /friend book/i.test(ms.who || '') ? ' · all found! Prize after your next win' : ` · ${ms.count} reached! ${ms.who ? 'See ' + ms.who : 'Prize ready'}`;
+      head += /friend book/i.test(ms.who || '') ? ' · complete! Prize soon' : ` · ${ms.count} reached! ${ms.who ? 'See ' + ms.who : 'Prize ready'}`;
       hcol = f.hi;
     } else if (ms?.next) head += ` · next prize at ${ms.count}`;
     else if (ms?.all) { head += typeof st.flags?.['friends.title'] === 'string' ? ` · ${st.flags['friends.title']}` : ' · all prizes won!'; hcol = f.hi; }

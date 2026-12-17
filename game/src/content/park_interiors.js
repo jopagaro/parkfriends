@@ -674,7 +674,7 @@ function* leafBed(g) {
   if (g.inParty('hazel')) L.push('Hazel curled up on a pillow of moss and fell asleep in the middle of a sentence about acorns.');
   if (g.inParty('spike')) L.push("Spike slept sitting up, facing the door. 'Out of habit,' he says. He says it in his sleep.");
   if (g.inParty('pip')) L.push("Pip built a nest out of one of Shelly's socks. Shelly doesn't own socks. Nobody asks.");
-  if (g.inParty('quack')) L.push("Quack tucked his head under his wing, then pulled it out to check Shelly was still there. Then tucked it back.");
+  if (g.inParty('quack')) L.push("Quack tucked her head under her wing, then pulled it out to check Shelly was still there. Then tucked it back.");
   if (L.length) yield g.say(null, L);
   yield g.say(null, stage(g.state) >= 8
     ? 'Shelly wakes up to somebody outside saying good morning. (HP and PP restored.)'
@@ -682,7 +682,7 @@ function* leafBed(g) {
 }
 
 defineMap('park_shelly_home', {
-  name: "Shelly's Log", w: 13, h: 9, music: 'interior', ambient: 'interior', ground: T.SOIL, dark: 0.16, bgColor: '#1e1410',
+  name: "Shelly's Log", w: 13, h: 9, music: 'home', ambient: 'interior', ground: T.SOIL, dark: 0.16, bgColor: '#1e1410',
   build(m) {
     room(m, { w: 13, h: 9, floor: T.SOIL, door: 6, to: 'park', spawn: 'fromShellyHome', wall: 'wood', wallColor: '#8a5a38', border: T.ROOTS, band: T.ROOTS });
 
@@ -757,8 +757,8 @@ defineMap('park_shelly_home', {
         if (g.inParty('quack')) yield g.say(g.name('quack'), "I'm just going to sit in it for a second. ...Okay. It still fits. Okay. Good.");
         return;
       }
-      if (s >= 4) { yield g.say(null, ["Quack's chair. You set his ID tag on the seat for a moment: QUACK — IF FOUND, CALL POND.", "Shelly is the pond. She's been waiting by the chair."]); return; }
-      yield g.say(null, ["A tiny chair, exactly duck-sized. Quack sits in it every morning for breakfast.", "He hasn't sat in it for a while now. Shelly has dusted it every day anyway."]);
+      if (s >= 4) { yield g.say(null, ["Quack's chair. You set her ID tag on the seat for a moment: QUACK — IF FOUND, CALL POND.", "Shelly is the pond. She's been waiting by the chair."]); return; }
+      yield g.say(null, ["A tiny chair, exactly duck-sized. Quack sits in it every morning for breakfast.", "She hasn't sat in it for a while now. Shelly has dusted it every day anyway."]);
       yield* chime(g, 'hazel', "...We're going to find him, Shelly. I found Steven. I'm very good at finding.");
     });
 

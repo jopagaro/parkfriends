@@ -76,6 +76,16 @@ defineMap('lumen_lab', {
       yield g.say(null, ['FLOOR 12 — SYNERGY LAB · SERVER ROOM · COMPLIANCE',
         'Small print: "Synergy Lab is a judgment-free zone. Judgments may be filed with Compliance."']);
     });
+    P(m, 'city_poster', 1, 2, { kind: 'concert', big: true, frame: '#3a3a4a', dx: 8, solid: false }); // IDEATION print
+    P(m, 'city_poster', 8, 2, { kind: 'sign', big: true, solid: false });                          // floor sign
+    P(m, 'city_poster', 17, 2, { kind: 'chart', big: true, frame: '#8a92a8', dx: 8, solid: false }); // sprint board
+    P(m, 'city_poster', 28, 2, { kind: 'soap', solid: false });                                    // BLUE SKY
+    P(m, 'city_radiator', 9, 3, { dx: 2 });
+    m.check(9, 3, function* (g) {
+      yield g.say(null, post8(g.state)
+        ? 'The radiator. Someone has set a seed tray on top of it. Twelve sprouts lean toward it like it\'s telling a story.'
+        : 'A radiator, painted over so many times it no longer opens or closes. It is the only warm thing on Floor 12. Nikhil visits it on his breaks. He calls it "networking."');
+    }, { w: 2 });
     m.check(1, 2, function* (g) {
       yield g.say(null, 'A framed print of a lightbulb with a brain inside it. Or a brain with a lightbulb inside it. It is titled "IDEATION." Neither the brain nor the lightbulb looks well.');
     }, { w: 2 });
@@ -117,6 +127,7 @@ defineMap('lumen_lab', {
     // ---- SERVER ROOM (x1..10, y9..22) behind a wall with a door at x5..6
     hwall(m, 1, 8, 4, 'lab'); hwall(m, 7, 8, 4, 'lab');
     pcol(m, 11, 9, 14, '#b8c2d4');
+    P(m, 'city_poster', 2, 8, { kind: 'notice', dx: 8, solid: false });
     m.check(1, 7, function* (g) {
       yield g.say(null, ['SERVER ROOM. KEEP DOOR CLOSED. (There is no door.)', 'TEMPERATURE: 61 degrees. HOODIES: RECOMMENDED. FEELINGS: DISCOURAGED.']);
     }, { w: 4, h: 2 });
@@ -270,10 +281,24 @@ defineMap('lumen_lab', {
       yield g.say(null, 'A watercooler with a sign: "HYDRATION IS A GROWTH LEVER." The water tastes like the inside of a very clean idea.');
     });
     m.present(27, 10, 'lumen_kombucha', 'lumen.present.kombucha12');
+    P(m, 'lumen_banner', 22, 11, { text: 'ALIGN', solid: false }); m.solid(22, 11, 1, 1);
+    m.check(22, 11, function* (g) {
+      yield g.say(null, ['A banner on a chrome pole: ALIGN.',
+        'It was meant to say ALIGNMENT. The print shop ran out of banner. Leadership decided the short version was "more agile" and gave the print shop an award.']);
+    });
+    worker(m, 'lumen_thoughtleader', 17, 10, {
+      look: LOOK.worker1, name: 'Thought Leader', dir: 'right',
+      lines: [['(filming himself on his phone) —and THAT is why I wake up at 4 a.m. to journal about synergy. ...Take nine.',
+        'Sorry. I post daily. Forty thousand followers. Thirty-nine thousand of them are other thought leaders. We all comment "Agreed." It\'s a whole ecosystem.'],
+        ['Today\'s post: "What a Broken Printer Taught Me About Leadership." I haven\'t found out what yet. I post first. The lesson usually turns up in the comments.']],
+      post7: 'Today\'s post: "What Our Founder Leaving Taught Me About Leadership." Four thousand likes. I still don\'t know where he went. Nobody in the comments does either.',
+      post8: 'I posted a photo of a tomato. No caption. Most engagement I\'ve ever had. I\'ve been doing it wrong for nine years.',
+    });
     m.enemy('synergy', 21, 10, { wander: 3, encounter: 'lumen_alignment' });
 
     // ---- COMPLIANCE (x12..21, y14..22) — a filing-cabinet maze to Dale's office
     hwall(m, 12, 13, 2, 'lab'); hwall(m, 16, 13, 13, 'lab');   // door at x14..15
+    P(m, 'city_poster', 16, 13, { kind: 'sign', dx: 8, solid: false });
     m.check(16, 12, function* (g) {
       yield g.say(null, ['COMPLIANCE →', 'Under it, a smaller sign: "Please have your forms ready. Please have your forms\' forms ready."']);
     }, { w: 2, h: 2 });
@@ -346,6 +371,7 @@ defineMap('lumen_lab', {
         : ['Dale\'s desk. Every pen is parallel to every other pen. A label maker. A label on the label maker: "LABEL MAKER."',
           'A small desk plant, very sad, labeled "PLANT (APPROVED)." It is leaning toward the door as far as a plant can lean.']);
     }, { w: 2 });
+    P(m, 'city_poster', 25, 13, { kind: 'photo', frame: '#c8a040', dx: 8, solid: false });
     m.check(25, 13, function* (g) {
       yield g.say(null, ['A framed certificate: EMPLOYEE OF THE MONTH — DALE.', 'Every month since 2013. Nominated by: Dale. Seconded by: a second, smaller Dale, drawn in pencil.']);
     }, { w: 2 });
@@ -499,6 +525,7 @@ defineMap('lumen_exec', {
     m.check(1, 2, function* (g) {
       yield g.say(null, 'Thirty floors up. The city looks like a circuit board. Bellwether Park looks like the one part of the circuit board somebody spilled something green on, and is glad they did.');
     });
+    P(m, 'city_poster', 7, 2, { kind: 'soap', big: true, frame: '#c8a040', dx: 8, solid: false });
     m.check(7, 2, function* (g) {
       yield g.say(null, ['A painting of a fountain, painted from memory. The water is a little too blue. The stone is a little too clean.', 'Signed in the corner: V.L., 1991.']);
     }, { w: 2 });
@@ -520,6 +547,17 @@ defineMap('lumen_exec', {
     m.check(1, 10, function* (g) {
       yield g.say(null, 'A glass coffee table. On it: a single, very expensive book titled "PARKS." It has never been opened. The spine crackles when you look at it.');
     }, { w: 2 });
+    // waiting chairs beside the lounge (row 10: row 11 sits behind the boardroom glass;
+    // x7-8 rows 10-13 stays clear for the boardroom doorway)
+    PA(m, ['chair'], 3, 10, { color: '#4a3a5a' }); m.solid(3, 10, 1, 1);
+    PA(m, ['chair'], 4, 10, { color: '#4a3a5a' }); m.solid(4, 10, 1, 1);
+    worker(m, 'lumen_exec_wait', 5, 10, {
+      look: LOOK.worker3, name: 'The 2:15', dir: 'up',
+      lines: [['I have a 2:15 with Mr. Lumen. I booked it in 2019.',
+        'Margaret says he\'s "running a little behind." From this chair I have watched three interns become managers. One of them brought me a muffin.']],
+      post7: 'He left. Margaret says my 2:15 is "on hold." I\'ve been on hold before. On hold is just waiting, with music. I hum the music myself now.',
+      post8: ['He came out, shook my hand, and asked what I wanted to talk about. I had completely forgotten.', 'We talked about tomatoes for an hour. Best meeting of my career. I booked another one. For 2:15. Next week.'],
+    });
     worker(m, 'lumen_vp_call', 7, 9, {
       look: LOOK.todd, name: 'VP of Strategy', wander: 2, dir: 'left',
       lines: [["(on a call) —no, I hear you, I hear you, I'm just saying, what if the park was smaller. Not gone. Smaller. Like a park, but a little one. Like a garnish.",
@@ -591,6 +629,9 @@ defineMap('lumen_exec', {
         'Through the window: the construction site, west of the city. A crane. A fence. A hole in the middle, very small from up here, very deep.',
       ]));
     });
+    P(m, 'city_poster', 13, 2, { kind: 'photo', frame: '#5a3020', dx: -6, solid: false });        // 1994 photo
+    P(m, 'city_poster', 15, 2, { kind: 'photo', big: true, frame: '#5a3020', dx: 6, solid: false }); // the four fountains
+    P(m, 'city_poster', 18, 2, { kind: 'notice', dx: 8, solid: false });                            // master plan sketch
     m.check(12, 2, function* (g) {
       yield g.say(null, ['A photo, 1994: a young man with a lot of dark hair, kneeling in a flower bed in Bellwether Park, planting marigolds around a brand-new fountain.',
         'He has dirt up to his elbows. He is grinning like he has never grinned since.']);
@@ -677,12 +718,21 @@ defineMap('lumen_exec', {
       yield g.say(null, ['Victor\'s sketchbook. Hundreds of drawings of fountains. Each one more reinforced than the last. Steel cores. Root barriers. Concrete skirts eight feet deep.',
         'The last page: just the fountain basin, empty, drawn over and over, with nothing in it, not even water.']);
     }, { w: 3 });
+    worker(m, 'lumen_designer', 19, 17, {
+      look: LOOK.worker2, name: 'Interior Designer', dir: 'up',
+      lines: [['I was hired to make this office feel "finished." I\'ve added nine throw pillows. He walks in, looks around, and says "almost."',
+        'I\'ve been on "almost" for two years. I am running out of pillow.'],
+        ['Everything on this floor has to be "intentional." I spent a month choosing the right beige for a pen. He has never touched the pen.']],
+      post7: 'He left without saying "almost." First time in two years. I don\'t know what to do with my hands. I\'m just holding a pillow.',
+      post8: 'He asked for a beanbag made of burlap, filled with dirt. I said, sir, that\'s a sack of dirt. He said "perfect." He has never said "perfect."',
+    });
     PA(m, ['chair'], 23, 17, { color: '#2e4a3a' });
     m.solid(23, 17, 1, 1);
     plant(m, 24, 18, { pot: '#4a3a3a' });
+    P(m, 'city_hatstand', 10, 3, {});
     m.check(10, 2, function* (g) {
       yield g.say(null, 'A coat rack by the door. One coat, very good. One pair of rubber garden boots underneath, very old, still muddy. They are the only thing on this floor that isn\'t new.');
-    });
+    }, { h: 2 });
     plant(m, 10, 4, { pot: '#6a5040' });
 
     // trophy case (with a self-awarded frame) against the north wall
@@ -695,13 +745,14 @@ defineMap('lumen_exec', {
         post8(s) ? 'A new item has been added at the very front: a blue ribbon, slightly muddy, from the Bellwether Day Parade. "BEST FLOAT (HONORABLE)."'
           : 'Bottom shelf, pushed to the back: a small wooden plaque. "CITY PARKS DEPT — 1994 — THANK YOU FOR THE MARIGOLDS."']);
     });
-    // the globe
-    PA(m, ['table'], 13, 6, { color: '#6a4028', mug: false });
-    P(m, 'flowerpot', 13, 6, { dy: -10, solid: false });
+    // the indoor birdbath (an "amenity")
+    P(m, 'birdbath', 13, 6, { solid: false });
     m.solid(13, 6, 1, 1);
     m.check(13, 6, function* (g) {
-      yield g.say(null, ['An antique globe on a little table. It spins very smoothly.',
-        'Someone has put a tiny gold star on Bellwether. It is the only star on the globe. The rest of the world has not been rated.']);
+      if (post8(g.state)) return yield g.say(null, ['The indoor birdbath. The ceramic sparrow has company now: a real pigeon, who rides the elevator up every morning, has a drink, and rides back down.',
+        'Facilities has upgraded the birdbath from "underutilized" to "utilized." There was a small ceremony.']);
+      yield g.say(null, ['An indoor birdbath, thirty floors up. A brass plaque: "AMENITY."',
+        'No bird has ever been up here. The sparrow on the rim is ceramic. Facilities added it after an audit rated the birdbath "underutilized."']);
     });
     // the putting green
     if (!P(m, 'rug', 12, 15, { w: 3, h: 2, color: '#3a9a4a', dx: -8, dy: -16, solid: false })) m.rect(T.LAWN, 12, 15, 3, 2);

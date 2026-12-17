@@ -11,6 +11,6 @@ BIN="$HERE/build/tools/webkit-snapshot"
 mkdir -p "$(dirname "$BIN")"
 swiftc -swift-version 6 -parse-as-library -O -framework AppKit -framework WebKit \
   "$HERE/tools/webkit_snapshot.swift" "$HERE/Sources/GameSchemeHandler.swift" "$HERE/Sources/NativeBridge.swift" \
-  -o "$BIN"
+  -framework QuartzCore -o "$BIN"
 "$BIN" --game-dir "$HERE/../game" --out "$OUT" "$@"
 echo "PNGs + report.json in $OUT"
