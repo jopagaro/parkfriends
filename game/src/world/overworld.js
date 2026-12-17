@@ -18,6 +18,8 @@ import { Ambient } from './ambient.js';
 
 let enemyArt = null, critterArt = null;
 import('../art/enemies.js').then(m => { enemyArt = m; }).catch(() => {});
+// an enemy def's artFallback stands in (overworld and battle alike) until its own art id is drawn
+const pickEnemyArt = (art, fb) => (enemyArt && fb && !enemyArt.ENEMY_ART_IDS.includes(art)) ? fb : art;
 import('../art/critters.js').then(m => { critterArt = m; }).catch(() => {});
 
 const WALK_SPEED = 66, RUN_SPEED = 110;
@@ -226,7 +228,7 @@ export class Overworld {
     const def = ENEMIES[id];
     const art = def?.art || id;
     const f = new Actor({ id, x, y, homeX: x, homeY: y, foe: true, enc: o.encounter || id, once: o.once, wander: o.wander ?? 4, chase: o.chase !== false, zone: o.zone, wanderT: Math.random() * 2, phase: Math.random() * 2, stun: 0, artId: art, dir: Math.random() < 0.5 ? 'left' : 'right' });
-    f.sprite = enemyArt ? { kind: 'critter', art: enemyArt.overworldSprite(art) } : { kind: 'pending', art };
+    f.sprite = enemyArt ? { kind: 'critter', art: enemyArt.overworldSprite(pickEnemyArt(art, def?.artFallback)) } : { kind: 'pending', art, fb: def?.artFallback };
     this.foes.push(f);
     this.artPending = null;
   }
@@ -463,7 +465,7 @@ export class Overworld {
     let left = 0;
     const fix = (a) => {
       const k = a.sprite?.kind;
-      if (k === 'pending') { if (enemyArt) a.sprite = { kind: 'critter', art: enemyArt.overworldSprite(a.sprite.art) }; else left++; }
+      if (k === 'pending') { if (enemyArt) a.sprite = { kind: 'critter', art: enemyArt.overworldSprite(pickEnemyArt(a.sprite.art, a.sprite.fb)) }; else left++; }
       else if (k === 'pendingCritter') { if (critterArt) a.sprite = { kind: 'critter', art: critterArt.critterSprite(a.sprite.art) }; else left++; }
     };
     if (this.artPending === false) return;

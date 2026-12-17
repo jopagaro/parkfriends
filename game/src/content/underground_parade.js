@@ -4,6 +4,7 @@ import { T } from '../art/terrain.js';
 import { register, ITEMS, SHOPS } from '../game/data/registry.js';
 import { ENEMY_ART_IDS } from '../art/enemies.js';
 import { P, art, thing, S, H, K, I, Q, PARK, LOOK, blackOn, blackOff } from './underground_kit.js';
+import { synergyBuild, synergyArrive, synergyAmbience, cleared, LUMEN } from './underground_synergy.js';
 
 register(ITEMS, {
   parade_cottoncandy: { name: 'Cotton Candy', desc: 'A pink cloud on a stick. Restores 90 HP and 10 PP. Gone before you finish reading this.', price: 30, kind: 'food', heal: 90, pp: 10, target: 'ally' },
@@ -36,23 +37,31 @@ defineMap('parade', {
 
     // ---------------------------------------------------------------- dressing
     for (let x = 4; x < 128; x += 8) {
-      P(m, ['flagpole', 'parade_flag', 'sign'], x, 1, { colors: TOWN_FLAG[(x >> 3) & 1] });
-      P(m, ['flagpole', 'parade_flag', 'sign'], x, 18, { colors: TOWN_FLAG[((x >> 3) + 1) & 1] });
+      P(m, ['flagpole', 'parade_flag', 'sign'], x, 1, { colors: TOWN_FLAG[(x >> 3) & 1], when: cleared });
+      P(m, ['flagpole', 'parade_flag', 'sign'], x, 18, { colors: TOWN_FLAG[((x >> 3) + 1) & 1], when: cleared });
+      // the Synergy Signal's version (until it's switched off)
+      P(m, ['lumen_banner', 'flagpole'], x, 1, { text: ['SYNERGY', 'ALIGN', 'LEVERAGE', 'Q4'][(x >> 3) & 3], colors: LUMEN, when: s => !cleared(s) });
+      P(m, ['lumen_banner', 'flagpole'], x, 18, { text: ['CIRCLE BACK', 'SYNERGY', 'BANDWIDTH', 'ALIGN'][(x >> 3) & 3], colors: LUMEN, when: s => !cleared(s) });
     }
     for (let x = 8; x < 128; x += 8) {
       P(m, ['streetlight', 'lamp'], x, 1, { lit: true });
       P(m, ['streetlight', 'lamp'], x, 18, { lit: true });
       if (x + 8 < 128) {
-        P(m, ['stringlights'], x, 0, { w: 8, sag: 7, solid: false });
-        P(m, ['stringlights'], x, 17, { w: 8, sag: 7, solid: false });
+        P(m, ['stringlights'], x, 0, { w: 8, sag: 7, solid: false, colors: BUNTING, when: cleared });
+        P(m, ['stringlights'], x, 17, { w: 8, sag: 7, solid: false, colors: BUNTING, when: cleared });
+        P(m, ['stringlights'], x, 0, { w: 8, sag: 4, solid: false, colors: LUMEN, when: s => !cleared(s) });
+        P(m, ['stringlights'], x, 17, { w: 8, sag: 4, solid: false, colors: LUMEN, when: s => !cleared(s) });
       }
     }
     // the bunting arch at the halfway point
-    P(m, ['flagpole'], 59, 4, { colors: TOWN_FLAG[0] }); P(m, ['flagpole'], 67, 4, { colors: TOWN_FLAG[1] });
-    for (let k = 0; k < 4; k++) P(m, ['stringlights'], 59, 2 + k, { w: 7, sag: 5 - k, solid: false, dx: 9, colors: [BUNTING[k], BUNTING[k + 1], BUNTING[k + 2]] });
+    P(m, ['flagpole'], 59, 4, { colors: TOWN_FLAG[0], when: cleared }); P(m, ['flagpole'], 67, 4, { colors: TOWN_FLAG[1], when: cleared });
+    P(m, ['lumen_banner', 'flagpole'], 59, 4, { text: 'ALL-HANDS', colors: LUMEN, when: s => !cleared(s) }); P(m, ['lumen_banner', 'flagpole'], 67, 4, { text: 'MANDATORY', colors: LUMEN, when: s => !cleared(s) });
+    for (let k = 0; k < 4; k++) P(m, ['stringlights'], 59, 2 + k, { w: 7, sag: 5 - k, solid: false, dx: 9, colors: [BUNTING[k], BUNTING[k + 1], BUNTING[k + 2]], when: cleared });
+    for (let k = 0; k < 2; k++) P(m, ['stringlights'], 59, 2 + k, { w: 7, sag: 3 - k, solid: false, dx: 9, colors: LUMEN, when: s => !cleared(s) });
     P(m, ['balloons'], 58, 5); P(m, ['balloons'], 68, 5, { colors: ['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230'] });
     m.check(63, 3, function* (g) {
-      yield g.say(null, 'A banner over the arch: HAPPY BELLWETHER DAY — EVERYBODY WELCOME (GEESE TOO) (ESPECIALLY GEESE, BY ROYAL REQUEST).');
+      if (!cleared(g.state)) { yield g.say(null, 'A gray banner over the arch: "BELLWETHER DAY IS NOW A SYNERGY EVENT. ATTENDANCE IS ALIGNMENT." Under it, the old banner peeks out: "...EVERYBODY WELCOME (GEESE TOO)."'); return; }
+      yield g.say(null, 'A banner over the arch: HAPPY BELLWETHER DAY — EVERYBODY WELCOME (GEESE TOO) (ESPECIALLY GEESE, BY ROYAL REQUEST). Someone has taped a towel to one corner. Just in case.');
     }, { w: 2 });
     // balloon clusters (spec: x 20, 50, 80, 110) + extras
     for (const [x, y, c] of [[20, 7, 0], [52, 7, 1], [82, 7, 2], [110, 7, 3], [14, 15, 1], [36, 15, 2], [66, 15, 0], [96, 15, 3], [124, 15, 1], [44, 3, 2], [102, 3, 0]]) {
@@ -160,6 +169,15 @@ defineMap('parade', {
     // ---------------------------------------------------------------- Mom (special call)
     P(m, ['phone'], 14, 1);
     m.check(14, 1, function* (g) {
+      if (!cleared(g.state)) {
+        yield g.say(null, 'A pay phone with a sign taped to it: "FREE CALLS TODAY." Somebody has crossed out TODAY and written Q3.');
+        yield g.say('Mom', 'Shelly! I\'m watching on the television. I bought a television. The news says everybody in Bellwether is naked and saying "leverage." Are you naked?');
+        yield g.say(S, '...I\'m a turtle, Mom.');
+        yield g.say('Mom', 'Well, you\'re covered, then. Good. Your father had his sweater on when the news came on. Not a flicker. I had a sweater on too. Sweaters are signal-proof. I\'ve always said that.');
+        yield g.say('Mom', 'Go and help them, sweetheart. Bring a sweater. Hold on, let me get my book.');
+        yield g.callMom();
+        return;
+      }
       yield g.say(null, 'A pay phone with a sign taped to it: "FREE CALLS TODAY. HAPPY BELLWETHER DAY. CALL YOUR MOTHER."');
       yield g.say('Mom', [
         'Shelly! I\'m watching the parade on the television. I bought a television. For today. I\'m returning it tomorrow. They showed a turtle for one second. I said, "That\'s my daughter."',
@@ -186,6 +204,7 @@ defineMap('parade', {
           yield g.say('Ranger Bev', 'Also, the Parks Department has authorized me to present you with this. It\'s a lettuce. The budget is what it is.');
           yield g.give('lettuce');
         } else yield g.say('Ranger Bev', 'The sprout by the Old Oak has a little fence around it now. I built it myself. It says "PLEASE DO NOT DIG. HE\'S BUSY."');
+        if (cleared(g.state)) yield g.say('Ranger Bev', 'Towel station\'s still open, by the way. Four hundred and twelve towels issued. I\'m writing it all down. Somebody has to.');
       },
     });
     m.npc('p_candy', 4, 8, {
@@ -297,6 +316,7 @@ defineMap('parade', {
     m.npc('p_judge', 37, 14, {
       look: LOOK.judge, dir: 'left',
       talk: function* (g) {
+        if (!g.flag('parade.judgeTowel')) { g.set('parade.judgeTowel'); yield g.say('Dog Show Judge', 'Forty years I have judged appearances. Today I appeared in front of the whole town in a censor bar. I have no notes. I give myself no ribbon.'); }
         yield g.say('Dog Show Judge', 'Is that... SPIKE? Three-time Best In Show? Retired at the height of his powers? I judged you in \'19! Your quill alignment was unspeakable!');
         yield g.say(K, '...You remember.');
         yield g.say('Dog Show Judge', 'Remember? I named my cat after you. She is not a hedgehog. She is not spiky. It\'s about the spirit.');
@@ -440,12 +460,19 @@ defineMap('parade', {
     m.npc('p_dale', 94, 5, {
       look: LOOK.dale, dir: 'down',
       talk: function* (g) {
-        yield g.say('Dale', 'Dale. Formerly VP of Compliance. I\'ve been reassigned to Community Joy. I\'m taking it extremely seriously.');
+        if (!g.flag('parade.daleSorry')) {
+          g.set('parade.daleSorry');
+          yield g.say('Dale', 'Ah. The stakeholders. I\'d like to formally apologize for aligning the entire town. And for the pants situation. Mostly the pants situation.');
+          yield g.say('Dale', 'Victor says I can stay on if I attend a workshop. It\'s called "Listening." It\'s run by a turtle. ...It\'s you. You\'re running it. I\'ve already signed up.');
+          yield g.say(S, '...Okay.');
+          return;
+        }
+        yield g.say('Dale', 'Dale. Formerly VP of Compliance. Briefly Fully Aligned. Now reassigned to Community Joy. I\'m taking it extremely seriously. I\'m keeping the towel.');
         yield g.say('Dale', 'I\'ve prepared a forty-slide deck on joy. Slide one is just a picture of a duck. I didn\'t make the rest. I just look at slide one.');
         yield g.say('Dale', 'I sent a memo, you know. Telling people not to listen to the humming. I\'d like to formally retract it. Here. It\'s a stamped retraction.');
         yield g.say(K, 'Dale, that\'s just a sticker that says "oops."');
         yield g.say('Dale', 'It\'s compliant.');
-        yield g.say('Dale', 'Also, we don\'t say "synergy" anymore. We say "hanging out." It tested better with the geese.');
+        yield g.say('Dale', 'Also, we don\'t say "synergy" anymore. We say "hanging out." It tested better with the geese. And with everyone who was briefly naked.');
       },
     });
     m.npc('p_victor', 99, 13, {

@@ -1807,6 +1807,19 @@ defineMap('city_laundromat', {
     P(m, 'plant', 1, 12, {});
     P(m, 'trashcan', 7, 12, { color: '#5a7a9a' });
     ex(m, 7, 12, 'A trash can full of dryer lint. If you squint, the lint has formed a tiny, fluffy city. There\'s a tiny tower. You decide not to squint.');
+    // ---- the middle of the floor (waiting for the spin cycle)
+    P(m, 'bench', 7, 9, { color: '#8a9ab8' });
+    ex(m, 7, 9, {
+      3: ['A bench with a perfect view of the dryers. Someone carved "SPIN CYCLE 4EVER" into it.', 'Sitting here, you can hear the support group. You try not to. You fail.'],
+      6: 'A bench facing the dryers. Somebody left a drawing of a duck on it. The duck is folding laundry. It\'s very good at it.',
+    });
+    P(m, 'cone', 11, 10, {});
+    ex(m, 11, 10, {
+      3: 'CAUTION: WET FLOOR. The floor is dry. The sign has been here so long it\'s load-bearing.',
+      8: 'CAUTION: WET FLOOR. Someone stuck a tiny rainbow flag in the top. The cone has never looked happier.',
+    });
+    P(m, 'city_basket', 8, 5, { empty: true, color: '#8ad0c8' });
+    ex(m, 8, 5, ['A laundry basket with exactly one sock in it.', 'It\'s just sitting there. Waiting. You know the feeling, probably.']);
     m.present(1, 9, 'superballoon', 'city.p.laundro_corner');
   },
 });

@@ -960,6 +960,8 @@ export function humanSprite(look) {
     const mapFeet = (f, from, to) => ({ idle: f.idle.map(r => r.replace(from, to)), a: f.a.map(r => r.replace(from, to)), b: f.b.map(r => r.replace(from, to)) });
     if (bare) {
       body = body.map((r, i) => (i < 6 ? r.replace(/t/g, 's').replace(/T/g, 'S') : r));
+      // side view: a single shade line for the arm instead of the sleeve block
+      if (dir === 'side') body = body.map((r, i) => (i >= 2 && i <= 4 ? '....ssSsss....' : r));
       if (look.nude) {
         body = body.map(r => r.replace(/p/g, 's').replace(/P/g, 'S'));
         feet = mapFeet(mapFeet(feet, /p/g, 's'), /P/g, 'S');
@@ -993,10 +995,15 @@ export function humanSprite(look) {
       overlay(bg, dir === 'side' ? { 6: '....QQQQQQ....', 7: '....QQQQQQ....' } : { 6: '..QQQQQQQQQQ..', 7: '..QQQQQQQQQQ..' });
     } else if (look.towel) {
       const tw = dir === 'side'
-        ? { 6: '....uuuuuU....', 7: '....uuuuuU....', 8: '....uuuuUU....', 9: '......sS......' }
-        : { 6: '..uuuuuuuUuu..', 7: '..uuuuuuuuuU..', 8: '...uuuuuuuU...', 9: '....ss..sS....' };
+        ? { 6: '....uuuuuU....', 7: '....uuuuuU....', 8: '...uuuuuuU....', 9: '...uuuuuuU....' }
+        : { 6: '..uuuuuuuUuu..', 7: '..uuuuuuuuuU..', 8: '..uuuuuuuuuU..', 9: '..uuuuuuuuuU..' };
       for (const k in tw) bg[k] = tw[k].split('');
-      if (!look.kid) feet = DRESS_FEET[dir];
+      if (!look.kid) {
+        // knee-length wrap with a hem stripe, bare feet below
+        const hem = dir === 'side' ? '...UUUUUU.....' : '..UUUUUUUUUU..';
+        const f = DRESS_FEET[dir];
+        feet = { idle: [hem, f.idle[1]], a: [hem, f.a[1]], b: [hem, f.b[1]] };
+      }
     }
     if (look.apron) {
       overlay(bg, dir === 'down' ? { 0: '.....a..a.....', 1: '.....aaaa.....', 2: '.....aaaa.....', 3: '.....aaaa.....', 4: '....aaaaaa....', 5: '....aaaaaA....', 6: '....aaaaaA....', 7: '....aaaaAA....' }

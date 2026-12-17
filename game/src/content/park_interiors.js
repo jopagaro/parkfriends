@@ -647,7 +647,7 @@ const FOUNTAINS = [
   { 0: "FOUNTAIN TWO. A concrete cube that 'reinterpreted water.' Mostly it reinterpreted it onto the sidewalk. It lasted four years. Shelly misses it the way you miss a strange uncle." },
   { 0: "FOUNTAIN THREE. A bronze dolphin spitting water. The park is two hundred miles from the ocean. Nobody could explain the dolphin. The dolphin couldn't explain itself. Shelly sat with it every evening anyway." },
   {
-    0: "FOUNTAIN FOUR. The current one. Quack is sitting on the rim with his eyes shut. It's the only photo on the wall with somebody else in it.",
+    0: "FOUNTAIN FOUR. The current one. Quack is sitting on the rim with her eyes shut. It's the only photo on the wall with somebody else in it.",
     2: "FOUNTAIN FOUR. Quack on the rim, eyes shut. The fountain in the photo looks very peaceful. It doesn't know yet that it's going to be a castle.",
     3: "FOUNTAIN FOUR. Quack on the rim, eyes shut. The fountain is just a fountain again. Shelly straightened the frame when she got home.",
     8: ["FOUNTAIN FOUR. Quack on the rim, eyes shut.", "Somebody has tucked a new photo into the corner of the frame: everybody at the parade. Gerald is photobombing in his sash."],
@@ -659,7 +659,7 @@ const RADIO_HOME = {
   2: "Pond Talk Radio is interrupted by a royal decree: 'HONK. This frequency is now property of the crown. HONK.' Then the weather.",
   3: "Pond Talk Radio. Today's guest: a former king, here to talk about 'moving on.' He's very good. He cries a little at the end.",
   5: "Pond Talk Radio is running a missing-duck bulletin every half hour. The host keeps saying 'Come home, buddy' in a voice that isn't strictly professional.",
-  8: "Pond Talk Radio. Today's caller is Quack. He's just saying good morning. He's been on for twenty minutes. Nobody's hung up.",
+  8: "Pond Talk Radio. Today's caller is Quack. She's just saying good morning. She's been on for twenty minutes. Nobody's hung up.",
 };
 
 function* leafBed(g) {
@@ -695,8 +695,8 @@ defineMap('park_shelly_home', {
     m.light(2, 3, 46);
     m.check(2, 2, function* (g) {
       const st = stage(g.state);
-      if (st >= 8) yield g.say(null, "Through the window: the pond. You can hear Quack from here. He's saying good morning to a frog. The frog is saying it back.");
-      else if (quackFound(g)) yield g.say(null, "Through the window: the pond. Quack's lily pad is right where he left it. It looks like it's been saving his spot.");
+      if (st >= 8) yield g.say(null, "Through the window: the pond. You can hear Quack from here. She's saying good morning to a frog. The frog is saying it back.");
+      else if (quackFound(g)) yield g.say(null, "Through the window: the pond. Quack's lily pad is right where she left it. It looks like it's been saving her spot.");
       else yield g.say(null, "Through the window: the pond. It's very still. Every morning for nine years somebody out there said good morning. This morning, nobody did.");
     }, { w: 2 });
     [15, 17, 14, 16].forEach((lift, i) => {
@@ -825,7 +825,7 @@ const OWL = {
   3: function* (g) { yield g.say('Owl', "...Gerald's not king anymore? Pity. I liked having someone to resent."); yield g.say(null, 'Asleep again. Instantly. Impressive, really.'); },
   4: function* (g) { yield g.say('Owl', 'Who.'); yield g.say(null, 'Shelly starts to answer. The owl is asleep.'); },
   5: function* (g) {
-    if (quackFound(g)) { yield g.say('Owl', "...is the duck back? Good. He's very loud in the mornings. I missed it. Don't tell him."); yield* chime(g, 'quack', "I heard that!"); yield g.say(null, 'The owl is extremely asleep.'); }
+    if (quackFound(g)) { yield g.say('Owl', "...is the duck back? Good. She's very loud in the mornings. I missed it. Don't tell her."); yield* chime(g, 'quack', "I heard that!"); yield g.say(null, 'The owl is extremely asleep.'); }
     else { yield g.say('Owl', '...no duck... too quiet... can\'t sleep when it\'s this quiet...'); yield g.say(null, 'It is sleeping fine.'); }
   },
   6: function* (g) { yield g.say(null, 'The owl is asleep wearing a Lumen Corp lanyard: HELLO MY NAME IS. It has not filled in its name. You decide not to ask.'); },
