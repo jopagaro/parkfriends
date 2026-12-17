@@ -333,7 +333,7 @@ function* serveFour(g) {
 }
 
 // The Bellwether Heights deal, evidence #4 (docs/STORY.md): the park was rezoned for luxury
-// apartments three weeks BEFORE Chief Thorne's "safety review" closed it. Found in the B1 archives,
+// apartments three weeks BEFORE Chief Thorne posted the "safety review" closure notices. Found in the B1 archives,
 // or (if the party never looked) stapled to the back of the approved permit by Doris.
 function* rezoningReveal(g, viaDoris) {
   if (viaDoris) {
@@ -346,7 +346,7 @@ function* rezoningReveal(g, viaDoris) {
     'ORDER 77-R. BELLWETHER PARK: rezoned from PUBLIC GREEN SPACE to RESIDENTIAL (LUXURY). Future use: "BELLWETHER HEIGHTS."',
     'Signed: Mayor Johnson. Dated three weeks ago.',
   ]);
-  yield g.say('Shelly', ['The park closed on Wednesday. For a safety review. Chief Ranger Thorne signed the notices.', 'This was signed three weeks before anyone reviewed anything.']);
+  yield g.say('Shelly', ['The CLOSED notices went up on Wednesday. For a safety review. Chief Ranger Thorne signed them.', 'This was signed three weeks before anyone reviewed anything.']);
   yield* chime(g, 'pip', ["That's the handshake. The Mayor, the Chief, the big guy in the hard hat. I SAW that.", "Now it's on paper. Paper's worse. Paper sticks around."]);
   yield* chime(g, 'hazel', "They decided it was unsafe BEFORE they checked?! That's not a review! That's a PREVIEW!");
   yield* chime(g, 'spike', "The ending was written before the inspection. I've read books like that. I did not finish them.");
@@ -357,6 +357,9 @@ function* rezoningReveal(g, viaDoris) {
 
 // Councilwoman Ashby: awake, honest, quietly reading everything the Mayor signs. Acting mayor by the parade.
 function* ashby(g) {
+  if (g.flag('parade.arrests') || g.flag('epilogue.done')) {
+    return yield g.say('Acting Mayor Ashby', ['Acting Mayor Ashby. I moved my crossword to the big chair. I sit on the front four inches of it.', 'I read Order 77-R into the minutes. Out loud. Twice. Fern voted to censure. First time Fern has ever voted no.']);
+  }
   const s = stage(g);
   if (s === 0) return yield g.say('Councilwoman Ashby', ['Shh. Crossword. Four letters, "municipal delay."', '...I keep writing "Ron." It fits every time.']);
   if (s === 1) {
@@ -1108,7 +1111,9 @@ function build3F(m) {
     m.npc('brisket', 41, 6, { look: LOOK.brisket, dir: 'down', talk: tri('Councilman Brisket', ['Zzz... motion to adjourn... zzz... motion to un-adjourn...', '(He has been re-elected nine times. Nobody remembers running against him.)'], ['(Councilman Brisket opens one eye.) Raccoons? Sure. Recognize them. Recognize everybody.', '(He closes the eye.)'], ['Zzz... the raccoons... nice ties... zzz...']) });
     P(m, ['plant'], 43, 6, { pot: '#8a5a3a' });
     m.check(43, 6, ex(['COUNCILMEMBER FERN. Elected in 1994 as a write-in candidate. Re-elected unopposed every term since.', 'Fern has never missed a meeting. Fern has never voted no. Fern is, frankly, the most effective member of the council.']));
-    m.check(45, 6, ex(['The Mayor\'s chair. A nameplate on the dais: "BACK IN 5 MINUTES."', 'The nameplate is very dusty.']));
+    m.check(45, 6, ex(g => g.flag('parade.arrests') || g.flag('epilogue.done')
+      ? ['The Mayor\'s chair. "BACK IN 5 MINUTES" has been crossed out. Under it, in pencil: "HERE. — A."']
+      : ['The Mayor\'s chair. A nameplate on the dais: "BACK IN 5 MINUTES."', 'The nameplate is very dusty.']));
     m.npc('abernathy', 47, 6, { look: LOOK.abernathy, dir: 'down', talk: ashby });
     m.npc('minutes', 49, 6, { look: LOOK.minutes, dir: 'down', talk: tri('Clerk of Council', ['I take the minutes. Today\'s minutes so far:', '"2:15. Nothing. 2:15. Nothing. 2:15. Brisket sneezed."'], ['Today\'s minutes: "Raccoon. Raccoon. Raccoon. Raccoon yields time to raccoon."', '"Four animals enter. Turtle very calm. Squirrel not."'], g => g.flag('ch7.done') ? ['Today\'s minutes: "Councilmember Fern introduces a motion granting asylum to an office plant at Lumen Development."', '"Motion carries. Fern votes yes. Fern always votes yes."'] : ['Minutes from Tuesday: "Pigeon Union sends a letter of support for the turtle." Signed with a foot.']) });
     m.present(51, 4, 'gold_bowtie', 'cityhall.p_bowtie');
@@ -1268,7 +1273,9 @@ defineMap('city_police', {
       : ['A sign: DAYS WITHOUT ANYTHING WEIRD: 0.', 'The 0 is a permanent number. It was painted on. There are no other numbers.']), { w: 2 });
     P(m, 'window', 7, 3, { curtain: '#8a8aa0', solid: false });
     P(m, 'noticeboard', 5, 3, { solid: false });
-    m.check(5, 3, ex(g => g.flag('conspiracy.grumbleNotes')
+    m.check(5, 3, ex(g => (g.flag('parade.arrests') || g.flag('epilogue.done'))
+      ? ['The PARK CLOSED notice is still on the corkboard. Grumble has stamped it EXHIBIT A.']
+      : g.flag('conspiracy.grumbleNotes')
       ? ['A notice on the corkboard: PARK CLOSED FOR SAFETY REVIEW (PENDING). — Chief Ranger Thorne.', 'Grumble has circled the date. And the word PENDING. And then, after some thought, the whole notice.']
       : ['A notice on the corkboard: PARK CLOSED FOR SAFETY REVIEW (PENDING). — Chief Ranger Thorne.', 'Pinned up "for awareness." Next to it, a lunch menu. The lunch menu has more detail.']));
     P(m, 'bookshelf', 2, 5, { seed: 31, color: '#6a5a4a' });

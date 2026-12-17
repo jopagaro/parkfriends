@@ -401,13 +401,13 @@ const BEV_LINES = {
     ["Shelly. Come in. Wipe your feet.", "...You don't have the kind of feet that wipe. Wipe your shell, then. Spiritually."],
     ["Eleven notices today. Four about geese. One about a goose wearing a cardigan.", "The cardigan isn't the problem. The cardigan is a symptom."],
     ["Ground's humming. I put in a ticket with the city.", "They put me on hold. The hold music was also humming."],
-    ["Somebody put up CLOSED notices overnight. Laminated. Signed by the Chief.", "I knocked on his office to ask. He said through the door that he was 'in a meeting.' He was alone. I could hear him eating chips."],
+    ["Somebody put up CLOSED notices overnight. Laminated. Signed by the Chief.", "I knocked on his office to ask. He said through the door that he was 'in a meeting.' He was alone. I could hear him laminating."],
   ],
   1: [
     ["Heading up to Green Shire? Their HOA fined a cloud last week. For loitering.", "Bring a permit for your shell. Bring two. They'll want one for the shine."],
     ["Update on my ticket about the hum. The city called back.", "They asked if I'd tried turning the park off and on again."],
     ["The pond's gone quiet. I don't like a quiet pond.", "It's like a quiet kid. Somewhere, something is being drawn on a wall."],
-    ["Twenty-two years, the Chief has never written one thing in the night log. Not a raccoon. Not a fire.", "Tuesday night he logged a hamster. In pen. Then he drove it home."],
+    ["Eleven years he's been Chief, and he's never written one thing in the night log. Not a raccoon. Not a fire.", "Tuesday night he logged a hamster. In pen. Then he drove it home."],
   ],
   3: [
     ["Gerald came by. Apologized. Then he asked me if the sash 'reads as royal or as pageant.'", "I said pageant. He seemed relieved."],
@@ -432,7 +432,7 @@ const BEV_LINES = {
         ["Groundbreaking's tomorrow. Lumen sent me an invitation. It's printed on a little shovel.", "I hate how much I like the little shovel."],
         ["The city finally sent somebody about my hum ticket. A Lumen surveyor.", "He listened to the ground for one second and said, 'Yep. That'll be gone soon.'", "I haven't said a word to him since. I've said several words ABOUT him."],
         ["Still no duck. I've got the pond on my rounds every hour.", "The pond's started waiting for me. It's that kind of week."],
-        ["City Hall says the park's rezoning was filed BEFORE the Chief's safety review. He passed judgment on the park before he looked at it.", "Twenty-two years I've never once known what's going to happen before it happens. He does."],
+        ["Councilwoman Ashby called me. Off the record. The park's rezoning was filed BEFORE the Chief's safety review. He passed judgment on the park before he looked at it.", "Twenty-two years I've never once known what's going to happen before it happens. He does."],
       ]));
     }
   },
@@ -440,7 +440,7 @@ const BEV_LINES = {
     ["Lumen. ...There's a tube of old plans in the supply closet. Thirty years old. A fountain on every page.", "Fella used to sit under the oak and draw for hours. Never finished a single one."],
     ["Lumen called about my hum ticket. Said they'd 'take it from here.'", "Every time a man in a nice suit says 'from here,' he means 'from you.'"],
     ["If you're going into that tower, go in like a ranger.", "Polite. Prepared. Carrying a snack you're willing to give away."],
-    ["The Chief's door has been locked three days. New sign: DO NOT DISTURB. STRATEGIC PLANNING.", "Strategic planning smells a lot like new carpet. And chips."],
+    ["The Chief's door has been locked three days. New sign: DO NOT DISTURB. STRATEGIC PLANNING.", "Strategic planning smells a lot like new carpet. And a hot laminator."],
   ],
   7: [
     ["Under the park. I've had a key to the maintenance tunnels for nineteen years. Never used it.", "Didn't want to know. ...Bring me back a mitten. I lost one in 1998. Left hand. Green."],
@@ -471,6 +471,15 @@ function* bevShop(g) {
 }
 function* bevTalk(g) { yield* bevChat(g); yield* bevShop(g); }
 
+const dmitriChat = (...a) => chat('Dmitri', 'dm', DMITRI_LINES)(...a);
+function* dmitriTalk(g) {
+  if (g.inParty('pip') && !g.flag('park.int.dmPip')) {
+    g.set('park.int.dmPip');
+    yield g.say('Dmitri', ["The VENDING MACHINE hamster? Bev showed me the dent!", "...I'm going to allow it. I'm writing down that I allowed it."]);
+    return;
+  }
+  yield* dmitriChat(g);
+}
 const DMITRI_LINES = {
   0: function* (g) {
     yield g.say('Dmitri', bevHere(g.state) ? cycle('dm0b', [
@@ -501,7 +510,6 @@ const DMITRI_LINES = {
   ],
   4: function* (g) {
     yield g.say('Dmitri', cycle('dm4', g.inParty('pip') ? [
-      ["A hamster? In a ranger station?", "...I'm going to allow it. I'm writing down that I allowed it."],
       ["I gave the hamster a jar-lid badge. He sold it back to me for two coins.", "I paid. I don't know why I paid. He's very good."],
       ["I'm learning about permits. You need a permit to have a permit.", "Bev says that's called 'the system.' I drew the system. It's a circle."],
     ] : [
@@ -775,7 +783,7 @@ defineMap('park_ranger', {
     // ---- people
     const bev = m.npc('bev', 14, 5, { look: LOOK.bev, name: 'Ranger Bev', dir: 'down', when: bevHere, talk: bevTalk });
     bev.y -= 6;   // stand tall behind the souvenirs (feet stay clear of the counter's collider)
-    m.npc('dmitri', 4, 6, { look: LOOK.dmitri, name: 'Dmitri', dir: 'left', wander: 1, talk: chat('Dmitri', 'dm', DMITRI_LINES) });
+    m.npc('dmitri', 4, 6, { look: LOOK.dmitri, name: 'Dmitri', dir: 'left', wander: 1, talk: dmitriTalk });
     m.npc('kevin', 16, 4, { enemyArt: ART('raccoon'), name: 'Kevin', dir: 'up', talk: chat('Kevin', 'kev', KEVIN_LINES) });
     phone(m, 16, 9, 'park_ranger_phone');
 

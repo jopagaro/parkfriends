@@ -173,7 +173,7 @@ function* pam(g) {
     4: 'I put "WILDLIFE DELAY" on the schedule in red marker. Then I put it on every day for the rest of the month. Nobody has stopped me. I\'m mad with power. Mildly. With a marker.',
     5: 'Mr. Lumen didn\'t make an appointment. Everybody makes an appointment. I would have made one for him. I would have given him a good slot.',
     6: ['Rex\'s community service is four hours a day in the garden. He shows up at six and stays till dark.', 'Officer Grumble says that\'s not how a sentence works. Rex says it\'s how a garden works.'],
-    7: 'The parade went by at ten o\'clock exactly. Officer Grumble arrested Rex at ten-oh-four. I checked both off. I\'ve never seen Rex look so relieved.',
+    7: 'The parade was scheduled for ten o\'clock exactly. Officer Grumble arrested Rex at ten-fifty-one. I checked both off. I\'ve never seen Rex look so relieved.',
   };
   yield g.say(S, lines[st || 1]);
 }
@@ -355,7 +355,7 @@ defineMap('construction_warehouse', {
     P(m, ['bucket'], 20, 7); P(m, ['bucket'], 8, 11, { kind: 'mop' });
     P(m, ['hose'], 4, 15);
     m.check(1, 7, function* (g) { yield g.say(null, ['Crates of KORVAC KRISPS, shrink-wrapped. Every bag says "Just Go Along With It." in a very friendly font.', 'A sticker on each crate: FREE SAMPLE. NOT FOR RESALE. PLEASE ENJOY WITHOUT READING.']); });
-    m.check(26, 11, function* (g) { yield g.say(null, ['Shipping slips, stapled in a fat stack. KORVAC FOODS → RANGER STATION (ATTN: CHIEF THORNE). 40 CASES.', 'KORVAC FOODS → TOWN HALL LOBBY. 40 CASES. KORVAC FOODS → EVERY PARK BENCH. Somebody wants this whole town snacking.']); });
+    m.check(26, 11, function* (g) { yield g.say(null, ['Shipping slips, stapled in a fat stack. KORVAC FOODS → RANGER STATION (ATTN: CHIEF THORNE). 40 CASES.', 'KORVAC FOODS → CITY HALL LOBBY. 40 CASES. KORVAC FOODS → EVERY PARK BENCH. Somebody wants this whole town snacking.']); });
     m.check(24, 9, function* (g) { yield g.say(null, ['One Korvac crate has been opened. Every bag inside is still full.', 'Taped to it, in Deb\'s handwriting: "LOCAL 40 RULE: NEVER EAT ANYTHING THAT IS FREE AND HAS A SLOGAN."']); }, { w: 2 });
     P(m, ['sign'], 17, 17, { face: '#ffd8a0' });
     m.check(17, 17, function* (g) { yield g.say(null, ['KORVAC FOODS — REGIONAL DISTRIBUTION — DEPOT B.', '"Just Go Along With It." Below, smaller: SITE 1 PERSONNEL, PLEASE DO NOT EAT THE INVENTORY.']); });

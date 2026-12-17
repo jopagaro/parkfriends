@@ -529,7 +529,7 @@ function* daleBoss(g) {
   yield* korvacFile(g);
   yield g.say('Dale', ['Free samples. For weeks. Every bench, every bake sale, every town meeting.',
     'People who eat Korvac Krisps go along with things. Closures. Rezonings. Forms they did not read. It is not mind control. It is alignment.']);
-  if (inParty(s, 'pip')) yield g.say('Pip', 'Those are the crates from the ranger station! The Mayor, the Chief and Rex shook hands over a stack of those. I ate one in the vending machine. I agreed with a raisin for an hour.');
+  if (inParty(s, 'pip')) yield g.say('Pip', 'Those are the crates from the ranger station! The Mayor, the Chief and Rex shook hands over a stack of those. Additive K-7. THAT\'S what made me agree with the mop.');
   yield g.say('Shelly', 'Does Victor know?');
   yield g.say('Dale', 'Mr. Lumen asked the Mayor to "make it easy." He did not ask how. Nobody ever asks me how. That is the beauty of a process.');
   if (inParty(s, 'quack')) yield g.say('Quack', 'You could give it to him. To Mr. Lumen. The folder. You could just... carry it upstairs.');

@@ -305,7 +305,7 @@ export function* arrestScene(g) {
   yield g.say(MJ, 'Can I at least cut a ribbon on the way out? There\'s one right there. It\'s a very good ribbon.');
   yield g.say(GR, 'No.');
   yield g.say(null, 'Ranger Bev has Chief Ranger Thorne by the elbow. He has grass on his knees. She found him at dawn, sitting by the pond, watching the ducks.');
-  yield g.say(TH, 'There\'s a pond. Did you know there\'s a pond? I\'ve been closing it for eleven years.');
+  yield g.say(TH, 'There\'s a pond. Did you know there\'s a pond? Eleven years I\'ve run this park. Nobody told me about the pond.');
   yield g.say(GR, 'Chief Ranger Thorne. Same charges. Plus the hamster thing.');
   yield g.say('Ranger Bev', 'I\'ll take the hat, Chief. ...And I\'m taking Meatloaf. He\'s been eating Korvac Krisps out of your recycling. He agrees with everything. It\'s not healthy for a basset hound.');
   yield g.say(null, 'Meatloaf the basset hound leans on Bev\'s leg and sighs. It is the first opinion he has had in weeks.');

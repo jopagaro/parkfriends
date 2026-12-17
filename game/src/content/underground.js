@@ -239,13 +239,14 @@ const TH = 'Chief Ranger Thorne';
 function* thorneScene(g) {
   if (g.flag('boss.thorne') || !g.flag('ch7.done')) return;
   yield g.say(null, 'At the bottom of the ladder, under a work light, somebody is waiting. Campaign hat. Mirrored aviators. A gold badge that says CHIEF. A clipboard, held like a shield.');
-  yield g.say(TH, 'Chief Ranger Thorne. Bellwether Parks Department. I\'ve been expecting you. I wrote it down.');
+  yield g.say(TH, 'Chief Ranger Thorne. Bellwether Park Rangers. I\'ve been expecting you. I wrote it down.');
+  if (g.flag('park.ch1.thorneSeen')) { yield g.say(S, '...We met. By the creek.'); yield g.say(TH, 'Did we. I don\'t look at wildlife. I file it.'); }
   yield g.say(TH, 'Safety Report 114-B. "One turtle, one squirrel, one hedgehog, one hamster, one duck. Unsupervised. Underground. In violation of every sign I have ever posted."');
   yield g.say(H, 'You wrote that BEFORE we got here?');
   yield g.say(TH, 'I write all my reports before I get anywhere. It saves time. Things tend to go the way the report says.');
   yield g.say(K, 'You\'re the one who closed the park. "For safety."');
   yield g.say(TH, 'I posted the notices. Somebody has to post the notices.');
-  yield g.say(I, 'You kept me in a CAGE. In your KITCHEN. Your dog watched me eat for two days.');
+  yield g.say(I, 'You kept me in a CAGE. In your DEN. Under your PLAQUES. Your dog watched me eat all night.');
   yield g.say(TH, 'Protective custody. You were evidence. Evidence doesn\'t get a wheel.');
   yield g.say(I, 'I HAD a wheel. It was the best part. I\'m still mad about everything else.');
   yield g.say(Q, '...The park is hurt. Down there. Please let us by.');
@@ -257,7 +258,7 @@ function* thorneScene(g) {
   if (r !== 'win') return;
   yield g.say(null, 'Chief Ranger Thorne sits down on an upturned bucket. His aviators are crooked. His clipboard slides off his knee.');
   yield g.say(TH, '...You know what\'s funny. Eleven years I\'ve been Chief Ranger of Bellwether Park.');
-  yield g.say(TH, 'I haven\'t been into the actual park in eleven years. I run it from the office. Reports. Notices. The park\'s mostly forms, from the office.');
+  yield g.say(TH, 'I haven\'t looked at the actual park in eleven years. I drive in, I staple, I drive out. The park\'s mostly forms, from the office.');
   yield g.say(H, 'There\'s a POND. With DUCKS. And an oak, and benches, and a fountain that keeps cracking but it\'s FINE!');
   yield g.say(TH, '...They offered me "Director of Green Amenities" at Bellwether Heights. It\'s one rooftop planter.');
   yield g.say(K, 'You sold a whole park for one planter?');
@@ -266,7 +267,7 @@ function* thorneScene(g) {
   yield g.fade('out', 0.4);
   g.set('boss.thorne');
   yield g.fade('in', 0.4);
-  yield g.say(null, 'At the bottom of the report, in shaky pen: "REVISED FINDINGS: Have not been to the park in eleven years. Should go and look."');
+  yield g.say(null, 'At the bottom of the report, in shaky pen: "REVISED FINDINGS: Have not looked at the park in eleven years. Should go and look."');
   yield g.say(Q, '...He\'ll like it. Everybody does, once they look.');
   yield g.say(K, 'Everybody sit on that root bench by the west wall before we go one step further. That\'s not a suggestion. That\'s a hedgehog\'s orders.');
   yield g.objective('Follow the root that hums. East, into the tunnels.');

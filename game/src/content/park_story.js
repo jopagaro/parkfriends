@@ -55,7 +55,7 @@ function* bevMeeting(g) {
   yield g.say('Shelly', 'Is the park closing?');
   yield g.say('Ranger Bev', ["Not that I've heard. And I'd hear. I'm the one who'd have to put out the cones.",
     "They're signed by the Chief. Chief Ranger Thorne. My boss.",
-    "Twenty-two years, I've never heard of a safety review. The Chief hasn't been into the actual park in years. He does it from the office."]);
+    "Twenty-two years, I've never heard of a safety review. The Chief hasn't looked at the actual park in years. He does it from the office."]);
   yield g.face('bev', 'down');
   yield g.say('Ranger Bev', ["Oh — and there's a squirrel at the fountain who's been holding a press conference since five a.m.",
     "Nobody's attending. She seems like she's having a day. Might want to check on her.",

@@ -885,7 +885,7 @@ register(ENEMIES, {
     drops: [{ item: 'gourmet', chance: 1.0 }, { item: 'feast', chance: 0.3 }],
     flavor: 'Chief Ranger. Campaign hat, mirrored aviators, gold CHIEF badge. Writes the safety report first and inspects later, if ever.',
     intro: 'Chief Ranger Thorne stood in front of the shaft, clipboard first. "This area is closed for a safety review. I am the review."',
-    defeat: '{user} dropped the clipboard. Every page was signed in advance. He sat down on a crate of Korvac Krisps and stopped talking.',
+    defeat: '{user} lowered the clipboard. Every page was signed in advance. He stopped talking.',
     boss: true, bg: 'boss', music: 'boss',
   },
   // Parade: Mayor Johnson at the reviewing stand, right before Dale, Fully Aligned

@@ -204,14 +204,14 @@ defineMap('parade', {
           if (yield g.give('lettuce')) g.set('parade.bevGift');
         } else yield g.say('Ranger Bev', 'The sprout by the Old Oak has a little fence around it now. I built it myself. It says "PLEASE DO NOT DIG. HE\'S BUSY."');
         if (cleared(g.state)) yield g.say('Ranger Bev', 'Towel station\'s still open, by the way. Four hundred and twelve towels issued. I\'m writing it all down. Somebody has to.');
-        if (arrested(g.state)) yield g.say('Ranger Bev', 'And this is Meatloaf. He lives with me now. He\'s off the chips. This morning he disagreed with a squirrel. I\'ve never been prouder of anybody.');
+        if (arrested(g.state)) yield g.say('Ranger Bev', 'And this is Meatloaf. He lives with me now. As of twenty minutes ago. He just disagreed with a squirrel. I\'ve never been prouder of anybody.');
       },
     });
     m.npc('p_meatloaf', 7, 12, {
       name: 'Meatloaf', critter: 'meatloaf', dir: 'right', when: arrested,
       talk: function* (g) {
         yield g.say('Meatloaf', 'Woof. (I used to agree with everything. Now I only agree with Bev. And with lying down. Lying down has always been right.)');
-        if (g.flag('boss.thorne')) yield g.say(I, '...He guarded my cage. He snored the whole time. Honestly? Best guard I ever had.');
+        if (g.flag('boss.thorne')) yield g.say(I, '...He guarded my cage. Blinked twice the whole night. Honestly? Best guard I ever had.');
       },
     });
     m.npc('p_candy', 4, 8, {
@@ -477,10 +477,10 @@ defineMap('parade', {
           yield g.say('Foreman Rex', '...Yeah. Yeah, I think it was.');
           return;
         }
-        yield g.say('Foreman Rex', 'Day one and I\'ve already reorganized the tool shed. Twice. Nobody asked. They\'re thrilled. I\'ve never been so happy doing anything I was sentenced to.');
+        yield g.say('Foreman Rex', 'Day one, hour one, and I\'ve already reorganized the float. Twice. Nobody asked. They\'re thrilled. I\'ve never been so happy doing anything I was sentenced to.');
       },
     });
-    m.npc('p_club1', 105, 13, { name: 'Garden Club President', look: LOOK.clubA, dir: 'right', when: arrested, talk: function* (g) { yield g.say('Garden Club President', 'We got Rex on Tuesdays, Thursdays and parades. He cried at a tomato this morning. A good cry. We all have. It\'s a garden club.'); } });
+    m.npc('p_club1', 105, 13, { name: 'Garden Club President', look: LOOK.clubA, dir: 'right', when: arrested, talk: function* (g) { yield g.say('Garden Club President', 'We got Rex on Tuesdays, Thursdays and parades. He\'s been with us twenty minutes and he\'s already cried at a tomato. A good cry. We all have. It\'s a garden club.'); } });
     m.npc('p_club2', 107, 13, { name: 'Garden Club Treasurer', look: LOOK.clubB, dir: 'left', when: arrested, talk: function* (g) { yield g.say('Garden Club Treasurer', 'He asked a rosebush for a permit. Out loud. The rosebush didn\'t answer. He waited anyway. That\'s the right instinct. We\'re going to make a gardener of him.'); } });
     m.npc('p_dale', 94, 5, {
       look: LOOK.dale, dir: 'down',
@@ -698,7 +698,7 @@ const CREDIT_CARDS = [
   ['FEATURING', 'Grand Goose Gerald (Sovereign of the Fountain, Emeritus) — Big Sal and Rooftop Flock Local 212 — Gnorman and Gnome Local 9 (now with dental).'],
   ['Mayor Trashley and the Raccoon Municipal Government — Acting Mayor Ashby (seven across: TURTLE) — Officer Grumble (day off; three arrests anyway) — Dale (Fully Aligned, briefly; Community Joy, again).', 'Professor Penelope Plumb and Mr. Buttons — Victor Lumen, landscape architect, again — Ranger Bev, who wrote it all down, and Meatloaf (basset hound, adopted, off the chips).'],
   ['COMMUNITY SERVICE', 'Foreman Rex and the Bellwether Garden Club. Three hundred hours. He has asked for three hundred more.'],
-  ['IN CUSTODY', 'Mayor Johnson (ribbon-cutting suspended) — Chief Ranger Thorne (finally visited the park; liked the pond) — Korvac Krisps (recalled, every bag).'],
+  ['IN CUSTODY', 'Mayor Johnson (ribbon-cutting suspended) — Chief Ranger Thorne (finally looked at the park; liked the pond) — Korvac Krisps (recalled, every bag).'],
   ['THE LOST & FOUND', 'Mitts, Lefty and Righty, Skye, Disco, Gloria, Car Keys, Shades, Homework, and 4,118,203 others. Still waiting. Less lonely.'],
   ['UNDERGROUND', 'Mackenzie (intern) and Deborah (mushroom) — Dirk Molesworth (realtor) — Linda (worm) — Hector (a vibe) — Clarence (has never seen any of this, and is doing great).'],
   ['ALSO STARRING', 'The Town of Bellwether, as itself, in towels. Four hundred and twelve towels. Mr. Pell had six.'],

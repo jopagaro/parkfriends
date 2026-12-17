@@ -28,7 +28,7 @@ function* closedNotice(g) {
 function* korvacBag(g) {
   yield g.say(null, ['A free bag of Korvac Krisps, left by the bench. Unopened.',
     'KORVAC KRISPS: Just Go Along With It. (The slogan is printed very large. The ingredients are printed very small. One of them is just the word "additive.")']);
-  if (stage(g.state) >= 2 && g.inParty('pip')) yield g.say('Pip', ["Don't! Those were all over my vending machine.", "I read the slogan once and agreed to stay in there an extra day. Great idea. TERRIBLE idea. Both at once. That's the chips."]);
+  if (stage(g.state) >= 2 && g.inParty('pip')) yield g.say('Pip', ["Don't! Those were all over my vending machine.", "One lick. ONE. I agreed with a mop for an hour. Great idea, terrible idea, both at once. That's the chips."]);
   else if (g.inParty('hazel')) yield g.say('Hazel', "Free chips. Nobody gives away free chips. Squirrels don't even give away chips, and we LOVE giving things away. We just forget where.");
   yield g.say(null, 'Shelly leaves it where it is. She does not eat things that tell her what to do.');
 }
@@ -109,7 +109,7 @@ function* bevTip(g, walkIn) {
   yield* chime(g, 'hazel', 'A shoebox with HOLES. That is a hamster box. Every squirrel knows a hamster box.');
   yield g.say('Shelly', ['Evidence.', '...What could a hamster be evidence of?']);
   yield g.say('Ranger Bev', ["I don't know. I don't like that I don't know.",
-    "The Chief hasn't set foot in the actual park in years. He does it all from the office. Then Tuesday night he's in at midnight, catching hamsters?"]);
+    "The Chief never comes out here. He hasn't LOOKED at this park in years. He does it all from the office. Then Tuesday night he's in at midnight, catching hamsters?"]);
   const r = yield g.ask('Ranger Bev', "You're headed up to Green Shire anyway?", ['We are.', 'We are looking for a duck.']);
   if (r === 1) yield g.say('Ranger Bev', "I know. It's on the way. A duck and a hamster, both small, both gone the same night. I'm not saying it's connected. I'm saying I wrote it on my hand.");
   yield g.say('Ranger Bev', ["His house is on Hedgerow Court. West end. Big lawn. Bigger mailbox. He's in the office till six. He's always in the office till six.",

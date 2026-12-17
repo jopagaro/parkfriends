@@ -227,8 +227,9 @@ elevator down to the dig.
 
 ### Chapter 8 — The Park Under The Park (Underground)
 At the dig shaft, **Chief Ranger Thorne** is waiting with his clipboard (boss). He has a
-report that says the party is a safety hazard. Beaten, he admits he hasn't been into the
-actual park in eleven years. Then through the dig shaft into the roots: glowing tunnels, the **Lost & Found** (every mitten,
+report that says the party is a safety hazard. Beaten, he admits he hasn't actually LOOKED
+at the park in eleven years (he walks through it to staple notices; he never looks up).
+He has been Chief for eleven years. None of the conspirators ever eats a Korvac Krisp. Then through the dig shaft into the roots: glowing tunnels, the **Lost & Found** (every mitten,
 kite and frisbee ever lost in the park, still waiting), the **buried 1890s fountain**, and
 the Heartroot chamber. Boss: **THE EXCAVATOR**, Victor at the controls. Then the final
 encounter: **The Ow** — the park's fear wearing every institution it copied (crown,

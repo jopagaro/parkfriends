@@ -797,7 +797,7 @@ defineMap('city', {
       if (s >= 8) { yield g.say('Korvac Ex-Ambassador', ['Korvac recalled every bag. Every one. They sent a truck.', "I'm handing out apples now. Nobody agrees with me anymore. People argue with me about apples. It's wonderful."]); return; }
       yield g.say('Korvac Brand Ambassador', pick(g.state, {
         3: ['Free Korvac Krisps! "Just Go Along With It!" Try a bag!', '(She holds one out. The bag has a little smiling face on it. The face is smiling slightly too hard.)'],
-        4: ['Free Korvac Krisps! Our downtown distribution center is right on 1st Street, east end! Trucks every night. Mostly to the park. The rangers LOVE us.'],
+        4: ['Free Korvac Krisps! Our downtown distribution center is right on 1st Street, east end! Trucks every night. Mostly to the park. The CHIEF Ranger loves us.'],
         5: ['Sample numbers are UP! Everybody in town is so agreeable lately. Nobody complains about anything. It\'s wonderful for business.', "It's wonderful for... everything. That's what my supervisor says. He says it a lot. He says it like a man reading it off a card."],
         7: ['I\'ve been told to stop handing these out, pending a "review."', "...I've been eating them all day. I feel fine. I feel great. Sounds good."],
       }));
