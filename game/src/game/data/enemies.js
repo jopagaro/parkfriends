@@ -344,8 +344,8 @@ register(ENEMIES, {
   },
   trashley: {
     name: 'Mayor Trashley', the: false, art: 'trashley',
-    lv: 11, hp: 640, pp: 20, off: 30, def: 22, spd: 20, guts: 14, luck: 10,
-    exp: 1070, coins: 185,
+    lv: 11, hp: 580, pp: 20, off: 28, def: 22, spd: 20, guts: 14, luck: 10,
+    exp: 720, coins: 185,
     moves: [
       { w: 3, name: 'Gavel of Office', text: '{user} brought the gavel down on the issue of {target}!', kind: 'damage', power: 1.4, target: 'one' },
       { w: 2, name: 'Filibuster', text: '{user} began a filibuster. It covered municipal drainage. All of it.', kind: 'status', status: 'dozing', chance: 0.35, target: 'all' },
@@ -362,7 +362,7 @@ register(ENEMIES, {
   bigsal: {
     name: 'Big Sal', the: false, art: 'bigsal',
     lv: 13, hp: 760, pp: 15, off: 34, def: 25, spd: 23, guts: 15, luck: 10,
-    exp: 1430, coins: 215,
+    exp: 1000, coins: 215,
     moves: [
       { w: 3, name: 'Rooftop Swoop', text: '{user} swooped off the ledge at {target}. Forty years of swooping. Still got it.', kind: 'damage', power: 1.4, target: 'one' },
       { w: 2, name: 'General Strike', text: '{user} called a general strike. Everyone wanted to go home.', kind: 'status', status: 'homesick', chance: 0.3, target: 'all' },
@@ -379,7 +379,7 @@ register(ENEMIES, {
   vending: {
     name: 'Possessed Vending Machine', art: 'vending',
     lv: 14, hp: 1018, pp: 20, off: 37, def: 29, spd: 12, guts: 14, luck: 12,
-    exp: 1620, coins: 230,
+    exp: 1050, coins: 230,
     moves: [
       { w: 3, name: 'Notarize', text: '{user} stamped {target}. It is now legally binding.', kind: 'damage', power: 1.3, target: 'one', status: 'embarrassed', chance: 0.3 },
       { w: 2, name: 'Dispense Everything', text: '{user} dispensed eleven cans at once. Everyone got one, fast.', kind: 'damage', power: 0.9, target: 'all' },
@@ -395,13 +395,13 @@ register(ENEMIES, {
   },
   grumble: {
     name: 'Officer Grumble', the: false, art: 'grumble',
-    lv: 15, hp: 1069, pp: 10, off: 40, def: 31, spd: 20, guts: 16, luck: 8,
+    lv: 15, hp: 1250, pp: 10, off: 45, def: 31, spd: 20, guts: 16, luck: 8,
     exp: 1830, coins: 245,
     moves: [
       { w: 3, name: 'Firm Escort', text: '{user} firmly escorted {target} three steps to the left.', kind: 'damage', power: 1.3, target: 'one' },
       { w: 2, name: 'Flashlight', text: '{user} shined a flashlight in {target}\'s eyes. Daytime. Still works.', kind: 'status', status: 'distracted', chance: 0.5, target: 'one' },
       { w: 2, name: 'Write It Up', text: '{user} wrote everyone up. His handwriting is beautiful.', kind: 'status', status: 'embarrassed', chance: 0.3, target: 'all' },
-      { w: 1, name: 'Radio for Backup', text: '{user} radioed for backup. Nobody answered. He felt sturdier anyway.', kind: 'buff', stat: 'def', amount: 1, target: 'self' },
+      { w: 1, name: 'Radio for Backup', text: '{user} radioed for backup. Nobody answered. He felt sturdier anyway.', kind: 'buff', stat: 'def', amount: 1, max: 2, target: 'self' },
       { w: 1, name: 'Long Sigh', text: '{user} sighed for eleven seconds. He just wanted one normal day.', kind: 'nothing' },
     ],
     drops: [{ item: 'coffee', chance: 1.0 }, { item: 'whistle', chance: 0.3 }],

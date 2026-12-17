@@ -519,7 +519,7 @@ defineMap('city_drain', {
     P(m, 'counter', 34, 29, { w: 3, color: '#8a5a3a', top: '#d8c8a8' });
     P(m, 'shelf', 34, 27, { w: 2, color: '#8a7a6a' });
     P(m, 'crate', 38, 28, { stack: 2 });
-    npc(m, 'd_shopkeep', 35, 28, RAT(), 'Bodega Rat', function* (g) {
+    const bodega = npc(m, 'd_shopkeep', 35, 28, RAT(), 'Bodega Rat', function* (g) {
       yield g.say('Bodega Rat', pickLine(g, {
         2: 'The Rat Bodega. Open twenty-five hours. We found an extra one down a grate.',
         4: 'Friends of the government! Same prices. I respect the government. I don\'t discount for it.',
@@ -527,6 +527,7 @@ defineMap('city_drain', {
       }));
       yield g.shop('city_drainshop');
     }, { dir: 'down' });
+    m.check(34, 29, function* (g) { yield* bodega.talk(g); }, { w: 3 }); // talk across the counter
     // the Hall door guards (ceremonial)
     npc(m, 'd_guard1', 22, 31, RAC(), 'Hall Guard', {
       2: g => g.flag('ch4.pipJoined')
