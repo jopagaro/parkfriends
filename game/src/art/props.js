@@ -2963,20 +2963,33 @@ const D1_STEM = '#3e8e48', D1_STEM2 = '#58a84a';
       return { frames: [done(pc, [13, base, 11, 1.5], '#00000000')], ax: 13, ay: base, col: [-10, -3, 20, 4] };
     },
     // shopping cart, abandoned, with one sad cabbage
+    // shopping cart: see-through wire basket (painted frame: o.color), red grip, a paper bag and a box inside
     cart(o) {
-      const pc = new Pix(25, 20), base = 18, mt = M.METAL, cb = tone('#8ad06a', 0.3, 0.3);
-      pc.blob(14, 4.5, 4.5, 3.5, cb, { sd: [1, 1] });
-      pc.vline(14, 2, 5, cb.d); pc.set(13, 2, cb.l); pc.set(12, 3, cb.l);
-      pc.set(12, 4, INK); pc.set(16, 4, INK); pc.set(11, 3, cb.d); pc.set(17, 3, cb.d);
-      pc.set(14, 5, INK); pc.set(13, 6, INK);
-      pc.pgon([[5, 6], [22, 6], [20, 14], [8, 14]], mt, { sd: [1, 1] });
-      pc.hline(5, 21, 6, mt.l);
-      for (let x = 8; x < 21; x += 3) for (let y = 7; y < 13; y++) if (pc.get(x, y) === rgbaOf(mt.b)) pc.set(x, y, mt.d);
-      pc.hline(7, 20, 10, mt.d);
-      pc.line(5, 6, 2, 3, mt.b); pc.rect(1, 2, 2, 2, '#e04a50'); pc.set(1, 2, '#f07a6a');
-      pc.line(9, 14, 8, 17, mt.d); pc.line(19, 14, 19, 17, mt.d); pc.hline(8, 19, 15, mt.b);
-      pc.rect(7, 17, 2, 2, '#2a2838'); pc.rect(18, 17, 2, 2, '#2a2838');
-      return { frames: [done(pc, [13, base, 10, 1.5])], ax: 13, ay: base, col: [-8, -3, 16, 4] };
+      const W = 25, H = 20, base = 18, fr = tone(g_col(o.color, '#a8acc0'), 0.28, 0.35), bag = tone('#d8b078', 0.3, 0.3);
+      const B = [[5, 5], [23, 5], [21, 14], [8, 14]];            // basket: x 5..22, y 5..13
+      const pc = new Pix(W, H), mask = new Pix(W, H);
+      mask.pgon(B, fr, { flat: true });
+      pc.pgon(B, fr, { flat: true });                              // solid for the outline, opened up below
+      pc.line(5, 5, 2, 2, fr.b); pc.line(5, 6, 2, 3, fr.d);        // handle + grip
+      pc.rect(0, 1, 3, 2, '#e04a50'); pc.set(0, 1, '#f07a6a');
+      pc.line(9, 14, 8, 16, fr.d); pc.line(20, 14, 19, 16, fr.d); pc.hline(8, 19, 16, fr.b);   // chassis
+      for (const x of [7, 18]) { pc.rect(x, 17, 2, 2, '#2a2838'); pc.set(x, 17, '#5a5870'); }
+      const c = done(pc, [13, base, 10, 1.5]), g = c.getContext('2d');
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
+        if (mask.opaque(x - 1, y) && mask.opaque(x + 1, y) && mask.opaque(x, y - 1) && mask.opaque(x, y + 1)) g.clearRect(x, y, 1, 1);
+      // contents (inked), then the wire over them (no ink, so the gaps stay open)
+      const top = new Pix(W, H);
+      top.rect(14, 3, 5, 10, bag.b); top.vline(18, 4, 12, bag.d); for (const x of [14, 16, 18]) top.set(x, 3, bag.l);
+      top.rect(9, 9, 4, 4, '#c89a5a'); top.hline(9, 12, 9, '#e0b878'); top.vline(12, 10, 12, '#a87a44');
+      top.outline(INK);
+      for (let y = 6; y < 13; y++) for (let x = 7; x < 22; x++) {
+        if (!mask.opaque(x, y)) continue;
+        if ((x - 7) % 3 === 0 || y === 9) top.set(x, y, y > 9 ? fr.d : fr.b);
+        else if (top.get(x, y) === rgbaOf(INK)) top.clear(x, y);   // keep the contents' ink off the open mesh
+      }
+      top.hline(5, 22, 5, fr.l); top.hline(8, 20, 13, fr.d);
+      g.drawImage(top.toCanvas(), 0, 0);
+      return { frames: [c], ax: 13, ay: base, col: [-8, -3, 16, 4] };
     },
     // bucket: kind 'mop' (galvanized, soapy, mop in it) or 'sand' (red pail + shovel)
     bucket(o) {
@@ -4420,20 +4433,33 @@ Object.assign(BUILD, {
     return { frames: [o.flip ? flipC(c) : c], ax: 8, ay: 9, col: null, flat: true };
   },
   // stack of shipping crates stamped KORVAC {stack:1|2}
+  // w:1 is a single-tile crate (face stamp instead of the KORVAC word) for rows placed one per tile;
+  // the default is 2 tiles wide, so crates placed 1 tile apart overlap and clip each other's labels.
   korvac_crate(o) {
-    const two = (o.stack ?? 2) !== 1, W = 36, H = two ? 32 : 19, base = H - 2, pc = new Pix(W, H);
-    const wood = tone('#c89a5a', 0.3, 0.28), stamp = '#b8301c';
+    const two = (o.stack ?? 2) !== 1, one = Math.round(+o.w || 2) === 1;
+    const W = one ? 18 : 36, H = one ? (two ? 29 : 17) : (two ? 32 : 19), base = H - 2, pc = new Pix(W, H);
+    const wood = tone('#c89a5a', 0.3, 0.28), stamp = '#b8301c', cream = mix(wood.b, '#fff6d8', 0.4);
     const crate = (x, y, w, h) => {
       pc.box(x, y, w, h, wood); pc.frame(x, y, w, h, wood.dd);
       for (let yy = y + 4; yy < y + h - 1; yy += 4) pc.hline(x + 1, x + w - 2, yy, wood.d);
       pc.vline(x + 2, y + 1, y + h - 2, wood.d); pc.vline(x + w - 3, y + 1, y + h - 2, wood.d);
     };
+    if (one) {
+      crate(2, base - 13, 14, 13);
+      pc.rect(4, base - 10, 11, 7, cream);
+      korvacLogo(pc, 5, base - 9, KV.yel.b, stamp); t3(pc, 'K', 11, base - 9, stamp);
+      if (two) {
+        crate(3, base - 25, 12, 12);
+        pc.vline(9, base - 22, base - 18, stamp); pc.set(8, base - 21, stamp); pc.set(10, base - 21, stamp); pc.set(7, base - 20, stamp); pc.set(11, base - 20, stamp); // this side up
+      }
+      return { frames: [done(pc, [9, base, 8, 1.5])], ax: 9, ay: base, col: [-7, -5, 14, 6] };
+    }
     crate(2, base - 14, 32, 14);
     pc.rect(6, base - 11, 24, 7, mix(wood.b, '#fff6d8', 0.35));
     t3(pc, 'KORVAC', 7, base - 10, stamp);
     if (two) {
       crate(8, base - 27, 20, 13);
-      korvacLogo(pc, 12, base - 23, mix(wood.b, '#fff6d8', 0.4), stamp);
+      korvacLogo(pc, 12, base - 23, cream, stamp);
       pc.hline(19, 25, base - 22, stamp); pc.hline(19, 24, base - 20, stamp); // "this side up" scrawl
       pc.set(25, base - 23, stamp); pc.set(26, base - 22, stamp); pc.set(25, base - 21, stamp);
     }

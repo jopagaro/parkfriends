@@ -173,7 +173,7 @@ export function dressConstruction(m) {
 
   // ================================================================ warehouse front
   P(m, ['korvac_crate', 'crate'], 40, 45, { stack: 2 }); P(m, ['pallet'], 41, 45);
-  P(m, ['korvac_crate', 'crate'], 51, 44); P(m, ['korvac_crate', 'crate'], 52, 44, { stack: 2 });
+  P(m, ['korvac_crate', 'crate'], 51, 44, { w: 1 }); P(m, ['korvac_crate', 'crate'], 52, 44, { w: 1, stack: 2 });
   chk(m, 51, 44, 'Crates of KORVAC KRISPS waiting by the loading door. "Just Go Along With It." Even the crates look agreeable.', { w: 2 });
   P(m, ['cart'], 48, 45);
   P(m, ['dumpster'], 54, 42);

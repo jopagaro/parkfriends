@@ -354,13 +354,13 @@ defineMap('construction_warehouse', {
     // steel racks (west + east aisles): half stocked, half loaded with crates
     for (const y of [5, 9, 13]) {
       P(m, ['palletrack', 'shelf'], 2, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
-      for (const x of [2, 3, 4]) P(m, ['korvac_crate', 'crate'], x, y, { dy: 2, solid: false, stack: (x + y) % 2 ? 2 : 1 });
+      for (const x of [2, 3, 4]) P(m, ['korvac_crate', 'crate'], x, y, { w: 1, dy: 2, solid: false, stack: (x + y) % 2 ? 2 : 1 });
       P(m, ['palletrack', 'shelf'], 6, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
       for (const x of [6, 7, 8]) P(m, ['barrel', 'crate'], x, y, { dy: 2, solid: false, color: ['#3a7ae0', '#e84a3a', '#f2a23a'][(x + y) % 3] });
       P(m, ['palletrack', 'shelf'], 19, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
       for (const x of [19, 20, 21]) P(m, ['sandbags', 'crate'], x, y, { dy: 2, solid: false });
       P(m, ['palletrack', 'shelf'], 23, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
-      for (const x of [23, 24, 25]) P(m, ['korvac_crate', 'crate'], x, y, { dy: 2, solid: false, stack: (x + y) % 2 ? 1 : 2 });
+      for (const x of [23, 24, 25]) P(m, ['korvac_crate', 'crate'], x, y, { w: 1, dy: 2, solid: false, stack: (x + y) % 2 ? 1 : 2 });
     }
     // pallets of stuff along the walls and aisles (kept clear of the centre aisle x=11..17)
     for (const [x, y] of [[1, 7], [1, 11], [26, 7], [26, 11], [9, 3], [18, 3]]) {

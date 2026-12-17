@@ -579,7 +579,8 @@ defineMap('suburb_korvac_lab', {
       ['Booth 6. A sample bag, opened, eaten, folded into a perfect square. Whoever ate it had a lot of time and nothing to do with it.'],
     ];
     BOOTHS.forEach(([x, y], i) => {
-      P(m, ['tasting_booth', 'table'], x, y, { cloth: '#f4f4f0' });
+      P(m, ['tasting_booth', 'table'], x, y, { cloth: '#f4f4f0', when: s => !SEALED(s) });
+      P(m, 'table', x, y, { color: '#c8ccd8', mug: false, when: SEALED });   // post-game: booths cleared, bare tables
       m.check(x - 1, y, function* (g) {
         if (ls(g) === 0) yield g.say(null, boothText[i]);
         else if (ls(g) === 1) yield g.say(null, `Booth ${i + 1}, abandoned. Half a cup of orange crumbs. A paper hat on the chair, crumpled like a note nobody wants to read.`);
@@ -615,8 +616,9 @@ defineMap('suburb_korvac_lab', {
 
     // ---------------------------------------------------- sample storage (west)
     for (const y of [11, 15]) {
-      P(m, ['palletrack', 'shelf'], 1, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
-      for (const x of [1, 2, 3]) P(m, ['korvac_crate', 'crate'], x, y, { dy: 2, solid: false, stack: (x + y) % 2 ? 2 : 1, when: s => !SEALED(s) });
+      P(m, ['palletrack', 'shelf'], 1, y, { w: 3, color: '#a8acb8', goods: false, dx: -8, when: s => !SEALED(s) });
+      P(m, 'shelf', 1, y, { w: 3, color: '#a8acb8', goods: false, dx: -8, when: SEALED });   // post-game: emptied
+      for (const x of [1, 2, 3]) P(m, ['korvac_crate', 'crate'], x, y, { w: 1, dy: 2, solid: false, stack: (x + y) % 2 ? 2 : 1, when: s => !SEALED(s) });
     }
     m.check(1, 11, ex([
       ['Racks of Korvac crates: FREE SAMPLE — NOT FOR RESALE. Stencilled under that: DOSED. Then someone has painted over DOSED and stencilled SEASONED.'],
