@@ -33,6 +33,10 @@ done
 
 [[ -f "$GAME_DIR/index.html" ]] || { echo "error: no index.html in $GAME_DIR" >&2; exit 1; }
 command -v swiftc >/dev/null || { echo "error: swiftc not found (xcode-select --install)" >&2; exit 1; }
+# Rebuilding replaces the app bundle in place, which kills a running copy mid-game. Refuse instead.
+if pgrep -x ParkFriends >/dev/null; then
+  echo "error: Park Friends is running (someone may be playing it). Quit it first, then rebuild." >&2; exit 3
+fi
 
 APP="$BUILD_DIR/$APP_NAME.app"
 CONTENTS="$APP/Contents"
