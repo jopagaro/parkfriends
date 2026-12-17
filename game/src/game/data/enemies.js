@@ -7,7 +7,7 @@ register(ENEMIES, {
   pigeon: {
     name: 'Pigeon Crew Member', art: 'pigeon',
     lv: 1, hp: 18, pp: 0, off: 7, def: 3, spd: 5, guts: 3, luck: 4,
-    exp: 6, coins: 3,
+    exp: 10, coins: 3,
     moves: [
       { w: 4, name: 'Peck', text: '{user} pecked at {target}!', kind: 'damage', power: 1, target: 'one' },
       { w: 2, name: 'Strut', text: '{user} strutted around, unbothered.', kind: 'nothing' },
@@ -23,7 +23,7 @@ register(ENEMIES, {
   goose: {
     name: 'Goose Loyalist', art: 'goose',
     lv: 3, hp: 40, pp: 0, off: 13, def: 6, spd: 6, guts: 5, luck: 3,
-    exp: 20, coins: 6,
+    exp: 26, coins: 6,
     moves: [
       { w: 3, name: 'Wing Flap', text: '{user} flapped its wings at {target}, extremely close.', kind: 'damage', power: 1.2, target: 'one' },
       { w: 2, name: 'Hiss', text: '{user} hissed at {target}. It was not personal. It was a little personal.', kind: 'damage', power: 0.9, target: 'one', status: 'embarrassed', chance: 0.25 },
@@ -39,7 +39,7 @@ register(ENEMIES, {
   wasp: {
     name: 'Wasp', art: 'wasp',
     lv: 2, hp: 24, pp: 0, off: 10, def: 3, spd: 10, guts: 4, luck: 5,
-    exp: 12, coins: 5,
+    exp: 17, coins: 5,
     moves: [
       { w: 3, name: 'Sting', text: '{user} gave {target} a tiny, opinionated sting!', kind: 'damage', power: 0.9, target: 'one', status: 'stung', chance: 0.35 },
       { w: 2, name: 'Buzz In Ear', text: '{user} buzzed directly into {target}\'s ear.', kind: 'status', status: 'distracted', chance: 0.5, target: 'one' },
@@ -54,7 +54,7 @@ register(ENEMIES, {
   bush: {
     name: 'Grumpy Bush', art: 'bush',
     lv: 2, hp: 40, pp: 0, off: 8, def: 8, spd: 3, guts: 4, luck: 2,
-    exp: 13, coins: 5,
+    exp: 18, coins: 5,
     moves: [
       { w: 3, name: 'Rustle Aggressively', text: '{user} rustled aggressively at {target}.', kind: 'damage', power: 0.9, target: 'one' },
       { w: 2, name: 'Prickle', text: '{user} leaned on {target}. It was pricklier than expected.', kind: 'damage', power: 1.1, target: 'one' },
@@ -70,7 +70,7 @@ register(ENEMIES, {
   frisbee: {
     name: 'Feral Frisbee', art: 'frisbee',
     lv: 3, hp: 34, pp: 0, off: 13, def: 5, spd: 11, guts: 4, luck: 6,
-    exp: 20, coins: 6,
+    exp: 26, coins: 6,
     moves: [
       { w: 3, name: 'Fly-By', text: '{user} whizzed past {target}\'s head. Then back.', kind: 'damage', power: 1, target: 'one' },
       { w: 2, name: 'Boomerang', text: '{user} came back around. And again!', kind: 'damage', power: 0.55, hits: 2, target: 'one' },
@@ -85,7 +85,7 @@ register(ENEMIES, {
   },
   crewchief: {
     name: 'Pigeon Crew Chief', art: 'crewchief',
-    lv: 4, hp: 200, pp: 0, off: 15, def: 10, spd: 9, guts: 8, luck: 6,
+    lv: 4, hp: 160, pp: 0, off: 14, def: 9, spd: 9, guts: 8, luck: 6,
     exp: 210, coins: 80,
     moves: [
       { w: 4, name: 'Executive Peck', text: '{user} pecked {target} with management energy!', kind: 'damage', power: 1.2, target: 'one' },
@@ -780,13 +780,13 @@ register(ENEMIES, {
   },
   aligned_dale: {
     name: 'Dale, Fully Aligned', the: false, art: 'aligned_dale', artFallback: 'dale',
-    lv: 31, hp: 3700, pp: 40, off: 67, def: 52, spd: 38, guts: 18, luck: 10,
+    lv: 31, hp: 3500, pp: 40, off: 65, def: 52, spd: 38, guts: 18, luck: 10,
     exp: 6200, coins: 600,
     moves: [
       { w: 3, name: 'Break The Silos', text: '{user} broke the silos. {target} was standing in one.', kind: 'damage', power: 1.2, target: 'one' },
       { w: 2, name: 'Reply All', text: '{user} replied all. Everyone got it. Everyone.', kind: 'damage', power: 0.78, target: 'all' },
       { w: 2, name: 'Mandatory Fun Run', text: '{user} announced a mandatory fun run. Everyone got winded just hearing about it.', kind: 'debuff', stat: 'spd', amount: 1, target: 'all' },
-      { w: 2, name: 'Signal Boost', text: '{user} cranked the antenna. The Synergy Signal hummed louder. Everyone on his side felt extremely aligned!', kind: 'buff', stat: 'off', amount: 1, target: 'allies' },
+      { w: 1, name: 'Signal Boost', text: '{user} cranked the antenna. The Synergy Signal hummed louder. Everyone on his side felt extremely aligned!', kind: 'buff', stat: 'off', amount: 1, target: 'allies' },
       { w: 1, name: 'Onboard a Citizen', text: '{user} onboarded a passing citizen. Welcome to the team!', kind: 'call', call: 'synced' },
     ],
     drops: [{ item: 'feast', chance: 1.0 }, { item: 'momsoup', chance: 0.5 }],
@@ -826,7 +826,7 @@ register(ENEMIES, {
 
 register(ENCOUNTERS, {
   // ── bosses ──
-  crewchief: { enemies: ['pigeon', 'crewchief', 'pigeon'], bg: 'park', music: 'boss', boss: true, canRun: false },
+  crewchief: { enemies: ['pigeon', 'crewchief'], bg: 'park', music: 'boss', boss: true, canRun: false },
   gerald: { enemies: ['royalguard', 'gerald', 'royalguard'], bg: 'park', music: 'boss', boss: true, canRun: false },
   gnorman: { enemies: ['gnome', 'gnorman'], bg: 'suburb', music: 'boss', boss: true, canRun: false },
   trashley: { enemies: ['raccoon', 'trashley'], bg: 'city', music: 'boss', boss: true, canRun: false },
