@@ -145,7 +145,8 @@ function* crewConfront(g) {
   yield g.say('Pigeon Crew Chief', ["Alright, alright! Take the acorn. It was never about the acorn."]);
   yield g.say('Hazel', 'Then what was it ABOUT?!');
   yield g.say('Pigeon Crew Chief', ["...I dunno. Holdin' somethin'. Everything feels like it's slidin' around lately.", "You hold onto what you can."]);
-  yield g.give('steven');
+  yield g.give('steven', 1, { silent: true });
+  yield g.say(null, 'Shelly got Steven back!');
   yield g.say('Hazel', ["STEVEN.", "Steven Steven Steven. Are you hurt? You're not hurt. You're an acorn. You're PERFECT."]);
   yield g.wait(0.5);
   yield g.emote('hazel', '?');
@@ -266,6 +267,11 @@ function* gateGeese(g) {
   }
 }
 function* southGateBlocked(g) {
+  if (ch3Active(g.state) && g.flag('park.geraldBeaten')) {
+    yield g.say(null, "The geese have gone, but the Rootphone in Shelly's bag is buzzing so hard she can't walk straight.");
+    yield* chime(g, 'hazel', "The oak first! Gerald said the oak! South-west, past the pond!");
+    return;
+  }
   if (ch3Active(g.state)) { yield* gateGeese(g); return; }
   yield g.say(null, 'The South Gate is chained shut. A laminated sign says CLOSED FOR ROADWORK — LUMEN DEVELOPMENT CORP.');
   yield g.say(null, 'There is no road here.');
@@ -322,7 +328,7 @@ function* geraldThrone(g) {
   yield g.say(null, 'In Shelly\'s bag, the Rootphone starts buzzing like an angry bee.');
   yield* chime(g, 'spike', "Is that the Rootphone? It's never done that. It's barely done anything.");
   yield g.say('Grand Goose Gerald', ["...You have a device that listens to the ground?", "(He stares at it for a long time.)", "It is louder by the old oak. My feet have been telling me for days. Go.",
-    "The gate is open. My guard will stand down.", "...I am keeping the sash."]);
+    "My guard will stand down from the gate. Listen to the oak first. Then go.", "...I am keeping the sash."]);
   yield* chime(g, 'hazel', 'Nobody asked you to give back the sash.');
   yield g.say('Grand Goose Gerald', 'I was preparing for the conversation.');
   yield g.objective('The Rootphone is going wild. Listen at the Great Oak (south-west, past the pond).');
@@ -477,6 +483,7 @@ export function build(m) {
   m.npc('herald', 40, 8, { enemyArt: ART('goose'), when: s => c3(s) && !s.flag('park.ch3.heraldDone'), talk: function* (g) { yield g.say('Royal Herald', 'HONK. The decree has been read. Go and be decreed at.'); } });
   for (const [id, x] of [['gate_goose1', 39], ['gate_goose2', 41]])
     m.npc(id, x, 67, { enemyArt: ART('goose'), dir: 'up', when: s => c3(s) && !s.flag('park.geraldBeaten'), talk: gateGeese });
+  m.trigger(35, 64, 11, 2, gateGeese, { when: s => c3(s) && !s.flag('park.ch3.gateSeen') });
   m.npc('bev_gate', 35, 68, { look: LOOK.bev, dir: 'right', when: c3, talk: talk('Ranger Bev', {
     2: function* (g) {
       if (g.flag('park.geraldBeaten')) { yield g.say('Ranger Bev', ["You did it. The geese stood down. Twenty-two years and I've never been so proud of a turtle. Don't tell the other turtles."]); return; }
@@ -491,8 +498,8 @@ export function build(m) {
   P(m, 'fenceV', 56, 22, { ...rope, h: 7, when: court }); P(m, 'fenceV', 56, 32, { ...rope, h: 7, when: court });
   P(m, 'fenceV', 76, 23, { ...rope, h: 8, when: court }); P(m, 'fenceV', 76, 32, { ...rope, h: 9, when: court });
   P(m, 'fenceV', 56, 25, { ...rope, h: 3, color: '#f2c43a', when: s => court(s) && !s.flag('park.ch3.tribute') });
-  for (const [id, y] of [['honk1', 23], ['honk2', 25]])
-    m.npc(id, 55, y, { enemyArt: ART('goose'), dir: 'left', when: s => c3(s) && !s.flag('park.ch3.tribute'), talk: honkGuardTalk });
+  for (const [id, x, y] of [['honk1', 55, 24], ['honk2', 54, 22]])
+    m.npc(id, x, y, { enemyArt: ART('goose'), dir: 'left', when: s => c3(s) && !s.flag('park.ch3.tribute'), talk: honkGuardTalk });
   m.npc('gerald', 66, 29, { enemyArt: ART('gerald', 'goose'), dir: 'down', when: c3, talk: function* (g) {
     if (g.flag('park.geraldBeaten')) { yield g.say('Grand Goose Gerald', ["Go to the oak, turtle. Listen to it. I would, but I am... busy. Being sat."]); return; }
     yield* geraldThrone(g);

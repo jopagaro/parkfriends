@@ -122,6 +122,13 @@ export function synergyBuild(m) {
       when: s => !!s.flag(flag) && corrupt(s),
       talk: function* (g) { yield g.say('Embarrassed Citizen', SNAP[k % SNAP.length]); },
     });
+    // the instant payoff: right after the win, the calmed citizen snaps out of it (fires once, anywhere on the route)
+    m.trigger(0, 0, 128, 20, function* (g) {
+      yield g.wait(0.25);
+      g.emote && g.emote(`syn_snap${k}`, '!');
+      yield g.say('Embarrassed Citizen', ['...' + SNAP[k % SNAP.length]]);
+      yield g.say(null, 'Somebody hands them a towel. They accept it like a medal.');
+    }, { once: `${flag}.seen`, when: s => !!s.flag(flag) && corrupt(s) });
   });
 
   // after: Bev's towel station by the west entrance

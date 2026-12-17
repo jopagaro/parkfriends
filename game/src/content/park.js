@@ -64,10 +64,8 @@ function terrain(m) {
   m.ellipse(T.LAWN, 30, 50, 6, 5);          // west meadow (dog walkers)
   m.ellipse(T.LAWN, 84, 41, 8, 4);          // east meadow (goose country)
   // dirt patches & mud
-  m.ellipse(T.MUD, 31, 13, 2, 1.5);         // reed bed where the creek meets the pond
-  m.ellipse(T.MUD, 9, 31, 2.5, 1.5);
-  m.ellipse(T.SOIL, 12, 37, 3, 1.5);        // Shelly's front yard
-  m.ellipse(T.SOIL, 10, 50, 4, 2);          // around the Great Oak's roots
+  m.ellipse(T.PATH, 13, 37, 3, 1.2);        // Shelly's front yard
+  m.ellipse(T.PATH, 10, 49, 3, 1.2);        // worn ground at the Great Oak's roots
   // paths (soft dirt)
   m.path(T.PATH, [[40, 0], [40, H - 1]], 3);                         // main north-south
   m.path(T.PATH, [[39, 15], [31, 15]], 2);                           // to the dock
@@ -162,7 +160,7 @@ function landmarks(m) {
   for (const [x, y] of [[61, 20], [71, 20], [61, 30], [71, 30]]) P(m, 'flowers', x, y, { seed: x * y, colors: ['#f07a9a', '#f2d24a', '#9a7ae8'] });
   m.bench(62, 22); m.bench(70, 22);
   m.bench(59, 27); m.bench(73, 27);
-  P(m, 'trashcan', 64, 30, {}); P(m, 'trashcan', 68, 18, {});
+  P(m, 'trashcan', 62, 31, {}); P(m, 'trashcan', 68, 18, {});
   // ---- statue plaza
   P(m, 'statue', 82, 51, { pigeon: true });
   for (const [x, y] of [[80, 49], [84, 49], [80, 53], [84, 53]]) P(m, 'flowers', x, y, { seed: x + y * 3 });
