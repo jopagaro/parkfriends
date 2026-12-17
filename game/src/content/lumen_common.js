@@ -206,16 +206,17 @@ export const FLOORS = [
 const MUZAK = [
   'The elevator plays a smooth-jazz cover of the Bellwether Day Parade march.',
   'The elevator plays a pan-flute version of a song about a rainstorm. It is not raining.',
-  'The elevator plays the hold music from Gary\'s IT ticket. It has followed him here.',
+  'The elevator plays the hold music from Glenn\'s IT ticket. It has followed him here.',
   'The elevator plays nothing. The silence is branded.',
-  'A screen in the elevator shows the weather (indoor: 71°F) and a quote: "Build tomorrow, today." — V. Lumen',
+  'A screen in the elevator shows the weather (indoor: 71 degrees, always) and a quote: "Build tomorrow, today." — V. Lumen',
 ];
 
 export function* elevator(g, here) {
   const s = g.state;
   const labels = FLOORS.map(f => f.label);
   labels.push('Cancel');
-  const i = yield g.ask(g.random(MUZAK) + ' Which floor?', labels, { cancelIndex: labels.length - 1 });
+  yield g.say(null, g.random(MUZAK));
+  const i = yield g.ask('Which floor?', labels, { cancelIndex: labels.length - 1 });
   if (i == null || i >= FLOORS.length) return;
   const f = FLOORS[i];
   if (f.map === here) {

@@ -13,7 +13,8 @@ register(SHOPS, {
   parade_snacks: { name: 'Bellwether Day Snacks', greeting: 'Happy Bellwether Day! Everything\'s half off. I don\'t know why. Nobody does. It\'s tradition.', items: ['parade_cottoncandy', 'parade_funnelcake', 'hotdog', 'sundae', 'juice', 'lettuce', 'crackers', 'popper'] },
 });
 
-const RAINBOW = ['#e84a52', '#f08a3a', '#f2d24a', '#4ac87a', '#4a7ae8', '#a868d8'];
+// Bellwether Day bunting: classic hometown parade colours (red, cream, blue, gold, park green)
+const BUNTING = ['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230', '#4a9a4a', '#d83a3a'];
 const done = s => !!s.flag('epilogue.finale');
 
 defineMap('parade', {
@@ -33,8 +34,8 @@ defineMap('parade', {
 
     // ---------------------------------------------------------------- dressing
     for (let x = 4; x < 128; x += 8) {
-      P(m, ['flagpole', 'parade_flag', 'sign'], x, 1, { colors: RAINBOW });
-      P(m, ['flagpole', 'parade_flag', 'sign'], x, 18, { colors: x % 16 === 4 ? ['#5ac8f0', '#f4a6c4', '#ffffff', '#f4a6c4', '#5ac8f0'] : RAINBOW });
+      P(m, ['flagpole', 'parade_flag', 'sign'], x, 1, { colors: BUNTING });
+      P(m, ['flagpole', 'parade_flag', 'sign'], x, 18, { colors: BUNTING });
     }
     for (let x = 8; x < 128; x += 8) {
       P(m, ['streetlight', 'lamp'], x, 1, { lit: true });
@@ -44,11 +45,10 @@ defineMap('parade', {
         P(m, ['stringlights'], x, 17, { w: 8, sag: 7, solid: false });
       }
     }
-    // the rainbow arch at the halfway point
-    P(m, ['rainbow_arch'], 63, 12);
-    P(m, ['flagpole'], 59, 4, { colors: RAINBOW }); P(m, ['flagpole'], 67, 4, { colors: RAINBOW });
-    for (let k = 0; k < 4; k++) P(m, ['stringlights'], 59, 2 + k, { w: 7, sag: 5 - k, solid: false, dx: 9, colors: [RAINBOW[k], RAINBOW[k + 1], RAINBOW[k + 2]] });
-    P(m, ['balloons'], 58, 5); P(m, ['balloons'], 68, 5, { colors: ['#f4a6c4', '#5ac8f0', '#ffffff', '#f2d24a'] });
+    // the bunting arch at the halfway point
+    P(m, ['flagpole'], 59, 4, { colors: BUNTING }); P(m, ['flagpole'], 67, 4, { colors: BUNTING });
+    for (let k = 0; k < 4; k++) P(m, ['stringlights'], 59, 2 + k, { w: 7, sag: 5 - k, solid: false, dx: 9, colors: [BUNTING[k], BUNTING[k + 1], BUNTING[k + 2]] });
+    P(m, ['balloons'], 58, 5); P(m, ['balloons'], 68, 5, { colors: ['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230'] });
     m.check(63, 3, function* (g) {
       yield g.say(null, 'A banner over the arch: HAPPY BELLWETHER DAY — EVERYBODY WELCOME (GEESE TOO) (ESPECIALLY GEESE, BY ROYAL REQUEST).');
     }, { w: 2 });

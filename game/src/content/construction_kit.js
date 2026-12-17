@@ -140,7 +140,19 @@ register(ENCOUNTERS, {
   construction_hardhats: { enemies: ['hardhat', 'hardhat', 'cone'], bg: 'construction' },
   construction_mix:     { enemies: ['mixer', 'tape'], bg: 'construction' },
   construction_garyhammer: { enemies: ['jackhammer', 'jackhammer'], bg: 'construction', canRun: false },
+  // every overworld foe on the site carries an encounter id so its battle gets the site backdrop
+  // (bare enemy ids have no bg and would fall back to the park one)
+  construction_tapes:   { enemies: ['tape', 'tape'], bg: 'construction' },
+  construction_bunnies: { enemies: ['dustbunny', 'dustbunny'], bg: 'construction' },
+  construction_conehat: { enemies: ['cone', 'hardhat'], bg: 'construction' },
+  construction_wh_dust: { enemies: ['dustbunny', 'dustbunny', 'tape'], bg: 'construction' },
+  construction_wh_tape: { enemies: ['tape', 'dustbunny'], bg: 'construction' },
 });
+
+// fixed foes: [enemyId, x, y, encounterId, wander]
+export function siteFoes(m, list, o = {}) {
+  for (const [id, x, y, encounter, wander = 3] of list) m.enemy(id, x, y, { encounter, wander, when: o.when });
+}
 
 export const SITE_TABLE = [['cone', 4], ['tape', 3], ['hardhat', 3], ['jackhammer', 2], ['mixer', 1], ['dustbunny', 2]];
 

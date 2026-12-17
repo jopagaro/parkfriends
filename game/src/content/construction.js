@@ -5,7 +5,7 @@
 import { defineMap } from '../world/map.js';
 import { T } from '../art/terrain.js';
 import { ENEMY_ART_IDS } from '../art/enemies.js';
-import { P, hasProp, hfence, vfence, big, doorTo, line, stage, LOOK, SITE_TABLE } from './construction_kit.js';
+import { P, hasProp, hfence, vfence, big, doorTo, line, stage, LOOK, siteFoes } from './construction_kit.js';
 import './construction_interiors.js';
 import { dressConstruction } from './construction_dress.js';
 
@@ -552,14 +552,17 @@ defineMap('construction', {
     dressConstruction(m);
 
     // ---------------- enemies (Lv 15-19)
-    m.spawns([{ x: 4, y: 14, w: 24, h: 5 }, { x: 36, y: 16, w: 16, h: 6 }, { x: 4, y: 33, w: 14, h: 4 }, { x: 22, y: 25, w: 12, h: 8 },
-      { x: 47, y: 30, w: 8, h: 8 }, { x: 58, y: 36, w: 12, h: 3 }], SITE_TABLE, 7);
-    m.enemy('cone', 12, 16, { encounter: 'construction_cones', wander: 3 });
-    m.enemy('jackhammer', 22, 15, { encounter: 'construction_demo', wander: 3 });
-    m.enemy('hardhat', 48, 25, { encounter: 'construction_hardhats', wander: 4 });
-    m.enemy('mixer', 18, 46, { encounter: 'construction_mix', wander: 2 });
-    m.enemy('tape', 60, 37, { wander: 3 });
-    m.enemy('dustbunny', 66, 6, { wander: 2 });
+    // fixed foes only, each with an encounter id (so every fight gets the site backdrop)
+    siteFoes(m, [
+      ['cone', 12, 16, 'construction_cones'], ['jackhammer', 22, 15, 'construction_demo'], ['tape', 6, 18, 'construction_tapes'],
+      ['hardhat', 18, 18, 'construction_conehat', 4],
+      ['tape', 40, 21, 'construction_tapes'], ['cone', 45, 17, 'construction_cones'], ['hardhat', 48, 25, 'construction_hardhats', 4],
+      ['dustbunny', 15, 34, 'construction_bunnies', 2],
+      ['jackhammer', 28, 30, 'construction_crew'],
+      ['cone', 49, 36, 'construction_conehat'],
+      ['tape', 60, 37, 'construction_tapes'], ['dustbunny', 63, 38, 'construction_dust', 2],
+      ['mixer', 18, 46, 'construction_mix', 2], ['dustbunny', 66, 6, 'construction_bunnies', 2],
+    ]);
 
     // ---------------- links
     m.spawn('fromCity', 76, 22, 'left');

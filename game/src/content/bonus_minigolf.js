@@ -42,6 +42,11 @@ register(SHOPS, {
     greeting: 'Welcome to the 19th Hole. We\'re closed. The fryer isn\'t. What can I get you.',
     items: ['bonus_golf_nachos', 'bonus_golf_slushie', 'hotdog', 'juice', 'cookie', 'bandaid', 'popper'],
   },
+  bonus_golf_snackbar_dark: {
+    name: 'The 19th Hole Snack Bar',
+    greeting: 'Welcome to the 19th Hole. The slushie machine is down. It has been down since 2016. Everything else is up, emotionally.',
+    items: ['bonus_golf_nachos', 'hotdog', 'juice', 'cookie', 'bandaid', 'popper'],
+  },
 });
 
 const mv = (w, name, text, kind, o = {}) => ({ w, name, text, kind, ...o });
@@ -203,16 +208,21 @@ function occupancy(m) {
 function findGolfSpot(m) {
   const bad = occupancy(m);
   const pref = [[0.93, 0.88], [0.88, 0.9], [0.92, 0.8], [0.8, 0.9], [0.9, 0.65]];
-  let best = null, bs = Infinity;
-  for (let y = 3; y < m.h - 4; y++) for (let x = 3; x < m.w - 4; x++) {
-    let ok = true;
-    for (let j = -2; j <= 2 && ok; j++) for (let i = -3; i <= 3 && ok; i++) if (bad[(y + j) * m.w + x + i]) ok = false;
-    if (!ok) continue;
-    let sc = Infinity;
-    for (const [px, py] of pref) sc = Math.min(sc, Math.hypot(x - px * m.w, y - py * m.h));
-    if (sc < bs) { bs = sc; best = [x, y]; }
+  const grass = t => t === T.GRASS || t === T.LAWN;
+  for (const strict of [true, false]) {
+    let best = null, bs = Infinity;
+    for (let y = 3; y < m.h - 4; y++) for (let x = 3; x < m.w - 4; x++) {
+      let ok = true;
+      for (let j = -2; j <= 2 && ok; j++) for (let i = -3; i <= 3 && ok; i++) if (bad[(y + j) * m.w + x + i]) ok = false;
+      if (ok && strict) for (let j = -1; j <= 2 && ok; j++) for (let i = -2; i <= 2 && ok; i++) if (!grass(m.get(x + i, y + j))) ok = false;
+      if (!ok) continue;
+      let sc = Infinity;
+      for (const [px, py] of pref) sc = Math.min(sc, Math.hypot(x - px * m.w, y - py * m.h));
+      if (sc < bs) { bs = sc; best = [x, y]; }
+    }
+    if (best) return best;
   }
-  return best;
+  return null;
 }
 function* golfGate(g) {
   if (!g.flag('ch2.done')) {
@@ -245,9 +255,8 @@ extendMap('suburb', m => {
     yield g.say(null, ['"PUTT-PUTT PURGATORY. 18 HOLES. ONE WINDMILL. ZERO REFUNDS."',
       'A newer sticker: "CLOSED FOR THE SEASON." The sticker has been through nine seasons.']);
   });
-  for (let i = -1; i <= 1; i++) m.check(x + i, y, golfGate);
-  P(m, 'gnome', x, y + 1, { when: s => !s.flag('ch2.done') });
-  m.solid(x, y + 1, 1, 1);
+  for (let i = -1; i <= 1; i++) { m.check(x + i, y, golfGate); m.check(x + i, y + 1, golfGate); }
+  m.npc('bonus_golf_gategnome', x, y + 1, { enemyArt: 'gnome', dir: 'down', when: s => !s.flag('ch2.done'), talk: golfGate });
   P(m, 'balloons', x - 3, y + 1, { color: '#c8a8c8', solid: false });
   P(m, 'flamingo', x + 4, y - 1, {});
   m.check(x + 4, y - 1, function* (g) { yield g.say(null, 'A plastic lawn flamingo has escaped the course and made it eleven feet. It is not going back. It is also not going any further.'); });
@@ -298,7 +307,7 @@ function* dakotaTalk(g) {
     yield g.give('bonus_golf_slushie');
   }
   const r = yield g.ask('Dakota', 'What can I get you.', ['Buy something', 'Prize counter', 'Just talking']);
-  if (r === 0) { yield g.shop('bonus_golf_snackbar'); return; }
+  if (r === 0) { yield g.shop(g.flag('bonus.golf.fryer') ? 'bonus_golf_snackbar' : 'bonus_golf_snackbar_dark'); return; }
   if (r === 1) { yield* prizeCounter(g); return; }
   if (DONE(g.state)) yield g.say('Dakota', 'The Captain finished his show? I heard it over the speakers. I clapped. Alone. In the snack bar. It still counts.');
   else yield g.say('Dakota', g.random([
@@ -376,6 +385,7 @@ function* derekTalk(g) {
   yield g.say('Derek', g.random([
     'Blue Slushie. Then we talk. The flamingos sometimes have them. Don\'t ask me how. Flamingos have pockets, probably.',
     'Dakota sells Blue Slushies. Well. Dakota sells them when the slushie machine works. It\'s on the snack bar breaker. Which is in the box. Which needs the fuse. Hmm.',
+    'Bunny keeps a spare slushie somewhere in the clubhouse. For emergencies. This is an emergency. For me.',
   ]));
   if (!g.flag('bonus.golf.derekHint')) {
     g.set('bonus.golf.derekHint');
@@ -493,9 +503,9 @@ defineMap('bonus_minigolf_front', {
     P(m, 'car', 35, 39, { color: '#c85a4a' });
     m.check(35, 39, function* (g) { yield g.say(null, 'A red hatchback with a bumper sticker: "MY OTHER CAR IS ALSO PARKED HERE." The other car is not here.'); }, { w: 2 });
     P(m, 'cart', 37, 37, { color: '#f6f0e2' });
-    m.check(37, 37, function* (g) { yield g.say(null, 'A golf cart with a flat tire and a cup holder full of rainwater and hope.'); });
+    m.check(37, 37, function* (g) { yield g.say(null, 'A shopping cart. Nobody knows how a shopping cart got to a mini golf course. There is a head of lettuce in it. Nobody knows about the lettuce either.'); });
     for (const [x, y] of [[23, 36], [36, 36], [25, 41], [34, 41]]) P(m, 'cone', x, y);
-    P(m, 'trashcan', 22, 39); P(m, 'trashcan', 38, 40);
+    P(m, 'trashcan', 37, 42); P(m, 'trashcan', 38, 40);
     scatter(m, ['papers', 'leaves', 'trash', 'puddle'], [[27, 37], [32, 38], [29, 36], [31, 40], [26, 39], [33, 36]]);
     P(m, 'noticeboard', 33, 36, { color: '#3a8a5a' });
     m.check(33, 36, function* (g) {
@@ -509,14 +519,13 @@ defineMap('bonus_minigolf_front', {
     const club = m.prop('house', 14, 36, { w: 7, wall: '#f2e2c0', roof: '#3a8a5a', shutter: '#e84a52', door: '#e84a52' });
     m.door(club, 'bonus_minigolf_clubhouse', 'entrance');
     m.spawn('fromClubhouse', 14, 38, 'down');
-    P(m, 'sign', 18, 37, { color: '#e84a52' });
-    m.check(18, 37, function* (g) { yield g.say(null, ['CLUBHOUSE • 19TH HOLE SNACK BAR • PRIZES • RESTROOMS (OUT OF ORDER)', 'Someone added: "RESTROOMS: DON\'T." in a different, more experienced hand.']); });
+    P(m, 'sign', 19, 36, { color: '#e84a52' });
+    m.check(19, 36, function* (g) { yield g.say(null, ['CLUBHOUSE • 19TH HOLE SNACK BAR • PRIZES • RESTROOMS (OUT OF ORDER)', 'Someone added: "RESTROOMS: DON\'T." in a different, more experienced hand.']); });
     m.phone(9, 38);
     m.bench(11, 40);
-    m.bench(16, 40);
-    P(m, 'umbrellatable', 20, 39, { color: '#e84a52' });
+    P(m, 'umbrellatable', 17, 40, { color: '#e84a52' });
     P(m, 'umbrellatable', 9, 40, { color: '#4ac87a' });
-    P(m, 'planter', 12, 37); P(m, 'planter', 16, 37);
+    P(m, 'planter', 11, 37); P(m, 'planter', 17, 37);
     P(m, 'cooler', 19, 41);
     m.check(19, 41, function* (g) { yield g.say(null, 'A cooler. Inside: one (1) juice box from 2016 and a note that says "DAKOTA\'S — DO NOT." You do not.'); });
     m.npc('bonus_golf_bunny_out', 13, 40, { look: { skin: 'a', hair: '#f0e8f0', hairStyle: 'bun', shirt: '#f28ab0', pants: '#6a5aa0', accent: '#f2d24a', accentStyle: 'badge' }, dir: 'down', talk: bunnyTalk });
@@ -623,7 +632,11 @@ defineMap('bonus_minigolf_front', {
     });
 
     // ------------------------------------------------ the windmill (north) → Back Nine
-    const mill = m.prop('house', 30, 7, { w: 5, wall: '#f2e2c0', roof: '#5a7ac8', shutter: '#e84a52', door: '#2a2838' });
+    let mill;
+    if (has('windmill')) {
+      m.prop('windmill', 30, 7, { spin: false, when: s => !POWER(s) });
+      mill = m.prop('windmill', 30, 7, { spin: true, when: POWER });
+    } else mill = m.prop('house', 30, 7, { w: 5, wall: '#f2e2c0', roof: '#5a7ac8', shutter: '#e84a52', door: '#2a2838' });
     const mw = m.door(mill, 'bonus_minigolf_back', 'fromFront');
     mw.when = s => s.flag('bonus.golf.windmill');
     mw.blocked = windmillBlocked;
@@ -675,6 +688,26 @@ defineMap('bonus_minigolf_front', {
         yield g.say('Mr. Okafor', 'It\'s a GREAT number. I\'m going for fifteen. For her.');
       },
     });
+
+    // ------------------------------------------------ the bumper boats (SE corner by the lot, drained)
+    m.rect(T.CONCRETE, 41, 36, 10, 6);
+    m.rect(T.MUD, 42, 37, 8, 4);
+    P(m, 'fence', 41, 35, { w: 10, dx: -8, color: '#5a9ad0' });
+    for (const [x, y, c] of [[43, 38, '#e84a52'], [46, 39, '#f2d24a'], [48, 37, '#4ac87a'], [44, 40, '#4a7ae8']]) P(m, 'barrel', x, y, { color: c });
+    m.check(46, 39, function* (g) {
+      yield g.say(null, ['BUMPER BOATS. The pool was drained in 2016. The boats are still in it, sitting in the mud at slight angles, like they\'re waiting for a call back.',
+        'Each boat has a name painted on the side: CAPTAIN FUN, LIL\' SPLASH, THE DESTROYER (CHILDREN\'S), and MR. BUBBLES (RETIRED).']);
+      yield* chime(g, 'pip', 'If we fill this back up we could charge a dollar a boat. Two dollars for Mr. Bubbles. He\'s retired. That\'s a premium experience.');
+    });
+    P(m, 'sign', 40, 37, { color: '#5a9ad0' });
+    m.check(40, 37, function* (g) { yield g.say(null, '"BUMPER BOATS: YOU MUST BE THIS TALL TO RIDE." There\'s a painted line. Shelly is not this tall. Nobody in the party is this tall. The line is mostly a suggestion now.'); });
+    P(m, 'puddle', 47, 40, { size: 1.2, solid: false });
+    P(m, 'lifering', 51, 36) || P(m, 'tuft', 51, 36, { solid: false });
+    P(m, 'pallet', 50, 41); P(m, 'hose', 42, 42);
+    m.npc('bonus_golf_frogboat', 45, 38, { critter: 'frog', wander: 1, solid: false, talk: function* (g) { yield g.say(null, 'A frog sits in the captain\'s seat of LIL\' SPLASH. It has the wheel. It is not going anywhere. It is, however, in command.'); } });
+    m.npc('bonus_golf_seagull', 49, 42, { critter: 'seagull', wander: 2, talk: function* (g) { yield g.say(null, 'A seagull, many miles from any sea. It heard "boats" in 2009 and came immediately. It is still processing.'); } });
+    P(m, 'hedge', 39, 43, { w: 6, dx: -8 }); P(m, 'hedge', 46, 43, { w: 6, dx: -8 });
+    P(m, 'lamp', 52, 38);
 
     // ------------------------------------------------ treasure
     m.present(8, 4, 'pbj', 'bonus.golf.p1');
@@ -745,7 +778,7 @@ defineMap('bonus_minigolf_clubhouse', {
   name: 'Putt-Putt Purgatory — Clubhouse', w: 22, h: 14, music: 'minigolf', bg: 'suburb', ground: T.WOOD,
   build(m) {
     shell(m, 0, 0, 22, 14, T.WOOD, T.BRICK, 'wood');
-    m.rect(T.TILE, 1, 2, 8, 4);                        // snack bar floor
+    m.rect(T.TILE, 1, 2, 7, 4);                        // snack bar floor
     m.rect(T.CARPET, 13, 6, 8, 6);                     // arcade carpet (the loud kind)
     m.solid(0, 13, 10, 1); m.solid(12, 13, 10, 1);
     m.solid(0, 2, 1, 12); m.solid(21, 2, 1, 12);
@@ -753,48 +786,53 @@ defineMap('bonus_minigolf_clubhouse', {
     m.spawn('entrance', 10, 11, 'up');
     m.start(10, 11, 'up');
     PA(m, ['rug'], 10, 12, { w: 2, h: 1, color: '#3a8a5a', solid: false, dx: -8 });
-    // snack bar
-    PS(m, ['counter'], 2, 5, { w: 6, dx: -8, color: '#e84a52', goods: true }, 6, 1);
-    m.check(3, 5, dakotaTalk, { w: 5 });
+    // snack bar (west): appliances along the back wall, counter on row 5, staff behind it
+    PS(m, ['counter'], 1, 5, { w: 7, dx: -8, color: '#e84a52', goods: true }, 7, 1);
+    m.solid(1, 5, 7, 1); m.solid(8, 2, 1, 4);
+    m.check(2, 5, dakotaTalk, { w: 6 });
     m.npc('bonus_golf_dakota', 4, 3, { look: { skin: 'b', hair: '#c86a3a', hairStyle: 'long', shirt: '#e84a52', pants: '#3a3a4a', hat: 'cap', hatColor: '#3a8a5a' }, dir: 'down', talk: dakotaTalk });
-    PS(m, ['stove'], 1, 3, {}); PS(m, ['fridge'], 7, 3, {});
-    PA(m, ['vending'], 8, 3, { color: '#4a7ae8' }); m.solid(8, 3, 1, 1);
-    m.check(8, 4, function* (g) {
-      yield g.say(null, g.flag('bonus.golf.fryer') ? 'The slushie machine. It churns a blue so blue it hums. A label: "FLAVOR: BLUE."' : 'The slushie machine. Dark. Inside, a single frozen blue wave, stopped mid-crest in 2016.');
+    PA(m, ['stove'], 1, 2, {}); PA(m, ['fridge'], 6, 2, {});
+    PA(m, ['vending'], 8, 3, { color: '#4a7ae8' });
+    m.check(8, 6, function* (g) {
+      yield g.say(null, g.flag('bonus.golf.fryer') ? 'The slushie machine, behind the counter. It churns a blue so blue it hums. A label: "FLAVOR: BLUE."' : 'The slushie machine, behind the counter. Dark. Inside, a single frozen blue wave, stopped mid-crest in 2016.');
     });
-    PA(m, ['register'], 2, 4, { solid: false, dy: -10 });
-    m.check(1, 4, function* (g) { yield g.say(null, 'The fryer. Its oil has been the same oil since 1991. It is less of an oil now and more of a decision.'); });
-    // prize counter
+    PA(m, ['register'], 3, 5, { solid: false, dy: -10 });
+    m.check(1, 6, function* (g) { yield g.say(null, 'Over the counter you can see the fryer. Its oil has been the same oil since 1991. It is less of an oil now and more of a decision.'); });
+    // prize counter (east): glass case on row 5, prize shelf behind
     PS(m, ['counter'], 14, 5, { w: 6, dx: -8, color: '#f2d24a', goods: true }, 6, 1);
-    PS(m, ['shelf'], 14, 3, { w: 6, dx: -8, goods: true }, 6, 1);
-    m.check(15, 5, prizeCounter, { w: 5 });
-    P(m, 'sign', 20, 4, { color: '#f2d24a' });
-    m.check(20, 4, function* (g) { yield g.say(null, ['PRIZE COUNTER. A bell with a sign: "RING FOR SERVICE." You ring it.', 'From the snack bar, Dakota: "Coming." Dakota does not come. Talk to Dakota.']); });
-    // fuse box (staff door, top wall)
-    P(m, 'noticeboard', 11, 2, { color: '#5a5a72' });
-    m.check(11, 2, fuseBox);
+    m.solid(14, 5, 6, 1); m.solid(13, 2, 1, 4); m.solid(20, 2, 1, 4);
+    PA(m, ['shelf'], 14, 2, { w: 6, dx: -8, goods: true, solid: false });
+    m.check(15, 5, prizeCounter, { w: 4 });
+    P(m, 'sign', 20, 6, { color: '#f2d24a' });
+    m.check(20, 6, function* (g) { yield g.say(null, ['PRIZE COUNTER. A bell with a sign: "RING FOR SERVICE." You ring it.', 'From the snack bar, Dakota: "Coming." Dakota does not come. Talk to Dakota.']); });
+    m.check(19, 5, function* (g) { yield g.say(null, 'Behind the glass: a rubber chicken, a slap bracelet, a tiny trophy that says "#1 PUTTER," and a plastic spider ring that has been staring at you this whole time.'); });
+    // fuse box + staff door on the back wall (middle)
+    P(m, 'noticeboard', 11, 1, { color: '#5a5a72', solid: false });
     m.check(11, 1, fuseBox);
-    P(m, 'sign', 12, 2, { color: '#e84a52' });
-    m.check(12, 2, function* (g) { yield g.say(null, 'STAFF ONLY. Under it: "DAKOTA THIS MEANS YOU." Under that: "I AM STAFF." Under that: "I KNOW. IT\'S A BIT."'); });
-    // arcade corner
-    for (const [x, y, c] of [[19, 8, '#e84a52'], [19, 10, '#4a7ae8'], [14, 11, '#4ac87a']]) { PA(m, ['arcade'], x, y, { color: c }); m.solid(x, y, 1, 1); }
-    m.check(19, 8, skeeball); m.check(19, 10, skeeball); m.check(18, 8, skeeball); m.check(18, 10, skeeball);
-    m.check(14, 11, function* (g) { yield g.say(null, ['WHACK-A-GOPHER. One gopher pops up, very slowly, then goes back down, very slowly.', 'The machine is tired. The gopher is tired. You decide not to whack anything today.']); });
-    m.check(14, 10, function* (g) { yield g.say(null, 'WHACK-A-GOPHER. The last gopher. You let it be.'); });
-    // party room tables
-    for (const [x, y] of [[4, 8], [8, 8], [4, 11]]) { PA(m, ['table'], x, y, { cloth: '#f6f0e2' }); m.solid(x, y, 1, 1); PA(m, ['chair'], x - 1, y, {}); PA(m, ['chair'], x + 1, y, {}); }
-    m.check(8, 8, function* (g) { yield g.say(null, 'A party table. A paper placemat with a maze on it. Someone has solved the maze by drawing straight through the walls. Derek, probably. Derek doesn\'t believe in walls either.'); });
-    PA(m, ['sofa'], 9, 11, { color: '#3a8a5a' });
-    m.check(9, 11, null); m.checks[m.checks.length - 1].kind = 'bench';
+    P(m, 'sign', 12, 1, { color: '#e84a52', solid: false });
+    m.check(12, 1, function* (g) { yield g.say(null, 'STAFF ONLY. Under it: "DAKOTA THIS MEANS YOU." Under that: "I AM STAFF." Under that: "I KNOW. IT\'S A BIT."'); });
+    PA(m, ['watercooler'], 9, 2, {});
+    m.check(9, 2, function* (g) { yield g.say(null, 'A water cooler. The jug is half full. Or half empty. It has been exactly half since 2016, which is its own kind of answer.'); });
+    m.check(10, 1, function* (g) { yield g.say(null, 'A framed photo: Earl and Bunny in front of the windmill, 1991, both in mop-head beards. Hers is better.'); });
+    // arcade corner (east, on the loud carpet)
+    for (const [x, y, c] of [[19, 7, '#e84a52'], [19, 9, '#4a7ae8'], [15, 11, '#4ac87a']]) { PA(m, ['arcade'], x, y, { color: c }); m.solid(x, y, 1, 1); }
+    m.check(19, 7, skeeball); m.check(19, 9, skeeball); m.check(18, 7, skeeball); m.check(18, 9, skeeball);
+    m.check(15, 11, function* (g) { yield g.say(null, ['WHACK-A-GOPHER. One gopher pops up, very slowly, then goes back down, very slowly.', 'The machine is tired. The gopher is tired. You decide not to whack anything today.']); });
+    PA(m, ['balloons'], 17, 12, { color: '#f2d24a', solid: false });
+    // party room tables (west)
+    for (const [x, y] of [[3, 8], [7, 8], [3, 11]]) { PA(m, ['table'], x, y, { cloth: '#f6f0e2' }); m.solid(x, y, 1, 1); PA(m, ['chair'], x - 1, y, {}); PA(m, ['chair'], x + 1, y, {}); }
+    m.check(7, 8, function* (g) { yield g.say(null, 'A party table. A paper placemat with a maze on it. Someone has solved the maze by drawing straight through the walls. Derek, probably. Derek doesn\'t believe in walls either.'); });
+    m.check(3, 11, function* (g) { yield g.say(null, 'A party table set for eight. Eight party hats. Eight tiny forks. One candle in the shape of an 8. Kayla\'s party moved in here when it rained. Then everyone just... left the hats.'); });
+    PA(m, ['sofa'], 7, 12, { color: '#3a8a5a' });
+    m.check(7, 12, null, { w: 2 }); m.checks[m.checks.length - 1].kind = 'bench';
     PA(m, ['tv'], 1, 8, {}); m.solid(1, 8, 1, 1);
     m.check(1, 8, function* (g) { yield g.say(null, ['A TV with a VCR. The tape inside is labeled "GRAND OPENING 1991." It\'s paused on a young couple cutting a ribbon in front of the windmill.', 'The man has a mop-head beard on, for a joke. The woman is laughing so hard she\'s bent over.']); });
-    PA(m, ['bookshelf'], 1, 11, {}); m.solid(1, 11, 1, 1);
-    m.check(1, 11, function* (g) { yield g.say(null, 'Trophies. "BEST FAMILY FUN 1993." "BEST FAMILY FUN 1994." "HONORABLE MENTION — WINDMILL." The last one is from 2015. It just says "STILL HERE."'); });
-    PA(m, ['plant'], 12, 3, {}); PA(m, ['plant'], 20, 12, {});
-    PA(m, ['watercooler'], 13, 3, {}); m.solid(13, 3, 1, 1);
-    PA(m, ['window'], 4, 1, { color: '#9ad0f4' }); PA(m, ['window'], 17, 1, { color: '#9ad0f4' });
-    m.npc('bonus_golf_bunny', 6, 10, { look: { skin: 'a', hair: '#f0e8f0', hairStyle: 'bun', shirt: '#f28ab0', pants: '#6a5aa0', accent: '#f2d24a', accentStyle: 'badge' }, dir: 'right', talk: bunnyTalk, when: s => s.flag('bonus.golf.metBunny') });
+    PA(m, ['bookshelf'], 1, 12, {}); m.solid(1, 12, 1, 1);
+    m.check(1, 12, function* (g) { yield g.say(null, 'Trophies. "BEST FAMILY FUN 1993." "BEST FAMILY FUN 1994." "HONORABLE MENTION — WINDMILL." The last one is from 2015. It just says "STILL HERE."'); });
+    PA(m, ['plant'], 12, 12, {}); m.solid(12, 12, 1, 1);
+    PA(m, ['window'], 4, 1, { color: '#9ad0f4', solid: false }); PA(m, ['window'], 17, 1, { color: '#9ad0f4', solid: false });
+    m.npc('bonus_golf_bunny', 5, 11, { look: { skin: 'a', hair: '#f0e8f0', hairStyle: 'bun', shirt: '#f28ab0', pants: '#6a5aa0', accent: '#f2d24a', accentStyle: 'badge' }, dir: 'right', talk: bunnyTalk, when: s => s.flag('bonus.golf.metBunny') });
     m.npc('bonus_golf_mouse', 16, 8, { critter: 'mouse', wander: 2, solid: false, talk: function* (g) { yield g.say(null, 'A mouse. It is sitting on the skee-ball ramp, waiting for a ball. It has been waiting a long time. It looks ready.'); } });
-    m.present(20, 3, 'bonus_golf_slushie', 'bonus.golf.p5');
+    m.present(20, 11, 'bonus_golf_slushie', 'bonus.golf.p5');
   },
 });

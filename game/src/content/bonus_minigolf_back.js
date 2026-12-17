@@ -651,10 +651,14 @@ defineMap('bonus_minigolf_back', {
     m.enemy('bonus_golf_crow', 41, 12, { encounter: 'bonus_golf_lawn', wander: 2 });
 
     // ---------------- HOLE 18: CAPTAIN MULLIGAN'S REVENGE (the pirate ship, top centre)
-    const ship = P(m, 'house', 27, 8, { w: 5, wall: '#8a5a3c', roof: '#3a3850', door: '#4a2a1a', shutter: '#2a2030' });
+    // the Bogey Roger (pirateship prop; door {x:0,w:16} sits on tile 27). Fallback: a brown house + flagpoles.
+    const ship = PA(m, ['pirateship', 'house'], 27, 8, { w: 5, wall: '#8a5a3c', roof: '#3a3850', door: '#4a2a1a', shutter: '#2a2030' });
     if (!ship) m.solid(25, 5, 5, 4);
-    P(m, 'flagpole', 26, 5, { colors: ['#2a2030', '#f6f0e2'] });
-    P(m, 'flagpole', 29, 5, { colors: ['#2a2030', '#e04a50'] });
+    if (ship && ship.name !== 'pirateship') {
+      P(m, 'flagpole', 26, 5, { colors: ['#2a2030', '#f6f0e2'] });
+      P(m, 'flagpole', 29, 5, { colors: ['#2a2030', '#e04a50'] });
+    }
+    // the hull's collision ends just above row 9, so the door warp is the top plank tile (lined up with the door)
     m.warp(27, 9, 1, 1, 'bonus_minigolf_ship', 'entrance');
     m.spawn('fromShip', 27, 11, 'down');
     gate(m, 'chain', 27, 12, 1, s => !s.flag('bonus.golf.plank'));
@@ -671,7 +675,13 @@ defineMap('bonus_minigolf_back', {
     P(m, 'crate', 35, 10);
     look(m, 21, 10, `A barrel stenciled "GROG." Inside: root beer syrup that has become something else. Something powerful. Do not.`);
     look(m, 34, 10, `A barrel labeled "CANNONBALLS." It's full of golf balls. Old ones. Every single one has a tiny skull drawn on it in Sharpie. These are the Captain's. You leave them alone. Some things are sacred.`);
-    look(m, 26, 9, `The pirate ship. It is, structurally, a house with two flagpoles on it, sitting in a lagoon. The course ran out of money in 1991 at exactly this point, and everyone agreed to call it a ship.`, { w: 3 });
+    const shipLook = function* (g) {
+      yield g.say(null, [`The Bogey Roger. Plywood hull, two coats of brown paint, one coat of optimism. It has never once floated.`,
+        `It sits in eighteen inches of lagoon and calls it the high seas. The sail has a patch on it shaped like Ohio. Nobody will say why.`]);
+      yield* chime(g, 'quack', `...I could float it. I could float that. I won't. But I could.`);
+    };
+    m.check(23, 9, shipLook, { w: 1, h: 3 });   // from the west pier
+    m.check(32, 9, shipLook, { w: 1, h: 3 });   // from the east pier
     sign(m, 25, 13, `HOLE 18: CAPTAIN MULLIGAN'S REVENGE. PAR 5. ALL BALLS BECOME PROPERTY OF THE CAPTAIN. SHOWS EVERY 15 MINUTES.`);
     for (const [x, y] of [[23, 7], [31, 8], [24, 4], [32, 5]]) P(m, 'lilypad', x, y, { solid: false, seed: x * 3 + y });
     m.npc('bonus_golf_firstmate', 29, 13, {

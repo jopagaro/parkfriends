@@ -385,7 +385,7 @@ defineMap('lumen_breakroom', {
           : 'The screen reads: "Q3 ALL-HANDS — Finishing What Nature Started." A countdown clock reads 00:00. It has read 00:00 for a while.');
     }, { w: 2 });
     // seated attendees (they stay; nobody told them they could leave)
-    const seats = [[19, 8, 'worker1', 'Analyst'], [25, 8, 'worker3', 'Associate'], [24, 10, 'worker4', 'Coordinator'], [20, 10, 'worker2', 'Specialist']];
+    const seats = [[19, 8, 'worker1', 'Analyst'], [25, 8, 'worker3', 'Associate'], [24, 10, 'worker4', 'Coordinator'], [25, 10, 'worker2', 'Specialist']];
     for (const [x, y, lk, title] of seats) {
       m.npc('lumen_seat_' + x + '_' + y, x, y, {
         look: LOOK[lk], dir: 'up', talk: function* (g) {

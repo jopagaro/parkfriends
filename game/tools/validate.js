@@ -484,7 +484,7 @@ for (const [id, m] of Object.entries(BUILT)) {
       if (!any && rch >= WX * WY * 0.8 && !empties.some(e => Math.abs(e[0] - tx) < WX && Math.abs(e[1] - ty) < WY)) empties.push([tx, ty]);
     }
     r.empty = empties.length;
-    if (empties.length) I(mf, 'barren', `map '${id}' has ${empties.length} empty ${WX}x${WY}-tile walkable stretch(es) with no prop/NPC/check: top-left tiles ${empties.slice(0, 8).map(e => `(${e[0]},${e[1]})`).join(' ')}`);
+    if (empties.length) I(mf, 'barren', `map '${id}' has ${empties.length} empty ${WX}x${WY}-tile walkable stretch(es) with no prop/NPC/check: top-left tiles ${empties.slice(0, 30).map(e => `(${e[0]},${e[1]})`).join(' ')}`);
   }
 }
 function boxFree(colMap, x, y) {
@@ -736,7 +736,13 @@ for (const [f, locs] of READS) {
   const lit = new RegExp(`['"\`]${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`]`, 'g');
   const litRead = new RegExp(`\\.flag\\(\\s*['"\`]${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`]`, 'g');
   let total = 0, reads = 0; for (const t of Object.values(SRCTEXT)) { total += (t.match(lit) || []).length; reads += (t.match(litRead) || []).length; }
-  const indirect = total > reads;
+  let indirect = total > reads;
+  // 'prefix.' + n built names, set through a variable (g.set(f)) in the same file
+  if (!indirect) for (const t of Object.values(SRCTEXT)) {
+    if (!/\.set\(\s*[A-Za-z_$][\w$]*\s*[,)]/.test(t)) continue;
+    for (const m of t.matchAll(/['"`]([a-z][\w.]{3,})['"`]\s*\+/g)) if (f.startsWith(m[1]) && f.length > m[1].length) { indirect = true; break; }
+    if (indirect) break;
+  }
   for (const file of fileList) issue(indirect ? 'info' : 'warn', file, 'flag', `flag '${f}' is READ but never SET anywhere${indirect ? ' (literal also appears elsewhere — maybe set via a variable)' : ''} (${[...new Set(L2.filter(l => L.fileOf(l) === file))].slice(0, 3).join(', ')})${hint(f, setNames.filter(x => !CANON.test(x)))}`);
 }
 for (const c of canonMissing) W('(canonical chapter flags)', 'flag', `canonical flag never set by any loaded file: ${c}`);

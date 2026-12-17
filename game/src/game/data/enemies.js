@@ -18,6 +18,7 @@ register(ENEMIES, {
     pal: 'pigeon', befriend: 0.55,
     flavor: 'Rank-and-file Crew. Posts up by the trash cans like it pays rent. It does not pay rent.',
     defeat: '{user} heard a bread bag crinkle somewhere across the park and left without saying goodbye.',
+    bg: 'park',
   },
   goose: {
     name: 'Goose Loyalist', art: 'goose',
@@ -33,6 +34,7 @@ register(ENEMIES, {
     pal: 'goose', befriend: 0.4,
     flavor: 'Sworn to the Fountain. Has never once been asked what that means and would prefer you didn\'t.',
     defeat: '{user} honked once more, for the record, and waddled off.',
+    bg: 'park',
   },
   wasp: {
     name: 'Wasp', art: 'wasp',
@@ -47,6 +49,7 @@ register(ENEMIES, {
     pal: 'wasp', befriend: 0.4,
     flavor: 'Arrived at the picnic before anyone. Considers this seniority.',
     defeat: '{user} found an open soda can and lost interest in everything else.',
+    bg: 'park',
   },
   bush: {
     name: 'Grumpy Bush', art: 'bush',
@@ -62,6 +65,7 @@ register(ENEMIES, {
     pal: 'bush', befriend: 0.45,
     flavor: 'Got up and walked here. Will not say from where. Roots are sensitive about the ground lately.',
     defeat: '{user} sat back down in the mulch and pretended none of this happened.',
+    bg: 'park',
   },
   frisbee: {
     name: 'Feral Frisbee', art: 'frisbee',
@@ -77,6 +81,7 @@ register(ENEMIES, {
     pal: 'frisbee', befriend: 0.45,
     flavor: 'Thrown in 2011. Never caught. Has been "in the air, emotionally" ever since.',
     defeat: '{user} landed gently in the grass, finally caught by nobody.',
+    bg: 'park',
   },
   crewchief: {
     name: 'Pigeon Crew Chief', art: 'crewchief',
@@ -109,6 +114,7 @@ register(ENEMIES, {
     flavor: 'Royal Guard of the Fountain. Wears a tall fuzzy hat made from a lost earmuff. Not allowed to smile on duty. Has never been off duty.',
     intro: 'A Royal Guard Goose stepped forward. It is not allowed to talk to you.',
     defeat: '{user} was relieved of duty and immediately took a nap in the reeds.',
+    bg: 'park',
   },
   gerald: {
     name: 'Grand Goose Gerald', the: false, art: 'gerald',
@@ -142,6 +148,7 @@ register(ENEMIES, {
     drops: [{ item: 'juice', chance: 0.15 }, { item: 'rain_boots', chance: 0.05 }],
     flavor: 'Enforces Bylaw 4.2(c), "Grass Shall Be Of A Reasonable Height." Nobody knows what reasonable is.',
     defeat: '{user} hit its scheduled shutoff time and powered down, satisfied.',
+    bg: 'suburb',
   },
   gnome: {
     name: 'Striking Gnome', art: 'gnome',
@@ -157,6 +164,7 @@ register(ENEMIES, {
     pal: 'gnome', befriend: 0.35,
     flavor: 'Member in good standing, Gnome Local 9. Walked off its lawn. Demands: dental. Also, a hat that fits.',
     defeat: '{user} went on a sanctioned break and didn\'t come back.',
+    bg: 'suburb',
   },
   leafblower: {
     name: 'Unattended Leaf Blower', art: 'leafblower',
@@ -171,6 +179,7 @@ register(ENEMIES, {
     drops: [{ item: 'energy', chance: 0.1 }, { item: 'sweatband', chance: 0.05 }],
     flavor: 'Started itself at 7:02 AM on a Saturday. Nobody claims it. Everyone has filed a complaint.',
     defeat: '{user} sputtered out and blew one last, tired leaf.',
+    bg: 'suburb',
   },
   chihuahua: {
     name: 'Chihuahua', art: 'chihuahua',
@@ -186,6 +195,7 @@ register(ENEMIES, {
     pal: 'chihuahua', befriend: 0.35,
     flavor: 'Weighs four pounds. Considers the entire cul-de-sac its personal property. Is correct about two houses.',
     defeat: '{user} got picked up by nobody and carried off by its own dignity.',
+    bg: 'suburb',
   },
   mole: {
     name: 'Lawn Mole', art: 'mole',
@@ -201,6 +211,7 @@ register(ENEMIES, {
     pal: 'mole', befriend: 0.4,
     flavor: 'Not technically an HOA member. Lives under three different properties and pays dues to none.',
     defeat: '{user} sank back into the lawn, leaving one tidy mound as a receipt.',
+    bg: 'suburb',
   },
   hoaflyer: {
     name: 'Sentient HOA Flyer', art: 'hoaflyer',
@@ -215,6 +226,7 @@ register(ENEMIES, {
     drops: [{ item: 'postcard', chance: 0.15 }, { item: 'pep', chance: 0.06 }],
     flavor: 'Re: Your Lawn. Printed in a font called "Concerned." Has been taped to every door on the block.',
     defeat: '{user} blew into a recycling bin. It seemed relieved.',
+    bg: 'suburb',
   },
   gnorman: {
     name: 'Gnorman', the: false, art: 'gnorman',
@@ -249,6 +261,7 @@ register(ENEMIES, {
     pal: 'raccoon', befriend: 0.3,
     flavor: 'Employee of the Raccoon Municipal Government, Department of Trash Revenue. Has a pension. Somehow.',
     defeat: '{user} found a receipt it forgot to itemize and went home in a quiet panic.',
+    bg: 'city',
   },
   rat: {
     name: 'Subway Rat', art: 'rat',
@@ -264,6 +277,7 @@ register(ENEMIES, {
     pal: 'rat', befriend: 0.4,
     flavor: 'Knows the subway schedule better than the subway does. Has opinions on the Line 4 delays.',
     defeat: '{user} heard a train coming and had to catch it.',
+    bg: 'city',
   },
   skater: {
     name: 'Skater Teen', art: 'skater',
@@ -278,6 +292,7 @@ register(ENEMIES, {
     drops: [{ item: 'energy', chance: 0.15 }, { item: 'sweatband', chance: 0.08 }],
     flavor: 'Has been "about to land it" since April. Has been told to get off the planter eleven times.',
     defeat: '{user} got a text and skated off without looking up.',
+    bg: 'city',
   },
   stern: {
     name: 'Stern Pedestrian', art: 'stern',
@@ -293,6 +308,7 @@ register(ENEMIES, {
     drops: [{ item: 'juice', chance: 0.15 }, { item: 'momsoup', chance: 0.05 }],
     flavor: 'On a power walk with a stroller that contains, upon inspection, a very calm cat.',
     defeat: '{user} remembered she had a 2:15 and power-walked away.',
+    bg: 'city',
   },
   meter: {
     name: 'Expired Parking Meter', art: 'meter',
@@ -307,6 +323,7 @@ register(ENEMIES, {
     drops: [{ item: 'coffee', chance: 0.1 }, { item: 'lucky_dice', chance: 0.05 }],
     flavor: 'Two hours max. Has been expired since 2019 and is taking it out on the public.',
     defeat: '{user} got fed one quarter and calmed right down.',
+    bg: 'city',
   },
   unionpigeon: {
     name: 'Union Pigeon', art: 'unionpigeon',
@@ -323,6 +340,7 @@ register(ENEMIES, {
     pal: 'unionpigeon', befriend: 0.25,
     flavor: 'Card-carrying member, Rooftop Flock Local 212. Dues paid in shiny things, current through March.',
     defeat: '{user} clocked out. Its shift was over, legally.',
+    bg: 'city',
   },
   trashley: {
     name: 'Mayor Trashley', the: false, art: 'trashley',
@@ -408,6 +426,7 @@ register(ENEMIES, {
     pal: 'cone', befriend: 0.3,
     flavor: 'Has been "temporarily" in this spot for six years. Considers itself a permanent resident.',
     defeat: '{user} got moved two feet to the left and was fine with that.',
+    bg: 'construction',
   },
   tape: {
     name: 'Caution Tape', art: 'tape',
@@ -422,6 +441,7 @@ register(ENEMIES, {
     drops: [{ item: 'bandaid', chance: 0.15 }, { item: 'sweatband', chance: 0.05 }],
     flavor: 'One hundred feet of it. Has never been taken seriously by a single raccoon.',
     defeat: '{user} got rolled back up and seemed glad of the rest.',
+    bg: 'construction',
   },
   dustbunny: {
     name: 'Dust Bunny', art: 'dustbunny',
@@ -437,6 +457,7 @@ register(ENEMIES, {
     pal: 'dustbunny', befriend: 0.35,
     flavor: 'Formed from drywall dust and one lost sock. Not a rabbit. Will be very hurt if you call it one.',
     defeat: '{user} drifted off on an air current to go be dust somewhere quieter.',
+    bg: 'construction',
   },
   jackhammer: {
     name: 'Runaway Jackhammer', art: 'jackhammer',
@@ -450,6 +471,7 @@ register(ENEMIES, {
     drops: [{ item: 'energy', chance: 0.15 }, { item: 'hard_hat', chance: 0.05 }],
     flavor: 'Escaped from the tool trailer. Has a lot of energy and no one to hold it.',
     defeat: '{user} ran out of compressed air and lay down for a nap.',
+    bg: 'construction',
   },
   hardhat: {
     name: 'Hard Hat Worker', art: 'hardhat',
@@ -464,6 +486,7 @@ register(ENEMIES, {
     drops: [{ item: 'burrito', chance: 0.15 }, { item: 'hard_hat', chance: 0.08 }],
     flavor: 'Goes by Hal. Every worker here goes by Hal. Nobody has questioned it.',
     defeat: '{user} heard the lunch whistle and was gone instantly.',
+    bg: 'construction',
   },
   mixer: {
     name: 'Cement Mixer', art: 'mixer',
@@ -478,6 +501,7 @@ register(ENEMIES, {
     drops: [{ item: 'burrito', chance: 0.15 }, { item: 'rain_boots', chance: 0.08 }],
     flavor: 'Has been turning since Monday. Afraid of what happens if it stops. Relatable.',
     defeat: '{user} finally stopped turning. Nothing bad happened. It cried a little.',
+    bg: 'construction',
   },
   rex: {
     name: 'Foreman Rex', the: false, art: 'rex',
@@ -511,6 +535,7 @@ register(ENEMIES, {
     drops: [{ item: 'coffee', chance: 0.2 }, { item: 'lanyard', chance: 0.06 }],
     flavor: 'Third week. Has not been told where the bathroom is. Too nervous to ask.',
     defeat: '{user} was told to go "grab lunch" and took it as an order.',
+    bg: 'office',
   },
   plant: {
     name: 'Sad Office Plant', art: 'plant',
@@ -526,6 +551,7 @@ register(ENEMIES, {
     pal: 'plant', befriend: 0.35,
     flavor: 'Pothos, Floor 14. Watered by whoever remembers. Nobody remembers. Still trying.',
     defeat: '{user} got a little sunlight from somewhere and perked up.',
+    bg: 'office',
   },
   manager: {
     name: 'Middle Manager', art: 'manager',
@@ -541,6 +567,7 @@ register(ENEMIES, {
     drops: [{ item: 'coffee', chance: 0.2 }, { item: 'lanyard', chance: 0.08 }],
     flavor: 'Manages four people who manage zero people. Reports to someone who reports to Dale.',
     defeat: '{user} remembered a 3:00 and left with his laptop open.',
+    bg: 'office',
   },
   poster: {
     name: 'Motivational Poster', art: 'poster',
@@ -555,6 +582,7 @@ register(ENEMIES, {
     drops: [{ item: 'pep', chance: 0.12 }, { item: 'cookie', chance: 0.15 }],
     flavor: 'A kitten on a branch. "HANG IN THERE." The kitten has been hanging for twenty-two years.',
     defeat: '{user} fell off its thumbtack. After twenty-two years, the kitten let go of the branch. It landed on its feet.',
+    bg: 'office',
   },
   printer: {
     name: 'Possessed Printer', art: 'printer',
@@ -570,6 +598,7 @@ register(ENEMIES, {
     drops: [{ item: 'coffee', chance: 0.15 }, { item: 'lanyard', chance: 0.06 }],
     flavor: 'Floor 14, by the kitchenette. Has never once printed what anyone asked. Prints what it feels.',
     defeat: '{user} went into Sleep Mode with a tiny contented beep.',
+    bg: 'office',
   },
   synergy: {
     name: 'Synergy', art: 'synergy',
@@ -585,14 +614,15 @@ register(ENEMIES, {
     drops: [{ item: 'energy', chance: 0.15 }, { item: 'lanyard', chance: 0.06 }],
     flavor: 'A buzzword that got said in so many meetings it became a guy. Mostly gradient.',
     defeat: '{user} got deprioritized and quietly sunsetted itself.',
+    bg: 'office',
   },
   dale: {
     name: 'Dale, VP of Compliance', the: false, art: 'dale',
-    lv: 24, hp: 1952, pp: 30, off: 59, def: 48, spd: 36, guts: 20, luck: 10,
+    lv: 24, hp: 1650, pp: 30, off: 55, def: 46, spd: 36, guts: 20, luck: 10,
     exp: 4300, coins: 380,
     moves: [
       { w: 3, name: 'Formal Reprimand', text: '{user} issued {target} a formal reprimand, cc: HR.', kind: 'damage', power: 1.3, target: 'one', status: 'embarrassed', chance: 0.3 },
-      { w: 3, name: 'Per My Last Email', text: '{user} said "per my last email" to everyone. It landed hard.', kind: 'damage', power: 0.9, target: 'all' },
+      { w: 3, name: 'Per My Last Email', text: '{user} said "per my last email" to everyone. It landed hard.', kind: 'damage', power: 0.68, target: 'all' },
       { w: 2, name: 'Compliance Audit', text: '{user} audited everyone. Defense down across the board.', kind: 'debuff', stat: 'def', amount: 1, target: 'all' },
       { w: 2, name: 'Training Video', text: '{user} played a mandatory 40-minute training video.', kind: 'status', status: 'dozing', chance: 0.3, target: 'all' },
       { w: 1, name: 'Loop In the Intern', text: '{user} looped in an intern.', kind: 'call', call: 'intern' },
@@ -619,6 +649,7 @@ register(ENEMIES, {
     pal: 'mitten', befriend: 0.3,
     flavor: 'Left hand. Dropped by the sledding hill, February 1996. Its right hand is out there somewhere.',
     defeat: '{user} curled up on a warm root and waited, patiently, again.',
+    bg: 'underground',
   },
   glowworm: {
     name: 'Glowworm', art: 'glowworm',
@@ -634,6 +665,7 @@ register(ENEMIES, {
     pal: 'glowworm', befriend: 0.25,
     flavor: 'Lights the root tunnels for free. Has asked about benefits. Was told it is "a worm."',
     defeat: '{user} dimmed to a cozy glow and went back to its ceiling.',
+    bg: 'underground',
   },
   tendril: {
     name: 'Root Tendril', art: 'tendril',
@@ -648,6 +680,7 @@ register(ENEMIES, {
     drops: [{ item: 'trailmix', chance: 0.12 }, { item: 'root_charm', chance: 0.06 }],
     flavor: 'A small piece of the park\'s nervous system. It does not want to fight. It does not know what else to do.',
     defeat: '{user} uncurled and slid back into the soil, a little less afraid.',
+    bg: 'underground',
   },
   worm: {
     name: 'Giant Earthworm', art: 'worm',
@@ -663,6 +696,7 @@ register(ENEMIES, {
     pal: 'worm', befriend: 0.3,
     flavor: 'Forty feet long. Gentle. Has been keeping the Heartroot\'s soil soft for two hundred years.',
     defeat: '{user} decided this was enough excitement for a century and burrowed off.',
+    bg: 'underground',
   },
   kite: {
     name: 'Lost Kite', art: 'kite',
@@ -678,6 +712,7 @@ register(ENEMIES, {
     pal: 'kite', befriend: 0.2,
     flavor: 'A dragon kite, lost on a very good day in 1983. It remembers the good day more than the losing.',
     defeat: '{user} floated down and rested, tail curled, dreaming of updrafts.',
+    bg: 'underground',
   },
   capsule: {
     name: 'Time Capsule (1987)', art: 'capsule',
@@ -692,6 +727,7 @@ register(ENEMIES, {
     drops: [{ item: 'friendship_bracelet', chance: 0.1 }, { item: 'lucky_dice', chance: 0.08 }],
     flavor: 'Buried by Mrs. Okafor\'s 4th grade class. Not to be opened until 2037. Got impatient.',
     defeat: '{user} closed its lid and decided to wait the last ten years after all.',
+    bg: 'underground',
   },
   excavator: {
     name: 'THE EXCAVATOR', the: false, art: 'excavator',

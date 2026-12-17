@@ -98,7 +98,7 @@ defineMap('lumen_lab', {
     hwall(m, 1, 8, 4, 'lab'); hwall(m, 7, 8, 4, 'lab');
     pcol(m, 11, 9, 14, '#b8c2d4');
     m.check(1, 7, function* (g) {
-      yield g.say(null, ['SERVER ROOM. KEEP DOOR CLOSED. (There is no door.)', 'TEMPERATURE: 61°F. HOODIES: RECOMMENDED. FEELINGS: DISCOURAGED.']);
+      yield g.say(null, ['SERVER ROOM. KEEP DOOR CLOSED. (There is no door.)', 'TEMPERATURE: 61 degrees. HOODIES: RECOMMENDED. FEELINGS: DISCOURAGED.']);
     }, { w: 4, h: 2 });
     racks(m, 2, 11, 3);
     cabinets(m, 2, 14, 6, 3);
@@ -151,7 +151,7 @@ defineMap('lumen_lab', {
       post8: "Zzz... it was a tree... zzz... the whole network... it was a tree the whole time...",
     });
     m.check(11, 9, function* (g) {
-      yield g.say(null, 'A thermostat, locked in a clear plastic box. The box is also locked in a box. The setting is 61°F. Someone has scratched "WHY" into the outer box.');
+      yield g.say(null, 'A thermostat, locked in a clear plastic box. The box is also locked in a box. The setting is 61 degrees. Someone has scratched "WHY" into the outer box.');
     });
     m.present(2, 22, 'lumen_reply_all', 'lumen.present.replyall');
     m.enemy('printer', 5, 16, { wander: 2, encounter: 'lumen_paperjam' });

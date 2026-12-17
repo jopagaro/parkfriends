@@ -4134,6 +4134,150 @@ Object.assign(BUILD, {
   },
 });
 
+
+// ================================================================== MINIGOLF (pirateship, windmill)
+  Object.assign(BUILD, {
+    // Beached plywood mini-golf pirate ship (~7.5 tiles wide). Bow faces right
+    // (flip:true faces left). Golf-ball skull on the sail; the ball tunnel is an
+    // arched door at the bottom centre of the hull. Sail + pennant sway (3 frames).
+    pirateship(o) {
+      const W = 120, H = 102, base = 98, ax = 60, deck = base - 29;
+      const hull = tone(g_col(o.color, '#8e5634'), 0.32, 0.25), cab = tone('#b87a48', 0.3, 0.28);
+      const sail = tone('#f4ecd8', 0.2, 0.3), mast = tone('#7a4a2e', 0.3, 0.25), sand = tone('#e8cc8a', 0.25, 0.3);
+      const gold = M.YEL, rope = '#4a3a3a', ball = tone('#fbfbf4', 0.18, 0.3);
+      const frames = [];
+      for (let f = 0; f < 3; f++) {
+        const pc = new Pix(W, H), bul = [0, 1, 1][f];
+        // --- mast + yard (behind the sail)
+        pc.tube(70, deck, 70, 6, 1.6, mast, { sd: [1, 0] });
+        // --- square sail, bellying gently
+        pc.pgon([[51, 22], [89, 22], [90 + bul, 40], [89 + bul, 60], [51 - bul, 60], [50 - bul, 40]], sail, { sd: [2, 1], rim: true });
+        for (const x of [60, 70, 80]) pc.vline(x, 24, 58, sail.d);
+        pc.hline(52 - bul, 88 + bul, 59, sail.d);
+        // crossed golf clubs behind the skull
+        for (const [x0, y0, x1, y1] of [[60, 42, 80, 56], [80, 42, 60, 56]]) {
+          pc.line(x0, y0, x1, y1, '#8a8aa0'); pc.line(x0, y0 + 1, x1, y1 + 1, '#6a6a80');
+          pc.rect(x1 - (x1 < 70 ? 2 : 0), y1, 3, 2, '#3a3850');            // club head
+          pc.rect(x0 - 1, y0 - 1, 2, 2, '#3a3850');                         // grip
+        }
+        // golf-ball skull
+        pc.blob(70, 38, 8, 8, ball, { sd: [1, 1], rim: true });
+        pc.ellipseFn(70, 38, 8, 8, (x, y, nx, ny, d) => d > 0.8 ? '#8a8478' : null);
+        for (const [x, y] of [[66, 33], [70, 32], [74, 33], [64, 38], [76, 38], [67, 43], [73, 43]]) pc.set(x, y, '#d6d2c4');
+        pc.rect(66, 36, 3, 3, INK); pc.rect(72, 36, 3, 3, INK); pc.set(66, 36, '#5a5060'); pc.set(72, 36, '#5a5060');
+        pc.set(70, 40, INK); pc.set(69, 41, INK); pc.set(71, 41, INK);
+        pc.hline(67, 73, 43, INK); for (let x = 68; x < 73; x += 2) pc.set(x, 44, INK);
+        // yard spar + crow's nest
+        pc.box(48, 20, 44, 3, mast);
+        pc.box(64, 12, 13, 6, mast); pc.hline(64, 76, 12, mast.l); pc.vline(67, 13, 16, mast.d); pc.vline(73, 13, 16, mast.d);
+        // --- hull (planked, gold stripe, curved bow on the right)
+        const hp = [[14, base], [96, base], [106, base - 8], [113, base - 22], [117, deck - 6], [110, deck - 4], [100, deck], [12, deck], [8, base - 18]];
+        pc.pgon(hp, hull, { sd: [2, 2], rim: true });
+        const hullC = rgbaOf(hull.b);
+        for (let y = deck + 6; y < base - 1; y += 5) for (let x = 8; x < 118; x++) if (pc.get(x, y) === hullC) pc.set(x, y, hull.d);
+        for (let y = deck + 1, k = 0; y < base - 2; y += 5, k++) for (let x = 20 + (k & 1) * 9; x < 108; x += 18) for (let j = 0; j < 4; j++) if (pc.get(x, y + j) === hullC) pc.set(x, y + j, hull.d);
+        for (let x = 10; x < 112; x++) { if (pc.opaque(x, deck + 2)) { pc.set(x, deck + 2, gold.b); pc.set(x, deck + 3, gold.d); } }
+        // portholes
+        for (const x of [36, 84, 98]) { pc.blob(x, base - 17, 3.5, 3.5, tone('#c0c4d4', 0.3, 0.35), { flat: true }); pc.blob(x, base - 17, 2.2, 2.2, tone('#3a4a6a', 0.2, 0.3), { flat: true }); pc.set(x - 1, base - 18, '#9ad0f4'); }
+        // ball tunnel door: dark arch at the bottom centre
+        pc.rect(ax - 8, base - 10, 16, 10, '#2a1d2a'); pc.ellipseFn(ax, base - 10, 8, 5, (x, y) => y < base - 10 ? '#2a1d2a' : null);
+        pc.rect(ax - 6, base - 9, 12, 9, '#1a1220'); pc.ellipseFn(ax, base - 9, 6, 3.5, (x, y) => y < base - 9 ? '#1a1220' : null);
+        pc.ellipseFn(ax, base - 10, 9, 6, (x, y, nx, ny, d) => d > 0.72 && y < base - 7 ? gold.b : null);
+        pc.vline(ax - 9, base - 9, base - 1, gold.d); pc.vline(ax + 8, base - 9, base - 1, gold.d);
+        // deck railing (bow side)
+        pc.rect(42, deck - 5, 62, 5, hull.b);
+        for (let x = 44; x <= 100; x += 6) { pc.vline(x, deck - 5, deck - 1, hull.l); pc.vline(x + 1, deck - 4, deck - 1, hull.d); }
+        pc.hline(42, 103, deck - 6, hull.b); pc.hline(42, 103, deck - 5, hull.d);
+        // --- raised stern cabin (left)
+        pc.box(8, deck - 18, 32, 18, cab);
+        pc.box(6, deck - 21, 36, 4, hull);
+        for (let y = deck - 13; y < deck; y += 4) pc.hline(9, 38, y, cab.d);
+        for (const x of [12, 26]) { pc.rect(x - 1, deck - 14, 10, 8, '#5a3a2a'); pc.rect(x, deck - 13, 8, 6, '#f8d860'); pc.vline(x + 4, deck - 13, deck - 8, '#5a3a2a'); pc.set(x, deck - 13, '#fffbe8'); }
+        // stern lantern
+        pc.rect(3, deck - 26, 4, 5, '#3a3850'); pc.rect(4, deck - 25, 2, 3, '#fff2a0');
+        // --- gangplank leaning down in front of the hull
+        const gp = tone('#c98a50', 0.3, 0.3);
+        pc.pgon([[46, deck - 1], [51, deck - 1], [37, base + 1], [32, base + 1]], gp, { sd: [1, 0] });
+        for (let k = 1; k < 7; k++) { const t = k / 7, x = Math.round(48.5 - 14 * t), y = Math.round(deck + (base - deck) * t); pc.hline(x - 2, x + 2, y, gp.d); }
+        // sand the hull is beached in
+        pc.blob(16, base - 1, 11, 3.5, sand, { sd: [1, 1] });
+        pc.blob(103, base - 1, 13, 3.5, sand, { sd: [1, 1] });
+        pc.set(12, base - 3, sand.l); pc.set(98, base - 3, sand.l); pc.set(108, base - 2, '#f4a0b0');
+        // pennant at the masthead (waves)
+        for (let x = 0; x < 13; x++) {
+          const h = Math.max(1, Math.round(4 - x * 0.28)), y = 3 + Math.round(Math.sin(x * 0.6 - f * 2.1) * 1.1);
+          for (let j = 0; j < h; j++) pc.set(72 + x, y + j - (h >> 1), j === 0 ? '#f07a7a' : '#e04a50');
+        }
+        pc.outline(INK);
+        // rigging lines (no ink)
+        pc.line(70, 8, 115, deck - 6, rope); pc.line(70, 8, 8, deck - 21, rope);
+        pc.line(70, 12, 104, deck - 6, rope);
+        frames.push(done(pc, [ax, base, 56, 3.5], G_NOINK));
+      }
+      const flip = !!o.flip;
+      return {
+        frames: flip ? frames.map(flipC) : frames, fps: 2,
+        ax: flip ? W - ax : ax, ay: base, col: [-56, -16, 112, 17], door: { x: 0, w: 16 },
+      };
+    },
+  });
+const G_NOINK = '#00000000';
+function g_col(c, def) { return typeof c === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(c) ? c : def; }
+
+
+Object.assign(BUILD, {
+  // painted Dutch mini-golf windmill (~5x6 tiles): tapered tower, cap roof, 4 lattice
+  // blades that spin (spin:false = still), dark ball tunnel at the bottom centre.
+  windmill(o) {
+    const W = 84, H = 100, base = 96, cx = 42, hx = 42, hy = 31;
+    const body = tone(g_col(o.color, '#d85a4a'), 0.3, 0.3), trim = tone('#fbf2dc', 0.2, 0.3), roof = tone(g_col(o.roof, '#4a64c8'), 0.32, 0.3);
+    const sail = tone('#fbf2dc', 0.22, 0.3), spar = tone('#8a5a3c', 0.3, 0.25), stone = tone('#b4b0c8', 0.28, 0.3);
+    const spin = o.spin !== false, N = spin ? 8 : 1;
+    const frames = [];
+    for (let f = 0; f < N; f++) {
+      const pc = new Pix(W, H);
+      // stone foundation
+      pc.box(16, base - 8, 52, 8, stone);
+      for (let x = 20; x < 66; x += 8) pc.vline(x, base - 7, base - 2, stone.d);
+      pc.hline(17, 66, base - 4, stone.d);
+      // tapered tower with white corner trim and planks
+      pc.pgon([[19, base - 8], [65, base - 8], [57, 36], [27, 36]], body, { sd: [2, 0], rim: true });
+      for (let y = 42; y < base - 9; y += 6) for (let x = 20; x < 64; x++) if (pc.get(x, y) === rgbaOf(body.b)) pc.set(x, y, body.d);
+      pc.line(27, 36, 19, base - 9, trim.b); pc.line(28, 36, 20, base - 9, trim.b);
+      pc.line(57, 36, 65, base - 9, trim.d); pc.line(56, 36, 64, base - 9, trim.d);
+      // windows with shutters
+      for (const [x, y] of [[36, 46], [44, 46], [40, 62]]) { pc.rect(x - 1, y - 1, 6, 8, trim.b); pc.glass(x, y, 4, 6, '#9ad0f4', { glint: false }); pc.set(x, y, '#ffffff'); }
+      // ball tunnel (door) at the bottom centre: dark arch with a trim rim
+      pc.rect(33, base - 22, 18, 14, trim.b); pc.blob(42, base - 21, 9, 5, trim, { flat: true });
+      pc.rect(35, base - 20, 14, 12, '#1e1428'); pc.blob(42, base - 20, 7, 3.5, tone('#1e1428', 0.1, 0.1), { flat: true });
+      pc.hline(35, 48, base - 9, '#3a2a48');
+      // flower boxes at the base
+      for (const x of [22, 54]) { pc.box(x, base - 13, 9, 3, spar); for (let k = 0; k < 4; k++) pc.set(x + 1 + k * 2, base - 14, ['#f07a9a', '#f2d24a', '#ffffff', '#a878d8'][k]); }
+      // cap roof
+      pc.pgon([[22, 38], [62, 38], [54, 22], [30, 22]], roof, { sd: [2, 1], rim: true });
+      pc.hline(22, 61, 38, roof.dd); pc.hline(26, 58, 30, roof.d);
+      pc.pgon([[37, 23], [47, 23], [42, 16]], roof, { sd: [1, 0] }); pc.set(42, 15, '#f2d24a');
+      // blades: 4 lattice sails around the hub, painted on a taller layer (they reach above the roof)
+      const bodyC = done(pc, [cx, base, 30, 3]);
+      const bl = new Pix(W, H + 12), hyB = hy + 12;
+      const a0 = (f / N) * (Math.PI / 2) + (spin ? 0 : Math.PI / 4);
+      for (let k = 0; k < 4; k++) {
+        const a = a0 + k * Math.PI / 2, ux = Math.cos(a), uy = Math.sin(a), vx = -uy, vy = ux;
+        const P = (u, v) => [hx + ux * u + vx * v, hyB + uy * u + vy * v];
+        bl.thick(hx, hyB, ...P(38, 0), 0.8, spar.b);
+        bl.pgon([P(9, 1), P(37, 1), P(37, 9), P(9, 9)], sail, { flat: true });
+        for (let u = 9; u <= 37; u += 4) { const [x0, y0] = P(u, 1), [x1, y1] = P(u, 9); bl.line(Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1), spar.d); }
+        for (const v of [1, 5, 9]) { const [x0, y0] = P(9, v), [x1, y1] = P(37, v); bl.line(Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1), v === 5 ? sail.d : spar.d); }
+      }
+      bl.blob(hx, hyB, 3.5, 3.5, spar, { sd: [1, 1], rim: true }); bl.set(hx, hyB, '#f2d24a');
+      const c = makeCanvas(W, H + 12), g = c.getContext('2d');
+      g.drawImage(bodyC, 0, 12); g.drawImage(done(bl), 0, 0);
+      frames.push(c);
+    }
+    return { frames, fps: spin ? 6 : 0, ax: cx, ay: base + 12, col: [-26, -20, 52, 20], door: { x: 0, w: 16 } };
+  },
+});
+
 BUILD.cattail = BUILD.reeds;
 BUILD.streetlight = () => BUILD.lamp({ lit: true });
 

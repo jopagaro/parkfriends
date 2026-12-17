@@ -1,7 +1,7 @@
 // Lumen Site 1 interiors: orientation trailer, Rex's site office, Warehouse B, scaffold/crane.
 import { defineMap } from '../world/map.js';
 import { T } from '../art/terrain.js';
-import { P, hasProp, room, line, stage, LOOK } from './construction_kit.js';
+import { P, hasProp, room, line, stage, LOOK, siteFoes } from './construction_kit.js';
 
 // ================================================================== orientation trailer
 function* orientation(g) {
@@ -290,6 +290,9 @@ function* quackScene(g) {
   yield g.say('Quack', 'I would never eat a friend.');
   yield* line(g, 'hazel', '...I like her.');
   g.set('ch6.done');
+  yield g.say(null, ['Rex heads off to call corporate.', 'Behind the racks, the dust bunnies settle into the corners one by one, like they heard it too.']);
+  // soft reload of the room: Rex and the (now gated) dust bunnies are gone, nobody gets ambushed mid-reunion
+  yield g.warp('construction_warehouse', 14, 8, 'down');
   yield g.music('construction');
   yield g.objective('Go to Lumen HQ downtown and find Victor Lumen before the groundbreaking.');
 }
@@ -364,7 +367,9 @@ defineMap('construction_warehouse', {
     // friendly dust bunnies
     m.npc('lint', 8, 15, { enemyArt: 'dustbunny', dir: 'left', wander: 1, talk: lint });
     m.npc('pigeon_rafters', 25, 8, { enemyArt: 'pigeon', dir: 'left', wander: 1, talk: function* (g) { yield g.say('Pigeon', ['Coo.', 'I\'ve been watching the duck for Sal. Nine days. Union rates. She hums at night. It\'s nice. Don\'t tell anybody I said it was nice.']); } });
-    m.spawns([{ x: 2, y: 6, w: 8, h: 10 }, { x: 18, y: 6, w: 8, h: 10 }], [['dustbunny', 3], ['tape', 1]], 3);
+    // dust bunnies in the side aisles; they settle down for good once the park speaks
+    siteFoes(m, [['dustbunny', 3, 7, 'construction_wh_dust'], ['tape', 7, 11, 'construction_wh_tape'],
+      ['dustbunny', 24, 7, 'construction_bunnies'], ['dustbunny', 20, 11, 'construction_wh_dust']], { when: s => !s.flag('ch6.quackScene') });
     m.spawn('entrance', 14, 18, 'up');
     m.warp(14, 19, 1, 1, 'construction', 'fromWarehouse');
     m.start(14, 18, 'up');

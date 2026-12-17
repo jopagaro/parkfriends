@@ -224,6 +224,50 @@ export function dressConstruction(m) {
   m.npc('pigeon_road', 28, 21, { enemyArt: 'pigeon', dir: 'left', wander: 2, talk: function* (g) { yield* say(g, 'Coo. (A pigeon is guarding a single french fry with its entire body.)'); } });
   m.npc('pigeon_road2', 14, 25, { enemyArt: 'pigeon', dir: 'right', wander: 2, talk: function* (g) { yield* say(g, 'Coo. (The pigeon looks at your hard hat with professional interest. It is a Local 212 member. It has a tiny card.)'); } });
 
+  // ================================================================ centre-east: the puddle (or pond) debate
+  P(m, ['puddle'], 50, 29, { size: 1.3 });
+  m.npc('frog_puddle', 50, 29, { critter: 'frog', dir: 'down',
+    talk: function* (g) { yield* say(g, g.flag('ch8.done') ? 'The frog sits in its pond. It has a ring of stones now, and a lily pad that someone clearly bought at a store. The frog does not care where the lily pad came from.' : 'A frog in a puddle. Or a pond. It blinks at you slowly, the way you blink at someone who\'s still deciding.'); } });
+  m.npc('fitz', 48, 29, { look: worker({ skin: 'b', hair: '#6a4a2a', hairStyle: 'buzz', hatColor: '#f4f4f0', shirt: '#7a8a5a' }), dir: 'right',
+    talk: talkBy('Fitz', ['It\'s a puddle.', 'Cormac says it\'s a pond because there\'s a frog in it. A frog doesn\'t make it a pond. If I sit in a bathtub, it doesn\'t become a lake.'],
+      'Wildlife Delay covers ponds. Cormac filed the paperwork. They approved it. I\'m not mad. I\'m a little mad.',
+      'They put a little sign on it. "POND." I took a picture with it. Don\'t tell Cormac.') });
+  m.npc('cormac', 52, 29, { look: worker({ skin: 'a', hair: '#c84a2a', hairStyle: 'curly', beard: 'full', hatColor: '#f2c230', shirt: '#3a5a8a' }), dir: 'left',
+    talk: talkBy('Cormac', ['It\'s a pond. It has a frog. Ponds have frogs. Puddles have regret.', 'The frog has been here four days. You don\'t stay four days in a puddle. You stay four days in a HOME.'],
+      ['Wildlife Delay. Official. The frog is wildlife.', 'Fitz brought it a leaf to sit on. He says he dropped it. Nobody drops a leaf that carefully.'],
+      'We dug it out a little and lined it with stones. It\'s a real pond now. The frog acted like it always was.') });
+  P(m, ['sign'], 47, 31, { face: '#fff2b0' });
+  chk(m, 47, 31, 'A hand-lettered sign: "POND?" The question mark has been crossed out and put back four times.');
+  P(m, ['pallets', 'pallet'], 54, 28); P(m, ['crate'], 55, 28, { stack: 2 });
+  chk(m, 54, 28, 'Pallets of paving stones for the plaza. Somebody has quietly set eight of them aside in a ring. About pond-sized.', { w: 2 });
+  P(m, ['bucket'], 47, 28);
+
+  // ================================================================ SE: lunch by the south fence
+  P(m, ['pallets', 'pallet'], 59, 51); P(m, ['crate'], 59, 51, { dy: -4, solid: false, stack: 2 });
+  chk(m, 59, 51, 'A pallet of crates marked LUMEN — DECORATIVE BOULDERS (FOAM). One has been opened. The boulder inside is very light and very sad.');
+  P(m, ['umbrellatable', 'table'], 65, 50, { color: '#3a7ae0' });
+  P(m, ['bucket'], 68, 51);
+  m.npc('mabel', 63, 50, { look: worker({ skin: 'd', hair: '#d8d0c0', hairStyle: 'bun', old: true, hatColor: '#3a3a4a', shirt: '#8a5a3a', glasses: true }), dir: 'right',
+    talk: talkBy('Mabel (Welder)', ['Lunch is thirty minutes. I eat for five, then I look through the fence for twenty-five.', 'Past the fence there\'s the street, and past the street there\'s one tree. I\'ve been watching it get leaves.'],
+      'Wildlife Delay, so lunch is all day. That tree has nine new leaves since this morning. I counted. I had time.',
+      'They\'re planting trees along this fence. They asked which one I wanted to see from here. I said all of them.') });
+  m.npc('toby', 67, 50, { look: worker({ skin: 'c', hair: '#1a1a1a', hairStyle: 'swoop', hatColor: '#f2c230', shirt: '#e8c868' }), dir: 'left',
+    talk: talkBy('Toby (Apprentice)', ['Mabel says I eat too fast. I say I eat at the speed of hunger.', 'She\'s teaching me to weld. So far I\'ve welded a fork to a spoon. She says it\'s a start. I made a spork. Nobody asked me to make a spork.'],
+      'I welded a little doorway for the frog by the puddle. Mabel says frogs don\'t need doors. The frog uses it, though.',
+      ['I welded a trellis for the beans! It\'s crooked. Mabel says beans don\'t mind crooked.', 'I still have the spork. I use it every day.']) });
+
+  // ================================================================ W: boot wash between the container pads
+  P(m, ['sign'], 4, 34, { face: '#fff2b0' });
+  chk(m, 4, 34, 'BOOT WASH. ALL BOOTS. NO EXCEPTIONS. YES, HOOVES. YES, FLIPPERS.');
+  P(m, ['crate'], 3, 35, { stack: 2 });
+  P(m, ['hose'], 12, 36); P(m, ['bucket'], 12, 35); P(m, ['puddle'], 11, 37, { size: 0.8 });
+  m.npc('yusuf', 11, 36, { look: worker({ skin: 'c', hair: '#2a1a14', beard: 'goatee', hatColor: '#3a7ae0', shirt: '#4a8a8a', apron: '#3a4a5a' }), dir: 'left',
+    talk: talkBy('Yusuf (Boot Wash)', ['Boot wash. Step up. Left foot, right foot. ...Flippers. Okay. Left flipper.', 'Whatever comes in on your boots goes out on your boots. Mud, seeds, little bugs. This site sends a lot of park home on people\'s feet.'],
+      'Wildlife Delay, so I wash boots on the way OUT now. Seeds go back where they came from. It feels like returning library books.',
+      'Garden crew comes through muddy every day. It\'s good mud now. You can tell. Good mud smells like after it rains.') });
+  m.npc('chipmunk_w', 10, 37, { critter: 'chipmunk', dir: 'right', wander: 2,
+    talk: function* (g) { yield* say(g, 'A chipmunk is drinking from the boot-wash runoff. It looks up at you like you caught it doing something.'); } });
+
   // ================================================================ scatter: pebbles and weeds on open soil
   scatter(m, 3, 4, 26, 15, 34, [['rock', { size: 0.45 }], ['rock', { size: 0.6 }], 'tuft', 'pebbles'], 3);
   scatter(m, 36, 4, 20, 17, 26, [['rock', { size: 0.5 }], 'tuft', 'pebbles'], 7);

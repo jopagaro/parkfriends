@@ -150,8 +150,8 @@ west, and the parade route along the bottom.
   No Gary joke may undercut that scene. (Lumen IT is Glenn, not Gary.)
 - Bench running line: "The bench remembers you."
 
-### Canon: the parade (user direction, 03:24)
-- The finale parade is **Bellwether Pride** (as in the original game's MAP_SPEC: rainbow road, rainbow arch, rainbow flags).
-  Pride marchers and spectators are friendly allies who cheer the party on: never enemies, never the joke.
-- Mature-comedy gag: **The Streakers**, naked parade-crashers (cartoon censor bars, nothing sexual) led by
-  Gordon, Self-Appointed Grand Marshal. They are calmed with towels, not beaten. They are outsiders crashing the parade.
+### Canon: the parade (updated 03:28)
+- The finale parade is the **Bellwether Day Parade**: no Pride theming.
+- LGBTQ people are never written as villains or as a corrupting influence in this game.
+- Pending the user's choice: a mature-comedy villain set piece for the parade (e.g. The Streakers, or Lumen's corporate
+  "Progress Parade" invading the old-fashioned town). Don't build either until the lead confirms.
