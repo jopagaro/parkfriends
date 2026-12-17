@@ -230,7 +230,7 @@ register(ENEMIES, {
   },
   gnorman: {
     name: 'Gnorman', the: false, art: 'gnorman',
-    lv: 8, hp: 240, pp: 12, off: 21, def: 10, spd: 10, guts: 12, luck: 8,
+    lv: 8, hp: 240, pp: 12, off: 19, def: 10, spd: 10, guts: 12, luck: 8,
     exp: 627, coins: 140,
     moves: [
       { w: 3, name: 'Pointy Hat Headbutt', text: '{user} lowered his hat and bonked {target}. A gentle, firm bonk.', kind: 'damage', power: 1.25, target: 'one' },
