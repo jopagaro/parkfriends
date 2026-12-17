@@ -42,7 +42,7 @@ function* bevMeeting(g) {
   const r = yield g.battle('park_tutorial', { canRun: true, canLose: true });
   if (r === 'lose') { g.heal(); yield g.say('Ranger Bev', "Whoa, whoa. You okay? Here — sit. ...That pigeon wins a lot, honestly. Let's call that a draw."); }
   g.set('park.firstFight');
-  if (r === 'run') yield g.say('Ranger Bev', "Running's fine too. Honestly a solid strategy. I do it at most staff meetings.");
+  if (r === 'run') yield g.say('Ranger Bev', "Running's fine too. Honestly a solid strategy. I've been running from a budget meeting since 2014. They still email."); 
   else yield g.say('Ranger Bev', ["Nicely done. It's not hurt — it just got bored of us. That's how most of these go.",
     "Next one that's worn out, try those crumbs on it. You'd be surprised who wants to be friends."]);
   yield g.say('Ranger Bev', ["Oh — and there's a squirrel at the fountain who's been holding a press conference since five a.m.",
@@ -122,7 +122,7 @@ function* hazelTalk(g) {
   if (!g.flag('ch1.started')) { yield* hazelBriefing(g); return; }
   yield g.say('Hazel', g.random([
     ["Trash cans! South-east of the picnic tables! Go go go!", "I'm right behind you. Spiritually. Physically in a minute."],
-    ["Steven is about yay big. Brown. Has a little hat. All acorns have a little hat, but his is SPECIAL."],
+    ["Steven is about yay big. Brown. Has a little hat. All acorns have a little hat, but his is SPECIAL. It's slightly crooked. Like he's about to tell you something."],
     ["I'm doing a lap for morale. It's a morale lap. Laps are how squirrels think."],
   ]));
 }
@@ -185,7 +185,7 @@ function* reedsCheck(g) {
   if (g.flag('park.crewBeaten') && !g.flag('ch1.done')) { yield* featherScene(g); return; }
   if (!g.flag('ch1.done')) yield g.say(null, "Reeds. Quack's favorite reeds. Every morning she'd say good morning from right about here. To Shelly. To the reeds. To a trash can, once.");
   else if (stage(g.state) >= 5 && g.inParty('quack')) yield g.say('Quack', "Good morning, reeds! ...Sorry. Habit. They don't mind.");
-  else yield g.say(null, "Reeds. The place where the feather was. They rustle like they're keeping a secret, but they told you everything they know.");
+  else yield g.say(null, "Reeds. The place where the feather was. They rustle like they're keeping a secret, but honestly they told you everything. Reeds are terrible at secrets. It's all they do and they're bad at it."); 
 }
 function* featherScene(g) {
   yield g.say('Hazel', ["Here! Right here. Look!"]);
@@ -233,7 +233,7 @@ function* fountainCheck(g) {
     yield g.say(null, ["The wishing fountain. You've fished out enough wishes for now.", "Let the rest of them have a chance to come true."]);
     return;
   }
-  yield g.say(null, g.random(['The wishing fountain burbles. Shelly reaches in, very slowly, and feels around.', 'The fountain is full of other people\'s wishes. The park\'s whole economy runs on them.', 'Shelly dips a foot in. Coins!']));
+  yield g.say(null, g.random(['The wishing fountain burbles. Shelly reaches in, very slowly, and feels around. The fish do not even bother moving. They know how fast she is.', 'The fountain is full of other people\'s wishes. The park\'s whole economy runs on them, like a tiny, damp central bank.', 'Shelly dips a foot in. It is cold. It is full of money. It is the best feeling in the world and the worst feeling in the world.']));
   const amt = 6 + Math.floor(Math.random() * 10) + stage(g.state) * 4;
   g.coins(amt);
   g.set(key, n + 1);
@@ -313,7 +313,7 @@ function* honkGuardTalk(g) {
 
 function* geraldThrone(g) {
   if (!g.flag('park.ch3.tribute')) {
-    yield g.say('Grand Goose Gerald', ["(He does not look at you.)", "The Sovereign is not receiving petitioners who have not been announced by the Guard. HONK."]);
+    yield g.say('Grand Goose Gerald', ["(He does not look at you. He looks at you a little. He goes back to not looking at you.)", "The Sovereign is not receiving petitioners who have not been announced by the Guard.", "Also you smell like no bread at all. HONK."]);
     return;
   }
   yield g.say('Grand Goose Gerald', ["Approach.", "So. You are the ones who have been... walking around. Freely. In MY park."]);
@@ -435,8 +435,8 @@ function* oakScene(g) {
 }
 function* oakAmbient(g) {
   yield g.say(null, pick(g.state, {
-    0: ["The Great Oak. Older than the park. Older than the city. There's a gap between two roots, just about turtle-sized."],
-    2: ["The Great Oak's leaves are trembling. There's no wind."],
+    0: ["The Great Oak. Older than the park. Older than the city. Older than the concept of 'parking.'", "There's a gap between two roots, just about turtle-sized. It feels less like a hole and more like an invitation."],
+    2: ["The Great Oak's leaves are trembling. There's no wind.", "A goose has nailed a decree to the trunk: THIS TREE IS NOW A ROYAL TREE. The tree does not appear to have been consulted."],
     3: ["The Great Oak. When you put your foot on the roots you could swear it... leans into it. A little."],
     8: ["The Great Oak. At its foot, right where Shelly held the Rootphone, there's a very small, very green sprout."],
   }));
@@ -448,7 +448,7 @@ export function build(m) {
   // ---- prologue: Bev + the tutorial pigeon (on top of her noticeboard)
   m.npc('bev', 46, 16, { look: LOOK.bev, dir: 'up', when: s => !s.flag('park.metBev') && !s.flag('prologue.done'), talk: bevMeeting });
   m.npc('tut_pigeon', 45, 14, { enemyArt: 'pigeon', solid: false, when: s => !s.flag('park.firstFight') && !s.flag('prologue.done'),
-    talk: function* (g) { yield g.say('Pigeon', 'Coo.'); yield g.say(null, 'The pigeon is sitting on the official notice like it wrote it.'); } });
+    talk: function* (g) { yield g.say('Pigeon', 'Coo.'); yield g.say(null, 'The pigeon is sitting on the official notice like it wrote it, and like it disagrees with it.'); } });
   m.check(44, 15, noticeboard, { w: 2, h: 1 });
   // ---- Hazel at the fountain (until she joins)
   m.npc('hazel', 66, 29, { party: 'hazel', dir: 'down', when: notJoined, talk: hazelTalk });
@@ -457,7 +457,7 @@ export function build(m) {
   const crewUp = s => !s.flag('park.crewBeaten') && !s.flag('ch1.done');
   m.npc('crewchief', 66, 55, { enemyArt: 'crewchief', dir: 'left', when: crewUp, talk: crewChiefTalk });
   for (const [i, x, y] of [[1, 64, 56], [2, 68, 56], [3, 67, 57]])
-    m.npc('crew' + i, x, y, { enemyArt: 'pigeon', when: crewUp, talk: function* (g) { yield g.say('Crew Member', g.random(['Coo. (Talk to the Chief.)', "We don't talk. The Chief talks.", 'Coo coo. (This is a private can.)'])); } });
+    m.npc('crew' + i, x, y, { enemyArt: 'pigeon', when: crewUp, talk: function* (g) { yield g.say('Crew Member', g.random(["Coo. (Translation: 'Talk to the Chief. I'm just here for the vibe.')", "We don't talk. The Chief talks. I'm in charge of looking at you sideways.", "Coo coo. (This can is members-only. The membership fee is one (1) french fry.)", "(It puffs up to look bigger. It now looks like a pigeon that has been inflated slightly.)"])); } });
   m.trigger(60, 50, 13, 11, crewTurf, { when: s => s.flag('ch1.started') && !s.flag('park.hazelJoined') && !s.flag('ch1.done') });
   m.enemy('pigeon', 60, 49, { encounter: 'park_pigeons', when: s => s.flag('ch1.started') && crewUp(s), once: 'park.lookout1', wander: 2 });
   m.enemy('pigeon', 72, 52, { encounter: 'park_pigeons', when: s => s.flag('ch1.started') && crewUp(s), once: 'park.lookout2', wander: 2 });
@@ -495,7 +495,7 @@ export function build(m) {
 
   // ---- Chapter 3: geese everywhere
   const c3 = s => ch3Active(s);
-  m.npc('herald', 40, 8, { enemyArt: ART('goose'), when: s => c3(s) && !s.flag('park.ch3.heraldDone'), talk: function* (g) { yield g.say('Royal Herald', 'HONK. The decree has been read. Go and be decreed at.'); } });
+  m.npc('herald', 40, 8, { enemyArt: ART('goose'), when: s => c3(s) && !s.flag('park.ch3.heraldDone'), talk: function* (g) { yield g.say('Royal Herald', ['HONK. The decree has been read. Go and be decreed at.', '(He unrolls the scroll a little to check. It is a takeout menu. He rolls it back up, fast.)']); } });
   for (const [id, x] of [['gate_goose1', 39], ['gate_goose2', 41]])
     m.npc(id, x, 67, { enemyArt: ART('goose'), dir: 'up', when: s => c3(s) && !s.flag('park.geraldBeaten'), talk: gateGeese });
   m.trigger(35, 64, 11, 2, gateGeese, { when: s => c3(s) && !s.flag('park.ch3.gateSeen') });
@@ -521,12 +521,12 @@ export function build(m) {
   } });
   for (const [id, x] of [['royal1', 64], ['royal2', 68]])
     m.npc(id, x, 29, { enemyArt: ART('goose'), dir: 'down', when: s => c3(s) && !s.flag('park.geraldBeaten'),
-      talk: function* (g) { yield g.say('Royal Guard', g.flag('park.ch3.tribute') ? 'Speak to the Sovereign. Directly. He is right there. In the sash.' : 'HONK.'); } });
+      talk: function* (g) { yield g.say('Royal Guard', g.flag('park.ch3.tribute') ? 'Speak to the Sovereign. Directly. He is right there. In the sash. You cannot miss the sash.' : g.random(['HONK. (He is standing very still, in a way he clearly practiced in a puddle.)', 'HONK. Petitioners stand behind the velvet rope. The velvet rope is a jump rope. Do not mention it.', 'The Royal Guard does not speak to commoners. (Pause.) ...What kind of bread do you have, though. Just curious.'])); } });
   m.npc('gerald_after', 71, 25, { enemyArt: ART('gerald', 'goose'), dir: 'left', when: s => !!s.flag('ch3.done'), talk: geraldAfter });
   // siege geese at the picnic
   for (const [i, x, y] of [[1, 48, 47], [2, 53, 46], [3, 46, 51]])
     m.npc('siege' + i, x, y, { enemyArt: ART('goose'), dir: 'down', when: s => c3(s) && !s.flag('park.ch3.picnicSaved'),
-      talk: function* (g) { yield g.say('Goose', g.random(['HONK. (It is looking at the baguette.)', 'HISSSS. (It is looking at the baguette.)', '(It is looking at the baguette. It does not look at you.)'])); } });
+      talk: function* (g) { yield g.say('Goose', g.random(['HONK. (It is looking at the baguette.)', 'HISSSS. (It is looking at the baguette.)', '(It is looking at the baguette. It does not look at you. You are not the baguette.)'])); } });
   // the picnic family (always here)
   m.npc('raymond', 48, 49, { look: LOOK.raymond, dir: 'right', talk: picnicDad });
   m.npc('denise', 53, 48, { look: LOOK.denise, dir: 'left', talk: picnicMom });

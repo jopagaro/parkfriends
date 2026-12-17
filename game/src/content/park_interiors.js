@@ -943,7 +943,7 @@ function* hum(g) {
     return;
   }
   if (st >= 3) {
-    yield g.say(null, "A low, steady ache of a hum.");
+    yield g.say(null, "A low, steady hum. Very patient. Like somebody who's been on hold for weeks and is still being polite about it.");
     if (g.has('rootphone')) yield g.say(null, "The Rootphone reads: '...ow.' Politely. It has been saying it politely for weeks.");
     return;
   }
@@ -965,12 +965,12 @@ function* hum(g) {
 
 const OWL = {
   0: function* (g) { yield g.say(null, 'The owl is asleep. Without waking up, it says:'); yield g.say('Owl', 'Who.'); yield g.say(null, 'A long pause.'); yield g.say('Owl', '...ever. Whoever. Doesn\'t matter.'); },
-  1: function* (g) { yield g.say('Owl', "...no, I SAID I'd be up at night... this IS night... it's the night of the day..."); yield g.say(null, 'The owl is still asleep. It sounds like it\'s losing an argument.'); },
-  2: function* (g) { yield g.say(null, 'The owl opens one eye.'); yield g.say('Owl', 'Is that goose still king?'); yield g.say(null, 'It closes the eye.'); yield g.say('Owl', 'Wake me when he\'s a duke.'); },
-  3: function* (g) { yield g.say('Owl', "...Gerald's not king anymore? Pity. I liked having someone to resent."); yield g.say(null, 'Asleep again. Instantly. Impressive, really.'); },
+  1: function* (g) { yield g.say('Owl', "Who... no. No, I SAID I'd be up at night... this IS night... it's the night of the day..."); yield g.say(null, 'The owl is still asleep. It sounds like it\'s losing an argument.'); },
+  2: function* (g) { yield g.say(null, 'The owl opens one eye.'); yield g.say('Owl', 'Who\'s king this week? Still the goose?'); yield g.say(null, 'It closes the eye.'); yield g.say('Owl', 'Wake me when he\'s a duke.'); },
+  3: function* (g) { yield g.say('Owl', "Who... dethroned the goose? Pity. I liked having someone to resent."); yield g.say(null, 'Asleep again. Instantly. Impressive, really.'); },
   4: function* (g) { yield g.say('Owl', 'Who.'); yield g.say(null, 'Shelly opens her mouth to answer.'); yield g.say('Owl', '...needs a permit to sleep in a public tree? Not me. Grandfathered in. 1974.'); yield g.say(null, 'The owl is asleep. Legally.'); },
   5: function* (g) {
-    if (quackFound(g)) { yield g.say('Owl', "...is the duck back? Good. She's very loud in the mornings. I missed it. Don't tell her."); yield* chime(g, 'quack', "I heard that!"); yield g.say(null, 'The owl is extremely asleep.'); }
+    if (quackFound(g)) { yield g.say('Owl', "Who's back? ...the duck? Good. She's very loud in the mornings. I missed it. Don't tell her."); yield* chime(g, 'quack', "I heard that!"); yield g.say(null, 'The owl is extremely asleep.'); }
     else { yield g.say('Owl', '...no duck... too quiet... can\'t sleep when it\'s this quiet...'); yield g.say(null, 'It is sleeping fine.'); }
   },
   6: function* (g) {
@@ -978,7 +978,7 @@ const OWL = {
     yield g.say('Owl', "...clipboard fella said 'Who' isn't a name, it's a question... I said, 'So are you, pal'...");
     yield g.say(null, 'Asleep again. It sounds extremely pleased with itself.');
   },
-  7: function* (g) { yield g.say(null, 'The owl opens both eyes. This has never happened.'); yield g.say('Owl', "It's down there. Under everything. Be polite to it."); yield g.say(null, "Then it's asleep again, immediately, like nothing happened."); },
+  7: function* (g) { yield g.say(null, 'The owl opens both eyes. This has never happened. For once, it doesn\'t ask who. It already knows.'); yield g.say('Owl', "It's down there. Under everything. Be polite to it."); yield g.say(null, "Then it's asleep again, immediately, like nothing happened."); },
   8: function* (g) { yield g.say(null, "The owl is snoring. It's a happy snore. You can tell."); yield g.say('Owl', "...who's a good park... you are... yes you are..."); yield g.say(null, "It's talking to the ground in its sleep. The ground seems to like it."); },
 };
 

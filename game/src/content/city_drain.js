@@ -305,8 +305,8 @@ defineMap('city_drain', {
     thing(m, 'pipes', 20, 3, {}, ['A cluster of big pipes. A sign is taped to the middle one:', '"THIS PIPE IS A MUNICIPAL BUILDING. PLEASE KNOCK."', 'You knock. A voice inside says "Come in!" You cannot come in. It is a pipe.']);
     thing(m, 'noticeboard', 28, 3, {}, {
       2: ['NOTICE OF TRASH TAX. Payable in trash.', 'Fine print: "Trash must be sorted. Trash must be dry. Trash must be YOURS. — Dept. of Trash Revenue"'],
-      4: ['NOTICE OF TRASH TAX. Payable in trash.', 'Pinned beneath it, new: "THE GOVERNMENT HAS BEEN RECOGNIZED (BY A TURTLE). WELL DONE, EVERYONE."'],
-      5: ['NOTICE OF TRASH TAX. Payable in trash.', 'New: "CITY HALL HAS ACCEPTED OUR STAMP. THEY DID NOT ACCEPT OUR STAMP COLLECTION. ONE THING AT A TIME."'],
+      4: ['NOTICE OF TRASH TAX (AMENDED). Payable in trash, or in compliments, at the Mayor\'s discretion.', 'Pinned beneath it, new: "THE GOVERNMENT HAS BEEN RECOGNIZED (BY A TURTLE). WELL DONE, EVERYONE."'],
+      5: ['NOTICE OF TRASH TAX (AMENDED, AGAIN). Now also payable in stamps. Not the postal kind. The official kind. Ours.', 'New: "CITY HALL HAS ACCEPTED OUR STAMP. THEY DID NOT ACCEPT OUR STAMP COLLECTION. ONE THING AT A TIME."'],
       8: ['NOTICE: PARADE DAY. All municipal offices closed.', '(Municipal offices were also closed yesterday. Today it is on purpose.)'],
     });
     thing(m, 'sign', 26, 2, { color: '#5a566e', face: '#e8e0c8' }, ['A municipal sign: "WELCOME TO THE STORM DRAINS — MUNICIPAL DISTRICT. POPULATION: US."', 'Underneath, in smaller paint: "DRAIN HALL: KEEP GOING DOWN. EVERYTHING DOES."']);
@@ -535,7 +535,8 @@ defineMap('city_drain', {
       4: ['"DRAIN HALL. SEAT OF THE RACCOON MUNICIPAL GOVERNMENT."', 'A new plaque: "RECOGNIZED BY: ONE TURTLE." It has been polished to a mirror shine.'],
     });
     thing(m, 'sandbags', 13, 33, {}, 'Sandbags, stacked neatly. In case of flooding. In a storm drain. It is a very optimistic stack.');
-    thing(m, 'statue', 15, 31, {}, ['A bronze statue of a man in a long coat, pointing heroically at a wall. He is far too big to have fallen through any grate. Nobody knows how he got down here.', 'The plaque has been replaced: "OUR FOUNDER." Under it, smaller: "BY A VOTE OF 11 TO 0, HE IS A RACCOON. HE HAS NOT OBJECTED."']);
+    P(m, 'statue', 15, 31);
+    ex(m, 14, 31, ['A bronze statue of a man in a long coat, pointing heroically at a wall. He is far too big to have fallen through any grate. Nobody knows how he got down here.', 'The plaque has been replaced: "OUR FOUNDER." Under it, smaller: "BY A VOTE OF 11 TO 0, HE IS A RACCOON. HE HAS NOT OBJECTED."'], { w: 3 });   // the statue is ~2 tiles wide: examinable from either side
     P(m, 'planter', 26, 33); P(m, 'trash', 11, 28, { seed: 81 }); P(m, 'papers', 33, 33, { seed: 82, color: '#e8e0c8' });
     P(m, 'barrel', 9, 33); P(m, 'crate', 10, 33); P(m, 'puddle', 16, 27, { color: '#5a7aa8' }); P(m, 'bin', 38, 33);
     P(m, 'manhole', 35, 27, { solid: false }); P(m, 'trash', 31, 26, { seed: 84, flip: true }); P(m, 'bucket', 40, 30);
@@ -602,7 +603,7 @@ defineMap('city_drain', {
     m.enemy('raccoon', 43, 21, { wander: 2, when: preDone, encounter: 'city_raccoons' });
     m.enemy('rat', 5, 22, { wander: 1 });
     m.spawns([{ x: 4, y: 10, w: 10, h: 2 }, { x: 30, y: 10, w: 10, h: 2 }, { x: 31, y: 15, w: 12, h: 2 }, { x: 36, y: 18, w: 8, h: 4 }],
-      [['rat', 3], ['raccoon', 2]], 4);
+      [['rat', 3], ['raccoon', 2], ['sprinkler', 1], ['mole', 1]], 4); // sprinklers that followed the water main; moles that tunnelled too far
   },
 });
 

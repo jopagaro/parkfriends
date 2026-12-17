@@ -715,7 +715,7 @@ const BEA = {
 };
 
 defineMap('city_cafe', {
-  name: 'The Daily Grind', w: 22, h: 15, music: 'city', ground: T.WOOD,
+  name: 'The Daily Grind', w: 22, h: 15, music: 'cafe', ground: T.WOOD,
   build(m) {
     room(m, { w: 22, h: 15, floor: T.WOOD, wall: 'brick', doorX: 10, to: 'city', spawn: 'fromCafe' });
     m.rect(T.TILE, 1, 3, 9, 2);
@@ -980,7 +980,7 @@ const RUMMAGE = {
 };
 
 defineMap('city_store', {
-  name: 'Gus\'s Corner Store', w: 18, h: 15, music: 'city', ground: T.TILE,
+  name: 'Gus\'s Corner Store', w: 18, h: 15, music: 'cafe', ground: T.TILE,
   build(m) {
     room(m, { w: 18, h: 15, floor: T.TILE, wall: 'plain', doorX: 8, to: 'city', spawn: 'fromStore' });
     m.rect(T.WOOD, 13, 3, 4, 2);
@@ -1421,7 +1421,7 @@ const KAT = {
 };
 
 defineMap('city_thrift', {
-  name: 'Second Chances Thrift', w: 20, h: 15, music: 'city', ground: T.WOOD,
+  name: 'Second Chances Thrift', w: 20, h: 15, music: 'cafe', ground: T.WOOD,
   build(m) {
     room(m, { w: 20, h: 15, floor: T.WOOD, wall: 'wallpaper', doorX: 9, to: 'city', spawn: 'fromThrift' });
     m.rect(T.CARPET, 2, 4, 6, 2);
@@ -1589,7 +1589,7 @@ function* abernathyTalk(g) {
 }
 
 defineMap('city_apt', {
-  name: 'The Margot', w: 22, h: 19, music: 'city', ground: T.TILE,
+  name: 'The Margot', w: 22, h: 19, music: 'home', ground: T.TILE,
   build(m) {
     room(m, { w: 22, h: 19, floor: T.TILE, wall: 'wallpaper', doorX: 10, to: 'city', spawn: 'fromApt' });
     // units: 2A (left, wood), 2B (right, carpet), divider between them
@@ -1798,7 +1798,7 @@ const DRYERS = [
 ];
 
 defineMap('city_laundromat', {
-  name: 'Suds & Duds', w: 20, h: 14, music: 'city', ground: T.TILE,
+  name: 'Suds & Duds', w: 20, h: 14, music: 'cafe', ground: T.TILE,
   build(m) {
     room(m, { w: 20, h: 14, floor: T.TILE, wall: 'office', doorX: 9, to: 'city', spawn: 'fromLaundromat' });
 

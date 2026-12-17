@@ -172,7 +172,7 @@ defineMap('city', {
     P(m, 'noticeboard', 20, 9);
     m.check(20, 9, function* (g) {
       yield g.say(null, pick(g.state, {
-        3: ['Community board. LOST: one duck, white, blue wingtips. Answers to "Quack." (The poster is in a turtle\'s handwriting. Very slow, very neat.)', 'FOUND: a hum. If this is your hum please collect it.', 'NOTICE OF TRASH TAX. Payable in trash.'],
+        3: ['Community board. LOST: one duck, white, blue wingtips. Answers to "Quack." (The poster is in a turtle\'s handwriting. Very slow, very neat.)', 'FOUND: a hum. If this is your hum please collect it.', 'A smaller notice, at raccoon height: "TRASH TAX DUE FRIDAY. SEE YOU DOWN THERE."'],
         4: ['Community board. "CITY HALL: NOW SERVING NUMBER 4. (Est. wait: yes.)"', 'THE RACCOON MUNICIPAL GOVERNMENT THANKS THE TURTLE FOR HER SERVICE. SHE DID NOT SERVE. WE THANK HER ANYWAY.'],
         5: ['Community board. "LUMEN SITE 1: GROUNDBREAKING CEREMONY, BELLWETHER DAY. FREE HARD HATS." Someone has drawn a sad tree on it.'],
         6: ['Community board. "DUCK FOUND." Underneath, in very slow, very neat handwriting: "thank you."'],
@@ -355,7 +355,7 @@ defineMap('city', {
     for (const [x, y] of [[17, 15], [22, 21], [49, 21], [54, 15], [81, 21], [86, 15], [17, 35], [54, 41], [86, 41], [49, 55], [81, 55]]) P(m, 'trafficlight', x, y);
 
     // ===================== parade route (quiet until the epilogue)
-    for (let x = 4; x < W; x += 8) { P(m, 'flagpole', x, 61, { colors: ['#e84a52', '#f28a2a', '#f2d24a', '#5ae87a', '#4a7ae8', '#9a5ae8'] }); P(m, 'flagpole', x + 4, 69, { colors: ['#e84a52', '#f28a2a', '#f2d24a', '#5ae87a', '#4a7ae8', '#9a5ae8'] }); }
+    for (let x = 4; x < W; x += 8) { P(m, 'flagpole', x, 61, { colors: ['#c8303c', '#f4ece0', '#c8303c'] }); P(m, 'flagpole', x + 4, 69, { colors: ['#2a4ab8', '#f2c84a', '#2a4ab8'] }); }
     P(m, 'stringlights', 10, 62, { w: 12, solid: false }); P(m, 'stringlights', 40, 62, { w: 12, solid: false }); P(m, 'stringlights', 70, 62, { w: 12, solid: false });
     P(m, 'tent', 6, 66); P(m, 'tent', 14, 66, { color: '#5ac8e8' });
     P(m, 'balloons', 22, 64); P(m, 'balloons', 52, 64); P(m, 'balloons', 82, 64);
@@ -365,15 +365,15 @@ defineMap('city', {
       if (st(g.state) >= 8) yield g.say(null, 'The Bellwether Day float. It is a giant papier-mache turtle. It is slightly too slow. Everyone agrees this is correct.');
       else yield g.say(null, 'A half-built parade float under a tarp. A sign: "BELLWETHER DAY FLOAT — THEME TBD." Someone has crossed out TBD and written "PARK?" with a question mark.');
     });
-    m.check(6, 66, sign('A parade tent. Inside: 400 folded rainbow flags, a box of whistles, and a laminated sign: "BE KIND. BE LOUD. BE HYDRATED."'));
+    m.check(6, 66, sign('A parade tent. Inside: 400 folded Bellwether Day pennants, a box of whistles, and a laminated sign: "MARCH SLOWLY. WAVE OFTEN. HYDRATE."'));
     m.present(98, 68, 'sundae', 'city.p.parade');
     for (let x = 1; x < W - 1; x += 3) if (x < 43 || x > 56) P(m, 'barrier', x, 70);
 
     // ===================== NPCs: the street
     // Pip + tax raccoons (Ch4)
     m.npc('pip_street', 43, 14, { party: 'pip', dir: 'down', when: s => s.flag('ch4.started') && !s.flag('ch4.pipTaken') && !s.flag('ch4.done'), talk: pipTalk });
-    m.npc('taxA', 33, 12, { ...critter('raccoon'), when: s => s.flag('ch4.taxScene') && !s.flag('ch4.pipTaken'), talk: sign('The raccoon is busy assessing.') });
-    m.npc('taxB', 34, 12, { ...critter('raccoon'), when: s => s.flag('ch4.taxScene') && !s.flag('ch4.pipTaken'), talk: sign('The raccoon is busy assessing a smaller thing.') });
+    m.npc('taxA', 33, 12, { ...critter('raccoon'), when: s => s.flag('ch4.taxScene') && !s.flag('ch4.pipTaken'), talk: sign('(The raccoon is assessing your shell. It writes "LUXURY ITEM?" on the clipboard and underlines it twice.)') });
+    m.npc('taxB', 34, 12, { ...critter('raccoon'), when: s => s.flag('ch4.taxScene') && !s.flag('ch4.pipTaken'), talk: sign('(The junior assessor is assessing the senior assessor\'s clipboard. Quality control. He has found three typos and is waiting for the right moment.)') });
     m.npc('pip_wait', 43, 14, { party: 'pip', dir: 'down', when: s => !s.flag('ch3.done') && !s.flag('ch4.started'), talk: lines('Pip', { 2: 'Mystery Bags! Not open yet. The mystery is still forming.' }) });
 
     // gate square / north
@@ -384,7 +384,7 @@ defineMap('city', {
       7: ['I quit! I\'m a freelance Brand Ambassador now. Currently representing: the park. It does not pay. It hums.'],
       8: ['Bellwether Heights is now a community garden! I\'m the Garden Ambassador! The brochure is just a picture of a tomato. It\'s my best work.'],
     }) });
-    m.npc('commuter_gate', 21, 11, { look: LOOK.commuter1, dir: 'left', wander: 2, talk: lines('Commuter', {
+    m.npc('commuter_gate', 21, 11, { look: LOOK.commuter1, dir: 'left', wander: 2, talk: lines('Man With A Banana', {
       3: ["I cut through the park every morning. Lately the ground hums. I thought it was my phone. I don't have a phone.", 'I just have this. (He holds up a banana.) It does not hum.'],
       5: ['The park hum got LOUDER. My chiropractor says it\'s great for my back. I don\'t have a chiropractor either.'],
       8: ['The hum stopped! Now the park just sort of... says good morning. Through the ground. It\'s nice. I said it back. People stared.'],
@@ -443,7 +443,7 @@ defineMap('city', {
       5: ["The 14 came! It was full. I waved. It waved back. Progress."],
       8: ['The 14 is running a parade route today. Which means it\'s not coming. Which means I can finally relax.'],
     }) });
-    m.npc('pp_pigeon', 53, 9, { ...pigeon, wander: 2, talk: rotate('Pigeon', 'pp_pigeon', ['Coo.', '(The pigeon shows you its union card. Rooftop Flock Local 212. Dues current through March.)', 'Coo. (On break.)']) });
+    m.npc('pp_pigeon', 53, 9, { ...pigeon, wander: 2, talk: rotate('Pigeon', 'pp_pigeon', ['(The pigeon shows you its union card. Rooftop Flock Local 212. Dues current through March. The photo is of a different pigeon. You decide not to bring it up.)', '(It is on break. It is lying flat on the grass with its eyes closed, like a man who has just been told the meeting could have been an email.)']) });
     m.npc('pp_sparrow', 51, 7, { ...C('sparrow'), wander: 2, talk: sign('(A sparrow. Non-union. It looks nervous about it.)') });
     m.npc('pp_reader', 54, 11, { look: { skin: 'a', old: true, hairStyle: 'bald', shirt: '#7a6a4a', pants: '#4a4a3a', glasses: true }, dir: 'down', talk: lines('Retiree On A Bench', {
       3: ['I come to this pocket park every day. It\'s the size of a parking space. I love it. Everything I need: one tree, one bench, one disagreement with a pigeon.', 'The tree has been humming. I hum back. We get along.'],
@@ -467,7 +467,7 @@ defineMap('city', {
       8: ["The raccoons are marching in the parade. I'm marching behind them. It's a symbolic gesture. Also they know the route better."],
     }) });
     m.npc('fc_pigeon1', 33, 31, { ...pigeon, wander: 2, talk: sign('(A pigeon strutting in front of City Hall. It has the posture of someone waiting to file a grievance.)') });
-    m.npc('fc_pigeon2', 38, 32, { ...pigeon, wander: 2, talk: rotate('Pigeon', 'fc_pigeon2', ['Coo.', '(It coos the first four notes of "Solidarity Forever." Then stops, embarrassed.)']) });
+    m.npc('fc_pigeon2', 38, 32, { ...pigeon, wander: 2, talk: rotate('Pigeon', 'fc_pigeon2', ['(It paces in front of City Hall, glancing at the doors. It has been waiting for its number to be called since spring. It is number 4.)', '(It coos the first four notes of "Solidarity Forever." Then stops, embarrassed. Nobody else came.)']) });
     m.npc('alleyman', 11, 29, { look: { skin: 'a', hair: '#5a4a3a', hairStyle: 'wild', shirt: '#6a7a5a', pants: '#4a4a4a', beard: 'full', coat: true }, dir: 'up', talk: lines('Man In The Alley', {
       3: ["Don't climb the fire escape. Roof belongs to the pigeons now. Local 212.", "They have a SHOP STEWARD. Big guy. Big Sal. I owe him a sandwich. Long story."],
       5: ["You went up? And came back? With a STAMP? ...I'm going to go up there and pay Sal his sandwich. It's been eight years. Interest is brutal."],
@@ -489,14 +489,14 @@ defineMap('city', {
     m.npc('tax_lady', 78, 35, { look: { skin: 'b', hair: '#5a2a5a', hairStyle: 'curly', shirt: '#e87ab0', pants: '#3a3a5a', glasses: true, dress: true }, dir: 'down', talk: lines('Tax & Nails Technician', {
       3: ["We do taxes and nails. Same chair. You'd be amazed how relaxing an audit is with a hand massage.", "The raccoons came in for a consultation. They have a VERY sophisticated tax code. I asked who wrote it. They said 'the Mayor, in one night, on a pizza box.'"],
       5: ['I\'m a certified raccoon tax preparer now. There\'s a course. It\'s in a drain. The certificate is a bottle cap.'],
-      8: ['Free nails for the parade! Rainbow! Everyone gets one rainbow nail. I gave one to a pigeon. It cried. I think it was the solvent.'],
+      8: ['Free nails for the parade! Red and cream, Bellwether colors! I did a pigeon\'s. It sat very still. Afterwards it held its foot up to the light for an hour.'],
     }) });
-    m.npc('arms_kids', 90, 35, { look: LOOK.kid1, dir: 'right', talk: lines('Kid', {
+    m.npc('arms_kids', 90, 35, { look: LOOK.kid1, dir: 'right', talk: lines('Room 4B Kid', {
       3: ['My hamster ran away! He was the class pet in Room 4B. His name is Pip. He was a really bad hamster. I miss him so much.', 'He used to sell my erasers back to me.'],
       4: ["You found Pip?! He's okay? He's... in BUSINESS? With a TURTLE?", "...That's the most Pip thing I've ever heard. Tell him Room 4B says he still owes us three erasers."],
       8: ['Pip sent a postcard! It says "BUSINESS IS GOOD. ALSO BAD. ALSO I SAVED THE PARK." Ms. Hendricks pinned it on the board.'],
     }) });
-    m.npc('arms_kid2', 91, 35, { look: LOOK.kid2, dir: 'left', talk: lines('Other Kid', {
+    m.npc('arms_kid2', 91, 35, { look: LOOK.kid2, dir: 'left', talk: lines('Room 4B Kid (Treasurer)', {
       3: ['Pip wasn\'t a BAD hamster. He was a BUSINESS hamster. He sold us our own snacks at a discount.', "...It wasn't a discount."],
       8: ["We're making Pip a sign for the parade. It says GOOD JOB PIP. In tiny letters at the bottom it says PLEASE RETURN ERASERS."],
     }) });
@@ -520,12 +520,13 @@ defineMap('city', {
       4: ['Coo coo. (It produces a tiny contract. It has been notarized. By what, you cannot say.)'],
       8: ['Coo. (It leans on the man\'s shoe. Companionably.)'],
     }) });
-    m.npc('chess1', 24, 47, { look: { skin: 'c', old: true, hairStyle: 'bald', shirt: '#5a6a8a', pants: '#3a3a3a', beard: 'full' }, dir: 'right', talk: lines('Chess Player', {
+    m.npc('chess1', 24, 47, { look: { skin: 'c', old: true, hairStyle: 'bald', shirt: '#5a6a8a', pants: '#3a3a3a', beard: 'full' }, dir: 'right', talk: lines('Chess Player (Ambrose)', {
       3: ["Shh. He's thinking. He's been thinking since Tuesday.", 'I took his rook in 1994. He\'s still mad about it. So am I, honestly. It was a bad trade.'],
       8: ["He moved! After forty days. Pawn to e4. The opening move. We're starting over. Best day of my life."],
     }) });
-    m.npc('chess2', 26, 47, { look: { skin: 'a', old: true, hairStyle: 'short', shirt: '#8a5a3a', pants: '#3a3a3a', glasses: true }, dir: 'left', talk: lines('Other Chess Player', {
+    m.npc('chess2', 26, 47, { look: { skin: 'a', old: true, hairStyle: 'short', shirt: '#8a5a3a', pants: '#3a3a3a', glasses: true }, dir: 'left', talk: lines('Chess Player (Otto)', {
       3: ['(He is staring at the board. He does not blink. A pigeon lands on his head. He does not blink.)'],
+      5: ['(He reaches toward the board. The whole square holds its breath. A pigeon stops mid-coo. He scratches his nose and puts his hand back.)', 'Not yet.'],
       8: ["I've decided to play for fun. Forty years. I've never tried that. It's... terrifying."],
     }) });
     m.npc('oldlady', 41, 52, { look: { ...LOOK.oldlady, old: true, glasses: true }, dir: 'left', talk: lines('Mrs. Feeney', {
@@ -602,7 +603,7 @@ defineMap('city', {
       7: ["I quit. I'm interning for the park now. The pay is a hum. The hours are 'whenever.' I've never been happier."],
     }) });
     m.npc('sr_rat', 59, 44, { ...critter('rat'), wander: 2, talk: lines('Rat', {
-      3: ['(A rat dragging a whole slice of pizza across the lot. It pauses. It considers you. It keeps dragging.)'],
+      3: ['(A rat dragging a whole slice of pizza across the lot, backwards, like a man moving a couch alone. It pauses. It considers asking for help. Pride wins. It keeps dragging.)'],
       4: ['(The rat lifts its slice in a little salute. Word has gotten around the drains about the turtle.)'],
     }) });
 
@@ -625,9 +626,9 @@ defineMap('city', {
       6: ["I'm going with a turtle. Don't ask me why. I just woke up and knew."],
       8: ['It\'s a turtle! A big turtle with a little squirrel, a hedgehog, a hamster and a duck on its back. I don\'t know why. It just felt right. ...Wait. Hold still.'],
     }) });
-    m.npc('pr_pigeon', 44, 63, { ...pigeon, wander: 3, talk: sign('(A pigeon wearing a tiny rainbow pin. It is practicing marching. Left foot, right foot, coo.)') });
+    m.npc('pr_pigeon', 44, 63, { ...pigeon, wander: 3, talk: sign('(A pigeon wearing a tiny Bellwether Day pin. It is practicing marching. Left foot, right foot, coo.)') });
     m.npc('pr_pigeon2', 78, 65, { ...pigeon, wander: 3, talk: sign('(A pigeon guarding a box of confetti. It will not let anyone touch the confetti until Bellwether Day. It has been told. It takes this seriously.)') });
-    m.npc('pr_dog', 20, 67, { ...C('dog_big'), wander: 2, talk: sign('(A big friendly dog wearing a rainbow bandana. It is very, very ready for the parade. It has been ready for weeks.)') });
+    m.npc('pr_dog', 20, 67, { ...C('dog_big'), wander: 2, talk: sign('(A big friendly dog wearing a red-and-cream Bellwether Day bandana. It is very, very ready for the parade. It has been ready for weeks.)') });
     m.npc('pr_skater1', 72, 63, { look: { skin: 'c', hair: '#1a1a1a', hairStyle: 'mohawk', shirt: '#3a3a3a', pants: '#2a2a3a' }, dir: 'down', wander: 2, when: s => !s.flag('ch8.done'), talk: rotate('Older Skater', 'oskater', [
       "Parade route's the smoothest pavement in the city. Fresh. No cracks. They resurface it every year for one day. Then we get it the other 364.",
       'Your shell is sick. Can you grind on it? No? Okay. Just asking.',
@@ -637,18 +638,19 @@ defineMap('city', {
     const commuters = [
       [12, 21, LOOK.commuter5, ['On my phone. "No, YOU synergize." (She hangs up.) Sorry. My boss.', 'I work at Lumen. I do slides. Nobody reads the slides. I put a joke on slide 40 once. Nobody laughed. Nobody got to slide 40.']],
       [44, 21, LOOK.commuter4, ["I'm late. I'm always late. I left early and I'm still late. Time is different downtown.", 'Can you hear the hum? I thought it was the subway. The subway thinks it\'s me.']],
-      [74, 41, LOOK.commuter3, ['Every day I walk this exact route. Same coffee, same bench, same pigeon. Yesterday the pigeon wasn\'t there. Today it has a union card. Life moves fast.']],
-      [86, 42, LOOK.commuter1, ["I'm a consultant. I consult. Mostly I say 'circle back.' I've circled back so many times I'm dizzy."]],
+      [74, 41, LOOK.commuter3, ['Every day I walk this exact route. Same coffee, same bench, same pigeon. Yesterday the pigeon wasn\'t there. Today it has a union card. Life moves fast.', 'I tried a new route once. In 2014. I ended up at a dentist. I still go to that dentist. That\'s how I am.']],
+      [86, 42, LOOK.commuter1, ["I'm a consultant. A company pays me to tell them what their employees already told them, but in a font.", "Today I'm consulting on the park. My recommendation is 'leverage the trees.' I don't know what that means. They loved it."]],
       [14, 41, { skin: 'b', hair: '#1a1a1a', hairStyle: 'afro', shirt: '#e8c04a', pants: '#3a3a5a', headphones: true, hat: 'headphones' }, ["(Headphones on. Nodding.) ...What? Oh. It's not music. It's a recording of the park. The hum. It's very soothing. In a sad way."]],
       [57, 35, { skin: 'a', hair: '#c8a060', hairStyle: 'pigtails', shirt: '#7ad0e8', pants: '#5a3a8a', kid: true }, ['My dad works at the police station. He says he can\'t talk about the raccoons. "Ongoing investigation." He means he lost.']],
       [34, 15, { skin: 'c', hair: '#2a1a12', hairStyle: 'curly', shirt: '#5ae87a', pants: '#3a3a3a', backpack: true }, ['I\'m a student. I\'m doing a thesis on urban wildlife. I picked a bad year. Or a really good year. My advisor won\'t answer my emails.']],
       [80, 21, { skin: 'd', hair: '#8a5a3a', hairStyle: 'mullet', shirt: '#c84a4a', pants: '#3a4a6a', hat: 'cowboy', hatColor: '#8a5a3a' }, ["First time in the city! Back home we got one stoplight. Here, the stoplights have stoplights.", 'I asked a raccoon for directions. He gave them to me. In writing. Notarized.']],
     ];
-    commuters.forEach(([x, y, look, say], i) => m.npc('commuter' + i, x, y, { look, dir: 'down', wander: 3, talk: rotate('Pedestrian', 'commuter' + i, say) }));
+    const cNames = ['Lumen Slide Designer', 'Perpetually Late Man', 'Creature Of Habit', 'Consultant', 'Guy In Headphones', "Cop's Kid", 'Grad Student', 'Out-Of-Towner'];
+    commuters.forEach(([x, y, look, say], i) => m.npc('commuter' + i, x, y, { look, dir: 'down', wander: 3, talk: rotate(cNames[i] || 'Pedestrian', 'commuter' + i, say) }));
     // ambient critters scattered on sidewalks
     for (const [i, [x, y, id]] of [[2, 15, 'pigeon'], [46, 21, 'pigeon'], [70, 35, 'pigeon'], [86, 21, 'sparrow'], [7, 35, 'pigeon'], [57, 41, 'sparrow'], [84, 55, 'pigeon'], [20, 41, 'pigeon']].entries()) {
       const look = id === 'pigeon' ? pigeon : C(id);
-      m.npc('amb' + i, x, y, { ...look, wander: 2, talk: rotate('Pigeon', 'amb' + i, id === 'pigeon' ? ['Coo.', '(The pigeon flashes a union card and walks off with great dignity.)', 'Coo? (It wants to know if you have crumbs. It is asking on behalf of the membership.)'] : ['(A sparrow. It chirps something fast and nervous and flies three feet away.)']) });
+      m.npc('amb' + i, x, y, { ...look, wander: 2, talk: rotate('Pigeon', 'amb' + i, id === 'pigeon' ? ['(The pigeon is walking in a slow, tight circle. It is a picket line of one. It has never been more sure of anything.)', '(The pigeon flashes a union card and walks off with great dignity. A little too much dignity. It bumps into a hydrant.)', 'Coo? (It wants to know if you have crumbs. It is asking on behalf of the membership.)'] : ['(A sparrow. It chirps something fast and nervous, flies three feet away, and looks back to see if you followed. You did not. It seems relieved and a little hurt.)']) });
     }
 
     // ===================== raccoon civil servants (after Ch4)

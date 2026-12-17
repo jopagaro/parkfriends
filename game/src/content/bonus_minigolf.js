@@ -786,6 +786,10 @@ defineMap('bonus_minigolf_front', {
     PS(m, ['sign'], 35, 43, {});
     PS(m, ['bush'], 20, 43, { seed: 8 });
     m.npc('bonus_golf_squirrel_ne', 52, 6, { critter: 'squirrel', wander: 1, solid: false, talk: function* (g) { yield g.say(null, 'A squirrel, burying a golf ball by the groundskeeping shed. It will forget where. Next spring, a golf ball will not grow there. Hope will.'); } });
+    PS(m, ['flowerpot', 'planter'], 53, 43, { seed: 2 });
+    look(m, 53, 43, 'A flowerpot holding one plastic tulip and a laminated card: "EMPLOYEE OF THE MONTH: THE TULIP." It has won every month since 2016. Dakota has filed a complaint. The complaint is also in the flowerpot.');
+    P(m, 'tuft', 53, 3, { solid: false });
+    P(m, 'flowers', 52, 3, { solid: false, seed: 7 });
     m.npc('bonus_golf_mole2', 31, 43, { critter: 'mole', wander: 1, solid: false, talk: function* (g) { yield g.say(null, ['A second mole, peeking out near the exit. It is not the Hole 9 mole. It is his brother-in-law.', 'It does not have a visor. It has been told it would get a visor. It is waiting on the visor.']); } });
     m.check(18, 15, function* (g) { yield g.say(null, 'Between the greens, a single golf club. A real one. A 7-iron. Someone brought a 7-iron to mini golf. It was clearly a cry for help.'); });
 

@@ -85,7 +85,7 @@ register(ENEMIES, {
   },
   crewchief: {
     name: 'Pigeon Crew Chief', art: 'crewchief',
-    lv: 4, hp: 130, pp: 0, off: 13, def: 9, spd: 9, guts: 8, luck: 6,
+    lv: 4, hp: 124, pp: 0, off: 13, def: 9, spd: 9, guts: 8, luck: 6,
     exp: 210, coins: 80,
     moves: [
       { w: 4, name: 'Executive Peck', text: '{user} pecked {target} with management energy!', kind: 'damage', power: 1.2, target: 'one' },

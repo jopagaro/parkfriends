@@ -225,8 +225,7 @@ function links(m) {
   south.when = s => !!s.flag('ch3.done');
   south.blocked = function* (g) {
     if (STORY?.southGateBlocked) { yield* STORY.southGateBlocked(g); return; }
-    yield g.say(null, 'The South Gate is chained shut. A laminated sign says CLOSED FOR ROADWORK — LUMEN DEVELOPMENT CORP.');
-    yield g.say(null, 'There is no road here.');
+    yield g.say(null, 'The South Gate is locked. Nobody has told you why. It feels personal.');
   };
 }
 

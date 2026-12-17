@@ -477,19 +477,19 @@ function* hankTalk(g) {
 }
 
 // ============================================================================ 2. THE LONG WAY HOME — lost & found trade chain
-// Lou (park) frisbee -> Mr. Pruitt (suburb) kite -> Desmond (city) mitten
+// Ned (park) frisbee -> Mr. Pruitt (suburb) kite -> Desmond (city) mitten
 // -> Lorraine (job site) snow globe -> the Clerk of Lost Things (underground). Reward: Charm of Being Found.
 function* louTalk(g) {
-  if (yield* deliver(g, 'lou', 'Lost & Found Lou', ['A hot dog. For me? Someone remembered me?', 'Thirty years of finding things for people. First time anything found me. ...It\'s got relish. I hate relish. I\'m going to treasure it.'])) return;
-  if (g.flag('sq.trade.done')) { yield g.say('Lost & Found Lou', 'The snow globe went home? To 1891? ...You know what, I\'m not going to ask. I\'m just going to feel good.'); return; }
+  if (yield* deliver(g, 'lou', 'Lost & Found Ned', ['A hot dog. For me? Someone remembered me?', 'Thirty years of finding things for people. First time anything found me. ...It\'s got relish. I hate relish. I\'m going to treasure it.'])) return;
+  if (g.flag('sq.trade.done')) { yield g.say('Lost & Found Ned', 'The snow globe went home? To 1891? ...You know what, I\'m not going to ask. I\'m just going to feel good.'); return; }
   if (g.flag('sq.trade.1')) {
-    yield g.say('Lost & Found Lou', [
+    yield g.say('Lost & Found Ned', [
       'How\'s the frisbee? Somebody needs it. I can feel it. Maybe a dog. Maybe a dad. Same thing, at a barbecue.',
       'Try the suburb, north of here. Somebody up there grills every day like it\'s a holiday nobody else knows about.',
     ]);
     return;
   }
-  yield g.say('Lost & Found Lou', [
+  yield g.say('Lost & Found Ned', [
     'Retired lifeguard. Now I run the park lost & found. It\'s a box. I sit next to the box.',
     'This frisbee\'s been in the box since 1994. Nobody came. Thirty years. I can\'t look at it anymore.',
     'Things want to be somewhere. Take it. Find it somebody who needs a frisbee.',
@@ -763,7 +763,7 @@ function* marcelTalk(g) {
 }
 
 // ============================================================================ 7. FRANKIE'S HOT DOG ROUTE (city)
-// Deliver 3 orders: Otis (city bus stop), Patrice (suburb hedge), Lou (park lost & found).
+// Deliver 3 orders: Otis (city bus stop), Patrice (suburb hedge), Ned (park lost & found).
 // Also: postcard rack (Q5), city salt (Q10), Hal's card signature (Q13), and his shop afterwards.
 function* frankieTalk(g) {
   const s = g.state;
@@ -804,10 +804,10 @@ function* frankieTalk(g) {
         yield g.say('Frankie', 'You lost the orders? ...You ATE the orders? Okay. Okay. Breathe, Frankie. Here. New ones. This is coming out of your heart, not your wallet.');
         g.state.give('sq_hotdog_order', 3 - n);
       }
-      yield g.say('Frankie', `${n} of 3 delivered. Otis at the bus stop here downtown, Patrice in the suburb (she\'s hiding in a hedge, don\'t ask), and Lou at the park lost & found.`);
+      yield g.say('Frankie', `${n} of 3 delivered. Otis at the bus stop here downtown, Patrice in the suburb (she\'s hiding in a hedge, don\'t ask), and Ned at the park lost & found.`);
       return;
     }
-    yield g.say('Frankie', ['All three?! Otis? Patrice? LOU? Lou never gets anything!', 'You\'re a natural. You\'ve got courier legs. Short ones. But reliable.']);
+    yield g.say('Frankie', ['All three?! Otis? Patrice? NED? Ned never gets anything!', 'You\'re a natural. You\'ve got courier legs. Short ones. But reliable.']);
     yield g.give('sq_relish_bracelet');
     yield* pay(g, 120);
     g.set('sq.hotdog.done');
@@ -819,12 +819,12 @@ function* frankieTalk(g) {
     'Frankie. Frankie\'s Franks. Since 1994. The cart is older than the corner. Long story.',
     'I got three standing orders and no legs to run \'em. Well, I got legs. They don\'t leave the cart. Legal reasons.',
   ]);
-  const r = yield g.ask('Frankie', 'You deliver three dogs for me? Otis downtown, Patrice in the suburb, Lou at the park?', ['Sure', 'Not now']);
+  const r = yield g.ask('Frankie', 'You deliver three dogs for me? Otis downtown, Patrice in the suburb, Ned at the park?', ['Sure', 'Not now']);
   if (r !== 0) { yield g.say('Frankie', 'No problem. The dogs will wait. That\'s the thing about hot dogs. They wait.'); return; }
   const ok = yield g.give('sq_hotdog_order', 3);
   if (!ok) return;
   g.set('sq.hotdog.start');
-  sqToast(g, '"Frankie\'s Route": deliver hot dogs to Otis (downtown), Patrice (suburb) and Lou (park).');
+  sqToast(g, '"Frankie\'s Route": deliver hot dogs to Otis (downtown), Patrice (suburb) and Ned (park).');
 }
 function* gusTalk(g) {
   if (yield* deliver(g, 'gus', 'Otis', ['Frankie\'s! Thank you. I\'ve been waiting for the 14 since Tuesday.', 'Not this Tuesday. A Tuesday.'])) return;
@@ -1479,7 +1479,7 @@ function* boardTalk(g, region) {
   const add = (cond, t) => { if (cond) notes.push(t); };
   if (region === 'park') {
     add(!g.flag('sq.pell.start'), '"LOST: the name of a pigeon. Old man by the fountain. Reward: gratitude."');
-    add(!g.flag('sq.trade.1'), '"LOST & FOUND: ask Lou by the pond. Everything goes somewhere."');
+    add(!g.flag('sq.trade.1'), '"LOST & FOUND: ask Ned by the pond. Everything goes somewhere."');
     add(!g.flag('sq.cap.met'), '"BOTTLE CAPS WANTED. See Cap\'n Murl by the water. Not a real captain."');
     add((g.flag('sq.snail.won') || 0) < 3, '"CHALLENGER WANTED: fastest snail in Bellwether seeks opponent. Must be slow. -M.Q."');
     add(g.has('sq_ficus'), '"The Old Oak gets the best sun in the park." (Somebody drew a little plant smiling.)');
@@ -1797,7 +1797,7 @@ onMap('parade', m => {
     ['glimm', s => s.flag('sq.friend.met'), { look: L.glimm }, say('Prof. Glimm', 'I\'m conducting a census of friendships. Preliminary result: everyone has more friends than they thought. Margin of error: Gerald. He counts himself twice. He says a king is two people.')],
     ['murl', s => s.flag('sq.cap.met'), { look: L.murl }, say("Cap'n Murl", 'Throwing bottle caps instead of candy. The kids hate it. The crows have never been happier.')],
     ['hal', s => s.flag('sq.hal.done'), { look: L.hal }, say('Hal', 'First parade in forty-one years I\'m not working it. Don\'t know what to do with my hands. Waving, I guess. That\'s it? That\'s the whole job? Great job.')],
-    ['lou', s => s.flag('sq.trade.1'), { look: L.lou }, say('Lost & Found Lou', 'I set up the lost & found booth. Nobody\'s lost anything today. Everybody\'s here. I\'m just sitting next to an empty box, feeling great.')],
+    ['lou', s => s.flag('sq.trade.1'), { look: L.lou }, say('Lost & Found Ned', 'I set up the lost & found booth. Nobody\'s lost anything today. Everybody\'s here. I\'m just sitting next to an empty box, feeling great.')],
     ['carl', s => s.flag('sq.ficus.done'), CARL(), say('Carl', 'They put me on a float! In the SUN! In front of a crowd! This is the best quarterly review of my life.')],
     ['doris', s => s.flag('sq.union.done'), critter('unionpigeon'), say('Delegate Doris', 'Local 212, marching! We negotiated the route. One snack break every forty feet. We are on break nine.')],
     ['nigel', s => s.flag('sq.thread.done'), { look: L.nigel }, say('Nigel', 'I took a day off. My first since 2011. My out-of-office reply says "ok." Nobody has replied-all to it. That\'s growth. That\'s the whole town growing.')],
