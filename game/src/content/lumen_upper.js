@@ -15,6 +15,25 @@ function cabinets(m, x, y, w, seed = 0, color = '#a8aebc') {
   m.solid(x, y, w, 1);
   if (!PA(m, ['filing_cabinet', 'shelf'], x, y, { w, color, goods: false, seed, dx: -8, solid: false })) m.rect(T.CONCRETE, x, y, w, 1);
 }
+// a mixed storage row: same solid footprint as a cabinet run, but broken up so
+// it reads as a lab, not an archive. segs: ['cab', n] | ['rack'] (2) | ['bench'] (2) | ['spill'] (1)
+function mixRow(m, x, y, segs, seed = 0) {
+  let cx = x;
+  for (const [kind, n = 1] of segs) {
+    if (kind === 'cab') { cabinets(m, cx, y, n, seed + cx); cx += n; }
+    else if (kind === 'rack') { racks(m, cx, y, 1); cx += 2; }
+    else if (kind === 'bench') {
+      m.solid(cx, y, 2, 1);
+      if (!PA(m, ['table'], cx, y, { dx: 8, color: '#c8ccd8', mug: true, solid: false })) m.rect(T.CONCRETE, cx, y, 2, 1);
+      P(m, 'papers', cx, y, { dx: 8, dy: -9, solid: false });
+      cx += 2;
+    } else if (kind === 'spill') {
+      cabinets(m, cx, y, 1, seed + 5);
+      P(m, 'papers', cx, y + 1, { dy: -10, solid: false });
+      cx += 1;
+    }
+  }
+}
 // a vertical interior wall that reads as a wall (not a hole): a column of
 // cubicle-style panels on a concrete base, one per row, all solid
 function pcol(m, x, y, h, color = '#c6ccda') {
@@ -101,9 +120,9 @@ defineMap('lumen_lab', {
       yield g.say(null, ['SERVER ROOM. KEEP DOOR CLOSED. (There is no door.)', 'TEMPERATURE: 61 degrees. HOODIES: RECOMMENDED. FEELINGS: DISCOURAGED.']);
     }, { w: 4, h: 2 });
     racks(m, 2, 11, 3);
-    cabinets(m, 2, 14, 6, 3);
+    mixRow(m, 2, 14, [['cab', 3], ['rack'], ['spill']], 3);
     racks(m, 2, 17, 3);
-    cabinets(m, 2, 20, 6, 7);
+    mixRow(m, 2, 20, [['cab', 2], ['bench'], ['cab', 2]], 7);
     m.check(2, 11, function* (g) {
       yield g.say(null, g.random([
         'A server rack. Green lights blink in no pattern. Then, briefly, in a pattern. Then not.',
@@ -256,8 +275,8 @@ defineMap('lumen_lab', {
     m.check(16, 12, function* (g) {
       yield g.say(null, ['COMPLIANCE →', 'Under it, a smaller sign: "Please have your forms ready. Please have your forms\' forms ready."']);
     }, { w: 2, h: 2 });
-    cabinets(m, 12, 16, 8, 2);       // gap at x20..21
-    cabinets(m, 14, 19, 8, 5);       // gap at x12..13
+    mixRow(m, 12, 16, [['cab', 4], ['rack'], ['spill'], ['cab', 1]], 2);       // gap at x20..21
+    mixRow(m, 14, 19, [['cab', 2], ['spill'], ['bench'], ['cab', 3]], 5);       // gap at x12..13
     m.check(12, 16, function* (g) {
       yield g.say(null, g.random([
         'Filing cabinets. Drawer labels: "A-F," "G-M," "N-Z," and "?"',
@@ -675,21 +694,22 @@ defineMap('lumen_exec', {
           : 'Bottom shelf, pushed to the back: a small wooden plaque. "CITY PARKS DEPT — 1994 — THANK YOU FOR THE MARIGOLDS."']);
     });
     // the globe
-    PA(m, ['table'], 11, 15, { color: '#6a4028', mug: false });
-    m.solid(11, 15, 1, 1);
-    m.check(11, 15, function* (g) {
+    PA(m, ['table'], 13, 6, { color: '#6a4028', mug: false });
+    P(m, 'flowerpot', 13, 6, { dy: -10, solid: false });
+    m.solid(13, 6, 1, 1);
+    m.check(13, 6, function* (g) {
       yield g.say(null, ['An antique globe on a little table. It spins very smoothly.',
         'Someone has put a tiny gold star on Bellwether. It is the only star on the globe. The rest of the world has not been rated.']);
     });
     // the putting green
-    m.rect(T.LAWN, 12, 15, 3, 2);
-    P(m, 'tuft', 14, 15, { solid: false });
+    if (!P(m, 'rug', 12, 15, { w: 3, h: 2, color: '#3a9a4a', dx: -8, dy: -16, solid: false })) m.rect(T.LAWN, 12, 15, 3, 2);
+    P(m, 'pebbles', 14, 15, { solid: false, dy: -4 });
     m.check(12, 15, function* (g) {
       const s = g.state;
       yield g.say(null, post8(s)
         ? 'The putting green has been rolled up. Underneath, someone has planted a row of radishes. A tiny flag on a toothpick: "HOLE 1 (DO NOT PUTT)."'
         : ['An indoor putting green. Synthetic grass, perfectly level, perfectly green, perfectly dead. A ball sits two inches from the hole.',
-          'It has been sitting two inches from the hole for a long time. Nobody wants to be the one to finish it.']);
+          'A tiny card on a tee: "PAR 1." The CEO has never made it. It has been sitting two inches from the hole for a long time. Nobody wants to be the one to finish it.']);
       if (!s.flag('lumen.putt') && inParty(s, 'pip')) {
         s.set('lumen.putt');
         yield g.say('Pip', '(nudges the ball in with his nose) ...Did that count? That counted. I\'m putting it on my resume. "Executive golf."');

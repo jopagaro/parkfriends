@@ -371,10 +371,10 @@ defineMap('city', {
 
     // ===================== NPCs: the street
     // Pip + tax raccoons (Ch4)
-    m.npc('pip_street', 43, 14, { party: 'pip', dir: 'down', when: s => s.flag('ch4.started') && !s.flag('ch4.pipTaken'), talk: pipTalk });
+    m.npc('pip_street', 43, 14, { party: 'pip', dir: 'down', when: s => s.flag('ch4.started') && !s.flag('ch4.pipTaken') && !s.flag('ch4.done'), talk: pipTalk });
     m.npc('taxA', 33, 12, { ...critter('raccoon'), when: s => s.flag('ch4.taxScene') && !s.flag('ch4.pipTaken'), talk: sign('The raccoon is busy assessing.') });
     m.npc('taxB', 34, 12, { ...critter('raccoon'), when: s => s.flag('ch4.taxScene') && !s.flag('ch4.pipTaken'), talk: sign('The raccoon is busy assessing a smaller thing.') });
-    m.npc('pip_wait', 43, 14, { party: 'pip', dir: 'down', when: s => !s.flag('ch4.started') && !s.flag('ch4.pipJoined') && !s.flag('ch4.done'), talk: lines('Pip', { 2: 'Mystery Bags! Not open yet. The mystery is still forming.' }) });
+    m.npc('pip_wait', 43, 14, { party: 'pip', dir: 'down', when: s => !s.flag('ch3.done') && !s.flag('ch4.started'), talk: lines('Pip', { 2: 'Mystery Bags! Not open yet. The mystery is still forming.' }) });
 
     // gate square / north
     m.npc('lumenpr', 10, 15, { look: { ...LOOK.lumenpr, glasses: true }, dir: 'down', talk: lines('Lumen Brand Ambassador', {
@@ -768,7 +768,7 @@ defineMap('city', {
 import { extendMap } from '../world/map.js';
 extendMap('city', m => {
   m.onEnter(function* (g) {
-    if (g.flag('ch3.done') && !g.flag('ch4.started')) yield* ch4Intro(g);
+    if (g.flag('ch3.done') && !g.flag('ch4.started') && !g.flag('ch4.pipTaken') && !g.flag('ch4.done')) yield* ch4Intro(g);
   });
 });
 

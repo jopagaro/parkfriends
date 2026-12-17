@@ -75,7 +75,7 @@ defineMap('lumen_lobby', {
     m.solid(1, 6, 11, 1); m.solid(13, 6, 12, 1);
     // a 4-gate turnstile bank in the middle; the wings are a low planter divider
     for (const x of [9, 11, 13, 15]) P(m, 'counter', x, 6, { w: 1, dx: -8, solid: false, top: '#d8dce8', color: '#6a7290' });
-    for (const x of [2, 4, 6, 18, 20, 22, 24]) PA(m, ['planter', 'plant'], x, 6, { solid: false });
+    for (const x of [6, 20, 22, 24]) PA(m, ['planter', 'plant'], x, 6, { solid: false });
     m.check(10, 6, function* (g) {
       yield g.say(null, g.state.flag('lumen.badge')
         ? 'A turnstile. It reads your elbow and blinks green. It looks a little disappointed in itself.'

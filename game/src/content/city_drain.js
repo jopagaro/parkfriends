@@ -216,8 +216,8 @@ function* bossScene(g) {
   yield g.say('Pip', 'Noted. Emotionally.');
   g.set('ch4.trashleyBeaten');
   g.set('ch4.done');
-  yield g.cameraFollow({ speed: 120 });
   yield g.objective('Get Form 27B/6 at City Hall (north side of Bellwether Square, downtown).');
+  yield g.cameraFollow({ speed: 120 });
 }
 
 // ============================================================== MAP: the Storm Drains

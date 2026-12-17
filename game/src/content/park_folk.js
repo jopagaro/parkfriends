@@ -1012,8 +1012,9 @@ function clusters(K) {
   K.stake = S('cone', 18, 49, {}, [0, 0, 0, 0]);
   S('tree', 19, 42, { size: 1.0, leaf: 'dark', seed: 1 }, [1, 1, 1, 1]);
   // ---- the SW woods: a counting stump, and a trail sign at the end of the north-east path
-  K.stumpSW = S('stump', 12, 62, {}, [0, 0, 0, 0]) || S('stump', 14, 63, {}, [0, 0, 0, 0]);
-  K.trailSign = S('sign', 84, 12, { color: '#8a6a4a' }, [0, 0, 0, 0]) || S('sign', 84, 13, { color: '#8a6a4a' }, [0, 0, 0, 0]);
+  const first = (n, o, cands) => { for (const [x, y] of cands) { const h = S(n, x, y, o, [0, 0, 0, 0]); if (h) return h; } return null; };
+  K.stumpSW = first('stump', {}, [[12, 62], [14, 63], [10, 60], [16, 59]]);
+  K.trailSign = first('sign', { color: '#8a6a4a' }, [[85, 12], [85, 11], [85, 13], [84, 14], [83, 14], [84, 9], [85, 10]]);
   // ---- between the toolshed path and the meadow
   D('leafpile', 31, 58, { color: '#e8963a' }); S('stump', 33, 59, {}, [1, 1, 1, 1]); D('mushroom', 30, 57, { color: '#e84a52' });
 }
