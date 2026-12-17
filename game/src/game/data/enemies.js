@@ -780,11 +780,11 @@ register(ENEMIES, {
   },
   aligned_dale: {
     name: 'Dale, Fully Aligned', the: false, art: 'aligned_dale', artFallback: 'dale',
-    lv: 31, hp: 3200, pp: 40, off: 64, def: 52, spd: 38, guts: 18, luck: 10,
+    lv: 31, hp: 3500, pp: 40, off: 61, def: 52, spd: 38, guts: 18, luck: 10,
     exp: 6200, coins: 600,
     moves: [
       { w: 3, name: 'Break The Silos', text: '{user} broke the silos. {target} was standing in one.', kind: 'damage', power: 1.2, target: 'one' },
-      { w: 2, name: 'Reply All', text: '{user} replied all. Everyone got it. Everyone.', kind: 'damage', power: 0.78, target: 'all' },
+      { w: 2, name: 'Reply All', text: '{user} replied all. Everyone got it. Everyone.', kind: 'damage', power: 0.72, target: 'all' },
       { w: 2, name: 'Mandatory Fun Run', text: '{user} announced a mandatory fun run. Everyone got winded just hearing about it.', kind: 'debuff', stat: 'spd', amount: 1, target: 'all' },
       { w: 1, name: 'Signal Boost', text: '{user} cranked the antenna. The Synergy Signal hummed louder. Everyone on his side felt extremely aligned!', kind: 'buff', stat: 'off', amount: 1, max: 1, target: 'allies' },
       { w: 1, name: 'Onboard a Citizen', text: '{user} onboarded a passing citizen. Welcome to the team!', kind: 'call', call: 'synced' },
