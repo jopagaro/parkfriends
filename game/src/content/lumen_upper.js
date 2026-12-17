@@ -563,9 +563,9 @@ defineMap('lumen_exec', {
         'Someone wrote HAPPY BIRTHDAY CAROL on the whiteboard. Still not my birthday. I left it up. It\'s nice to be thought about, even wrong.'],
       post8: 'They put my real birthday in the company calendar. September ninth. It\'s a Thursday. Planting day. I have never looked forward to a Thursday before.',
     });
-    PA(m, ['tv'], 7, 13, {});
-    m.solid(7, 13, 1, 1);
-    m.check(7, 13, function* (g) {
+    PA(m, ['tv'], 1, 13, {}); // inside corner; x7-8 on rows 12-13 is the boardroom doorway: keep clear
+    m.solid(1, 13, 1, 1);
+    m.check(1, 13, function* (g) {
       const s = g.state;
       yield g.say(null, post8(s)
         ? 'The boardroom TV shows a live feed of the community garden site. A goose wearing a sash is supervising a row of radishes. Nobody has changed the channel in days.'

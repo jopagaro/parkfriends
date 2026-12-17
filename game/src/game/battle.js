@@ -895,8 +895,10 @@ class BattleScene {
   async changeStage(t, stat, amount, cap = 3) {
     if (t.fear != null) return this.say(`${nameOf(t, true)} didn't even notice.`, { append: true });
     const before = t.buffs[stat] || 0;
-    t.buffs[stat] = clamp(before + amount, -3, 3);
-    if (amount > 0 && t.buffs[stat] > cap) t.buffs[stat] = Math.max(before, cap);
+    let nv = clamp(before + amount, -3, 3);
+    if (amount > 0 && nv > cap) nv = Math.max(before, cap);
+    if (amount < 0 && nv < -cap) nv = Math.min(before, -cap);
+    t.buffs[stat] = nv;
     const c = this.posOf(t);
     this.fx(amount > 0 ? 'buff' : 'debuff', c.x, c.y);
     if (t.buffs[stat] === before) return this.say(`${nameOf(t, true)}'s ${STAT_NAME[stat]} can't go any ${amount > 0 ? 'higher' : 'lower'}.`, { append: true, hold: 0.3 });
@@ -1279,9 +1281,11 @@ class BattleScene {
     // heals: at most 2 per enemy per battle, and only when someone on its side is actually hurt
     moves = moves.filter(m => m.kind !== 'heal' || ((e.heals || 0) < 2 &&
       (m.target === 'allies' ? this.liveEnemies().some(x => x.hp < x.maxhp * 0.7) : e.hp < e.maxhp * 0.7)));
-    // capped buffs (mv.max): stop picking them once everyone they'd boost is already there
+    // capped buffs/debuffs (mv.max): stop picking them once everyone they'd affect is already there
     moves = moves.filter(m => m.kind !== 'buff' || m.max == null ||
       (m.target === 'allies' ? this.liveEnemies() : [e]).some(x => (x.buffs[m.stat || 'off'] || 0) < m.max));
+    moves = moves.filter(m => m.kind !== 'debuff' || m.max == null ||
+      this.liveParty().some(p => (p.buffs[m.stat || 'def'] || 0) > -m.max));
     // don't call for backup while that backup is still standing
     moves = moves.filter(m => m.kind !== 'call' || !this.liveEnemies().some(x => x !== e && x.id === m.call));
     if (!moves.length) moves = [{ w: 1, name: 'Attack', text: '{user} lunged at {target}!', kind: 'damage', power: 1, target: 'one' }];
@@ -1355,10 +1359,14 @@ class BattleScene {
       case 'debuff': {
         const ts = tg === 'all' ? live : [t];
         if (ts.length > 1) {
-          for (const p of ts) { p.buffs[mv.stat] = clamp((p.buffs[mv.stat] || 0) - (mv.amount || 1), -3, 3); this.fx('debuff', this.posOf(p).x, this.posOf(p).y); }
+          for (const p of ts) {
+            const cur = p.buffs[mv.stat] || 0;
+            p.buffs[mv.stat] = Math.min(cur, clamp(cur - (mv.amount || 1), -(mv.max ?? 3), 3));
+            this.fx('debuff', this.posOf(p).x, this.posOf(p).y);
+          }
           sfx.status?.();
           await this.say(`Everyone's ${STAT_NAME[mv.stat] || 'stats'} went down!`, { append: true, hold: 0.3 });
-        } else await this.changeStage(t, mv.stat || 'def', -(mv.amount || 1));
+        } else await this.changeStage(t, mv.stat || 'def', -(mv.amount || 1), mv.max);
         break;
       }
       case 'ppdrain': {

@@ -348,8 +348,8 @@ register(ENEMIES, {
     exp: 720, coins: 185,
     moves: [
       { w: 3, name: 'Gavel of Office', text: '{user} brought the gavel down on the issue of {target}!', kind: 'damage', power: 1.4, target: 'one' },
-      { w: 2, name: 'Filibuster', text: '{user} began a filibuster. It covered municipal drainage. All of it.', kind: 'status', status: 'dozing', chance: 0.35, target: 'all' },
-      { w: 2, name: 'Line-Item Veto', text: '{user} vetoed everyone\'s offense, line by line.', kind: 'debuff', stat: 'off', amount: 1, target: 'all' },
+      { w: 2, name: 'Filibuster', text: '{user} began a filibuster. It covered municipal drainage. All of it.', kind: 'status', status: 'dozing', chance: 0.25, target: 'all' },
+      { w: 2, name: 'Line-Item Veto', text: '{user} vetoed everyone\'s offense, line by line.', kind: 'debuff', stat: 'off', amount: 1, max: 1, target: 'all' },
       { w: 1, name: 'Emergency Session', text: '{user} called an emergency session. A council member scurried in.', kind: 'call', call: 'raccoon' },
       { w: 1, name: 'Snack Recess', text: '{user} called a brief recess for snacks.', kind: 'heal', power: 0.08, target: 'self' },
     ],
@@ -395,10 +395,10 @@ register(ENEMIES, {
   },
   grumble: {
     name: 'Officer Grumble', the: false, art: 'grumble',
-    lv: 15, hp: 1250, pp: 10, off: 45, def: 31, spd: 20, guts: 16, luck: 8,
+    lv: 15, hp: 1400, pp: 10, off: 50, def: 31, spd: 20, guts: 16, luck: 8,
     exp: 1830, coins: 245,
     moves: [
-      { w: 3, name: 'Firm Escort', text: '{user} firmly escorted {target} three steps to the left.', kind: 'damage', power: 1.3, target: 'one' },
+      { w: 3, name: 'Firm Escort', text: '{user} firmly escorted {target} three steps to the left.', kind: 'damage', power: 1.4, target: 'one' },
       { w: 2, name: 'Flashlight', text: '{user} shined a flashlight in {target}\'s eyes. Daytime. Still works.', kind: 'status', status: 'distracted', chance: 0.5, target: 'one' },
       { w: 2, name: 'Write It Up', text: '{user} wrote everyone up. His handwriting is beautiful.', kind: 'status', status: 'embarrassed', chance: 0.3, target: 'all' },
       { w: 1, name: 'Radio for Backup', text: '{user} radioed for backup. Nobody answered. He felt sturdier anyway.', kind: 'buff', stat: 'def', amount: 1, max: 2, target: 'self' },
@@ -829,7 +829,7 @@ register(ENCOUNTERS, {
   crewchief: { maxCalls: 1, enemies: ['pigeon', 'crewchief'], bg: 'park', music: 'boss', boss: true, canRun: false },
   gerald: { enemies: ['royalguard', 'gerald', 'royalguard'], bg: 'park', music: 'boss', boss: true, canRun: false },
   gnorman: { maxCalls: 1, enemies: ['gnome', 'gnorman'], bg: 'suburb', music: 'boss', boss: true, canRun: false },
-  trashley: { enemies: ['raccoon', 'trashley'], bg: 'city', music: 'boss', boss: true, canRun: false },
+  trashley: { maxCalls: 1, enemies: ['raccoon', 'trashley'], bg: 'city', music: 'boss', boss: true, canRun: false },
   bigsal: { maxCalls: 1, enemies: ['unionpigeon', 'bigsal'], bg: 'city', music: 'boss', boss: true, canRun: false },
   vending: { enemies: ['vending'], bg: 'city', music: 'boss', boss: true, canRun: false },
   grumble: { enemies: ['grumble'], bg: 'city', music: 'boss', boss: true, canRun: false },
