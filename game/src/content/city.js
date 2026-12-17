@@ -559,7 +559,7 @@ defineMap('city', {
       'The older skaters are on the parade route. They\'re mean. Like, emotionally. They said my shoes were "a choice."',
       "Hey, are you a turtle? Turtles are so cool. You're like a skateboard that's alive.",
     ]) });
-    m.npc('sq_crow', 47, 47, { ...C('crow'), wander: 2, talk: sign('(A crow. Unaffiliated with any union. It stares at the pigeons the way a cat stares at a fish tank.)') });
+    m.npc('sq_crow', 46, 47, { ...C('crow'), wander: 2, talk: sign('(A crow. Unaffiliated with any union. It stares at the pigeons the way a cat stares at a fish tank.)') });
     m.npc('sq_squirrel', 23, 52, { ...C('squirrel'), wander: 2, talk: function* (g) {
       yield g.say(null, '(A city squirrel. It is eating a french fry with both hands.)');
       yield* chime(g, 'hazel', "...Downtown squirrels. No acorns. Just fries. I'm not judging. I'm a little judging. Hi. Do you know where I can— no. It left.");

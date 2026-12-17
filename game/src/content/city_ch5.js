@@ -915,13 +915,15 @@ function build2F(m) {
     m.check(51, 25, ex('A sign: STAIRS UP. Council Chambers. Please keep your voices down; council is in session (asleep).'));
     // forms counter: Mr. Folio
     m.rect(T.CARPET, 37, 26, 9, 3);
-    P(m, 'counter', 37, 29, { w: 9, dx: -8, color: '#6a5a8a', top: '#efe6d0', solid: false });
-    m.solid(37, 29, 9, 1); m.solid(36, 26, 1, 3); m.solid(46, 26, 1, 3);
+    // the counter has a serving gap at x41 where Mr. Folio stands, so he can be talked to directly
+    P(m, 'counter', 37, 29, { w: 4, dx: -8, color: '#6a5a8a', top: '#efe6d0', solid: false });
+    P(m, 'counter', 42, 29, { w: 4, dx: -8, color: '#6a5a8a', top: '#efe6d0', solid: false });
+    m.solid(37, 29, 4, 1); m.solid(42, 29, 4, 1); m.solid(36, 26, 1, 3); m.solid(46, 26, 1, 3);
     P(m, 'bookshelf', 36, 28, { solid: false, seed: 4 }); P(m, 'bookshelf', 46, 28, { solid: false, seed: 11 });
     P(m, 'shelf', 38, 27, { w: 2, dx: -8, seed: 5 }); P(m, 'shelf', 43, 27, { w: 2, dx: -8, seed: 6 });
-    P(m, 'register', 41, 29, { solid: false });
-    m.npc('folio', 41, 30, { look: LOOK.folio, dir: 'down', talk: folio });
-    m.check(40, 29, folio, { w: 3 });
+    P(m, 'register', 40, 29, { solid: false });
+    m.npc('folio', 41, 29, { look: LOOK.folio, dir: 'down', talk: folio });
+    m.check(39, 29, folio, { w: 2 }); m.check(42, 29, folio, { w: 2 });
     m.check(37, 29, ex(['Behind the counter, a rack of forms. Form 1: Request for a Form. Form 2: Request for Form 1.', 'Form 3: Complaint Regarding Forms 1 and 2. Form 3 is out of stock. Form 3 is always out of stock.']), { w: 2 });
     m.check(44, 29, ex(['Behind the counter, more forms. Form 88: Permission to Feel Things in a Municipal Building.', 'Form 88-A: Permission to Feel Them Loudly.']), { w: 2 });
     // left nook: water cooler + printer

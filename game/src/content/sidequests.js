@@ -83,7 +83,8 @@ function analyse(m) {
     }
   }
   for (const c of m.checks) markPx(taken, c.x, c.y, c.w, c.h, 0.01);
-  for (const t of m.triggers) markPx(taken, t.x, t.y, t.w, t.h, 0.01);
+  // map-wide triggers are scripted 'anywhere' beats, not places on the ground
+  for (const t of m.triggers) if (t.w * t.h < N * TS * TS * 0.25) markPx(taken, t.x, t.y, t.w, t.h, 0.01);
   for (const w of m.warps) markPx(taken, w.x, w.y, w.w, w.h, 0, 2);
   for (const e of m.enemies) markPx(taken, e.x - 8, e.y - 8, 16, 8, 0, 1);
   const seeds = [...Object.values(m.spawnPoints), ...(m.startPos ? [m.startPos] : [])];
@@ -1385,9 +1386,15 @@ onMap('parade', m => {
     ['doris', s => s.flag('sq.union.done'), critter('unionpigeon'), say('Delegate Doris', 'Local 212, marching! We negotiated the route. One snack break every forty feet. We are on break nine.')],
     ['morty', () => true, { look: MORTY.look }, say('Morty', 'I\'m on the Gary float. Gary\'s not on it. Nobody\'s seen Gary. People keep putting things on the float for him. A jackhammer. An IT ticket. A yard sale sign. ...I think the whole town owes Gary stuff back.')],
   ];
-  cast.forEach(([id, when, spr, talk], i) => {
-    const x = 0.1 + 0.8 * (i / (cast.length - 1)), y = i % 2 ? 0.2 : 0.8;
-    addNpc(m, 'sq_par_' + id, [{ frac: [x, y] }, { frac: [x, 1 - y] }], { ...spr, when, talk, wander: 1, place: { up: 1, r: 6, spread: 3 } });
+  // the parade map scripts its own Mr. Pell & Doug on the bench: don't double him
+  const has = id => m.npcs.some(n => n.id === id);
+  const live = cast.filter(([id]) => !(id === 'pell' && has('p_pell')));
+  // nobody shows up for side business until the Synergy Signal is switched off
+  const hasSyn = m.npcs.some(n => n.synergy);
+  live.forEach(([id, when, spr, talk], i) => {
+    const x = 0.1 + 0.8 * (i / Math.max(1, live.length - 1)), y = i % 2 ? 0.2 : 0.8;
+    const gate = hasSyn ? (s => !!s.flag('parade.synergy.cleared') && when(s)) : when;
+    addNpc(m, 'sq_par_' + id, [{ frac: [x, y] }, { frac: [x, 1 - y] }], { ...spr, when: gate, talk, wander: 1, place: { up: 1, r: 6, spread: 3 } });
   });
 });
 
