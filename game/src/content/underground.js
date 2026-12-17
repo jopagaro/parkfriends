@@ -1328,8 +1328,7 @@ function* heartHeals(g) {
   yield g.say(PARK, '...you heard me.');
   yield g.say(S, 'We heard you.');
   yield g.say(PARK, '...it hurt. and nobody... and i got so scared. and i didn\'t know how to say it. so i said it like them.');
-  yield g.say(Q, 'You held on. All this time.');
-  yield g.say(Q, '...Me too.');
+  yield g.say(Q, 'You held on. All this time. ...Me too.');
   yield g.say(PARK, '...what happens now? the hole is still there. they\'ll come back. there will always be more drills.');
   yield g.say(null, 'Nobody has an answer. The hum goes thin and anxious again.');
   yield g.wait(0.8);
@@ -1359,8 +1358,7 @@ function* heartHeals(g) {
   yield g.flash();
   yield g.say(null, 'Gold light runs out of the Heartroot along every root at once — through the floor, through the walls, up, up, toward the surface.');
   yield g.say(null, 'Up above, the Old Oak shivers. Every hedge in Green Shire stands up a little straighter. Every sprinkler stops mid-citation. The fountain\'s crack seals with a soft click. Geese stop honking. Pigeons stop picketing. Gnomes look at their picket signs and think about their lawns.');
-  yield g.say(PARK, '...oh.');
-  yield g.say(PARK, '...thank you.');
+  yield g.say(PARK, '...oh. ...thank you.');
   yield g.say(PARK, '...good morning.');
   yield g.wait(0.6);
   if (g.flag('ch8.excavator')) {
@@ -1373,8 +1371,7 @@ function* heartHeals(g) {
   g.heal && g.heal();
   yield g.fade('out', 0.9);
   const card = blackOn(g);
-  yield g.say(null, 'For the first time in nine days, Bellwether Park was not saying "ow."');
-  yield g.say(null, 'Above the Heartroot, beside the Old Oak, a small green shoot pushed up through the grass and looked around.');
+  yield g.say(null, 'For the first time in nine days, Bellwether Park was not saying "ow." Above the Heartroot, beside the Old Oak, a small green shoot pushed up through the grass and looked around.');
   yield g.say(null, 'Up top, it was Bellwether Day. It was going to be a nice one. Eventually.');
   yield g.warp('parade', 'start');
   blackOff(g, card);

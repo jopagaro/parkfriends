@@ -184,10 +184,7 @@ function* snapOut(g) {
   g.set('parade.synergy.cleared');
   g.music && g.music('none');
   yield g.flash && g.flash('#ffffff');
-  yield g.say(null, 'The tower on the float coughs, sparks, and plays a sad little descending chime, like a laptop running out of battery.');
-  yield g.say(null, 'The hum stops.');
-  yield g.wait(0.6);
-  yield g.say(null, 'All along the route, everybody freezes mid-chant.');
+  yield g.say(null, 'The tower on the float coughs, sparks, and plays a sad little descending chime, like a laptop running out of battery. The hum stops. All along the route, everybody freezes mid-chant.');
   yield g.say('Citizen', '...Why am I holding a quarterly report.');
   yield g.say('Another Citizen', '...Why am I NAKED.');
   yield g.say('Everyone', 'WHY IS EVERYONE NAKED?!');
@@ -213,12 +210,9 @@ function* snapOut(g) {
   if (ow?.map) ow.map.tint = null;
   yield g.fade('in', 0.9);
   yield g.say(null, 'Ten minutes later. Everybody in Bellwether is wearing a towel, or two, or, in Mr. Pell\'s case, six. (He slept through the whole thing. He just likes towels.) Nobody talks about it. Everybody talks about it.');
-  yield g.say(null, 'The gray banners are coming down. Under them, the bunting was there the whole time: red and cream, blue and gold.');
-  yield g.say(null, 'Over Lumen\'s groundbreaking sign, somebody has taped a note: "RESCHEDULED: NEVER. COME TO THE PARADE INSTEAD."');
-  yield g.say('Mayor Pemberton', 'Ahem. Bellwether. As your mayor, I want to say: that happened.');
-  yield g.say('Mayor Pemberton', '...Let\'s never put it in the minutes.');
+  yield g.say(null, 'The gray banners are coming down. The bunting was under them the whole time. Over Lumen\'s groundbreaking sign, somebody has taped a note: "RESCHEDULED: NEVER. COME TO THE PARADE INSTEAD."');
+  yield g.say('Mayor Pemberton', 'Ahem. Bellwether. As your mayor, I want to say: that happened. ...Let\'s never put it in the minutes.');
   yield g.say('Mayor Trashley', 'Too late! It\'s in the minutes! It\'s ALL of the minutes!');
-  yield g.say(null, 'The crowd laughs. Somebody laughs too hard and has to sit down. The marching band picks their instruments back up.');
   g.music && g.music('parade');
   yield g.say(H, 'Everybody showed up. EVERYBODY. In towels, but they showed up!');
   yield g.say(K, 'Even the vending machine. It\'s the only one here who didn\'t need a towel. It\'s being very smug about it.');

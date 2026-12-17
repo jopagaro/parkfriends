@@ -826,7 +826,7 @@ defineMap('bonus_minigolf_ship', {
     m.rect(T.CARPET, 6, 3, 8, 3);
     PA(m, ['rug'], 7, 3, { w: 3, h: 2, color: '#b8383e', solid: false, dx: -8, dy: -16 });
     m.npc('bonus_golf_mulligan', 9, 4, {
-      look: { skin: 'a', hair: '#3a2a20', hairStyle: 'wild', hat: 'beanie', hatColor: '#2a2030', shirt: '#c83a3a', pants: '#2a2030', shoes: '#4a2a1a', coat: true, accent: '#f2c43a', accentStyle: 'vest' },
+      ...(ENEMY_ART_IDS.includes('mulligan') ? { enemyArt: 'mulligan' } : { look: { skin: 'a', hair: '#3a2a20', hairStyle: 'wild', hat: 'beanie', hatColor: '#2a2030', shirt: '#c83a3a', pants: '#2a2030', shoes: '#4a2a1a', coat: true, accent: '#f2c43a', accentStyle: 'vest' } }),
       dir: 'down', talk: mulliganTalk,
     });
     m.npc('bonus_golf_polly', 11, 4, {

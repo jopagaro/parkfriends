@@ -20,7 +20,7 @@ const MULLIGAN_C = {
   K: '#5a3a2c',                                             // belt
   B: '#4e4a62', b: '#34304a',                               // boots
   M: '#e6e4ee', G: '#b4b2c8', g: '#7e7c98',                 // steel rivets / bolts / pole
-  F: '#ffc4d8', f: '#f08cb4', p: '#c25a8c',                 // foam cutlass
+  F: '#b8ccff', f: '#7a98ee', p: '#4a64c8',                 // foam cutlass (light-blue foam, darker edge)
   T: '#7ad8c8', t: '#40a8a4', z: '#22706e',                 // painted stage block
   X: '#d8a466', m: '#a8723e',                               // bare wood under chipped paint
 };
@@ -34,10 +34,10 @@ const M_HAT = [
   'JJHYY.hHHHHHHHHHHHHh...YYhHy',
   '.JHHHYYYhHHHHHHHHHhYYYYHHHhy',
   '.JJHHHHHYYYYYYYYYYYYHHHHHhh.',
-  '..JHHHHHHHHwwwVHHHHHHHHHHhh.',
-  '...JHHHHHHwVwVVhHHHHHHHHhh..',
-  '....JJHHHHHVVVhHHHHHHHhhh...',
-  '......hhhhHHYYyHHHHhhhh.....',
+  '..JHHHHHHHHHwwVHHHHHHHHHHhh.',
+  '...JHHHHHHHwwwVVhHHHHHHHhh..',
+  '....JJHHHHHHwVVhHHHHHHhhh...',
+  '......hhhhHHHYyhHHHhhhh.....',
 ];
 
 // Mop yarn: 3-px strands (light, mid, gap) hanging to ragged lengths.
@@ -65,7 +65,7 @@ const M_FACE = [
   'SSSSSSSSSSSSSSss',
   'SSSSSSSSSSSSSSss',
   'SSoooSSSSSoooSss',
-  'SowLLoSSSossso ss'.replace(' ', ''),
+  'SowLLoSSSosssoss',
   'SoLLkoSSSoAaAoss',
   'SSoooSNNnSoooSss',
   'SPPSSNNNNnSPPSss',
@@ -119,50 +119,45 @@ const M_ARM_L = [
   'ZYYYyy.',
   'YYYyyy.',
   'oooooo.',
-  'SSSSss.',
-  'SoSoSs.',
-  'SoSoSx.',
-  '.S.S.x.',
+  'SSSSs..',
+  'SSSSsx.',
+  'SoSosx.',
 ];
 
 // Left arm (viewer's right): stuck up mid-gesture, L-shaped, cutlass in fist.
 // Big steel hinge discs at the shoulder and elbow: he is clearly a machine.
 const M_ARM_R = [
-  '....SSSSSs...',
-  '...SSSSSSs...',
-  '...SoSoSox...',
-  '...ZYYYYyy...',
-  '...YYYYyyy...',
-  '....QRRRrr...',
-  '....QRRRrr...',
-  '....QRRRrr...',
-  '....ooooooo..',
-  '...QRRRRoMGo.',
-  '..oQRRRRoGgo.',
-  'oooRRRRRRoo..',
-  'MGoRRRRRRrr..',
-  'Ggorrrrrrrr..',
-  'ooo..........',
+  '......SSSSSs...',
+  '.....SSSSSSs...',
+  '.....SoSoSox...',
+  '.....ZYYYYyy...',
+  '.....YYYYyyy...',
+  '......QRRRrr...',
+  '......QRRRrr...',
+  '......QRRRrr...',
+  '......ooooooo..',
+  '.....QRRRRoMGo.',
+  '....oQRRRRoGgo.',
+  'oooQQQRRRRRoo..',
+  'MGoRRRRRRRRRr..',
+  'Ggorrrrrrrrrr..',
+  'ooo............',
 ];
 
-// Foam cutlass: chunky pink blade, blunt tip, fat yellow foam knuckle-bow.
+// Foam cutlass: curved light-blue foam blade with a pointed tip, gold crossguard, brown grip.
 const M_CUTLASS = [
-  '........FFf...',
-  '.......FFFFp..',
-  '......FFFFffp.',
-  '......FFFFffp.',
-  '.....FFFFffp..',
-  '.....FFFFffp..',
-  '.....FFFffp...',
-  '....FFFFffp...',
-  '....FFFffp....',
-  '....FFFffp....',
-  '....FFFffp....',
-  '.ZZYYYYYYYYYy.',
-  '.yyyyyyyyyyYy.',
-  '...........Yy.',
-  '...........Yy.',
-  '..........Yy..',
+  '............F.',
+  '...........FFp',
+  '..........FFp.',
+  '..........Ffp.',
+  '.........FFp..',
+  '.........Ffp..',
+  '........FFp...',
+  '........Ffp...',
+  '........Ffp...',
+  '........Ffp...',
+  '.....yYYYYYYy.',
+  '........KK....',
 ];
 
 const M_LEGS = [
@@ -185,7 +180,7 @@ const M_PLINTH = [
   'ttttXXXmmttttttttttttttttttttttttzzz',
   'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz',
 ];
-const M_BOLT = ['.MMGg.', 'MGGGgg', '.gggg.'];
+const M_BOLT = ['.MMGg.', 'MGooGg', '.gggg.'];
 
 const MULLIGAN_BATTLE = pad((() => {
   let c = blank(46, 56);
@@ -199,55 +194,53 @@ const MULLIGAN_BATTLE = pad((() => {
   c = stamp(c, M_MOP, 9, 9);
   c = stamp(c, M_FACE, 13, 9);
   c = stamp(c, M_HAT, 7, 0);
-  c = stamp(c, M_CUTLASS, 31, 0);
-  c = stamp(c, ['SSSSSs', 'SSSSSs', 'SoSoSx'], 34, 12);   // fist wraps the grip
+  c = stamp(c, M_CUTLASS, 32, 0);
+  c = stamp(c, ['SSSSSs', 'SSSSSs', 'SoSoSx'], 36, 12);   // fist wraps the grip
   return c;
 })());
 
 // --- overworld (facing right, standing on its block) ---
 const MULLIGAN_OW_A = [
-  '..J.....................',
-  '..JJ....hhhh.......FF...',
-  '..JHJ..hHHHHh.....FFFp..',
-  '...JHJhHHHHHHh....FFfp..',
-  '...JHHYYHHHHHHYYh.FFfp..',
-  '....HHHHYYYYYYHHHhFFp...',
-  '....uhhhhhhhhhhhhZYYYy..',
-  '...uWVuSSSSSSSSs.ySSs...',
-  '...WVuSSowLSsoSs.SSSs...',
-  '...VWuSSoLkSAaSNNoSx....',
-  '...WVuSSSSSSSSNNN.YYy...',
-  '...VWuGSSSSSSSsn..RRr...',
-  '...WVuoWVWVWVVUs..RRr...',
-  '..QWVuo####WVUo...oGo...',
-  '.QRVWuWVWVWVUVuRRRRRo...',
-  '.QRWVuWVuWVuVUuRRRrr....',
-  '.QRRVuWVuWVu.Uu.Rr......',
-  '.oGoRRRuWVu..u.Rrr......',
-  '.QRRRZyRRRRRRRRrr.......',
-  'SSRKKKKYZYKKKKKK........',
-  '..RRRRRRRRRRRRrr........',
-  '....CCc.Gg.CCc..........',
-  '...BBBbbGgBBBBbb........',
-  '.MGgTTTTTTTTTTTMGgt.....',
-  'yyyyyyyyyyyyyyyyyyyz....',
-  'tttXXmttttttttttttzz....',
+  '.......hhhh........F',
+  '..J...hHHHHh......Fp',
+  '..JJ.hHHHHHHh....Ff.',
+  '..JHYYHHHHHHHYh..Ff.',
+  '...HHHYYYYYYYHHh.Ff.',
+  '...uhhhhhhhhhhhZYYYy',
+  '..uWVSSSSSSSs..SSSSy',
+  '..WVuSSoooSss..SSSxy',
+  '..VWuSowLSsssN.SoSx.',
+  '..WVuSoLkSAaNNNZYYy.',
+  '..VWuSSSSSSSSNn.YYy.',
+  '..WVuGSSSSSSSs...RRr',
+  '..VWuoWVWVWVVUo..RRr',
+  '..WVuo####WVUo..oGGo',
+  '.QVWuWVWVWVUVuRRRRo.',
+  'QRWVuWVuWVuVUuRRrr..',
+  'oGoVuWVuWVu.Uurr....',
+  'SSRKKKKYZYKKKKK.....',
+  '.RRRRRRRRRRRRrr.....',
+  '...CCc.Gg.CCc.......',
+  '..BBBbbGgBBBBbb.....',
+  'MGgTTTTTTTTTTTMGgt..',
+  'yyyyyyyyyyyyyyyyyz..',
+  'ttXXmttttttttttzz...',
 ];
-// Frame B: the arm servo ticks down a notch, sword wobbles, lit eye flickers.
+// Frame B: the arm servo drops a jerky notch (sword with it), lit eye flickers.
 const MULLIGAN_OW_B = patch(MULLIGAN_OW_A, {
-  1: '..JJ....hhhh............',
-  2: '..JHJ..hHHHHh......FF...',
-  3: '...JHJhHHHHHHh....FFFp..',
-  4: '...JHHYYHHHHHHYYh.FFfp..',
-  5: '....HHHHYYYYYYHHHhFFfp..',
-  6: '....uhhhhhhhhhhhhhFFp...',
-  7: '...uWVuSSSSSSSSs.ZYYYy..',
-  8: '...WVuSSoooSsoSs.ySSs...',
-  9: '...VWuSSoAkSAaSNNSSSs...',
-  10: '...WVuSSSSSSSSNNNSSSx...',
-  11: '...VWuGSSSSSSSsn..YYy...',
-  12: '...WVuoWVWVWVVUs..RRr...',
-  13: '..QWVuo####WVUo...oGo...',
+  0: '.......hhhh.........',
+  1: '..J...hHHHHh.......F',
+  2: '..JJ.hHHHHHHh.....Fp',
+  3: '..JHYYHHHHHHHYh..Ff.',
+  4: '...HHHYYYYYYYHHh.Ff.',
+  5: '...uhhhhhhhhhhh..Ff.',
+  6: '..uWVSSSSSSSs..ZYYYy',
+  7: '..WVuSSoooSss..SSSSy',
+  8: '..VWuSoaASsssN.SSSxy',
+  9: '..WVuSoAkSAaNNNSoSx.',
+  10: '..VWuSSSSSSSSNnZYYy.',
+  11: '..WVuGSSSSSSSs.oYYyo',
+  12: '..VWuoWVWVWVVUo.oRRo',
 });
 export const BONUS_MULLIGAN = {
   mulligan: {
