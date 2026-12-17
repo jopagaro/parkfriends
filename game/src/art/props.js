@@ -4593,9 +4593,11 @@ Object.assign(BUILD, {
     return { frames: [pc.toCanvas()], ax: 14, ay: 17 + oy, col: null, flat: true };
   },
 
-  // big steel vat of K-7, bubbling (2x2 tiles; collider = the base, walk behind it)
+  // big steel vat of K-7, bubbling (2x2 tiles; collider = the base, walk behind it).
+  // drained: empty and still, a dried orange crust ring where the liquid stood.
   k7_vat(o) {
-    const W = 36, H = 44, cx = 18, base = 41, rx = 15, rimY = 9, bot = 31, N = 6, frames = [], s = STEEL;
+    const dry = !!o.drained;
+    const W = 36, H = 44, cx = 18, base = 41, rx = 15, rimY = 9, bot = 31, N = dry ? 1 : 6, frames = [], s = STEEL;
     const bubbles = [[-7, 1, 0], [1, 0, 2], [7, 2, 4], [-2, 2, 3]];   // dx, dy, phase
     const inside = (x, y) => {
       const nx = (x + 0.5 - cx) / rx;
@@ -4612,8 +4614,11 @@ Object.assign(BUILD, {
       // rim, dark inside wall, then the liquid a step lower
       pc.ellipse(cx, rimY, rx + 0.5, 5, s.l);
       pc.ellipse(cx, rimY, rx - 1.5, 3.6, s.dd);
-      pc.ellipseFn(cx, rimY + 1, rx - 2.5, 2.8, (x, y, nx, ny) => ny < -0.45 ? K7.l : nx > 0.6 ? K7.d : K7.b);
-      for (const [dx, dy, ph] of bubbles) {
+      if (dry) { // empty steel floor inside a ring of dried crust
+        pc.ellipseFn(cx, rimY + 1, rx - 2.5, 2.8, (x, y, nx, ny, d) => d > 0.55 ? (ny < 0 ? '#c8742e' : '#a85a26') : s.d);
+        for (const [x, y] of [[cx - 4, rimY + 1], [cx + 5, rimY + 2], [cx + 1, rimY]]) pc.set(x, y, '#a85a26');
+      } else pc.ellipseFn(cx, rimY + 1, rx - 2.5, 2.8, (x, y, nx, ny) => ny < -0.45 ? K7.l : nx > 0.6 ? K7.d : K7.b);
+      if (!dry) for (const [dx, dy, ph] of bubbles) {
         const x = cx + dx, y = rimY + dy, st = (f + ph) % N;
         if (st === 0) pc.set(x, y, K7.l);
         else if (st === 1) { pc.hline(x, x + 1, y - 1, K7_FOAM); pc.hline(x, x + 1, y, K7.l); }
@@ -4622,7 +4627,7 @@ Object.assign(BUILD, {
         else if (st === 4) { pc.set(x - 2, y, K7.l); pc.set(x + 2, y, K7.l); }
       }
       // an orange drip down the side, the K-7 plate, a gauge, and the drain valve
-      pc.vline(8, 13, 19, K7.b); pc.vline(9, 13, 15, K7.b); pc.set(8, 20, K7.l); pc.set(8, 13, K7.l);
+      if (!dry) { pc.vline(8, 13, 19, K7.b); pc.vline(9, 13, 15, K7.b); pc.set(8, 20, K7.l); pc.set(8, 13, K7.l); }
       pc.rect(12, 18, 13, 7, '#f6f4ee'); pc.hline(12, 24, 24, '#c8c6d0'); pc.vline(24, 18, 24, '#c8c6d0');
       t3(pc, 'K-7', 13, 19, '#d8621a');
       pc.ellipse(28.5, 20.5, 3, 3, s.dd); pc.ellipse(28.5, 20.5, 2, 2, '#f6f4ee'); pc.set(28, 20, '#d84a3a'); pc.set(29, 19, '#d84a3a');
@@ -4630,7 +4635,7 @@ Object.assign(BUILD, {
       pc.hline(15, 21, 30, '#d84a3a'); pc.set(18, 29, '#d84a3a'); pc.set(18, 31, '#a8302a');
       frames.push(done(pc, [cx, base, 16, 2.5]));
     }
-    return { frames, fps: 6, ax: cx, ay: base, col: [-15, -12, 30, 13] };
+    return { frames, fps: dry ? 0 : 6, ax: cx, ay: base, col: [-15, -12, 30, 13] };
   },
 
   // steel drum of ZESTY (K): orange label stencilled (K) (1x1)
@@ -4650,8 +4655,10 @@ Object.assign(BUILD, {
 
   // big seasoning tumbler: a drum on two steel posts, a hopper of K-7 on top, dusted
   // krisps dribbling out of a chute into a tray. Animated (drum turns, dust puffs). 3x2 tiles.
+  // burst: stopped, the drum split along a seam, K-7 splattered over it and the floor.
   seasoning_tumbler(o) {
-    const HR = 6, W = 54, H = 46 + HR, cx = 27, base = 43 + HR, N = 8, frames = [], s = STEEL;
+    const bust = !!o.burst;
+    const HR = 6, W = 54, H = 46 + HR, cx = 27, base = 43 + HR, N = bust ? 1 : 8, frames = [], s = STEEL;
     const dx0 = 10, dx1 = 43, cy = 26 + HR, ry = 8;
     for (let f = 0; f < N; f++) {
       const pc = new Pix(W, H);
@@ -4692,9 +4699,32 @@ Object.assign(BUILD, {
       pc.pgon([[30, cy + ry], [37, cy + ry], [36, cy + ry + 4], [31, cy + ry + 4]], s, { sd: [1, 0] });
       pc.box(27, base - 5, 14, 5, s, { top: false }); pc.hline(27, 40, base - 5, s.l);
       for (let x = 28; x < 40; x++) { const hgt = 2 - Math.round(Math.abs(x - 33.5) / 4); for (let y = 0; y < hgt; y++) pc.set(x, base - 6 - y, (x + y) % 3 ? '#e8b04a' : K7.b); }
-      // one krisp mid-drop
-      pc.set(33 + (f & 1), cy + ry + 5 + (f % 4 < 2 ? 0 : 1), '#e8b04a');
+      if (bust) {
+        // split seam: widest in the middle, ragged lips peeled out, K-7 heaped in the gap
+        for (let x = 13; x <= 40; x++) {
+          const k = Math.sin(Math.PI * (x - 12) / 29), up = Math.round(1.6 * k + (hash2(x, 1, 91) < 0.35 ? 1 : 0)), dn = Math.round(1.2 * k);
+          const y0 = cy - 1 - up, y1 = cy + dn;
+          pc.set(x, y0 - 1, s.l); pc.vline(x, y0, y1, '#2a2236'); pc.set(x, y1 + 1, s.dd);
+          if (y1 - y0 >= 2) pc.vline(x, y1 - Math.min(2, y1 - y0 - 1), y1, (x + y1) % 3 ? K7.b : K7.l);
+        }
+        for (const [x, n] of [[19, 4], [26, 6], [33, 3]]) { pc.vline(x, cy + 2, cy + 1 + n, K7.b); pc.set(x, cy + 2 + n, K7.l); } // powder pouring out
+        // splats over the drum, hopper and posts
+        for (const [x, y] of [[15, cy - 6], [31, cy - 6], [22, cy - 4], [37, cy - 3], [14, cy + 4], [39, cy + 5], [6, cy + 5], [46, cy + 7], [12, ht + 6]]) {
+          pc.rect(x, y, 2, 2, K7.b); pc.set(x, y, K7.l);
+        }
+      } else pc.set(33 + (f & 1), cy + ry + 5 + (f % 4 < 2 ? 0 : 1), '#e8b04a');   // one krisp mid-drop
       const body = done(pc, [cx, base, 25, 2]);
+      if (bust) { // powder on the floor round the base, under the machine (no outline)
+        const fl = new Pix(W, H);
+        for (const [x, y, rx2, ry2] of [[10, base, 5, 1.6], [24, base + 1, 4, 1.2], [44, base, 5.5, 1.7], [33, base + 1.5, 3, 1], [3, base - 1, 2, 1]]) {
+          fl.ellipse(x, y, rx2, ry2, K7.b); fl.hline(Math.round(x - rx2 / 2), Math.round(x), Math.round(y - ry2 / 2), K7.l);
+        }
+        for (const [x, y] of [[17, base + 2], [37, base + 2], [50, base - 1], [1, base + 1]]) fl.set(x, y, K7.b);
+        const c = makeCanvas(W, H), g = c.getContext('2d');
+        g.drawImage(fl.toCanvas(), 0, 0); g.drawImage(body, 0, 0);
+        frames.push(c);
+        continue;
+      }
       // dust puffs (no outline): off the hopper mouth and the drum's end seams
       const dust = new Pix(W, H);
       for (let i = 0; i < 6; i++) {
@@ -4709,7 +4739,7 @@ Object.assign(BUILD, {
       g.drawImage(body, 0, 0); g.drawImage(dust.toCanvas(), 0, 0);
       frames.push(c);
     }
-    return { frames, fps: 8, ax: cx, ay: base, col: [-24, -10, 48, 11] };
+    return { frames, fps: bust ? 0 : 8, ax: cx, ay: base, col: [-24, -10, 48, 11] };
   },
 
   // freight lift: tread-plate platform with a hazard-striped edge, mesh cage at the back,
