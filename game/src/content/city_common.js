@@ -93,7 +93,7 @@ export function room(m, { w, h, floor = T.WOOD, wall = 'plain', doorX, to, spawn
   for (let i = 0; i < doorW; i++) m.set(floor, dx + i, h - 1);
   m.warp(dx, h - 1, doorW, 1, to, spawn);
   m.spawn('entrance', dx + (doorW > 1 ? 0 : 0), h - 2, 'up');
-  P(m, 'rug', dx, h - 2, { w: doorW, h: 1, dx: doorW > 1 ? 8 : 0, solid: false });
+  P(m, 'rug', dx, h - 3, { w: doorW, h: 1, dx: -8, solid: false });
   return { x0: 1, x1: w - 2, y0: 3, y1: h - 2 };
 }
 

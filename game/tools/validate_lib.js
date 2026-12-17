@@ -190,7 +190,7 @@ export function scanSource(file, rawText) {
   add('warp', new RegExp(`${P}\\.warp\\(\\s*${Q}${ID}${Q}\\s*(?:,\\s*(?:${Q}${ID}${Q}|(-?[\\d.]+)\\s*,\\s*(-?[\\d.]+)))?`, 'g'), m => ({ id: m[1], spawn: m[2], tx: m[3] !== undefined ? +m[3] : undefined, ty: m[4] !== undefined ? +m[4] : undefined }));
   add('shop', new RegExp(`${P}\\.shop\\(\\s*${Q}${ID}${Q}`, 'g'), m => ({ id: m[1] }));
   add('music', new RegExp(`${P}\\.music\\(\\s*${Q}${ID}${Q}`, 'g'), m => ({ id: m[1] }));
-  add('mapMusic', new RegExp(`\\bmusic\\s*:\\s*${Q}${ID}${Q}`, 'g'), m => ({ id: m[1] }));
+  add('mapMusic', new RegExp(`\\bmusic\\s*:\\s*${Q}([a-z][a-z0-9_]*)${Q}`, 'g'), m => ({ id: m[1] }));
   add('join', new RegExp(`${P}\\.join\\(\\s*${Q}${ID}${Q}`, 'g'), m => ({ id: m[1] }));
   add('learn', new RegExp(`${P}\\.learn\\(\\s*${Q}${ID}${Q}\\s*,\\s*${Q}${ID}${Q}`, 'g'), m => ({ id: m[1], id2: m[2] }));
   add('sfx', new RegExp(`${P}\\.sfx\\(\\s*${Q}${ID}${Q}`, 'g'), m => ({ id: m[1] }));

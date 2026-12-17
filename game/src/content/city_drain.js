@@ -410,14 +410,14 @@ defineMap('city_drain', {
     P(m, 'counter', 12, 23, { w: 2, color: '#5a7a5a', top: '#c8c0a8' });
     P(m, 'barrel', 14, 18); P(m, 'crate', 9, 18); P(m, 'papers', 12, 20, { seed: 41, color: '#e8e0c8' });
     m.npc('d_toll', 11, 24, { ...RAC(), dir: 'up', when: s => !s.flag('ch4.tollPaid'), talk: tollBlock });
-    npc(m, 'd_toll2', 14, 23, RAC(), 'Toll Raccoon', g => rotate('Toll Raccoon', 'd_toll2', stage(g.state) >= 4 ? [
+    npc(m, 'd_toll2', 14, 23, RAC(), 'Toll Raccoon', function* (g) { yield* rotate('Toll Raccoon', 'd_toll2', stage(g.state) >= 4 ? [
       ['Friends of the government pass free. Well. Not free. Deferred. Forever.', '(He is still holding the smaller bag up to the light.)'],
       ['I haven\'t opened the smaller bag. If I open it and there\'s an even smaller bag, I don\'t think my heart can take it.'],
       ['The Department of Shiny Things wants the bag for the collection. I said no. I said this one is personal.'],
     ] : [
       ['Toll paid. Go on through. (He is holding the smaller bag up to the light.)'],
       ['A bag. In a bag. I keep thinking about it.'],
-    ])(g), { dir: 'left', when: s => s.flag('ch4.tollPaid') });
+    ])(g); }, { dir: 'left', when: s => s.flag('ch4.tollPaid') });
     npc(m, 'd_queue', 10, 20, RAT(), 'Rat in Line', {
       2: g => g.flag('ch4.tollPaid')
         ? ['You got through with a BAG? I offered a spoon. A SPOON. They said it was "more of a matte spoon."']

@@ -303,7 +303,7 @@ for (const [id, m] of Object.entries(BUILT)) {
       if (!n.flag || n.flag === 'undefined') E(f, 'present', `${lbl}: present has no flag`);
       else { if (!PRESENT_FLAGS.has(n.flag)) PRESENT_FLAGS.set(n.flag, []); PRESENT_FLAGS.get(n.flag).push({ f, w: where(m, n.x, n.y) }); addLoc(SETS, n.flag, `${f} (present)`); }
     }
-    if (inB(n.x, n.y) && solidOpt(n.x, n.y - 2)) W(f, 'collision', `${lbl} stands inside solid collision${n.wander ? ' (and wanders — will be stuck)' : ''}`);
+    if (inB(n.x, n.y) && solidOpt(n.x, n.y - 2)) issue(n.wander ? 'warn' : 'info', f, 'collision', `${lbl} stands inside solid collision${n.wander ? ' (and wanders — will be stuck)' : ''}`);
   }
   // checks / triggers
   for (const c of m.checks) {

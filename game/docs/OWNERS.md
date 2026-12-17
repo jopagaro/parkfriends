@@ -26,3 +26,4 @@ Route bugs to the OWNER of the file. Message format: first line = one-sentence s
 | tools/validate* | ab56d773d9a773124 (QA validator) |
 | mac/ | a340013528b6d2948 (Mac app) |
 | anything unclear / cross-cutting | the lead: SendMessage to "main" |
+| src/content/parade_event.js (placeholder slot for the parade set piece: reserved for the USER; agents must not fill it) | user |

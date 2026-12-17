@@ -193,11 +193,13 @@ defineMap('lumen_office', {
     PA(m, ['bookshelf'], 1, 16, {});
     m.solid(1, 16, 1, 1);
     m.check(1, 16, function* (g) {
-      yield g.say(null, 'Todd\'s bookshelf: "Who Moved My Cheese," "Who Moved My Cheese (Workbook)," and "I Moved Your Cheese: A Memoir." All three still in shrink-wrap.');
+      yield g.say(null, ['Todd\'s bookshelf: "Who Moved My Cheese," "Who Moved My Cheese (Workbook)," and "I Moved Your Cheese: A Memoir." All three still in shrink-wrap.',
+        'On top: a framed photo of Todd shaking hands with Todd (a cardboard cutout of Todd, from the 2021 offsite), and a mug: "WORLD\'S OKAYEST MANAGER." A sticky note: "Not funny, Kendall." Another: "It\'s a little funny. —T"']);
     });
     if (!PA(m, ['desk'], 2, 18, { dx: 8, solid: false })) m.rect(T.WOOD, 2, 18, 2, 1);
     m.solid(2, 18, 2, 1);
     m.check(2, 18, function* (g) {
+      if (g.flag('lumen.orientation')) return yield* toddTalk(g);
       yield g.say(null, ['Todd\'s desk. A framed photo of Todd shaking hands with Todd (a cardboard cutout of Todd, from the 2021 offsite).',
         'A mug: "WORLD\'S OKAYEST MANAGER." A sticky note on the mug: "Not funny, Kendall." Another: "It\'s a little funny. —T"',
         'A nameplate: TODD — MANAGER OF MANAGERS. He manages one manager. It is also Todd.']);
@@ -207,7 +209,6 @@ defineMap('lumen_office', {
     plant(m, 5, 21);
     m.npc('lumen_todd', 14, 6, { look: LOOK.todd, dir: 'up', when: s => !s.flag('lumen.orientation'), talk: toddTalk });
     m.npc('lumen_todd2', 2.5, 17, { look: LOOK.todd, dir: 'down', when: s => s.flag('lumen.orientation'), talk: toddTalk });
-    m.check(2, 18, toddTalk, { w: 2, when: s => s.flag('lumen.orientation') });
     m.npc('lumen_todd_report', 4, 19, { look: LOOK.worker1, dir: 'up', talk: function* (g) {
       const s = g.state;
       yield g.say('Direct Report', post8(s) ? 'My one-on-one with Todd is in the park now. He brings two sandwiches. He gives me the better one. Every time.'
@@ -262,7 +263,7 @@ defineMap('lumen_office', {
       lines: [['(on phone) Yes. Yes. No. Totally. Let\'s circle— no, YOU circle. I circled last time.'],
         ['(on phone) Can you hear me now? ...Can you hear me now? I\'m going to keep asking until one of us dies of old age.']],
       post8: '(on phone) Mom? Yeah. No, nothing\'s wrong. I just wanted to call. ...I know. I know. I love you too.' });
-    worker(m, 'lumen_phone2', 17, 21, { name: 'Project Lead', look: LOOK.worker3, dir: 'left', wander: 2,
+    worker(m, 'lumen_phone2', 20, 18, { name: 'Project Lead', look: LOOK.worker3, dir: 'left', wander: 2,
       lines: [['(on phone) The excavator is booked for tomorrow at nine. Yes, during the parade. No, I don\'t know why it has to be during the parade.', '...Because Victor said it has to be "finished by Bellwether Day." He says it like it\'s a birthday.']],
       post7: '(on phone) Cancel the excavator. ...What do you mean it\'s already down there? Who\'s driving it? ...Oh. Oh no.',
       post8: '(on phone) Yes, I\'d like to order four hundred tulip bulbs. For a corporation. ...It\'s a long story. It ends with tulips.' });
@@ -514,6 +515,8 @@ defineMap('lumen_breakroom', {
       lines: [['I\'m playing ping-pong. Alone. Against the wall of not-working. The wall is winning. The score is eight years to nothing.']],
       post8: 'Somebody played me. Todd. He\'s terrible. I\'ve never been happier. We\'re on game forty.' });
     couch(m, 10, 19, { color: '#5a8ac8' });
+    PA(m, ['bed'], 12, 19, { color: '#c8d8e8', wood: '#d8dce8' });
+    m.solid(12, 19, 1, 1);
     m.check(12, 19, function* (g) {
       yield g.say(null, 'A NAP POD. "Sleep is a growth lever." Inside: a pillow, a fan, and a sticky note with a stopwatch drawn on it. 20 minutes max. Shelly has not taken a twenty-minute nap since 1974. It did not count.');
     });
@@ -565,8 +568,7 @@ defineMap('lumen_breakroom', {
     });
     if (!PA(m, ['desk'], 24, 18, { dx: 8, solid: false })) m.rect(T.WOOD, 24, 18, 2, 1);
     m.solid(24, 18, 2, 1);
-    PA(m, ['chair'], 23, 19, { color: '#8a6aa8' });
-    m.solid(23, 19, 1, 1);
+    PA(m, ['chair'], 23, 19, { color: '#8a6aa8', solid: false });
     plant(m, 22, 20);
     m.npc('lumen_janet', 24.5, 17, { look: LOOK.janet, dir: 'down', talk: janetTalk });
     m.check(24, 18, janetTalk, { w: 2 });
@@ -582,7 +584,7 @@ defineMap('lumen_breakroom', {
     PA(m, ['tv'], 22, 3, {});
     PA(m, ['tv'], 24, 3, {});
     m.solid(22, 3, 3, 1);
-    m.check(22, 2, function* (g) {
+    m.check(22, 3, function* (g) {
       const s = g.state;
       yield g.say(null, post7(s)
         ? 'The projector still shows the last slide: "Q&A." Someone has added, in marker on the wall beneath it: "A: no."'
@@ -622,7 +624,7 @@ defineMap('lumen_breakroom', {
     }, when: s => !post8(s) });
     m.npc('lumen_dale_ah', 22, 5, { look: LOOK.dale, dir: 'down', when: s => !s.flag('lumen.allhands'),
       talk: function* (g) { yield g.say('Dale', 'The All-Hands will begin when all hands are present. I am counting hands. You are... affecting my count.'); } });
-    m.present(26, 10, 'lumen_lanyard', 'lumen.present.lanyard');
+    m.present(26, 4, 'lumen_lanyard', 'lumen.present.lanyard');
 
     // ---- Skyler & Mandatory Fun beside the Town Hall door
     m.npc('lumen_skyler', 19, 13, { look: LOOK.skyler, dir: 'right', when: s => !s.flag('lumen.fun'), talk: skylerFun });
@@ -732,7 +734,7 @@ function* skylerFun(g) {
 // ---------------------------------------------------------------- All-Hands
 function* allHands(g) {
   const s = g.state;
-  yield g.walk('player', [[22, 9], [22, 7]]);
+  yield g.walk('player', [[21, 9], [21, 7]]);
   yield g.face('player', 'up');
   yield g.say(null, 'The lights dim. A screen glows. Someone in the back coughs in a way that sounds like a question.');
   yield g.say('Dale', ['Good morning. I am Dale. Vice President of Compliance. Please silence your phones. Please silence your thoughts.',

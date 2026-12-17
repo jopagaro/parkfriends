@@ -185,7 +185,7 @@ defineMap('city', {
     P(m, 'sign', 5, 14, { color: '#5ac8e8' });
     m.check(5, 14, sign('BELLWETHER HEIGHTS — COMING SOON! "Luxury Living For People Who Find Parks Untidy." A rendering shows the park as a very large parking garage with one (1) tree in a pot.'));
     // cafe
-    const cafeDoor = building(m, 28, 13, { w: 7, floors: 2, sign: 'CAFE', awning: '#e84a52', store: true, color: '#c8a080' }, 'city_cafe', 'entrance');
+    const cafeDoor = building(m, 28, 13, { w: 7, floors: 6, sign: 'CAFE', awning: '#e84a52', store: true, color: '#c8a080' }, 'city_cafe', 'entrance');
     m.spawn('fromCafe', 28, 14, 'down');
     P(m, 'cafetable', 25, 14); P(m, 'umbrellatable', 31, 14);
     // alley 1 + drain
@@ -198,7 +198,7 @@ defineMap('city', {
     m.check(33, 4, sign('A dumpster. A notice is taped to it: "THIS BIN IS A MUNICIPAL BUILDING. PLEASE KNOCK."'));
     m.check(32, 6, sign('"PUBLIC HEARING ON THE PIZZA BOX. ALL WELCOME. NO ONE CAME."'));
     // corner store + Pip's stand
-    building(m, 39, 13, { w: 7, floors: 2, sign: 'STORE', awning: '#3a8ae8', store: true, color: '#b8b8c8' }, 'city_store', 'entrance');
+    building(m, 39, 13, { w: 7, floors: 5, watertower: true, sign: 'STORE', awning: '#3a8ae8', store: true, color: '#b8b8c8' }, 'city_store', 'entrance');
     m.spawn('fromStore', 39, 14, 'down');
     P(m, 'cart', 44, 14, { when: s => !s.flag('ch4.pipTaken') });
     P(m, 'sign', 45, 15);
@@ -207,7 +207,7 @@ defineMap('city', {
       else yield g.say(null, 'MYSTERY BAGS: CLOSED. OWNER ON ADVENTURE. BAGS STILL MYSTERIOUS.');
     });
     // the Margot
-    building(m, 47, 13, { w: 5, floors: 3, color: '#a86a5a' }, 'city_apt', 'entrance');
+    building(m, 47, 13, { w: 5, floors: 6, color: '#a86a5a' }, 'city_apt', 'entrance');
     m.spawn('fromApt', 47, 14, 'down');
     // pocket park
     P(m, 'tree', 52, 6, { seed: 7 }); P(m, 'bush', 55, 4, { flowers: '#f07a9a' }); P(m, 'flowers', 51, 10);
@@ -216,7 +216,7 @@ defineMap('city', {
     P(m, 'birdbath', 54, 8);
     m.present(51, 4, 'superballoon', 'city.p.pocketpark');
     // hospital
-    building(m, 63, 13, { w: 12, floors: 3, color: '#e8e8f0', sign: 'HOSPITAL', signColor: '#e84a52', signText: '#ffffff' }, 'city_hospital', 'entrance');
+    building(m, 63, 13, { w: 12, floors: 6, color: '#e8e8f0', sign: 'HOSPITAL', signColor: '#e84a52', signText: '#ffffff' }, 'city_hospital', 'entrance');
     m.spawn('fromHospital', 63, 14, 'down');
     P(m, 'planter', 58, 14); P(m, 'planter', 68, 14);
     // alley 2
@@ -224,12 +224,12 @@ defineMap('city', {
     m.check(71, 5, sign('A cat is asleep in this dumpster. It has clearly made choices, and it stands by them.'));
     m.present(72, 4, 'gourmet', 'city.p.alley2');
     // laundromat
-    building(m, 77, 13, { w: 7, floors: 2, sign: 'LAUNDRY', awning: '#5ac8e8', store: true, color: '#d8c8a0' }, 'city_laundromat', 'entrance');
+    building(m, 77, 13, { w: 7, floors: 5, watertower: true, sign: 'LAUNDRY', awning: '#5ac8e8', store: true, color: '#d8c8a0' }, 'city_laundromat', 'entrance');
     m.spawn('fromLaundromat', 77, 14, 'down');
     // bank + depot
-    building(m, 88, 13, { w: 8, floors: 4, color: '#9a8a7a', sign: 'BANK', signColor: '#2a3a2a', signText: '#f2d24a' });
+    building(m, 88, 13, { w: 8, floors: 6, color: '#9a8a7a', sign: 'BANK', signColor: '#2a3a2a', signText: '#f2d24a' });
     m.check(88, 13, sign('BELLWETHER SAVINGS & LOAN. CLOSED. "Your money is safe with us. We are not telling you where."'));
-    building(m, 96, 13, { w: 5, floors: 3, color: '#7a8aa8', watertower: true });
+    building(m, 96, 13, { w: 5, floors: 5, color: '#7a8aa8', watertower: true });
     m.check(96, 13, sign('An office building. The directory lists: DENTIST, DENTIST, DENTIST, "MYSTERY," DENTIST.'));
     P(m, 'busstop', 92, 14);
     curbRow(m, 15, [28, 33, 39, 47, 55, 63, 77, 88, 96, 44, 45]);
@@ -237,7 +237,7 @@ defineMap('city', {
     // ===================== MIDDLE ROW (fronts y33; City Hall y29)
     curbRow(m, 20, [10, 11], { kinds: ['bin', 'planter', 'hydrant', 'bikerack'] });
     // the Wexley + fire escape -> rooftops (Ch5)
-    building(m, 5, 33, { w: 8, floors: 4, color: '#8a5a4a', watertower: true });
+    building(m, 5, 33, { w: 8, floors: 6, color: '#8a5a4a', watertower: true });
     m.check(5, 33, sign('THE WEXLEY. The buzzer panel: 4A "NOT HOME", 4B "ALSO NOT HOME", 4C "WHO\'S ASKING", ROOF "LOCAL 212 (PIGEONS ONLY)".'));
     P(m, 'ladder_wall', 10, 25, { solid: false });
     m.solid(10, 20, 2, 5);
@@ -245,34 +245,42 @@ defineMap('city', {
     m.spawn('fromRooftop', 10, 27, 'down');
     m.check(11, 28, sign('Fire escape. A sign wired to the bottom rung: "ROOF ACCESS. UNION MEMBERS ONLY. (AND GUESTS OF THE UNION.) (AND THE GUY WHO FIXES THE ANTENNA.)"'));
     P(m, 'dumpster', 11, 31); P(m, 'trash', 10, 32);
-    building(m, 15, 33, { w: 5, floors: 2, sign: 'PAWN', color: '#c8a050', store: true });
+    building(m, 15, 33, { w: 5, floors: 4, watertower: true, sign: 'PAWN', color: '#c8a050', store: true });
     m.check(15, 33, sign('PAWN & PRAWN. "We buy gold, we sell shrimp. Do not ask about the gap between those two things."'));
     // City Hall (Ch5) + forecourt
-    building(m, 35, 29, { w: 12, floors: 3, color: '#e8e0d0', sign: 'CITY HALL', signColor: '#2a3a6a', signText: '#fffbe8' }, 'city_hall', 'entrance');
+    building(m, 35, 29, { w: 12, floors: 5, color: '#e8e0d0', sign: 'CITY HALL', signColor: '#2a3a6a', signText: '#fffbe8' }, 'city_hall', 'entrance');
     m.spawn('fromCityHall', 35, 30, 'down');
     P(m, 'flagpole', 29, 31); P(m, 'flagpole', 41, 31);
     m.bench(25, 32); m.bench(45, 33);
     P(m, 'tree', 23, 29, { seed: 3, size: 0.8 }); P(m, 'tree', 48, 29, { seed: 9, size: 0.8 });
     m.phone(27, 31);
-    building(m, 45, 29, { w: 5, floors: 2, color: '#a8b8d8', sign: 'POST' });
+    building(m, 45, 29, { w: 5, floors: 4, color: '#a8b8d8', sign: 'POST' });
     m.check(45, 29, sign('BELLWETHER POST OFFICE. Hours: "Until we feel like it. (We never feel like it.)"'));
     building(m, 25, 28, { w: 4, floors: 1, color: '#8aa8c8', sign: 'NEWS', store: true });
     m.check(25, 28, sign('A newsstand. The magazines: "MODERN PIGEON," "TRASH MONTHLY," "TURTLE QUARTERLY (Back Issue, 1989)."'));
     // police (Ch5)
-    building(m, 59, 33, { w: 9, floors: 3, color: '#5a6a9a', sign: 'POLICE', signColor: '#2a4ab8', signText: '#fffbe8' }, 'city_police', 'entrance');
+    building(m, 59, 33, { w: 9, floors: 6, color: '#5a6a9a', sign: 'POLICE', signColor: '#2a4ab8', signText: '#fffbe8' }, 'city_police', 'entrance');
     m.spawn('fromPolice', 59, 34, 'down');
     P(m, 'car', 56, 37, { color: '#f4f4f8', police: true });
     // shops on the middle row
-    building(m, 68, 33, { w: 6, floors: 2, sign: 'HOT DOGS', awning: '#f2d24a', store: true, color: '#e8a050' });
+    building(m, 68, 33, { w: 6, floors: 4, watertower: true, sign: 'HOT DOGS', awning: '#f2d24a', store: true, color: '#e8a050' });
     m.check(68, 33, sign("FRANK'S FRANKS. \"Est. 1962. Same Hot Dog Since 1962.\" (That is not how you write that. Or maybe it is.)"));
-    building(m, 76, 33, { w: 6, floors: 3, sign: 'TAX+NAILS', color: '#c87aa8', store: true });
+    building(m, 76, 33, { w: 6, floors: 5, sign: 'TAX+NAILS', color: '#c87aa8', store: true });
     m.check(76, 33, sign('TAX ADVICE & NAILS. "We do your returns while your nails dry. Both look great."'));
-    building(m, 92, 33, { w: 12, floors: 4, color: '#a8785a' });
+    building(m, 92, 33, { w: 12, floors: 6, watertower: true, color: '#a8785a' });
     m.check(92, 33, sign('BELLWETHER ARMS APARTMENTS. A note on the door: "Whoever keeps leaving bread for the pigeons: they unionized. Thanks a lot."'));
     curbRow(m, 35, [5, 15, 25, 35, 45, 59, 68, 76, 92]);
     // back lots (middle row)
     P(m, 'dumpster', 56, 22); P(m, 'barrel', 61, 23); P(m, 'crate', 74, 22); P(m, 'pallets', 78, 23); P(m, 'portapotty', 89, 22);
-    P(m, 'laundryline', 93, 24, { w: 4, solid: false });
+    P(m, 'laundryline', 93, 21, { w: 4, solid: false });
+    // back-lot dressing behind the middle row
+    P(m, 'bikerack', 3, 22); P(m, 'puddle', 6, 22, { solid: false }); P(m, 'trash', 8, 22);
+    P(m, 'dumpster', 14, 23); P(m, 'barrel', 16, 23); P(m, 'crate', 13, 23);
+    P(m, 'tree', 23, 23, { seed: 21, size: 0.8 }); P(m, 'bikerack', 26, 22); P(m, 'flowerpot', 28, 22);
+    P(m, 'planter', 43, 22); P(m, 'trash', 48, 23);
+    P(m, 'dumpster', 66, 23); P(m, 'barrel', 71, 23); P(m, 'crate', 80, 22); P(m, 'cooler', 63, 23);
+    m.check(66, 23, sign('Behind the police station: a dumpster labeled "EVIDENCE (OLD)". It contains forty years of confiscated whoopee cushions.'));
+    m.check(80, 22, sign('A crate stamped FRANK\'S FRANKS — BUNS — DO NOT SIT. Someone has sat. Repeatedly.'));
 
     // ===================== SOUTH ROW (fronts y53)
     curbRow(m, 40, [], { kinds: ['planter', 'bin', 'newsbox', 'hydrant'] });
@@ -281,11 +289,11 @@ defineMap('city', {
     P(m, 'streetsign', 2, 46, { text: 'LOT B' });
     m.check(2, 46, sign('PARKING LOT B. "2 HR MAX." The meter next to it says EXPIRED. It has always said EXPIRED.'));
     // thrift + arcade
-    building(m, 6, 53, { w: 8, floors: 2, sign: 'THRIFT', awning: '#e84a8a', store: true, color: '#f0d8a0' }, 'city_thrift', 'entrance');
+    building(m, 6, 53, { w: 8, floors: 4, sign: 'THRIFT', awning: '#e84a8a', store: true, color: '#f0d8a0' }, 'city_thrift', 'entrance');
     m.spawn('fromThrift', 6, 54, 'down');
     P(m, 'clothesrack', 2, 54); P(m, 'mannequin', 10, 54);
     m.check(10, 54, sign('A mannequin outside the thrift store, wearing a sign: "I WAS ALSO DONATED."'));
-    building(m, 14, 53, { w: 5, floors: 2, sign: 'ARCADE', color: '#5a3a8a', signColor: '#e84ae8', signText: '#fffbe8' });
+    building(m, 14, 53, { w: 5, floors: 3, sign: 'ARCADE', color: '#5a3a8a', signColor: '#e84ae8', signText: '#fffbe8' });
     m.check(14, 53, sign('PIXEL PALACE ARCADE. CLOSED FOR TOURNAMENT. The high score on the window: "PIP — 9,999,999." Under it, in a different pen: "he unplugged it."'));
     // Bellwether Square
     P(m, 'statue', 35, 47);
@@ -307,11 +315,11 @@ defineMap('city', {
     m.warp(44, 46, 3, 1, 'city_subway', 'entrance');
     m.spawn('fromSubway', 45, 49, 'down');
     // library, phones, diner
-    building(m, 60, 53, { w: 10, floors: 3, color: '#c8b898', sign: 'LIBRARY', signColor: '#2a6a5a', signText: '#fffbe8' });
+    building(m, 60, 53, { w: 10, floors: 5, color: '#c8b898', sign: 'LIBRARY', signColor: '#2a6a5a', signText: '#fffbe8' });
     m.check(60, 53, sign('BELLWETHER PUBLIC LIBRARY. "Closed for a quiet day." It is always a quiet day. That is sort of the point.'));
-    building(m, 70, 53, { w: 5, floors: 2, sign: 'PHONES', color: '#7ab8c8', store: true });
+    building(m, 70, 53, { w: 5, floors: 4, sign: 'PHONES', color: '#7ab8c8', store: true });
     m.check(70, 53, sign('YE OLDE PHONE REPAIR. A sign: "We Fix Phones From Any Century. (Not This One.)"'));
-    building(m, 77, 53, { w: 6, floors: 2, sign: 'DINER', awning: '#e84a52', store: true, color: '#e8d8b0' });
+    building(m, 77, 53, { w: 6, floors: 3, watertower: true, sign: 'DINER', awning: '#e84a52', store: true, color: '#e8d8b0' });
     m.check(77, 53, sign('THE BLUE PLATE DINER. "Breakfast All Day. Dinner Never. We Have Limits."'));
     // Lumen HQ
     const lw = building(m, 92, 53, { w: 11, floors: 6, glass: true, color: '#4a5a7a', sign: 'LUMEN', signColor: '#1a2a3a', signText: '#5ac8e8' }, 'lumen_lobby', 'entrance');
@@ -331,9 +339,9 @@ defineMap('city', {
     curbRow(m, 55, [6, 14, 45, 60, 70, 77, 92]);
     // back lots (south row)
     P(m, 'dumpster', 57, 43); P(m, 'crate', 63, 44); P(m, 'bicycle', 68, 42); P(m, 'barrel', 75, 44); P(m, 'container', 79, 44);
-    P(m, 'bin', 88, 42); P(m, 'vending', 95, 43);
-    m.check(95, 43, sign('A Lumen-branded vending machine. Every slot holds the same item: "SYNERGY BAR (CARDBOARD FLAVOR)." It is sold out of all of them.'));
-    m.present(97, 42, 'lucky_dice', 'city.p.lumenback');
+    P(m, 'bin', 88, 41); P(m, 'vending', 95, 42); P(m, 'trash', 60, 42); P(m, 'cooler', 72, 43); P(m, 'puddle', 65, 42, { solid: false });
+    m.check(95, 42, sign('A Lumen-branded vending machine. Every slot holds the same item: "SYNERGY BAR (CARDBOARD FLAVOR)." It is sold out of all of them.'));
+    m.present(98, 41, 'lucky_dice', 'city.p.lumenback');
 
     // ===================== parked cars & traffic
     for (const [x, y, c, f] of [[8, 16, '#e8c04a'], [28, 16, '#4ac8a8', 1], [44, 19, '#e84a52'], [64, 16, '#ffffff'], [74, 19, '#5a5a7a', 1], [90, 16, '#e87a3a'],
@@ -398,7 +406,7 @@ defineMap('city', {
       'Spoiler: in the end, he gets a coffee. But at what cost. (Four coins.)',
     ]) });
     // hot dog costume guy
-    m.npc('hotdog', 36, 21, { look: { ...LOOK.hotdog, costume: 'hotdog' }, dir: 'down', wander: 3, talk: lines('Guy In A Hot Dog Costume', {
+    m.npc('hotdog', 44, 21, { look: { ...LOOK.hotdog, costume: 'hotdog' }, dir: 'down', wander: 3, talk: lines('Guy In A Hot Dog Costume', {
       3: ["Frank's Franks! Two for five! I'm Teddy. I'm the hot dog. Frank's on vacation. Frank's always on vacation.", "People think it's a costume. It's more of a calling."],
       4: ["A raccoon tried to eat me yesterday. Just a little. I respect it. That's the job.", 'Also I got a parking ticket. I was walking. The meter lady said I was "parked emotionally."'],
       5: ['I got promoted! Now I\'m the hot dog AND the bun. (He gestures. The costume has not changed.) It\'s a mindset.'],
@@ -629,7 +637,7 @@ defineMap('city', {
       [88, 41, LOOK.commuter1, ["I'm a consultant. I consult. Mostly I say 'circle back.' I've circled back so many times I'm dizzy."]],
       [14, 41, { skin: 'b', hair: '#1a1a1a', hairStyle: 'afro', shirt: '#e8c04a', pants: '#3a3a5a', headphones: true, hat: 'headphones' }, ["(Headphones on. Nodding.) ...What? Oh. It's not music. It's a recording of the park. The hum. It's very soothing. In a sad way."]],
       [57, 35, { skin: 'a', hair: '#c8a060', hairStyle: 'pigtails', shirt: '#7ad0e8', pants: '#5a3a8a', kid: true }, ['My dad works at the police station. He says he can\'t talk about the raccoons. "Ongoing investigation." He means he lost.']],
-      [36, 15, { skin: 'c', hair: '#2a1a12', hairStyle: 'curly', shirt: '#5ae87a', pants: '#3a3a3a', backpack: true }, ['I\'m a student. I\'m doing a thesis on urban wildlife. I picked a bad year. Or a really good year. My advisor won\'t answer my emails.']],
+      [34, 15, { skin: 'c', hair: '#2a1a12', hairStyle: 'curly', shirt: '#5ae87a', pants: '#3a3a3a', backpack: true }, ['I\'m a student. I\'m doing a thesis on urban wildlife. I picked a bad year. Or a really good year. My advisor won\'t answer my emails.']],
       [80, 21, { skin: 'd', hair: '#8a5a3a', hairStyle: 'mullet', shirt: '#c84a4a', pants: '#3a4a6a', hat: 'cowboy', hatColor: '#8a5a3a' }, ["First time in the city! Back home we got one stoplight. Here, the stoplights have stoplights.", 'I asked a raccoon for directions. He gave them to me. In writing. Notarized.']],
     ];
     commuters.forEach(([x, y, look, say], i) => m.npc('commuter' + i, x, y, { look, dir: 'down', wander: 3, talk: rotate('Pedestrian', 'commuter' + i, say) }));
@@ -652,13 +660,14 @@ defineMap('city', {
     // ===================== visible enemies (Lv 9-13)
     m.enemy('raccoon', 33, 6, { wander: 2, when: s => !s.flag('ch4.done') && s.flag('ch4.pipTaken') });
     m.enemy('rat', 71, 9, { wander: 2 });
-    m.enemy('unionpigeon', 10, 23, { wander: 2, when: s => !s.flag('ch5.done') });
+    m.enemy('unionpigeon', 10, 28, { wander: 2, when: s => !s.flag('ch5.done') });
     m.enemy('meter', 41, 41, { wander: 0, chase: false });
     m.spawns([{ x: 54, y: 21, w: 26, h: 4 }, { x: 86, y: 21, w: 12, h: 4 }], [['stern', 2], ['skater', 1], ['meter', 1]], 3);
     m.spawns([{ x: 55, y: 41, w: 26, h: 5 }, { x: 2, y: 47, w: 14, h: 3 }], [['skater', 2], ['stern', 2], ['rat', 1]], 3);
     m.spawns([{ x: 4, y: 64, w: 90, h: 4 }], [['skater', 3], ['unionpigeon', 1]], 3);
 
     // ===================== hooks from other files (Ch5 etc.) — always last
+    // (city_ch5.js attaches via extendMap('city', ...); cityHooks is kept for anyone who prefers it)
     for (const h of cityHooks) { try { h(m); } catch (e) { console.error('city hook failed', e); } }
   },
   // story: Chapter 4 opens when you first arrive downtown

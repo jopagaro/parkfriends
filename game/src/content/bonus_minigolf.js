@@ -222,6 +222,9 @@ function findGolfSpot(m) {
     }
     if (best) return best;
   }
+  // last resort: any free grass tile with a free tile below it
+  for (let y = m.h - 5; y > 3; y--) for (let x = m.w - 5; x > 3; x--)
+    if (!bad[y * m.w + x] && !bad[(y + 1) * m.w + x] && !bad[(y + 2) * m.w + x] && m.get(x, y) === T.GRASS) return [x, y];
   return null;
 }
 function* golfGate(g) {

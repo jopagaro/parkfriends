@@ -2,7 +2,7 @@
 const FILES = [
   '../game/data/index.js',
   './park.js', './suburb.js', './city.js', './city_ch5.js', './construction.js', './lumen.js', './underground.js',
-  './sidequests.js', './bonus.js', './dev.js',
+  './sidequests.js', './bonus.js', './parade_event.js', './dev.js',
 ];
 export const loaded = {};
 // Each import gets a time limit: under heavy load a single stalled fetch (or a module stuck in a

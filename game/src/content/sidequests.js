@@ -696,12 +696,14 @@ function* marcelTalk(g) {
       '(Marcel mimes leaning on the invisible box. He mimes it collapsing. He looks at you, betrayed. You didn\'t do anything. Or did you.)',
       '(Marcel mimes a phone call. It\'s for you. You take it. It\'s silence. It\'s the nicest call you\'ve had all day.)',
       '(Marcel mimes a wall. Then a door in the wall. Then he walks through the door and waves from the other side. It\'s the same side.)',
+      '(Marcel points at the mime in the square, then mimes a very small violin. The feud continues. Silently.)',
     ]));
     return;
   }
   if (!g.flag('sq.mime.start')) {
     yield g.say(null, [
-      '(A mime is struggling with a large, invisible box. It is clearly very heavy. It is clearly not there.)',
+      '(A second mime. Not the one in the square. This one glances over at the other mime and makes a tiny, bitter gesture. Mime beef. Nobody will ever know what it\'s about.)',
+      '(He is struggling with a large, invisible box. It is clearly very heavy. It is clearly not there.)',
       '(He sees you. He points at the box. He points at you. He points at the other end of the box.)',
     ]);
     const r = yield g.ask('(Help the mime?)', ['Grab the other end', 'Point out there is no box']);
@@ -733,7 +735,7 @@ function* marcelTalk(g) {
 }
 
 // ============================================================================ 7. FRANKIE'S HOT DOG ROUTE (city)
-// Deliver 3 orders: Gus (city bus stop), Patrice (suburb hedge), Lou (park lost & found).
+// Deliver 3 orders: Otis (city bus stop), Patrice (suburb hedge), Lou (park lost & found).
 // Also: postcard rack (Q5), city salt (Q10), Hal's card signature (Q13), and his shop afterwards.
 function* frankieTalk(g) {
   const s = g.state;
@@ -774,10 +776,10 @@ function* frankieTalk(g) {
         yield g.say('Frankie', 'You lost the orders? ...You ATE the orders? Okay. Okay. Breathe, Frankie. Here. New ones. This is coming out of your heart, not your wallet.');
         g.state.give('sq_hotdog_order', 3 - n);
       }
-      yield g.say('Frankie', `${n} of 3 delivered. Gus at the bus stop here downtown, Patrice in the suburb (she\'s hiding in a hedge, don\'t ask), and Lou at the park lost & found.`);
+      yield g.say('Frankie', `${n} of 3 delivered. Otis at the bus stop here downtown, Patrice in the suburb (she\'s hiding in a hedge, don\'t ask), and Lou at the park lost & found.`);
       return;
     }
-    yield g.say('Frankie', ['All three?! Gus? Patrice? LOU? Lou never gets anything!', 'You\'re a natural. You\'ve got courier legs. Short ones. But reliable.']);
+    yield g.say('Frankie', ['All three?! Otis? Patrice? LOU? Lou never gets anything!', 'You\'re a natural. You\'ve got courier legs. Short ones. But reliable.']);
     yield g.give('sq_relish_bracelet');
     yield* pay(g, 120);
     g.set('sq.hotdog.done');
@@ -789,16 +791,16 @@ function* frankieTalk(g) {
     'Frankie. Frankie\'s Franks. Since 1994. The cart is older than the corner. Long story.',
     'I got three standing orders and no legs to run \'em. Well, I got legs. They don\'t leave the cart. Legal reasons.',
   ]);
-  const r = yield g.ask('Frankie', 'You deliver three dogs for me? Gus downtown, Patrice in the suburb, Lou at the park?', ['Sure', 'Not now']);
+  const r = yield g.ask('Frankie', 'You deliver three dogs for me? Otis downtown, Patrice in the suburb, Lou at the park?', ['Sure', 'Not now']);
   if (r !== 0) { yield g.say('Frankie', 'No problem. The dogs will wait. That\'s the thing about hot dogs. They wait.'); return; }
   const ok = yield g.give('sq_hotdog_order', 3);
   if (!ok) return;
   g.set('sq.hotdog.start');
-  sqToast(g, '"Frankie\'s Route": deliver hot dogs to Gus (downtown), Patrice (suburb) and Lou (park).');
+  sqToast(g, '"Frankie\'s Route": deliver hot dogs to Otis (downtown), Patrice (suburb) and Lou (park).');
 }
 function* gusTalk(g) {
-  if (yield* deliver(g, 'gus', 'Gus', ['Frankie\'s! Thank you. I\'ve been waiting for the 14 since Tuesday.', 'Not this Tuesday. A Tuesday.'])) return;
-  yield g.say('Gus', staged(g.state, {
+  if (yield* deliver(g, 'gus', 'Otis', ['Frankie\'s! Thank you. I\'ve been waiting for the 14 since Tuesday.', 'Not this Tuesday. A Tuesday.'])) return;
+  yield g.say('Otis', staged(g.state, {
     0: 'Waiting for the 14. It\'ll come. I believe in the 14.',
     5: 'Still waiting for the 14. A guy came by and said the route was "re-imagined." I\'m re-imagining it coming.',
     8: 'They\'re running a special bus for the parade. The 14! The 14 is coming! ...It\'s a float. I\'ll take it.',
@@ -1398,7 +1400,7 @@ function board(m, region, prefs) {
     const n = i;
     CAP_SITES.push({ i: n, map, region });
     extendMap(map, m => {
-      const t = spot(m, [{ frac }, { frac: [frac[0] * 0.7 + 0.15, frac[1] * 0.7 + 0.15] }], { up: 1, r: 16, avoid: WALKWAYS });
+      const t = spot(m, [{ frac }, { frac: [frac[0] * 0.7 + 0.15, frac[1] * 0.7 + 0.15] }], { up: 1, r: 16, avoid: region === 'city' ? [T.ROAD, T.CROSSWALK] : WALKWAYS });   // downtown is all sidewalk
       if (t) m.present(t[0], t[1], 'sq_cap', 'sq.cap' + n);
     });
   }

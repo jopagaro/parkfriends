@@ -150,8 +150,7 @@ west, and the parade route along the bottom.
   No Gary joke may undercut that scene. (Lumen IT is Glenn, not Gary.)
 - Bench running line: "The bench remembers you."
 
-### Canon: the parade (updated 03:28)
-- The finale parade is the **Bellwether Day Parade**: no Pride theming.
-- LGBTQ people are never written as villains or as a corrupting influence in this game.
-- Pending the user's choice: a mature-comedy villain set piece for the parade (e.g. The Streakers, or Lumen's corporate
-  "Progress Parade" invading the old-fashioned town). Don't build either until the lead confirms.
+### Canon: the parade (final, 03:36)
+- The finale parade is the **Bellwether Day Parade**, decorated with red/cream/blue/gold hometown bunting.
+- The parade villain set piece is intentionally **left blank**: the user is writing that plot themselves.
+  No agent should build any parade villain, streakers or set piece there. Leave the existing ending and credits as they are.
