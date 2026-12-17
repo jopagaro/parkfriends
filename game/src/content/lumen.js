@@ -73,7 +73,9 @@ defineMap('lumen_lobby', {
 
     // ---- turnstile line (row 6) with one gap at x=12, guarded by Doug
     m.solid(1, 6, 11, 1); m.solid(13, 6, 12, 1);
-    for (const x of [2, 4, 6, 8, 10, 13, 15, 17, 19, 21, 23]) P(m, 'counter', x, 6, { w: 1, dx: -8, solid: false, top: '#d8dce8', color: '#6a7290' });
+    // a 4-gate turnstile bank in the middle; the wings are a low planter divider
+    for (const x of [9, 11, 13, 15]) P(m, 'counter', x, 6, { w: 1, dx: -8, solid: false, top: '#d8dce8', color: '#6a7290' });
+    for (const x of [2, 4, 6, 18, 20, 22, 24]) PA(m, ['planter', 'plant'], x, 6, { solid: false });
     m.check(10, 6, function* (g) {
       yield g.say(null, g.state.flag('lumen.badge')
         ? 'A turnstile. It reads your elbow and blinks green. It looks a little disappointed in itself.'
@@ -110,9 +112,9 @@ defineMap('lumen_lobby', {
       },
     });
     // ---- security desk (Officer Grumble moonlights nights here)
-    PA(m, ['desk'], 15, 7, { dx: 8, color: '#5a5a6a' });
-    m.solid(15, 7, 2, 1);
-    m.check(15, 7, function* (g) {
+    PA(m, ['desk'], 18, 7, { dx: 8, color: '#5a5a6a' });
+    m.solid(18, 7, 2, 1);
+    m.check(18, 7, function* (g) {
       if (post8(g.state)) return yield g.say(null, ['A clipboard: NIGHT SECURITY LOG — OFC. GRUMBLE (CONTRACT).',
         'New entry, block capitals: "BELLWETHER DAY: OFF. ATTENDING PARADE. NOT WORKING IT. ATTENDING IT."']);
       yield g.say(null, ['A clipboard: NIGHT SECURITY LOG — OFC. GRUMBLE (CONTRACT).',

@@ -41,7 +41,7 @@ defineMap('parade', {
       P(m, ['flagpole', 'parade_flag', 'sign'], x, 18, { colors: TOWN_FLAG[((x >> 3) + 1) & 1], when: cleared });
       // the Synergy Signal's version (until it's switched off)
       P(m, ['lumen_banner', 'flagpole'], x, 1, { text: ['SYNERGY', 'ALIGN', 'LEVERAGE', 'Q4'][(x >> 3) & 3], colors: LUMEN, when: s => !cleared(s) });
-      P(m, ['lumen_banner', 'flagpole'], x, 18, { text: ['CIRCLE BACK', 'SYNERGY', 'BANDWIDTH', 'ALIGN'][(x >> 3) & 3], colors: LUMEN, when: s => !cleared(s) });
+      P(m, ['lumen_banner', 'flagpole'], x, 18, { text: ['OFFLINE', 'SYNERGY', 'BANDWIDTH', 'ALIGN'][(x >> 3) & 3], colors: LUMEN, when: s => !cleared(s) });
     }
     for (let x = 8; x < 128; x += 8) {
       P(m, ['streetlight', 'lamp'], x, 1, { lit: true });
@@ -603,7 +603,17 @@ defineMap('parade', {
         yield* finale(g);
       },
     });
-    m.trigger(117, 2, 1, 16, function* (g) { yield* finale(g); }, { when: s => !done(s) });
+    m.trigger(117, 2, 1, 16, function* (g) {
+      if (!cleared(g.state)) {
+        yield g.say(Q, 'Shelly... maybe we deal with the naked people first.');
+        yield g.walk('player', [[113, 11]], { speed: 80 });
+        return;
+      }
+      yield* finale(g);
+    }, { when: s => !done(s) });
+
+    // ---------------------------------------------------------------- The Synergy Signal (set piece, until parade.synergy.cleared)
+    synergyBuild(m);
 
     m.onEnter(function* (g) {
       if (!g.flag('epilogue.started')) {
@@ -612,6 +622,7 @@ defineMap('parade', {
         yield g.chapter('Epilogue', 'Bellwether Day');
         g.state.chapter = 9;
         yield g.say(null, 'One week later.');
+        if (!cleared(g.state)) { yield* synergyAmbience(g); yield* synergyArrive(g); return; }
         yield g.say(null, 'The Bellwether Day Parade goes on. Lumen\'s groundbreaking ceremony does not. Somebody has taped a note over the ceremony sign: "RESCHEDULED: NEVER. COME TO THE PARADE INSTEAD."');
         yield g.say(H, 'Everybody came. EVERYBODY came. Look at all of them!');
         yield g.say(K, 'Even the vending machine. Somebody unplugged it and carried it here. That\'s commitment.');
@@ -620,7 +631,9 @@ defineMap('parade', {
         yield g.say(S, 'Yes, Quack?');
         yield g.say(Q, 'Nothing. I just like saying your name. Out loud. With everybody here.');
         yield g.objective('Enjoy the parade. Talk to everyone. Head to the bandstand at the east end when you\'re ready.');
+        return;
       }
+      yield* synergyAmbience(g);
     });
   },
 });
@@ -650,9 +663,10 @@ const CREDIT_CARDS = [
   ['PIP — a hamster. Business owner. Every bad idea definitely worked. (Most of them.)', 'QUACK — a white duck with blue wingtips. Saw it happen. Was brave anyway. Said good morning.'],
   ['And introducing STEVEN, as himself.', '(Now a sapling. Doing great. Tickles.)', 'With GARY, the first Gary, who was found.'],
   ['FEATURING', 'Grand Goose Gerald (Sovereign of the Fountain, Emeritus) — Big Sal and Rooftop Flock Local 212 — Gnorman and Gnome Local 9 (now with dental).'],
-  ['Mayor Trashley and the Raccoon Municipal Government — Officer Grumble (day off) — Foreman Rex (asleep) — Dale (Community Joy).', 'Professor Penelope Plumb and Mr. Buttons — Victor Lumen, landscape architect, again — Ranger Bev, who wrote it all down.'],
+  ['Mayor Trashley and the Raccoon Municipal Government — Officer Grumble (day off) — Foreman Rex (asleep) — Dale (Fully Aligned, briefly; Community Joy, again).', 'Professor Penelope Plumb and Mr. Buttons — Victor Lumen, landscape architect, again — Ranger Bev, who wrote it all down.'],
   ['THE LOST & FOUND', 'Mitts, Lefty and Righty, Skye, Disco, Gloria, Car Keys, Shades, Homework, and 4,118,203 others. Still waiting. Less lonely.'],
   ['UNDERGROUND', 'Mackenzie (intern) and Deborah (mushroom) — Dirk Molesworth (realtor) — Linda (worm) — Hector (a vibe) — Clarence (has never seen any of this, and is doing great).'],
+  ['AND INTRODUCING', 'The Town of Bellwether, as itself, in towels. Four hundred and twelve towels. Ranger Bev wrote it all down.'],
   ['WITH', 'Mom, calling from Florida, who never once asked about the plot.'],
   ['AND', 'The Park, who was only ever trying to say "ow."'],
   ['Thank you for listening.'],

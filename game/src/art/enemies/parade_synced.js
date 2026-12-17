@@ -28,12 +28,12 @@ const SYNCED_OW_A = pad([
   '....hhhhh......',
   '...hhhhhhhs....',
   '..hhhhhhssss...',
-  '..ghhhssooos...',
-  '..gSsssswEEs...',
-  '..sSsssssssso..',
-  '...sssssoooo...',
-  '....ssssssS....',
-  '.....SSSS......',
+  '..ghhhssoooo...',
+  '..gSssswEEeo...',
+  '..sSssssoooss..',
+  '...sssosssss...',
+  '....sssowwwo...',
+  '.....SSSooo....',
   '....ssLsss.....',
   '...ssssLssJJ...',
   '...ssssYYsJJn..',
@@ -42,17 +42,16 @@ const SYNCED_OW_A = pad([
   '...ssoosssJj...',
   '....sssssss....',
   '...########....',
-  '....ssssSS.....',
+  '...########....',
   '....sss.sS.....',
   '....sss.sS.....',
   '...ssss.sSS....',
 ], 15);
 const SYNCED_OW_B = lift(patch(SYNCED_OW_A, {
-  17: '....sssSS......',
   18: '....ss.ssS.....',
   19: '...sss..sS.....',
   20: '...sss..ssSS...',
-}), 4);
+}), 3);
 
 const SYNCED_HALF = [
   '................',
@@ -70,6 +69,7 @@ const SYNCED_HALF = [
   '.....Sssssssssss',
   '......ssssssssss',
   '......ssssssssss',
+  '.......sssssssss',
   '.......sssssssss',
   '........ssssssss',
   '..........ssssss',
@@ -105,18 +105,17 @@ const SYNCED_HALF = [
 // Blissful arched brows, heavy flat lids, glassy teal eyes (no pupils).
 // The right eye droops one row lower: zoned out, not quite aligned.
 const SYNCED_FACE = [
+  '.ooo..........ooo.',
+  '..................',
   '..ooo........ooo..',
-  '.o.............o..',
-  '..................',
-  '.oooo........oooo.',
-  '.wEEE........oooo.',
-  '.EEEe........wEEE.',
-  '.......SS....EEEe.',
-  '..................',
-  'o...............o.',
-  '.ooowwwwwwwwwooo..',
-  '....ooooooooo.....',
-];
+  '.owEEo......ooooo.',
+  '.oEEeo......owEeo.',
+  '..ooo........ooo..',
+  '........SS........',
+  'o................o',
+  '.oowwwwwwwwwwwwoo.',
+  '...oooooooooooo...',
+]
 const SYNCED_LANYARD = [
   'L......L',
   'L......L',
@@ -149,12 +148,13 @@ const SYNCED_HANDS = [
 ];
 const SYNCED_BATTLE = (() => {
   let body = rim(mirror(SYNCED_HALF), { s: 'S', h: 'H', g: 'H' }, 2);
+  body = recolor(body, { g: 'h' });
   body = layers(body, [
     [['hh', '.hh'], 12, 0],          // cowlick
     [SYNCED_FACE, 7, 7],
-    [SYNCED_LANYARD, 12, 18],
-    [SYNCED_REPORT, 9, 24],
-    [SYNCED_HANDS, 7, 28],
+    [SYNCED_LANYARD, 12, 19],
+    [SYNCED_REPORT, 9, 25],
+    [SYNCED_HANDS, 7, 29],
   ]);
   return body;
 })();
@@ -169,37 +169,36 @@ const SYNCBIG_C = {
 };
 
 const SYNCBIG_OW_A = pad([
-  '...........z......',
-  '..........z.......',
-  '.........Z........',
-  '.........M........',
-  '.....ssssMs.......',
-  '...hhhhsssS.......',
-  '..shsssssss.......',
-  '..hssoooossss.....',
-  '..sSsswEEssos.....',
-  '..sSsssssssss.....',
-  '...ssssoooooo.....',
-  '...ssssssss.......',
-  '....SSRSSSs.......',
-  '..sssssRssssss....',
-  '..ssossRRsssssss..',
-  '..ssossRRssssssS..',
-  '..ssosssRsssssSS..',
-  '..sssSsssssSSSS...',
-  '...SSSSSSSSSS.....',
-  '...##########.....',
-  '....sssssSSS......',
-  '....ssss.sSS......',
-  '...sssss.sSSS.....',
+  '...............z..',
+  '...............Z..',
+  '...............M..',
+  '.....hhhhh....sMs.',
+  '...hhssshhh...sMS.',
+  '..hhssssssh...sss.',
+  '..hsssoooos...sss.',
+  '..sSssowEEo...sss.',
+  '..sSsssooos...sss.',
+  '..ssssssssso..sss.',
+  '...sssoooooo.ssS..',
+  '....ssswwwsossSS..',
+  '....SSSSSSsssSS...',
+  '...ssRssssssss....',
+  '..sssRRsssssss....',
+  '..ssoRRssssssss...',
+  '..ssoRRsssssssss..',
+  '..sssRsssssssssS..',
+  '..sssssssssssSSS..',
+  '...SSSSSSSSSSSS...',
+  '...###########....',
+  '...###########....',
+  '....sssss.sSS.....',
+  '...ssssss.sSSS....',
 ], 18);
 const SYNCBIG_OW_B = lift(patch(SYNCBIG_OW_A, {
-  0: '..........z.......',
-  1: '..........z.......',
-  20: '....ssssSSS.......',
-  21: '...ssss..sSS......',
-  22: '..sssss...sSSS....',
-}), 3);
+  0: '..............z...',
+  22: '....sssSSS........',
+  23: '...ssss..sSSS.....',
+}), 2);
 
 // Left half (pointer arm hangs) and right half (arm raised, torso side bare).
 const SYNCBIG_L = [
@@ -258,18 +257,24 @@ const SYNCBIG_L = [
   '........sssssssssss..',
   '........sosossssss...',
 ];
-const SYNCBIG_R = SYNCBIG_L.map((r, i) => (i >= 22 && i <= 38)
-  ? r.replace(/^[.so]{7}/, i < 26 ? r.slice(0, 7) : '......s'.slice(0, 7)) : r);
+// Right side: the arm is up, so the bare torso edge and paunch show instead.
+const SYNCBIG_R = SYNCBIG_L.map((r, i) => {
+  if (i >= 26 && i <= 31) return '.......' + 's'.repeat(14);
+  if (i >= 32 && i <= 38) return '.....' + 's'.repeat(16);
+  return r;
+});
 
+// Blissful arched brows, ringed blank eyes (no pupils; the right lid droops),
+// and a grin that goes all the way to the ears.
 const SYNCBIG_FACE = [
-  '...oooo.........oooo..',
-  '..o...............o...',
+  '...oooo........oooo...',
+  '..o..............o....',
   '......................',
-  '..ooooo.........ooooo.',
-  '..wEEEE.........ooooo.',
-  '..EEEEe.........wEEEE.',
-  '................EEEEe.',
-  '.........SSS..........',
+  '...oooo........oooo...',
+  '..owEEEo......oooooo..',
+  '..oEEEeo......owEEeo..',
+  '...oooo........oooo...',
+  '..........SS..........',
   'oo..................oo',
   '.ooowwwwwwwwwwwwwwooo.',
   '....oooooooooooooo....',
@@ -297,34 +302,41 @@ const SYNCBIG_TIE = [
 ];
 // Raised right arm, laser pointer aimed at the sky: one tiny red dot.
 const SYNCBIG_ARM = [
-  '........z.....',
-  '.........z....',
-  '..........Z...',
-  '..........M...',
-  '.........sMs..',
-  '........ssMSs.',
-  '........sossS.',
-  '........ssssS.',
-  '.........sssS.',
-  '.........sssS.',
-  '.........sssS.',
-  '.........sssSS',
-  '........ssssSS',
-  '.......sssssSS',
-  '......sssssSS.',
-  '.....ssssssS..',
-  '....ssssssSS..',
-  '...osssssSS...',
-  '..oossssSS....',
-];
+  '....z....',
+  '....z....',
+  '....Z....',
+  '....M....',
+  '...sMss..',
+  '..ssmsSs.',
+  '..sosoSS.',
+  '..ssssSS.',
+  '..sssssS.',
+  '...ssssS.',
+  '...ssssS.',
+  '...ssssS.',
+  '...ssssSS',
+  '..sssssSS',
+  '..sssssSS',
+  '..sssssSS',
+  '..sssssSS',
+  '..sssssSS',
+  '..sssssSS',
+  '..sssssSS',
+  '.ssssssSS',
+  '.ssssssSS',
+  'sssssssS.',
+  'sssssssS.',
+  'ossssssS.',
+  '.osssssS.',
+  '..ossSS..',
+]
 const SYNCBIG_BATTLE = (() => {
   let body = rim(join(SYNCBIG_L, SYNCBIG_R), { s: 'S', h: 'H' }, 2);
   body = layers(body, [
     [SYNCBIG_COMB, 10, 4],
-    [SYNCBIG_FACE, 10, 10],
+    [SYNCBIG_FACE, 10, 8],
     [SYNCBIG_TIE, 12, 21],
-    [['SSSSSSS', '..SSS..'], 21 - 3, 38],      // belly button-free paunch shadow
-    [SYNCBIG_ARM, 28, 0],
+    [SYNCBIG_ARM, 33, 0],
   ]);
   return body;
 })();

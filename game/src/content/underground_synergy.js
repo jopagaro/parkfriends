@@ -210,6 +210,11 @@ function* snapOut(g) {
   yield g.say(null, 'The crowd laughs. Somebody laughs too hard and has to sit down. The marching band picks their instruments back up.');
   yield g.say('Drummer', 'From the top! ONE, TWO, ONE TWO THREE FOUR!');
   g.music && g.music('parade');
+  yield g.say(H, 'Everybody came. EVERYBODY came. In towels, but they came!');
+  yield g.say(K, 'Even the vending machine. Somebody unplugged it and carried it here. It was the only one of us dressed for it.');
+  yield g.say(Q, '...Shelly?');
+  yield g.say(S, 'Yes, Quack?');
+  yield g.say(Q, 'Nothing. I just like saying your name. Out loud. With everybody here.');
   yield g.objective('Enjoy the parade. Talk to everyone. Head to the bandstand at the east end when you\'re ready.');
 }
 

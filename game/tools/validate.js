@@ -174,7 +174,7 @@ const palRefs = new Set();
 for (const [id, e] of Object.entries(ENEMIES)) {
   const f = regFile('ENEMIES', id);
   if (!artOk(e.art || id)) {
-    if (e.artFallback && artOk(e.artFallback)) I(f, 'art', `ENEMIES.${id} art '${e.art || id}' not drawn yet — battle uses artFallback '${e.artFallback}' (overworld sprites don't read artFallback)`);
+    if (e.artFallback && artOk(e.artFallback)) I(f, 'art', `ENEMIES.${id} art '${e.art || id}' not drawn yet — battle and overworld use artFallback '${e.artFallback}'`);
     else E(f, 'art', `ENEMIES.${id} art '${e.art || id}' not in ENEMY_ART_IDS (renders as "?" blob)${e.artFallback ? ` and artFallback '${e.artFallback}' doesn't exist either` : ''}${hint(e.art || id, ENEMY_ART_IDS)}`);
   }
   if (e.pal) { palRefs.add(e.pal); if (!PALS[e.pal]) E(f, 'data', `ENEMIES.${id}.pal '${e.pal}' not in PALS${hint(e.pal, Object.keys(PALS))}`); }
@@ -349,7 +349,7 @@ for (const [id, m] of Object.entries(BUILT)) {
       else E(f, 'enemy', `${lbl}: unknown enemy '${e.id}'${hint(e.id, Object.keys(ENEMIES))}`);
     }
     if (e.encounter && !ENCOUNTERS[e.encounter]) E(f, 'enemy', `${lbl}: encounter '${e.encounter}' not in ENCOUNTERS`);
-    if (ENEMIES[e.id] && !artOk(ENEMIES[e.id].art || e.id)) W(f, 'art', `${lbl}: enemy art '${ENEMIES[e.id].art || e.id}' not drawn — the overworld sprite is the "?" blob (artFallback is battle-only)`);
+    if (ENEMIES[e.id] && !artOk(ENEMIES[e.id].art || e.id) && !artOk(ENEMIES[e.id].artFallback)) W(f, 'art', `${lbl}: enemy art '${ENEMIES[e.id].art || e.id}' not drawn and no valid artFallback — the overworld sprite is the "?" blob`);
     if (!inB(e.x, e.y)) E(f, 'bounds', `${lbl} outside map bounds`);
     else if (solidOpt(e.x, e.y - 2)) W(f, 'collision', `${lbl} placed inside solid collision`);
     for (const [sn, s] of spawns) if (Math.hypot(s.x - e.x, s.y - e.y) < 56 && !e.when && !e.once) W(f, 'enemy', `${lbl} is within ${Math.round(Math.hypot(s.x - e.x, s.y - e.y))}px of spawn '${sn}' — battle on arrival`);
@@ -359,7 +359,7 @@ for (const [id, m] of Object.entries(BUILT)) {
     for (const row of z.table || []) {
       const eid = Array.isArray(row) ? row[0] : row;
       if (!ENEMIES[eid]) E(f, 'enemy', `m.spawns on '${id}': unknown enemy '${eid}'${hint(eid, Object.keys(ENEMIES))}`);
-      else if (!artOk(ENEMIES[eid].art || eid)) W(f, 'art', `m.spawns on '${id}': enemy '${eid}' art '${ENEMIES[eid].art || eid}' not drawn — overworld shows the "?" blob (artFallback is battle-only)`);
+      else if (!artOk(ENEMIES[eid].art || eid) && !artOk(ENEMIES[eid].artFallback)) W(f, 'art', `m.spawns on '${id}': enemy '${eid}' art '${ENEMIES[eid].art || eid}' not drawn and no valid artFallback — overworld shows the "?" blob`);
     }
     for (const zz of z.zones) {
       if (zz.x < 0 || zz.y < 0 || zz.x + zz.w > m.pw || zz.y + zz.h > m.ph) W(f, 'bounds', `m.spawns zone ${L.tileOf(zz.x, zz.y)} ${zz.w / 16}x${zz.h / 16} extends outside '${id}'`);

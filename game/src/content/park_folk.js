@@ -666,6 +666,30 @@ const IGNATIUS = {
   7: "Quiet. Like the winter of '62, when the pond froze so hard the ducks walked across it in a line. Everyone held their breath till spring. It came, Shelly. It always comes.",
   8: ["Five fountains now, if you count the old one they found. Five fountains.", "And the two of us. Still here. Still the originals."],
 };
+const RUFUS = {
+  0: ["I've been lost in these woods for three hours.", "They're four acres. I can see the path. I can see my car. I'm choosing to stay lost. It's the most relaxed I've been in years."],
+  2: "The geese tried to evict me from the woods. I said I'm lost. They said lost people have to register. I'm a registered lost person now. Very official.",
+  3: "I could go downtown now. The gate's open. But then I'd be found. Have you been found lately? It's a lot.",
+  5: "The trees are leaning. All of them. Toward the oak. I'm lost, but I know exactly where everything else wants to go.",
+  7: "It's so quiet in here I can hear myself being lost. ...I don't like it. I'm going to find the path. Tomorrow.",
+  8: "I found the path! It was right there! ...I'm going back in. Being found is too much.",
+};
+const OSGOOD = {
+  0: ["Metal detecting. Forty-one bottle caps, two keys and a wedding ring so far. Gave the ring back. Kept the caps. I trade them to a fella by the pond.",
+    "Since last night the detector beeps at everything. Grass. Dirt. Nothing. Like the whole park's full of something it doesn't have a word for."],
+  2: "The geese made me Royal Treasurer, on account of the caps. I'm in charge of the Crown's bottle caps now. There are nine. I've counted them eleven times.",
+  3: "Found a raccoon tax token. They mint their own money now. It's a flattened can. It's worth one (1) trash.",
+  5: "Swept the ground by the oak and the needle went all the way over. Then the detector got warm. Then it made a sound that wasn't a beep. I put it down. I'm not picking it back up.",
+  7: "It stopped beeping. Not at anything. I keep checking the batteries. The batteries are fine. Everything's fine. Nothing's beeping.",
+  8: "Dug up a little brass plate this morning: BELLWETHER FOUNTAIN, 1891. Giving it to the city. Some things are better found than kept.",
+};
+const PERPETUA = {
+  3: "I'm throwing coins in the fountain. I wished the park would be okay. Then I wished I'd wished bigger. Then I ran out of coins.",
+  4: "Somebody told me a turtle fishes all the wishes out of this fountain and spends them on snacks. ...Good. Wishes should go somewhere useful.",
+  5: "I wished they wouldn't dig. I threw in a whole handful. The fountain made a sound like it was swallowing them very carefully.",
+  7: "I tried to throw a coin in and the water was so still it just sat there on top. Like the fountain wasn't taking wishes today.",
+  8: "I wished for exactly this. I didn't know it was THIS until it happened. Best coin I ever spent.",
+};
 const SNAIL = {
   0: '(A snail is crossing the path. It started this morning. It will be done by Thursday. You step around it respectfully.)',
   3: '(The snail is still crossing the path. It has made real progress. You can tell, because it is visibly prouder.)',
@@ -701,11 +725,11 @@ function anchors(K) {
   K.deco('picnicblanket', 47, 42, { color: '#4a8ae8' });
   K.deco('picnicblanket', 31, 53, {});
   K.solid('cooler', 33, 53, { color: '#5ab08a' }, [0, 0, 0, 0]);
-  K.solid('cooler', 23, 8, { color: '#4a7ae8' }, [0, 0, 0, 0]);
+  K.reggieCooler = K.solid('cooler', 23, 8, { color: '#4a7ae8' }, [0, 0, 0, 0]);
   K.rowboat = K.solid('rowboat', 5, 23, {}, [0, 0, 0, 0]);
   K.kitetree = K.solid('kitetree', 57, 41, { seed: 4 }, [1, 2, 1, 1]);
   // soccer goals (cones)
-  for (const [x, y] of [[77, 39], [77, 42], [85, 39], [85, 42]]) K.solid('cone', x, y, {}, [0, 0, 0, 0]);
+  for (const [x, y] of [[77, 39], [77, 42], [85, 39], [85, 42]]) { const h = K.solid('cone', x, y, {}, [0, 0, 0, 0]); K.cone ||= h; }
   // Rock (Nugget's), not solid
   K.rock = P(m, 'rock', 88, 34, { size: 0.45, solid: false });
   // the retirees' bench is the existing north-strip bench at (70,4)
@@ -803,6 +827,15 @@ function folk(K) {
     talk: narr({ 0: '(The rubber duck currently serving as the soccer ball. It is enormous. Nobody knows where they got a rubber duck this big. It squeaks when you nudge it. It has given everything to this game.)',
       3: '(The rubber duck is wearing a tiny bottle-cap crown now. It squeaks in a royal way.)' }) });
 
+  // ---- the woods, the south lawn, and the fountain once the monarchy is over (stage >= 3, non-solid)
+  s('pf_rufus', 10, 56, { hairStyle: 'ponytail', hair: '#5a3a2a', backpack: true, hat: 'sunhat', shirt: '#8aa84a', pants: '#8a6a4a', skin: 'b' }, 'right', 'Rufus', RUFUS, { clear: true });
+  s('pf_osgood', 68, 65, { hairStyle: 'short', hair: '#7a6a5a', hat: 'cap', hatColor: '#c85a3a', shirt: '#6a7a4a', pants: '#4a4a3a', beard: 'stache', skin: 'a' }, 'left', 'Osgood', OSGOOD);
+  const after3 = st => stage(st) >= 3;
+  K.npc('pf_perpetua', 66, 28, { look: { hairStyle: 'curly', hair: '#c84a2a', scarf: '#4a8ae8', shirt: '#e8e0c8', coat: true, skin: 'c' }, dir: 'up', solid: false, res: true, when: after3, talk: talk('Perpetua', PERPETUA) });
+  K.npc('pf_pigeon_plaza', 60, 24, { enemyArt: 'pigeon', dir: 'right', solid: false, res: true, when: after3,
+    talk: narr({ 3: "(A pigeon is walking slow circles around the fountain. It isn't looking for anything. It's patrolling. Old habits from the monarchy.)",
+      8: '(The pigeon has stopped patrolling. It is sitting on the edge of the fountain with its eyes closed, letting the spray land on it. Off duty.)' }) });
+
   // ---- dog walker #2, north of the statue
   s('pf_gwen', 84, 46, L.gwen, 'right', 'Gwen', GWEN);
   K.npc('pf_duchess', 85, 46, { critter: 'poodle', dir: 'left', talk: narr(DUCHESS) });
@@ -852,6 +885,9 @@ function critters(K) {
   c('pf_squirrel_west', 30, 38, 'squirrel', { 0: "(The squirrel is reading one of Ranger Bev's notices about geese in clothing. It looks worried. It is wearing a tiny scarf.)", 3: '(The squirrel has a little bottle-cap medal. It got it from the goose king. It is never taking it off.)' }, { wander: 2 });
   c('pf_squirrel_se', 84, 59, 'squirrel', { 0: '(A squirrel is sitting very still on a root, listening to the ground. When it notices you, it pretends to be looking for an acorn.)', 8: '(The squirrel is doing laps. Just running laps around a tree. Pure joy. No acorns involved.)' }, { wander: 2 });
   c('pf_squirrel_nw', 24, 7, 'squirrel', { 0: '(A squirrel is keeping an eye on Ignatius from a polite distance. They have an arrangement. Neither of them will say what it is.)' }, { wander: 1 });
+  c('pf_duck_land', 35, 11, 'duck', { 0: '(A duck waddles toward the dock, stops, waddles back, and stops again. It has forgotten what it came for. It decides it came for this.)' }, { wander: 1 });
+  c('pf_squirrel_ranger', 52, 20, 'squirrel', { 0: "(A squirrel is reading the ranger station sign. Its lips are moving.)", 2: '(The squirrel is reading a royal notice. It looks unimpressed. It has seen governments come and go. Mostly go.)' }, { wander: 1 });
+  c('pf_cat_s', 74, 67, 'cat', { 0: '(A black cat crosses your path. It stops, reconsiders, and politely crosses back. No hard feelings.)' });
   c('pf_chipmunk', 34, 57, 'chipmunk', { 0: '(A chipmunk with both cheeks completely full. It tries to say hello. It cannot. It nods instead. It is a very full nod.)' }, { wander: 1 });
 
   // ---- birds
@@ -939,7 +975,7 @@ function clusters(K) {
 
   // ---- between the creek and the fountain
   S('tree', 67, 11, { size: 1.0, leaf: 'green', seed: 4 }, [1, 1, 1, 1]); S('bush', 64, 10, { seed: 6 }, [1, 1, 1, 0]);
-  S('tree', 76, 10, { size: 0.95, leaf: 'autumn', seed: 2 }, [1, 1, 1, 0]); D('leafpile', 77, 12, {});
+  S('tree', 76, 10, { size: 0.95, leaf: 'autumn', seed: 2 }, [1, 1, 1, 0]); (K.leafpiles ||= []).push(D('leafpile', 77, 12, {}));
   bed(61, 13, 0); bed(69, 10, 2);
 
   // ---- ranger station surroundings: Bev's garden bed (west, outside the reserved house rect)
@@ -965,7 +1001,7 @@ function clusters(K) {
     [50, 65, 'tree'], [55, 66, 'pine'], [60, 65, 'tree'], [66, 66, 'bush'], [71, 65, 'tree'], [77, 66, 'pine'], [82, 63, 'tree'], [84, 66, 'bush']])
     S(n, x, y, { size: 0.9 + R() * 0.3, leaf: ['green', 'dark', 'green', 'dark', 'autumn', 'pink'][Math.floor(R() * 6)], seed: seed() });
   for (const [x, y, k] of [[46, 60, 0], [52, 64, 1], [63, 64, 2], [69, 60, 3], [75, 64, 0], [80, 60, 1]]) bed(x, y, k);
-  D('leafpile', 58, 66, {}); D('mushroom', 72, 67, { color: '#e84a52' }); D('puddle', 62, 66, { size: 0.7 });
+  (K.leafpiles ||= []).push(D('leafpile', 58, 66, {})); D('mushroom', 72, 67, { color: '#e84a52' }); D('puddle', 62, 66, { size: 0.7 });
 
   // ---- west meadow (dog walkers): flowers, a lone tree, the lost mitten
   S('tree', 25, 47, { size: 1.1, leaf: 'green', seed: 5 }); S('bush', 23, 50, { seed: 4 });
@@ -975,6 +1011,9 @@ function clusters(K) {
   S('stump', 17, 46, {}); D('mushroom', 18, 46, { color: '#f2d24a' }); D('leaves', 16, 50, { seed: 4 });
   K.stake = S('cone', 18, 49, {}, [0, 0, 0, 0]);
   S('tree', 19, 42, { size: 1.0, leaf: 'dark', seed: 1 }, [1, 1, 1, 1]);
+  // ---- the SW woods: a counting stump, and a trail sign at the end of the north-east path
+  K.stumpSW = S('stump', 12, 62, {}, [0, 0, 0, 0]) || S('stump', 14, 63, {}, [0, 0, 0, 0]);
+  K.trailSign = S('sign', 84, 12, { color: '#8a6a4a' }, [0, 0, 0, 0]) || S('sign', 84, 13, { color: '#8a6a4a' }, [0, 0, 0, 0]);
   // ---- between the toolshed path and the meadow
   D('leafpile', 31, 58, { color: '#e8963a' }); S('stump', 33, 59, {}, [1, 1, 1, 1]); D('mushroom', 30, 57, { color: '#e84a52' });
 }
@@ -1221,6 +1260,25 @@ function examinables(K) {
     3: 'The survey marker again. Someone has put a tiny sock on it, like a hat. It looks a little less official now.',
     8: "The survey marker. Someone has planted a daisy in it. It's a flowerpot now. That seems right.",
   });
+  at(K.cone, { 0: 'A traffic cone, serving as a goalpost. It takes the job very seriously. It has never let a duck through. It has let every duck through.' });
+  ex(56, 53, {
+    0: "A chessboard on the picnic table. The pigeon is winning. A little scorecard in Agnes's handwriting: PIGEON 206, AGNES 9.",
+    2: 'The chessboard. Someone has replaced the white king with a bottle cap. A goose did it. The pigeon allowed it.',
+    7: 'The chessboard. The pigeon\'s king is lying on its side.',
+    8: 'The chessboard. The scorecard now reads: PIGEON 206, AGNES 10. The 10 has been underlined by a beak.',
+  });
+  at(K.stumpSW, {
+    0: ['An old stump. You count the rings.', '...You lose count at 140, which is how old Mom is. You decide that is enough rings for one day.'],
+    7: "The stump. You put your hand on it. It's cold. Stumps are always cold, probably. You've just never noticed before.",
+  });
+  for (const h of K.leafpiles || []) at(h, { 0: 'A pile of leaves. You have an overwhelming urge to jump in. You are a turtle. You would be in there for a week.',
+    8: 'A pile of leaves. Someone has jumped in it recently. Several someones. There is a parade streamer in it.' });
+  at(K.trailSign, {
+    0: ['NATURE TRAIL.', "The trail goes about ten feet into the trees and stops. Someone has added: \"that's the trail. that was nature. hope you enjoyed it.\""],
+    2: 'NATURE TRAIL. A royal notice: CLOSED FOR ROYAL OWL BUSINESS. There is no owl business. The owl did not ask for this.',
+    8: 'NATURE TRAIL. Someone has extended the trail by one more foot with a line of pebbles. Progress.',
+  });
+  at(K.reggieCooler, { 0: "Reggie's cooler. Inside: worms, a sandwich, and a photo of a fish he caught in 2013. The fish looks surprised.", 3: "Reggie's cooler. Inside: worms, a sandwich, and a new photo: a fish wearing a tiny crown. Reggie looks surprised." });
   if (K.cart) ex(Math.floor(K.cart.x / TS), Math.floor((K.cart.y - 1) / TS), {
     0: "Peggy's Snack Cart. The menu board says: SNACKS FOR CREATURES OF ALL SIZES. A smaller board under it says: DUCKS EAT FREE. (NO DUCKS TODAY.)",
     6: "Peggy's Snack Cart. The smaller board says: DUCKS EAT FREE. (WELCOME BACK.)",

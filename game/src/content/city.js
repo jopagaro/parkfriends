@@ -244,7 +244,7 @@ defineMap('city', {
     m.warp(10, 25, 2, 1, 'city_rooftop', 'entrance');
     m.spawn('fromRooftop', 10, 27, 'down');
     m.check(11, 28, sign('Fire escape. A sign wired to the bottom rung: "ROOF ACCESS. UNION MEMBERS ONLY. (AND GUESTS OF THE UNION.) (AND THE GUY WHO FIXES THE ANTENNA.)"'));
-    P(m, 'dumpster', 11, 31); P(m, 'trash', 10, 32);
+    P(m, 'bin', 11, 32); P(m, 'trash', 10, 33);
     building(m, 15, 33, { w: 5, floors: 4, watertower: true, sign: 'PAWN', color: '#c8a050', store: true });
     m.check(15, 33, sign('PAWN & PRAWN. "We buy gold, we sell shrimp. Do not ask about the gap between those two things."'));
     // City Hall (Ch5) + forecourt
@@ -294,7 +294,10 @@ defineMap('city', {
     P(m, 'clothesrack', 2, 54); P(m, 'mannequin', 10, 54);
     m.check(10, 54, sign('A mannequin outside the thrift store, wearing a sign: "I WAS ALSO DONATED."'));
     building(m, 14, 53, { w: 5, floors: 3, sign: 'ARCADE', color: '#5a3a8a', signColor: '#e84ae8', signText: '#fffbe8' });
-    m.check(14, 53, sign('PIXEL PALACE ARCADE. CLOSED FOR TOURNAMENT. The high score on the window: "PIP — 9,999,999." Under it, in a different pen: "he unplugged it."'));
+    m.check(14, 53, function* (g) {
+      yield g.say(null, 'PIXEL PALACE ARCADE. CLOSED FOR TOURNAMENT. The high score on the window: "PIP — 9,999,999." Under it, in a different pen: "he unplugged it."');
+      if (g.inParty('pip')) yield g.say('Pip', "I didn't unplug it. I REDISTRIBUTED its power. That's different. That's economics.");
+    });
     // Bellwether Square
     P(m, 'statue', 35, 47);
     m.check(35, 47, function* (g) {
@@ -322,7 +325,7 @@ defineMap('city', {
     building(m, 77, 53, { w: 6, floors: 3, watertower: true, sign: 'DINER', awning: '#e84a52', store: true, color: '#e8d8b0' });
     m.check(77, 53, sign('THE BLUE PLATE DINER. "Breakfast All Day. Dinner Never. We Have Limits."'));
     // Lumen HQ
-    const lw = building(m, 92, 53, { w: 11, floors: 6, glass: true, color: '#4a5a7a', sign: 'LUMEN', signColor: '#1a2a3a', signText: '#5ac8e8' }, 'lumen_lobby', 'entrance');
+    const lw = building(m, 92, 53, { w: 11, floors: 7, glass: true, color: '#4a5a7a', sign: 'LUMEN', signColor: '#1a2a3a', signText: '#5ac8e8' }, 'lumen_lobby', 'entrance');
     if (lw) {
       lw.when = s => s.flag('ch6.done');
       lw.blocked = function* (g) {
@@ -339,13 +342,13 @@ defineMap('city', {
     curbRow(m, 55, [6, 14, 27, 28, 29, 45, 60, 70, 77, 92]);
     // back lots (south row)
     P(m, 'dumpster', 57, 43); P(m, 'crate', 63, 44); P(m, 'bicycle', 68, 42); P(m, 'barrel', 75, 44); P(m, 'container', 79, 44);
-    P(m, 'bin', 88, 41); P(m, 'vending', 95, 42); P(m, 'trash', 60, 42); P(m, 'cooler', 72, 43); P(m, 'puddle', 65, 42, { solid: false });
-    m.check(95, 42, sign('A Lumen-branded vending machine. Every slot holds the same item: "SYNERGY BAR (CARDBOARD FLAVOR)." It is sold out of all of them.'));
+    P(m, 'bin', 88, 41); P(m, 'vending', 96, 42); P(m, 'trash', 60, 42); P(m, 'cooler', 72, 43); P(m, 'puddle', 65, 42, { solid: false });
+    m.check(96, 42, sign('A Lumen-branded vending machine. Every slot holds the same item: "SYNERGY BAR (CARDBOARD FLAVOR)." It is sold out of all of them.'));
     m.present(98, 41, 'lucky_dice', 'city.p.lumenback');
 
     // ===================== parked cars & traffic
     for (const [x, y, c, f] of [[8, 16, '#e8c04a'], [28, 16, '#4ac8a8', 1], [44, 19, '#e84a52'], [64, 16, '#ffffff'], [74, 19, '#5a5a7a', 1], [90, 16, '#e87a3a'],
-      [12, 39, '#7a5ae8', 1], [30, 36, '#4a7ae8'], [68, 39, '#c8c8d0'], [90, 36, '#3a8a5a', 1], [26, 59, '#e8a0c0'], [62, 56, '#f2d24a', 1], [76, 59, '#4a4a6a']]) {
+      [12, 39, '#7a5ae8', 1], [32, 36, '#4a7ae8'], [65, 39, '#c8c8d0'], [90, 36, '#3a8a5a', 1], [26, 59, '#e8a0c0'], [62, 56, '#f2d24a', 1], [76, 59, '#4a4a6a']]) {
       P(m, 'car', x, y, { color: c, flip: !!f });
     }
     P(m, 'car', 66, 19, { color: '#ffffff', ambulance: true });
@@ -465,12 +468,12 @@ defineMap('city', {
     }) });
     m.npc('fc_pigeon1', 33, 31, { ...pigeon, wander: 2, talk: sign('(A pigeon strutting in front of City Hall. It has the posture of someone waiting to file a grievance.)') });
     m.npc('fc_pigeon2', 38, 32, { ...pigeon, wander: 2, talk: rotate('Pigeon', 'fc_pigeon2', ['Coo.', '(It coos the first four notes of "Solidarity Forever." Then stops, embarrassed.)']) });
-    m.npc('alleyman', 11, 30, { look: { skin: 'a', hair: '#5a4a3a', hairStyle: 'wild', shirt: '#6a7a5a', pants: '#4a4a4a', beard: 'full', coat: true }, dir: 'up', talk: lines('Man In The Alley', {
+    m.npc('alleyman', 11, 29, { look: { skin: 'a', hair: '#5a4a3a', hairStyle: 'wild', shirt: '#6a7a5a', pants: '#4a4a4a', beard: 'full', coat: true }, dir: 'up', talk: lines('Man In The Alley', {
       3: ["Don't climb the fire escape. Roof belongs to the pigeons now. Local 212.", "They have a SHOP STEWARD. Big guy. Big Sal. I owe him a sandwich. Long story."],
       5: ["You went up? And came back? With a STAMP? ...I'm going to go up there and pay Sal his sandwich. It's been eight years. Interest is brutal."],
       8: ['Paid Sal his sandwich. Plus interest. Interest was a second sandwich. Fair.'],
     }) });
-    m.npc('mid_cat', 3, 22, { ...C('cat'), wander: 1, talk: sign('(A cat sitting in a window box. It has seen the hum, the raccoons and the pigeons, and has decided none of it is its problem.)') });
+    m.npc('mid_cat', 1, 21, { ...C('cat'), talk: sign('(A cat sitting in a window box. It has seen the hum, the raccoons and the pigeons, and has decided none of it is its problem.)') });
     m.npc('deliveryguy', 72, 35, { look: { skin: 'c', hair: '#1a1a1a', shirt: '#8a5a3a', pants: '#3a3a3a', hat: 'cap', hatColor: '#8a5a3a' }, dir: 'left', talk: lines('Delivery Guy', {
       3: ['I have a package for "THE MAYOR, DRAIN HALL, UNDER THE STREET." I keep knocking on the manhole. Nobody answers.', "Nobody answers in the DAYTIME. I'm learning."],
       4: ['Delivered it! A raccoon signed with a pizza crust. It was legible. Better than most doctors.'],
@@ -635,7 +638,7 @@ defineMap('city', {
       [12, 21, LOOK.commuter5, ['On my phone. "No, YOU synergize." (She hangs up.) Sorry. My boss.', 'I work at Lumen. I do slides. Nobody reads the slides. I put a joke on slide 40 once. Nobody laughed. Nobody got to slide 40.']],
       [44, 21, LOOK.commuter4, ["I'm late. I'm always late. I left early and I'm still late. Time is different downtown.", 'Can you hear the hum? I thought it was the subway. The subway thinks it\'s me.']],
       [74, 41, LOOK.commuter3, ['Every day I walk this exact route. Same coffee, same bench, same pigeon. Yesterday the pigeon wasn\'t there. Today it has a union card. Life moves fast.']],
-      [88, 41, LOOK.commuter1, ["I'm a consultant. I consult. Mostly I say 'circle back.' I've circled back so many times I'm dizzy."]],
+      [86, 42, LOOK.commuter1, ["I'm a consultant. I consult. Mostly I say 'circle back.' I've circled back so many times I'm dizzy."]],
       [14, 41, { skin: 'b', hair: '#1a1a1a', hairStyle: 'afro', shirt: '#e8c04a', pants: '#3a3a5a', headphones: true, hat: 'headphones' }, ["(Headphones on. Nodding.) ...What? Oh. It's not music. It's a recording of the park. The hum. It's very soothing. In a sad way."]],
       [57, 35, { skin: 'a', hair: '#c8a060', hairStyle: 'pigtails', shirt: '#7ad0e8', pants: '#5a3a8a', kid: true }, ['My dad works at the police station. He says he can\'t talk about the raccoons. "Ongoing investigation." He means he lost.']],
       [34, 15, { skin: 'c', hair: '#2a1a12', hairStyle: 'curly', shirt: '#5ae87a', pants: '#3a3a3a', backpack: true }, ['I\'m a student. I\'m doing a thesis on urban wildlife. I picked a bad year. Or a really good year. My advisor won\'t answer my emails.']],
@@ -711,18 +714,18 @@ defineMap('city', {
     m.npc('jogger', 91, 22, { look: { skin: 'c', hair: '#1a1a1a', hairStyle: 'ponytail', shirt: '#f28a2a', pants: '#2a2a3a', hat: 'visor', hatColor: '#ffffff' }, dir: 'left', wander: 4, talk: rotate('Jogger', 'jogger', ["Can't stop. If I stop I'll have to think about my inbox.", 'I used to jog in the park. Now it hums at me. In a key. I think it\'s D minor. That\'s the saddest key.', "(She jogs in place.) You're a turtle. Respect. Slow and steady. I've read about you."]) });
     m.npc('poodlewalker', 95, 22, { look: { skin: 'a', old: true, hairStyle: 'curly', shirt: '#e8b0d0', pants: '#5a4a6a', glasses: true }, dir: 'left', talk: lines('Poodle Owner', { 3: ["Fifi won't walk past the Lumen tower. She sits down and growls at it. She's never growled at anything. She's a poodle. Poodles don't growl. They opine.", 'Smart girl.'], 8: 'Fifi walked right past Lumen today. She didn\'t even look. Like it doesn\'t matter anymore. I suppose it doesn\'t.' }) });
     m.npc('fifi', 94, 22, { ...C('poodle'), wander: 1, talk: sign('(Fifi the poodle. She is wearing a tiny sweater that says "NO." She stands by it.)') });
-    P(m, 'cart', 90, 42); P(m, 'bench', 96, 44);
-    m.npc('pretzelman', 91, 43, { look: { ...LOOK.vendor, beard: 'full' }, dir: 'left', talk: function* (g) {
+    P(m, 'cart', 90, 41);
+    m.npc('pretzelman', 91, 41, { look: { ...LOOK.vendor, beard: 'full' }, dir: 'left', talk: function* (g) {
       yield g.say('Pretzel Vendor', pick(g.state, { 3: ["Hot pretzels! Lumen employees buy them by the dozen. They don't eat them. They hold them in meetings. For courage.", 'Want one?'], 7: 'Business is down. Lumen\'s having a lot of meetings about feelings. Nobody needs courage for those. Turns out you do.' }));
       yield g.shop('city_truck');
     } });
-    m.npc('eastped1', 93, 45, { look: LOOK.commuter1, dir: 'down', wander: 3, talk: rotate('Lumen Employee', 'eastped1', ["I'm in Synergy. Not the department. The feeling. It's mandatory.", 'Did you know the CEO designed the old park? Thirty years ago. He has a photo of it on his desk. He looks at it during layoffs.']) });
-    m.npc('eastped2', 88, 46, { look: { skin: 'd', hair: '#e8d8a0', hairStyle: 'swoop', shirt: '#e8e8f0', pants: '#3a4a6a', glasses: 'sun' }, dir: 'right', wander: 2, talk: rotate('Lumen Middle Manager', 'eastped2', ['Taking a walk. HR says I need to "touch grass." There is no grass here. I\'m touching a planter. It\'s close.']) });
+    m.npc('eastped1', 93, 41, { look: LOOK.commuter1, dir: 'down', wander: 3, talk: rotate('Lumen Employee', 'eastped1', ["I'm in Synergy. Not the department. The feeling. It's mandatory.", 'Did you know the CEO designed the old park? Thirty years ago. He has a photo of it on his desk. He looks at it during layoffs.']) });
+    m.npc('eastped2', 86, 47, { look: { skin: 'd', hair: '#e8d8a0', hairStyle: 'swoop', shirt: '#e8e8f0', pants: '#3a4a6a', glasses: 'sun' }, dir: 'right', wander: 2, talk: rotate('Lumen Middle Manager', 'eastped2', ['Taking a walk. HR says I need to "touch grass." There is no grass here. I\'m touching a planter. It\'s close.']) });
     // west strip behind the Wexley
     P(m, 'cafetable', 4, 22); P(m, 'cafetable', 6, 22); P(m, 'newsbox', 9, 21);
     m.npc('wexpoodle', 2, 23, { look: { skin: 'b', hair: '#5a2a5a', hairStyle: 'swoop', shirt: '#3a3a3a', pants: '#e8e8f0', glasses: 'sun', scarf: '#e84a8a' }, dir: 'right', talk: lines('Woman With Fancy Dog', { 3: ['This is Duchess. Duchess has an agent. Duchess was in a commercial for a bank. The bank closed. Duchess did not.'], 8: 'Duchess is in the parade. On a float. Alone. She insisted. The float is a bank.' }) });
     m.npc('duchess', 3, 24, { ...C('poodle'), talk: sign('(Duchess. She looks at you the way a bank looks at a loan application.)') });
-    for (const [i, [x, y]] of [[5, 23], [7, 24], [8, 23]].entries()) m.npc('wexpig' + i, x, y, { ...pigeon, wander: 1, talk: sign(['(A pigeon at the café table. It is waiting to be served.)', '(A pigeon. It has a tiny napkin. Where did it get a tiny napkin.)', '(A pigeon reading the newsbox headline over your shoulder.)'][i]) });
+    for (const [i, [x, y]] of [[5, 21], [7, 21], [8, 23]].entries()) m.npc('wexpig' + i, x, y, { ...pigeon, talk: sign(['(A pigeon at the café table. It is waiting to be served.)', '(A pigeon. It has a tiny napkin. Where did it get a tiny napkin.)', '(A pigeon reading the newsbox headline over your shoulder.)'][i]) });
     // parade curb spectators (early arrivals, staking out spots)
     for (const [i, [x, look, say]] of [[10, { skin: 'a', old: true, hairStyle: 'bun', shirt: '#7ab0c8', pants: '#5a4a6a' }, "I've had this spot for Bellwether Day since 1961. I come early. Days early. This is my lawn chair. It is invisible. You're standing on it."],
       [24, { skin: 'c', hair: '#1a1a1a', hairStyle: 'afro', shirt: '#e84a8a', pants: '#3a3a5a', flowercrown: true, hat: 'flowercrown' }, "Practicing my cheering. (She cheers at a parked car.) Too much? It's never too much."],
@@ -734,6 +737,26 @@ defineMap('city', {
     for (const x of [8, 20, 40, 66, 78, 92]) P(m, 'barrier', x, 60);
     P(m, 'foodtruck', 40, 66, { text: 'SNOWCONES', color: '#5ac8e8' }); P(m, 'cart', 74, 64);
     m.check(40, 66, sign('A snow cone truck, parked and closed. Taped to the window: "OPEN BELLWETHER DAY. FLAVORS: BLUE, RED, AND \'PARK\' (GREEN. IT TASTES LIKE GREEN.)"'));
+
+    // ===================== party reactions layered onto street NPCs
+    const CHIMES = {
+      arms_kids: function* (g) {
+        if (!g.inParty('pip') || st(g.state) >= 8) return;
+        yield g.say('Pip', ["Room 4B! It's me! Your hamster! I'm in business now. With a turtle.", 'About the erasers. Those were an investment. In me.']);
+        yield g.say('Kid', 'PIP!! ...You still owe us three erasers.');
+        yield g.say('Pip', "I owe a lot of people a lot of things. It means I'm important.");
+      },
+      arms_kid2: function* (g) { if (g.inParty('pip') && st(g.state) < 8) yield g.say('Pip', '(Pip, quietly, to you:) Don\'t tell them. I miss them too. Business is lonely at the top. And the middle. Mostly the middle.'); },
+      hotdog: function* (g) { yield* chime(g, 'hazel', '...Is he... is he a hot dog? On the inside? Hazel, focus. Hazel. HAZEL.'); },
+      busker: function* (g) { yield* chime(g, 'spike', 'Three chords. Bold. I once won Best In Show with one pose. Commitment is everything.'); },
+      dinercook: function* (g) { if (g.inParty('quack') && st(g.state) >= 6) yield g.say('Quack', '...It was very good toast. Thank you. She says thank you. I mean — I say thank you. I\'m she. Hello.'); },
+      phonerepair: function* (g) { if (st(g.state) < 8) yield g.say('Shelly', ['Hm.', 'That was Mom.', 'She does that.']); },
+      guard: function* (g) { if (g.inParty('quack') && st(g.state) === 6) yield g.say('Quack', "(Quack hides behind Shelly's shell. She's seen this building before. From above. At night. Running.)"); },
+      pigeonman: function* (g) { if (g.inParty('pip') && st(g.state) < 5) yield g.say('Pip', "Sir, I can get you a lawyer. He's a pigeon too. Different local. Very aggressive."); },
+      vonda: function* (g) { if (g.inParty('spike') && st(g.state) < 8) yield g.say('Spike', "She ticketed me in 2019. At Best In Show. I was ON A PEDESTAL. 'Unauthorized elevation.' We don't speak."); },
+      rhonda: function* (g) { if (st(g.state) < 8) yield* chime(g, 'hazel', 'A parade? With everybody? Even the pigeons? ...Even STEVEN could march. If Steven had legs. He does not. He is an acorn.'); },
+    };
+    for (const n of m.npcs) if (CHIMES[n.id] && n.talk) { const base = n.talk, extra = CHIMES[n.id]; n.talk = function* (g) { yield* base(g); yield* extra(g); }; }
 
     // (city_ch5.js attaches via extendMap('city', ...); cityHooks is kept for anyone who prefers it)
     for (const h of cityHooks) { try { h(m); } catch (e) { console.error('city hook failed', e); } }
