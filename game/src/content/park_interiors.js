@@ -594,8 +594,7 @@ defineMap('park_ranger', {
     rug(m, 8, 9, 2, 1, '#8a5a3c');
     // Dmitri's corner
     P(m, 'chair', 2, 5, { color: '#c87a3a' });
-    const tb = P(m, 'table', 2, 6, { color: '#c8a070', mug: false });
-    if (tb) decal(m, 'hqsign', 2, 6, { dy: 1, lift: 16 });
+    P(m, 'table', 2, 6, { color: '#c8a070', mug: false });
     m.check(2, 6, look({
       0: ["JUNIOR RANGER HQ. NO ADULTS (EXCEPT BEV).", "On the table: crayons, a jar full of jar lids (future badges), and a clipboard titled NOTES (SECRET). The first note says: 'Goose.'"],
       2: "JUNIOR RANGER HQ. The newest note on the clipboard: 'Goose (king).' The one after that: 'Bev at gate. I am in charge. Uh oh.'",
@@ -731,8 +730,7 @@ defineMap('park_shelly_home', {
     // ---- bed corner
     P(m, 'bed', 1, 5, { color: '#6aa84a', wood: '#7a5236' });
     m.check(1, 4, leafBed, { h: 2 });
-    const st = P(m, 'stump', 2, 4);
-    if (st) decal(m, 'radio', 2, 4, { dy: 1, lift: 7 });
+    P(m, 'stump', 2, 4);
     m.check(2, 4, look(RADIO_HOME));
     P(m, 'mushroom', 3, 4, { glow: true, color: '#f2d24a' });
     m.light(3, 4, 30);
@@ -745,8 +743,7 @@ defineMap('park_shelly_home', {
     // ---- breakfast nook: Shelly's rock, the stump table, Quack's chair
     P(m, 'rock', 9, 5, { size: 0.75 });
     m.check(9, 5, look({ 0: "Shelly's chair. It's a rock. She's had it since before rocks were in style." }));
-    const tbl = P(m, 'stump', 10, 5);
-    if (tbl) decal(m, 'cups', 10, 5, { dy: 1, lift: 7 });
+    P(m, 'stump', 10, 5);
     m.check(10, 5, function* (g) {
       if (quackFound(g)) yield g.say(null, 'A stump table set for two: a big leaf plate and a very small leaf plate. Both of them have crumbs on them. Good crumbs.');
       else yield g.say(null, 'A stump table set for two: a big leaf plate and a very small leaf plate. The small plate has been set every morning anyway.');

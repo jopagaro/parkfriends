@@ -208,6 +208,22 @@ function* shedBlocked(g) {
   yield g.warp('suburb_gnome_hq', 'door');
 }
 
+function* showCard(g) {
+  yield g.emote('pk_cap', '!');
+  yield g.say('Gnorbert', 'Halt. Picket line. Nobody crosses. Not even very slow turtles.');
+  yield g.say(null, 'Shelly held up the Local 9 Card. Slowly. With great ceremony. There was no other speed available.');
+  yield g.emote('pk_cap', '...');
+  yield g.say('Gnorbert', ['"Honorary member. The turtle\'s okay. -- Gnorman."', '...He signed it in cursive. He never does cursive. He must really mean it.']);
+  yield g.say('Gnomeo', "Sister! Brother! ...Turtle! Welcome to the Local!");
+  yield g.say('Gnorbert', ['LINE -- PART!', '...Slowly. Watch the azalea. Gnorma, mind the azalea.']);
+  yield g.walk('pk_cap', [[6, 21], [5, 22]]);
+  yield g.walk('pk_2', [[9, 21], [10, 22]]);
+  yield g.face('pk_cap', 'right'); yield g.face('pk_2', 'left');
+  yield g.say('Gnorbert', 'Solidarity, turtle. If the white truck comes back, we all face it. At once. It\'s very unsettling. We practiced.');
+  g.set('suburb.picketParted');
+  yield g.objective('The picket line parted. Go through the gate to the purple house.');
+}
+
 function* gateTrigger(g) {
   yield g.emote('spike_gate', '!');
   yield g.say('Spike', 'Halt.');
@@ -379,15 +395,23 @@ defineMap('suburb', {
       if (STRIKE(g.state)) yield g.say('Spike', ["This gate is closed. I'm on this side of it. The gnomes are on that side of it. Everyone's very clear about sides.", "Come back when the gnomes let you through. They respect me. I once stared at Gnorman for six hours. He blinked first. Gnomes can't blink. That's how good I am."]);
       else yield g.say('Spike', 'Step up to the gate. I have a question for you. It is a security question.');
     } });
-    m.trigger(7, 19, 2, 2, gateTrigger, { when: s => S(s) >= 2 && S(s) < 3 && !s.flag('suburb.spikePassword') });
+    m.trigger(7, 19, 2, 2, gateTrigger, { when: s => S(s) >= 2 && S(s) < 3 && s.flag('suburb.picketParted') && !s.flag('suburb.spikePassword') });
+    // after Gnorman: the line still blocks the gate until Shelly shows the card
+    const LINE_UP = s => STRIKE(s) || (S(s) === 2 && !s.flag('suburb.picketParted'));
+    m.trigger(4, 21, 8, 2, showCard, { once: 'suburb.picketPartT', when: s => S(s) === 2 && !s.flag('suburb.picketParted') });
     // the picket line at the gate
-    const pk = (id, x, y, name, sign, lines, when = STRIKE) => {
-      npc(m, id, x, y, { enemyArt: 'gnome', dir: 'down', when, talk: function* (g) { yield g.say(name, lines(g)); } });
+    const pk = (id, x, y, name, sign, lines, when = LINE_UP) => {
+      npc(m, id, x, y, { enemyArt: 'gnome', dir: 'down', when, talk: function* (g) {
+        if (S(g.state) === 2 && !g.flag('suburb.picketParted')) { g.set('suburb.picketPartT'); yield* showCard(g); return; }
+        yield g.say(name, lines(g));
+      } });
     };
     pk('pk_cap', 7, 21, 'Gnorbert', 'LOCAL 9', g => ["Gnorbert, picket captain. You want through, you see Gnorman.", "Community garden shed. Twice, once, 'solidarity.' I'd walk you there, but I'm in the middle of standing here."]);
     pk('pk_2', 8, 21, 'Gnomeo', 'DENTAL', g => g.random(["DENTAL NOW. We have a lot of teeth. Look. ...Okay, they're painted on. They still count.", "I've been holding this sign for nine days. My arm's fine. It's ceramic. Everything about me is fine. Dental, though."]));
     pk('pk_3', 5, 21, 'Gnorma', 'NOT DECOR', g => g.random(["GNOMES ARE NOT DECOR. We are garden staff. I have tended that azalea since 1994. Has the azalea ever thanked me? No. Because it is an azalea.", "My sign says NOT DECOR. I made it pretty, though. Can't help it. Training."]), s => S(s) < 3);
     pk('pk_4', 11, 21, 'Gnicholas', 'FACE FORWARD', g => g.flag('ch2.gnormanBeaten') ? ["Strike's settled, but we're still guarding the lady. Gnorman says. Card's good. Go on through.", "If that white truck comes back, we've got a plan. The plan is we all face it. At once. It's very unsettling."] : g.random(["THE RIGHT TO FACE A DIRECTION OF OUR CHOOSING. I've faced the street for thirty years. I'd like to see the back of a house. Just once.", "You know what we want? We want to be asked. That's all. Just asked."]), s => S(s) < 3);
+    pk('pk_cap_aside', 5, 22, 'Gnorbert', 'LOCAL 9', g => ["Line's parted for you, turtle. Card's good. Gnorman's cursive is good for life.", "Go on. She's in there. We can hear her humming. It's the same note as the ground."], s => S(s) === 2 && s.flag('suburb.picketParted'));
+    pk('pk_2_aside', 10, 22, 'Gnomeo', 'DENTAL', g => "Welcome to the Local, turtle! Your first meeting is Thursday. There are snacks. The snacks are painted on.", s => S(s) === 2 && s.flag('suburb.picketParted'));
     for (const [x, y] of [[6, 21], [9, 21], [12, 21]]) put(m, 'sign', x, y, { color: '#c8a070', face: '#fff2b0', when: s => S(s) < 3 });
     check(m, 12, 21, function* (g) { yield g.say(null, g.random(['A picket sign: "GNOME LOCAL 9 ON STRIKE. HONK IF YOU SUPPORT GNOMES." Somewhere far away, a goose honks. Unrelated. Probably.', 'A picket sign: "WE ARE NOT DECOR." Below it, in smaller paint: "(but thank you for the compliments)"'])); }, { when: s => S(s) < 3 });
     m.trigger(3, 21, 12, 2, picketScene, { once: 'suburb.sawPicketT', when: s => s.flag('suburb.guestPass') && STRIKE(s) });

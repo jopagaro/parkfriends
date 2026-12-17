@@ -23,6 +23,8 @@ function* bevMeeting(g) {
   yield g.say(null, '"OFFICIAL NOTICE: Geese are not permitted to wear clothing. This includes sashes. This includes hats. This includes \'just the one little hat.\' — Bev"');
   yield g.say('Ranger Bev', ["Here. Ranger issue."]);
   yield g.give('crumbs', 3);
+  yield g.say('Ranger Bev', "And these. For emergencies. Or Tuesdays.");
+  yield g.give('cookie', 2);
   yield g.say('Ranger Bev', ["Critters 'round here are wound up lately. If one gets in your face: be firm, be kind.",
     "When it's tuckered out, Offer a Snack. Sometimes a critter just wants a friend. Then it goes in your Friend Book.",
     "Friend Book's in your menu. (C.) I handed one out to everybody in 2009. You're the only one who kept it."]);
@@ -36,7 +38,8 @@ function* bevMeeting(g) {
   yield g.say('Pigeon', 'Coo.');
   yield g.say('Ranger Bev', ["Shelly, would you mind? I'm not allowed to shoo them anymore.", "Union rules. Not my union. Theirs. I don't ask."]);
   yield g.toast('Battles: Bash to scuffle. Once it\'s worn out, Offer a Snack to befriend it.');
-  const r = yield g.battle('park_tutorial', { canRun: true });
+  const r = yield g.battle('park_tutorial', { canRun: true, canLose: true });
+  if (r === 'lose') { g.heal(); yield g.say('Ranger Bev', "Whoa, whoa. You okay? Here — sit. ...That pigeon wins a lot, honestly. Let's call that a draw."); }
   g.set('park.firstFight');
   if (r === 'run') yield g.say('Ranger Bev', "Running's fine too. Honestly a solid strategy. I do it at most staff meetings.");
   else yield g.say('Ranger Bev', ["Nicely done. It's not hurt — it just got bored of us. That's how most of these go.",
@@ -63,6 +66,16 @@ function* noticeboard(g) {
   const list = pick(g.state, NOTICES) || NOTICES[0];
   yield g.say(null, 'Ranger Bev\'s noticeboard. A few notices are pinned up:');
   for (const n of list) yield g.say(null, n);
+}
+
+// gentle story-boss loss: everyone sits down, heals up, and the fight stays re-armed (talk to the boss again)
+function* regroup(g, who, taunt) {
+  yield g.say(who, taunt);
+  yield g.fade('out', 0.4);
+  g.heal();
+  yield g.fade('in', 0.4);
+  yield g.say(null, 'The party sat down on the nearest bench for a while and ate some feelings. (HP and PP restored.)');
+  if (g.inParty('hazel')) yield g.say('Hazel', "Regroup! Snacks! Benches! Maybe a few laps for EXP. Then we go back in.");
 }
 
 // ============================================================ CHAPTER 1: The Lost Acorn
@@ -128,6 +141,7 @@ function* crewTurf(g) {
   }
   yield g.say('Hazel', ["STOP RIGHT THERE.", "...Hi. Sorry. I did the lap. It took longer than planned. There was a dog."]);
   yield g.say('Hazel', ["I'm coming with you. Not 'joining.' ACCOMPANYING. Strictly acorn-related."]);
+  yield g.say('Hazel', "(whispering) Also: that Chief is big. If this goes badly, we sit on a bench, eat a snack, and come back. Squirrels retreat ALL the time. It's like eighty percent of being a squirrel.");
   g.set('park.hazelJoined');
   yield g.join('hazel', 3);
   yield* crewConfront(g);
@@ -139,8 +153,8 @@ function* crewConfront(g) {
   yield g.say('Pigeon Crew Chief', ["They're real to the Crew.", "Look. Nothin' personal. Everybody's jumpy lately. The ground's makin' a noise. A fella's gotta sit on somethin'."]);
   yield g.say('Shelly', 'You can sit on something else.');
   yield g.say('Pigeon Crew Chief', "...I don't like your tone, turtle. BOYS!");
-  const r = yield g.battle('crewchief');
-  if (r !== 'win') { yield g.say('Hazel', "Regroup! Snacks! Benches! Then we go back in."); return; }
+  const r = yield g.battle('crewchief', { canLose: true });
+  if (r !== 'win') { yield* regroup(g, 'Pigeon Crew Chief', "Heh. Come back when you've got more shell in ya."); return; }
   g.set('park.crewBeaten');
   yield g.say('Pigeon Crew Chief', ["Alright, alright! Take the acorn. It was never about the acorn."]);
   yield g.say('Hazel', 'Then what was it ABOUT?!');
@@ -316,8 +330,8 @@ function* geraldThrone(g) {
   yield g.say('Shelly', 'That is not how it works.');
   yield* chime(g, 'spike', "That is, unfortunately, sometimes exactly how it works. But it's not how it should.");
   yield g.say('Grand Goose Gerald', ["...", "HONK. Then I shall protect you from YOURSELVES! ROYAL GUARD!"]);
-  const r = yield g.battle('gerald');
-  if (r !== 'win') return;
+  const r = yield g.battle('gerald', { canLose: true });
+  if (r !== 'win') { yield* regroup(g, 'Grand Goose Gerald', 'HONK. The Crown is merciful. Go sit on a bench. Return when you are less... floppy.'); return; }
   g.set('park.geraldBeaten');
   yield g.say(null, 'Grand Goose Gerald sits down on the edge of the fountain. The bottle-cap crown slides over one eye.');
   yield g.say('Grand Goose Gerald', ["...I don't know how to protect anything.", "I only know how to honk at it."]);
@@ -351,8 +365,8 @@ function* picnicDad(g) {
     yield g.say('Raymond', 'I will NOT give them the baguette. I drove forty minutes for this baguette. There was a LINE.');
     const r = yield g.ask('(Shoo the geese away from the picnic?)', ['Shoo them!', 'Not yet']);
     if (r !== 0) { yield g.say('Raymond', 'Take your time. We\'ll just be here. Under siege. With our baguette.'); return; }
-    const b = yield g.battle('park_siege');
-    if (b !== 'win') return;
+    const b = yield g.battle('park_siege', { canLose: true });
+    if (b !== 'win') { yield* regroup(g, 'Raymond', "It's okay! It's okay. We'll hold the line. Come back when you've had a sandwich. Not this sandwich."); return; }
     g.set('park.ch3.picnicSaved');
     yield g.say('Raymond', ["You did it! They're gone! The baguette is SAFE!"]);
     yield g.say('Denise', 'Raymond.');

@@ -1445,15 +1445,28 @@ class BattleScene {
     if (MUSIC.victory) playMusic(MUSIC.victory, true);
     this.banner = { text: 'YOU WON!', t: 0, dur: 1.6, col: '#fffdf4', big: true };
     await this.say('YOU WON!', { hold: 0.9 });
-    const live = this.liveParty();
-    const expEach = live.length ? Math.max(1, Math.round(this.pool.exp / live.length)) : 0;
-    if (this.pool.exp > 0 && live.length) {
-      await this.say(live.length > 1 ? `Everyone got ${expEach} EXP!` : `${live[0].name} got ${expEach} EXP!`, { waitA: true });
-      for (const f of live) {
-        const evs = this.state.gainExp(f.id, expEach);
+    // EXP: the pot is split by PARTY SIZE (not survivors), so a lone survivor gets no windfall.
+    // Everyone shares: conscious members get a full share, tuckered-out members half, and anyone
+    // behind the party's top level gets a catch-up bonus (+20% per level behind, up to double).
+    const all = this.party;
+    const share = all.length ? this.pool.exp / all.length : 0;
+    const topLv = Math.max(...all.map(f => f.m.lv));
+    const gains = all.map(f => {
+      let n = share * (f.out ? 0.5 : 1) * Math.min(2, 1 + 0.2 * Math.max(0, topLv - f.m.lv));
+      return { f, n: this.pool.exp > 0 ? Math.max(1, Math.round(n)) : 0 };
+    });
+    if (this.pool.exp > 0 && all.length) {
+      const same = gains.every(x => x.n === gains[0].n);
+      const msg = all.length === 1 ? `${all[0].name} got ${gains[0].n} EXP!`
+        : same ? `Everyone got ${gains[0].n} EXP!`
+        : 'EXP:  ' + gains.map(x => `${x.f.name} +${x.n}`).join('   ');
+      await this.say(msg, { waitA: true });
+      for (const { f, n } of gains) {
+        const evs = this.state.gainExp(f.id, n);
+        if (f.out) f.m.hp = 0; // levelling up doesn't revive anyone
         for (const ev of evs) {
           if (MUSIC.levelup) playMusic(MUSIC.levelup, true); else sfx.levelup?.();
-          f.hpD = Math.min(f.hpD + ev.gains.hp, f.m.hp);
+          if (!f.out) f.hpD = Math.min(f.hpD + ev.gains.hp, f.m.hp);
           this.fx('buff', this.cardCenter(f).x, this.cardCenter(f).y);
           f.raise = 10;
           await this.say(`${f.name}'s level went up to ${ev.lv}!`, { waitA: true });

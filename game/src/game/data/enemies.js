@@ -842,7 +842,7 @@ register(ENCOUNTERS, {
   parade_synced: { enemies: ['synced', 'synced'], bg: 'synergy' },
   parade_synced3: { enemies: ['synced', 'synced', 'synced'], bg: 'synergy' },
   parade_synced_big: { enemies: ['synced', 'synced_big', 'synced'], bg: 'synergy' },
-  parade_aligned_dale: { enemies: ['synced', 'aligned_dale', 'synced'], bg: 'synergy', music: 'boss', boss: true, canRun: false },
+  parade_aligned_dale: { maxCalls: 1, enemies: ['synced', 'aligned_dale', 'synced'], bg: 'synergy', music: 'boss', boss: true, canRun: false },
 
   // ── park ──
   park_pigeons: { enemies: ['pigeon', 'pigeon'], bg: 'park' },

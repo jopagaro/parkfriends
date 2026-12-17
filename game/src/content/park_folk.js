@@ -948,7 +948,7 @@ function clusters(K) {
   S('bush', 29, 36, { seed: 2, flowers: '#f2d24a' }); S('pine', 33, 27, { size: 1.0 }); S('bush', 35, 27, { size: 0.8, seed: 1 });
   S('stump', 32, 37, {}); D('mushroom', 33, 37, { color: '#e84a52' });
   S('tree', 34, 43, { size: 1.0, leaf: 'pink', seed: 4 }); D('leaves', 33, 43, { color: '#f4a2c2', seed: 2 });
-  bed(36, 26, 1); bed(31, 29, 2); D('daisies', 27, 31, { seed: 4 }); D('clover', 35, 36, { seed: 2 });
+  bed(36, 26, 1); bed(31, 29, 2); D('daisies', 27, 31, { seed: 4 }); D('clover', 33, 37, { seed: 2 });
 
   // ---- north of the pond (open grass between the treeline and the water)
   for (const [x, y, n, o] of [[12, 5, 'tree', { size: 1.1, leaf: 'dark', seed: 2 }], [15, 4, 'pine', { size: 1.05 }], [17, 6, 'bush', { seed: 5, flowers: '#f07a9a' }],
