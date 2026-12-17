@@ -1125,8 +1125,8 @@ defineMap('under_cut', {
     // the natural pocket the bore cut through
     crystal(m, 3, 20, 0); crystal(m, 10, 19, 2); P(m, ['root'], 4, 18, { w: 2, seed: 7, solid: false });
     shroom(m, 2, 17, 1); shroom(m, 9, 21, 3); P(m, ['puddle'], 5, 18, { size: 1.1, solid: false }); P(m, ['pebbles'], 8, 17, { seed: 4, solid: false });
-    stalag(m, 1, 21); P(m, ['lostpile'], 4, 21, { variant: 4, seed: 9, size: 0.7 });
-    m.check(4, 21, function* (g) { yield g.say(null, 'A little pile of toys the bore turned up: a tin robot, three marbles, and a dinosaur with "PROPERTY OF DESMOND" written on its foot in marker.'); });
+    stalag(m, 1, 21); P(m, ['lostpile'], 6, 20, { variant: 4, seed: 9, size: 0.7 });
+    m.check(6, 20, function* (g) { yield g.say(null, 'A little pile of toys the bore turned up: a tin robot, three marbles, and a dinosaur with "PROPERTY OF DESMOND" written on its foot in marker.'); });
     critter(m, 'bat_cut', 7, 22, 'bat', 'Bat', ['Squeak. (They drilled straight through my living room. I\'m living in the kitchen now. It\'s fine. I don\'t cook.)']);
     wallDecor(m, 42, 0.14, ['root', 'root', 'pebble', 'stalag', 'item', 'puddle']);
 

@@ -942,7 +942,7 @@ function momMissing(g) {
   if (!g.has('sq_salt')) m.push('city salt (a hot dog cart downtown)');
   return m;
 }
-function* momPhone(g) {
+function* momHook(g) {
   const s = g.state;
   // only take the line over if there is side-quest business
   const recipeIntro = done(s, 1) && !g.flag('sq.mom.start');
@@ -983,8 +983,29 @@ function* momPhone(g) {
     yield g.say(null, `${leadName(g)} dialed Mom.`);
     yield g.say('Mom', ['How\'s the soup coming? You still need: ' + momMissing(g).join(', ') + '.', g.random(['Anyway. Hello! Hi!', 'Your Uncle Morris made this soup once with two stones. We don\'t talk about the second stone. Anyway! Hi!'])]);
   }
-  yield g.callMom();
 }
+// fallback for an engine without PHONE_HOOKS: the phone NPC runs this instead
+function* momPhone(g) { yield* momHook(g); yield g.callMom(); }
+
+// "Union break": with the union card, a bench sit sometimes comes with a pigeon and a snack (once per map visit)
+let lastBreak = null;
+function* unionBench(g) {
+  if (!g.has('sq_union_card')) return;
+  if (lastBreak === g.state.map) return;
+  lastBreak = g.state.map;
+  yield g.say(null, g.random([
+    'A union pigeon lands on the other end of the bench. "Mandated break," it says. It leaves you a little something.',
+    'A pigeon in a tiny hard hat checks your Union Card, nods, and sets down a snack. "Fifteen minutes. Not a second less."',
+    'Doug lands on the bench, looks at your card, and gives you a crumb with tremendous dignity. Solidarity.',
+  ].slice(0, g.flag('sq.pell.done') ? 3 : 2)));
+  yield* reward(g, 'crumbs', 1, 5);
+}
+
+let OW = null;
+try { OW = await import('../world/overworld.js'); } catch (e) { /* engine hooks optional */ }
+const HOOKED = !!(OW && Array.isArray(OW.PHONE_HOOKS));
+if (HOOKED) OW.PHONE_HOOKS.push(momHook);
+if (OW && Array.isArray(OW.BENCH_HOOKS)) OW.BENCH_HOOKS.push(unionBench);
 
 // ============================================================================ 12. CARL THE FICUS (Lumen office -> sunlight)
 function* carlTalk(g) {
@@ -1390,7 +1411,7 @@ for (const id of ids()) {
   const region = regionOf(id);
   extendMap(id, m => {
     // phones: same Mom, plus side-quest business when there is any
-    for (const n of m.npcs) {
+    if (!HOOKED) for (const n of m.npcs) {
       if (n.kind !== 'phone') continue;
       n.kind = undefined;
       n.talk = momPhone;
