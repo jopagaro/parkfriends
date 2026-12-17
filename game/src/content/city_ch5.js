@@ -15,12 +15,16 @@
 //   ch5.stampNotary  the Subway Notary (vending fight)            -> item stamp_notary
 //   ch5.stampRaccoon Mayor Trashley (City Hall 3F)                -> item stamp_raccoon
 //   ch5.permit             clerk issues the permit (item permit)
-//   ch5.grumbleBeaten + ch5.done   Officer Grumble boss at the precinct
+//   ch5.grumbleBeaten + ch5.tip   Officer Grumble boss at the precinct; off the record he tips them off about
+//                          the 2 a.m. Korvac vans from Chief Thorne's house. The site gate stays shut.
+//   (Ch5 part 2, suburb_korvac.js / suburb_thorne.js: the Test Kitchen under Thorne's garage; Grumble
+//    collects Dr. Brine there and radios Site One, which sets ch5.done. docs/TEST_KITCHEN.md)
 import { defineMap, extendMap } from '../world/map.js';
 import { T, TS } from '../art/terrain.js';
 import { PROP_NAMES } from '../art/props.js';
 import { ENEMY_ART_IDS } from '../art/enemies.js';
 import { register, ITEMS, SHOPS, ENCOUNTERS } from '../game/data/registry.js';
+import { labObjective } from './suburb_korvac.js';
 
 // ============================================================== helpers
 const has = n => PROP_NAMES.includes(n);
@@ -213,6 +217,8 @@ const quorum = g => ['roof.dot', 'roof.lou', 'roof.frankie'].filter(f => g.flag(
 
 function objectiveText(g) {
   if (g.flag('ch5.done')) return 'Head west through the city to the Lumen construction site.';
+  const lab = labObjective(g);   // Ch5 part 2: Grumble beaten, the Test Kitchen under Thorne's garage
+  if (lab) return lab;
   if (g.flag('ch5.permit')) return 'Show the permit to Officer Grumble at the police precinct (east of City Hall).';
   if (g.flag('ch5.form')) {
     const need = STAMPS.filter(([f]) => !g.flag(f));
@@ -591,7 +597,7 @@ function* pruitt(g) {
       ['Grumble put in for a personal day. First one in fourteen years.', "He's already planned it. Crossword. Soup. He showed me the soup."],
       ["Quiet morning. A goose came in to report his crown missing. It was on his head. We filed it anyway. Felt good to close one."],
     ],
-  ][stage(g)])(g);
+  ][g.flag('ch5.grumbleBeaten') ? 2 : stage(g)])(g);
 }
 
 function* grumbleBoss(g) {
@@ -632,17 +638,24 @@ function* grumbleBoss(g) {
   yield g.wait(0.9);
   yield g.say(null, 'He says nothing. He takes a small notebook from his shirt pocket, writes something down, and underlines it twice.');
   g.set('conspiracy.grumbleNotes');
-  yield g.say(null, 'He picks up his radio.');
-  yield g.say('Officer Grumble', [
-    'Site One, this is Grumble. Four... visitors coming through the west gate. They have a permit.',
-    "...Yes, it's real. No, I don't like it either. Grumble out.",
-  ]);
-  yield g.say('Officer Grumble', [
-    "Gate's open. Go find your duck.",
-    '...And turtle. Thanks for filling it out right. Nobody ever fills it out right.',
-  ]);
   g.set('ch5.grumbleBeaten');
-  g.set('ch5.done');
+  yield g.wait(0.6);
+  yield g.say(null, 'Then he flips the notebook to another page. An older page. It has been underlined a lot.');
+  yield g.say('Officer Grumble', [
+    "This next part is off the record. I'm on my break. I'm doing a crossword. I'm not talking to anybody.",
+    'Two nights a week I stand at the Site One gate for Lumen. And every night, at two a.m., a Korvac Foods van comes through.',
+    "It comes from Green Shire. From the Chief Ranger's house, on Hedgerow Court. Goes in heavy. Comes out heavy. I wave it through. I hate waving it through.",
+  ]);
+  yield* chime(g, 'pip', "Thorne's house! I LIVED there! In a cage! Every night at two, beep, beep, beep, in the garage. I thought it was a really slow dream.");
+  if (g.flag('thorne.hatchSeen')) yield* chime(g, 'hazel', 'The HATCH! In the garage floor! Warm! Humming! It smelled like VINEGAR, Shelly!');
+  yield g.say('Officer Grumble', [
+    "I can't search a Chief Ranger's house. Not without a warrant. And no judge in this town signs a warrant against Thorne.",
+    '...Animals, on the other hand, do not need a warrant.',
+  ]);
+  yield g.say('Shelly', '...We are animals.');
+  yield g.say('Officer Grumble', ["I didn't say anything. Seven across: 'garage.' Six letters.", "The site gate stays shut until I've heard what's in that garage. Go and look. Then come and tell me. Quietly."]);
+  yield* chime(g, 'spike', 'A man who solves crimes through crossword clues. I have misjudged him.');
+  g.set('ch5.tip');
   yield* objective(g);
 }
 
@@ -653,10 +666,18 @@ function* grumble(g) {
       ['Seven across. Seven letters. "Thing that is not weird." ...I have been on this one for an hour.'],
       ["Days without anything weird: 0. I've stopped changing the sign. The sign has made its point."],
       ['If you see the goose, tell him the crown is fine. I looked it up. No ordinance against crowns.', "I checked twice. I wanted there to be one."],
+      ...(g.flag('lab.grumble') ? [["Dr. Brine's in holding. He has agreed to everything. Including two things I hadn't asked yet.", "I've started asking him questions just to hear somebody say yes. It isn't healthy. I'll stop Thursday."]] : []),
     ])(g);
   }
   if (s === 0) {
     return yield g.say('Officer Grumble', ['Officer Grumble. This is a precinct.', "Nothing weird happens in a precinct. That's the idea, anyway.", "...Please don't touch the sign."]);
+  }
+  if (g.flag('ch5.grumbleBeaten')) {   // Ch5 part 2: the gate waits for the garage
+    return yield* rot('Officer Grumble', 'grumble_tip', [
+      ["The gate stays shut until I hear what's in that garage.", "Hedgerow Court, Green Shire. North, through the park. I didn't say that. I'm doing a crossword."],
+      ['Four letters, "a ranger\'s hiding place." ...H. A. T. C. Hm. That doesn\'t fit. Something will.'],
+      ["If anyone asks, I haven't seen you since the permit. If anyone asks about the permit, I haven't seen that either.", 'Please go. Quietly. Quietly is my favourite way.'],
+    ])(g);
   }
   if (g.flag('ch5.permit')) return yield* grumbleBoss(g);
   if (!g.flag('ch5.metGrumble')) {
@@ -1268,7 +1289,7 @@ defineMap('city_police', {
     P(m, 'desk', 5, 7, { dx: 0, color: '#8a5a3a' }); m.solid(4, 7, 3, 1);
     m.npc('grumble', 5, 6, { look: LOOK.grumble, dir: 'down', talk: grumble });
     m.check(4, 7, grumble, { w: 3 });
-    m.check(3, 3, ex(g => g.flag('ch5.done')
+    m.check(3, 3, ex(g => g.flag('ch5.grumbleBeaten')
       ? ['A sign: DAYS WITHOUT ANYTHING WEIRD: 0.', 'Someone has stuck a sticky note on the 0. It says "(yet)."']
       : ['A sign: DAYS WITHOUT ANYTHING WEIRD: 0.', 'The 0 is a permanent number. It was painted on. There are no other numbers.']), { w: 2 });
     P(m, 'window', 7, 3, { curtain: '#8a8aa0', solid: false });

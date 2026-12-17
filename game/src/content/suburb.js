@@ -20,6 +20,7 @@ import {
 } from './suburb_kit.js';
 import './suburb_rooms.js';
 import './suburb_thorne.js';
+import './suburb_korvac.js';
 
 // ------------------------------------------------------------------ small helpers
 let OCC = new Set();

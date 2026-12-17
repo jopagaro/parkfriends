@@ -54,28 +54,42 @@ const BASSET_C = {
   T: '#c8884a', t: '#9a6230', W: '#fff4e4', D: '#4a3434', R: '#7a4424',
   G: '#4ab050', g: '#2e8038',
 };
-const BASSET_MID = [
-  '.T..DDDDDDDD.RRTTkTTW',
-  '..TDDDDDDDDDTRRTTTWW#',
-  '..TTDDDDDDDTTRRTTWWW.',
-  '..TTTTTTTTTTGRRTWWWW.',
-  '..tTTTTTTTTtGgRR.WW..',
+// long and LOW (the size of a canoe): head carried low, ears to the ground, stubby legs, tail trailing back
+const BASSET_A = [
+  '...................TTTT....',
+  'W.....DDDDDDDDD...TTTTTTT..',
+  '.TT.DDDDDDDDDDDDDtTTTTTTTT.',
+  '..TTDDDDDDDDDDDDDRRRTtkTTWW',
+  '..TTTDDDDDDDDDDDTRRRRTTWWW#',
+  '..TTTTTTTTTTTTTTGRRRRTWWWW.',
+  '..tTTTTTTTTTTTTtgRRRRWWWW..',
+  '...WWWWWWWWWWWWWWRRRR.WW...',
+  '...TTT.......TTTWRRR.......',
+  '...WWW.......WWW..R........',
 ];
-const BASSET_A = ['W..............TTT...', '.T............TTTTTT.', ...BASSET_MID,
-  '...WWWWWWWW...RR.....', '...TT.....TT.........', '...WW.....WW.........'];
-const BASSET_B = ['.W.............TTT...', '.T............TTTTTT.', ...BASSET_MID,
-  '...WWWWWWWW..RR......', '....TT...TT..........', '....WW...WW..........'];
+const BASSET_B = [
+  '...................TTTT....',
+  '......DDDDDDDDD...TTTTTTT..',
+  'WTT.DDDDDDDDDDDDDtTTTTTTTT.',
+  '..TTDDDDDDDDDDDDDRRRTtkTTWW',
+  '..TTTDDDDDDDDDDDTRRRRTTWWW#',
+  '..TTTTTTTTTTTTTTGRRRRTWWWW.',
+  '..tTTTTTTTTTTTTtgRRRRWWWW..',
+  '...WWWWWWWWWWWWWWRRRR.WW...',
+  '....TTT.....TTT.WRRR.......',
+  '....WWW.....WWW...R........',
+];
 const BASSET_SLEEP_BODY = [
-  '....DDDDDDDD.........',
-  '..TDDDDDDDDDTTTTT....',
-  '.TTTDDDDDDDTTTooTTT..',
-  'WTTTTTTTTTTRRTTTTWW#.',
-  '.tTTTTTTTTRRRRGTWWW..',
-  '..WWWWWWWWRRRR.WWWW..',
+  '.....DDDDDDDDDD............',
+  '...TDDDDDDDDDDDDDTTTTTT....',
+  '..TTTDDDDDDDDDDDtTTooTTTW..',
+  'WTTTTTTTTTTTTTTRRRTTTTTWW#.',
+  '.tTTTTTTTTTTTTRRRRRgTTWWW..',
+  '..WWWWWWWWWWWWRRRRRRRWWWW..',
 ];
-const ZZZ = ['..............wwww...', '................w....', '...............w.....', '..............wwww...'];
+const ZZZ = ['...................wwww', '.....................w.', '....................w..', '...................wwww'];
 const BASSET_SLEEP_A = [...ZZZ, ...BASSET_SLEEP_BODY];
-const BASSET_SLEEP_B = [...ZZZ.map(r => '.' + r.slice(0, -1)), '.....................', ...BASSET_SLEEP_BODY];
+const BASSET_SLEEP_B = [...ZZZ.map(r => '.' + r.slice(0, -1)), '.......................', ...BASSET_SLEEP_BODY];
 
 export const GROUND = {
   // ------------------------------------------------------------ squirrel (holding an acorn)

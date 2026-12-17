@@ -164,6 +164,8 @@ defineMap('city', {
     cw.when = s => s.flag('ch5.done');
     cw.blocked = function* (g) {
       if (st(g.state) < 4) yield g.say(null, 'A chain-link gate across 1st Street. LUMEN DEVELOPMENT CORP — SITE 1 — AUTHORIZED PERSONNEL ONLY. It is very locked.');
+      // Ch5 part 2 (suburb_korvac.js): Grumble is beaten, but the gate waits until he hears what's under Thorne's garage
+      else if (g.flag('ch5.grumbleBeaten')) yield g.say(null, ['The Lumen site gate. Still locked. A new note, in Grumble\'s careful capitals: "GATE STAYS SHUT. — G."', 'Under it, much smaller: "Hedgerow Court. The garage. You didn\'t hear it from me."']);
       else yield g.say(null, ['The Lumen site gate. A laminated notice: "ENTRY REQUIRES PERMIT (FORM 27B/6), STAMPED IN TRIPLICATE. — Ofc. Grumble."', 'City Hall issues the form. Bellwether Square, north side.']);
     };
     m.spawn('fromConstruction', 2, 17, 'right');

@@ -2,11 +2,16 @@
 //   suburb_thorne   Thorne's house: garage of Korvac crates, a den of self-awarded plaques,
 //                   Pip in a hamster cage, Meatloaf the basset hound on guard.
 //                   door spawn 'door'; exit -> suburb:fromThorne (S2 on Hedgerow Court).
-// Flags: thorne.entered, thorne.meatloafCalm, conspiracy.handshake, pip.rescued
+//                   Garage: the padlocked hatch down to the Korvac Test Kitchen (suburb_korvac.js) and the
+//                   plate of its goods lift. Spawns 'fromLab' (by the hatch) and 'fromLift' (on the plate).
+// Flags: thorne.entered, thorne.meatloafCalm, conspiracy.handshake, pip.rescued,
+//        thorne.hatchSeen (Ch2 look), lab.key (+ item thorne_hatchkey), lab.hatchOpen,
+//        lab.grumble + ch5.done (Ch5 end: Grumble collects Dr. Brine; docs/TEST_KITCHEN.md step 7)
 // Battle: encounter 'meatloaf' (registered in game/data/enemies.js), canLose.
 import { defineMap } from '../world/map.js';
 import { T } from '../art/terrain.js';
 import { P, room, exitDoor, restScript, stage, aside } from './suburb_kit.js';
+import { labObjective, BRINE_DUSTED } from './suburb_korvac.js';
 
 const SH = 'Shelly';
 const S = s => stage(s);
@@ -14,6 +19,13 @@ const S = s => stage(s);
 const CAGED = s => !s.flag('pip.rescued') && S(s) <= 3;
 const GUARD = s => CAGED(s) && !s.flag('thorne.meatloafCalm');
 const NAPPING = s => !GUARD(s) && S(s) < 9;
+// the Test Kitchen hatch: Meatloaf hands over the key once Grumble has tipped them off (or on old saves past Ch5);
+// after Ch8 the police have cut the padlock anyway
+const HATCH = [5, 10];
+const CAN_KEY = s => (s.flag('ch5.tip') || s.flag('ch5.done')) && S(s) < 9;
+const OPEN = s => !!s.flag('lab.hatchOpen') || S(s) >= 9;
+const LIFT_UP = s => !!s.flag('boss.brine') || S(s) >= 9;
+const GRUMBLE = { skin: 'a', hair: '#6a4a3a', shirt: '#3a5aa8', pants: '#2a3a6a', hat: 'police', hatColor: '#2a3a6a', accent: '#f2d24a', accentStyle: 'badge' };
 const wallDecor = (m, name, x, o = {}) => P(m, name, x, 1, o);
 const rug = (m, x, y, w, h, color) => P(m, 'rug', x, y, { w, h, color, dx: -8, dy: -16, solid: false });
 
@@ -178,14 +190,180 @@ defineMap('suburb_thorne', {
       yield g.say('Meatloaf', 'Woof. (Halt. Step back and approach the evidence properly. There is a procedure.)');
     } });
     m.npc('meatloaf_nap', 18, 9, { critter: 'meatloaf_sleep', dir: 'left', when: NAPPING, talk: function* (g) {
+      if (CAN_KEY(g.state) && !g.flag('lab.key')) return yield* keyScene(g);
+      if (g.flag('lab.key')) {
+        yield g.say('Meatloaf', 'Zzz... (procedure... followed... zzz... good boy... unconditional...)');
+        return;
+      }
       yield g.say('Meatloaf', 'Zzz... (watching... the evidence... zzz...)');
       yield* aside(g, 'pip', "He's not a bad dog. He just had a bad boss. That's most dogs, honestly. Most people too.");
     } });
     m.trigger(12, 4, 7, 3, meatloafScene, { when: GUARD });   // anywhere near the cage
 
+    // ---------------------------------------------------- the hatch to the Test Kitchen, and the goods-lift plate
+    const [hx, hy] = HATCH;
+    P(m, ['floor_hatch', 'manhole'], hx, hy, { solid: false, when: s => !OPEN(s) });
+    P(m, ['floor_hatch_open', 'manhole'], hx, hy, { solid: false, when: OPEN });
+    m.check(hx, hy, hatchCheck);
+    const down = m.warp(hx, hy, 1, 1, 'suburb_korvac_lab', 'ladder');
+    down.when = OPEN;
+    down.blocked = hatchCheck;
+    m.spawn('fromLab', hx + 1, hy, 'right');
+    rug(m, 2, 4, 2, 2, '#7a7a88');
+    m.check(2, 4, liftPlate, { w: 2, h: 2 });
+    m.spawn('fromLift', 3, 5, 'right');
+
     m.onEnter(enterHouse);
+    m.onEnter(grumbleArrives);
   },
 });
+
+// ------------------------------------------------------------------ the Test Kitchen hatch (Ch2 look, Ch5 key)
+function* hatchCheck(g) {
+  const s = g.state;
+  if (OPEN(s)) {
+    if (S(s) >= 9) yield g.say(null, ['The hatch is open, with a strip of POLICE LINE tape across it, tied in a neat bow. Somebody on Grumble\'s team has a craft hobby.', 'The ladder still goes down. The vinegar smell is nearly gone.']);
+    else yield g.say(null, 'The hatch stands open. A ladder goes down into warm light that smells of salt and vinegar.');
+    return;
+  }
+  if (!g.flag('thorne.hatchSeen')) {
+    g.set('thorne.hatchSeen');
+    yield g.say(null, [
+      'A steel hatch set flush into the garage floor, with a padlock the size of a sandwich and a sticker: KORVAC FOODS — AUTHORIZED PERSONNEL ONLY.',
+      "It's warm. It hums. It smells, very faintly, of vinegar.",
+    ]);
+    yield* aside(g, 'pip', "Vinegar. That's salt-and-vinegar. That's a FLAVOR. Why does a floor have a flavor?");
+    yield* aside(g, 'hazel', 'Floors should NOT be warm! Floors should be floors! Shelly, put your ear on it. No, don\'t. Yes. No.');
+    yield* aside(g, 'spike', "Padlocked. Whatever is down there, it's somebody's business. Korvac's, specifically.");
+  } else if (!g.flag('lab.key')) {
+    yield g.say(null, 'The hatch in the garage floor. Still padlocked. Still warm. Still humming, like a fridge with a secret.');
+  }
+  if (g.flag('lab.key')) {
+    yield g.say(null, "Shelly tried Meatloaf's Key in the padlock. It turned with a happy little click, as if it had been waiting for somebody polite.");
+    g.sfx('open');
+    g.set('lab.hatchOpen');
+    g.refresh();
+    yield g.say(null, 'The hatch swung up. Underneath: a ladder, going down into warm light. The hum got louder. So did the vinegar.');
+    yield* aside(g, 'hazel', 'A SECRET BASEMENT. Under a GARAGE. Under a RANGER. I knew rangers had basements. I did not know they had SECRET basements.');
+    yield* aside(g, 'spike', 'After you. I mean that in the cowardly sense.');
+    const o = labObjective(g); if (o) yield g.objective(o);
+  } else if (CAN_KEY(s)) {
+    yield g.say(null, 'From the den comes a jingle: Meatloaf, scratching in his sleep. His collar jingles twice. Once for his tag. Once for something that is not a tag.');
+    yield* aside(g, 'hazel', "Shelly! The jingle! The DOG has something! Dogs don't jingle twice for NOTHING!");
+  }
+}
+
+function* keyScene(g) {
+  yield g.say(null, 'Meatloaf is asleep on his bed. On his collar, next to the tag that says MEATLOAF, hangs a second, smaller thing. It is not a tag. It is a key.');
+  yield* aside(g, 'hazel', 'A KEY! On the DOG! The Chief hid a key on his DOG!');
+  yield g.emote('meatloaf_nap', '!');
+  yield g.say('Meatloaf', [
+    'Woof. (Oh. The evidence people. Hello. I have been reassigned. I guard the couch now. It has not tried anything.)',
+    'Woof. (The key? The Chief put it there. "Nobody searches a dog," he said. He was right. In six years, nobody has ever searched me.)',
+  ]);
+  yield g.say('Meatloaf', 'Woof... (I have always wanted to be searched.)');
+  yield g.say(SH, 'Meatloaf. May we have the key?');
+  yield g.say('Meatloaf', 'Woof. (There is a procedure. The procedure is one belly rub. I wrote the procedure myself. Just now.)');
+  yield g.say(null, 'Meatloaf rolled over, slowly, and presented the belly. It was exactly where they had left it.');
+  const r = yield g.ask('Follow the procedure?', ['Rub the belly.', 'Rub the belly, by the book.']);
+  yield g.say(null, r === 1
+    ? "Shelly rubbed the belly strictly according to procedure. Meatloaf's back leg went like a sewing machine, and then, for the record, like two."
+    : "Shelly rubbed the belly. Meatloaf's back leg went like a sewing machine, then like two sewing machines.");
+  yield g.say(null, 'The key slid off the collar. It was warm, and slightly damp.');
+  g.set('lab.key');
+  yield g.give('thorne_hatchkey');
+  yield g.say('Meatloaf', [
+    'Woof. (The vans come at two. Beep, beep, beep. Men carry drums up out of the garage floor. I bark once, for the record.)',
+    'Woof. (Nobody reads the record.)',
+  ]);
+  yield* aside(g, 'pip', 'I heard those beeps every night from the cage. I thought it was a truck backing up. It was the FLOOR backing up.');
+  yield* aside(g, 'spike', "A dog with a key, guarding a hole with a padlock, in the house of a man with a badge. It's turtles all the way down. No offence, Shelly.");
+  yield g.say(SH, 'None taken.');
+  const o = labObjective(g); if (o) yield g.objective(o);
+}
+
+function* liftPlate(g) {
+  if (LIFT_UP(g.state)) {
+    const r = yield g.ask('A square steel plate in the floor: the top of the Korvac goods lift. Ride it down to the Vat Room?', ['Ride down', 'Stay up here']);
+    if (r !== 0) return;
+    g.sfx('elevator');
+    yield g.warp('suburb_korvac_vats', 'fromLift');
+    return;
+  }
+  yield g.say(null, ['A square seam in the concrete, two tiles wide, with oil in the cracks and four bolt heads worn shiny.', 'Something big goes up and down here. At night, probably. Nobody wears bolts shiny in the daytime.']);
+  yield* aside(g, 'spike', 'A floor that goes down. Every garage has secrets. Most of them are paint.');
+}
+
+// ------------------------------------------------------------------ Ch5 end: Grumble collects Dr. Brine (TEST_KITCHEN.md step 7)
+function* grumbleArrives(g) {
+  if (!g.flag('boss.brine') || g.flag('lab.grumble') || S(g.state) >= 9) return;
+  const late = g.flag('ch5.done');   // an old save: Grumble opened the site gate back in Ch5, so no radio call
+  const [hx, hy] = HATCH;
+  yield g.wait(0.4);
+  yield g.say(null, 'Clank. Clank. Clank. Something is coming up the ladder behind them, one polite rung at a time.');
+  g.spawnNpc('brine_up', hx, hy, { look: BRINE_DUSTED, dir: 'down' });
+  yield g.walk('brine_up', [[hx - 1, hy]]);
+  yield g.face('player', 'left');
+  yield g.emote('player', '!');
+  yield g.say(null, 'Dr. Brine climbs out of the hatch, orange from head to toe, and stands politely in the garage. He was asked to come quietly. He came very quietly. All the way up.');
+  yield* aside(g, 'hazel', 'HOW LONG HAS HE BEEN BEHIND US?!');
+  yield g.say('Dr. Brine', 'The whole way. You said quietly. I was quiet. It sounded good.');
+  yield* aside(g, 'pip', "I heard breathing on the ladder. I assumed it was me. I'm going to start counting my own breathing.");
+  g.sfx('bump'); yield g.wait(0.35); g.sfx('bump'); yield g.wait(0.35); g.sfx('bump');
+  yield g.say(null, 'Knock. Knock. Knock. Slow, official knocks, from the front door.');
+  yield g.say('Officer Grumble', [
+    "Bellwether Police. Officer Grumble. Off duty. Mostly.",
+    "I'm not coming in. I don't have a warrant. I'm just a man, standing on a driveway, for no reason at all.",
+  ]);
+  yield g.say('Dr. Brine', 'Oh! A guest! Come in!');
+  yield g.wait(0.7);
+  g.sfx('door');
+  g.spawnNpc('grumble_up', 15, 11, { look: GRUMBLE, dir: 'up' });
+  yield g.walk('grumble_up', [[15, 8], [10, 8]]);
+  yield g.face('grumble_up', 'left');
+  yield g.say('Officer Grumble', ['...He invited me in.', "No warrant needed. He invited me in. He said 'Sounds good.'"]);
+  yield g.say(null, 'Grumble looks at the open hatch. He looks down the ladder. He looks at Dr. Brine, who is orange. He takes out the small notebook and writes for a long time. He underlines something three times.');
+  if (g.flag('lab.log')) {
+    yield g.say(SH, 'There is a book downstairs. The drums go to Warehouse B. Every batch is signed "D."');
+    yield g.say('Officer Grumble', [
+      'Warehouse B. Site One. My gate.',
+      "Two nights a week I've been guarding the mailbox of a chip factory. Waving the van through. Lonnie always waves back.",
+      "...And 'D.' I know a lot of D's. I'll get to all of them. I've got a notebook.",
+    ]);
+  } else {
+    yield g.say(SH, 'The orange powder goes in the chips.');
+    yield g.say('Officer Grumble', ["And the chips go everywhere.", "There'll be a ledger down there. There's always a ledger. My people will find it. My people love a ledger."]);
+  }
+  yield g.say('Officer Grumble', 'Dr. Lyle Brine. You are coming with me.');
+  yield g.say('Dr. Brine', 'Sounds good.');
+  yield g.say('Officer Grumble', 'You have the right to remain silent. Do you understand?');
+  yield g.say('Dr. Brine', 'Sounds good.');
+  yield g.say('Officer Grumble', "...I'm going to need a different form for this.");
+  if (!late) {
+    yield g.say(null, 'He picks up his radio.');
+    yield g.say('Officer Grumble', [
+      'Site One, this is Grumble. Open the west gate. Four visitors coming through. Same four.',
+      "...Yes. Them. No, I don't like it. I'm starting to respect it, though. Grumble out.",
+    ]);
+    g.set('ch5.done');
+    yield g.say('Officer Grumble', ["Gate's open. Go find your duck.", '...And turtle. Thanks for filling out a basement correctly. Nobody ever does.']);
+  } else {
+    yield g.say('Officer Grumble', "The site gate's already open for you. I keep forgetting I did that. It was a weird day. They're all weird days.");
+  }
+  g.set('lab.grumble');
+  yield g.walk('grumble_up', [[15, 8], [15, 11]]);
+  g.removeNpc('grumble_up');
+  yield g.walk('brine_up', [[8, 8], [15, 8], [15, 11]]);
+  yield g.say('Dr. Brine', 'Goodbye! This was lovely! ...Was it? Sounds good.');
+  g.removeNpc('brine_up');
+  g.sfx('door');
+  if (g.has('k7_jar') && !g.flag('plumb.k7')) yield* aside(g, 'spike', 'That jar we took. Professor Plumb would want a look. He likes anything with a lid and a mystery in it. He lives at the far end of the Drive.');
+  if (!late) {
+    yield* aside(g, 'hazel', 'The GATE! The gate is OPEN! Quack, we are COMING! Everybody walk fast! Shelly, walk medium!');
+    yield g.say(SH, 'West, then. Through the park, through the city.');
+    yield g.objective('Grumble opened the site gate. Head back through the park and the city, west to the Lumen construction site.');
+  }
+}
 
 function* crateCheck(g) {
   yield g.say(null, 'Crates of Korvac Krisps, stacked to the ceiling. "JUST GO ALONG WITH IT." The shipping labels have been peeled off, carefully, by someone who owns a label maker.');

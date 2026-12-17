@@ -100,6 +100,11 @@ export function startDebug(p) {
   if (ch >= 3) give('rootphone');
   if (ch >= 5) give('quack_tag');
   if (ch >= 6) give('permit');
+  // Ch5 part 2 (the Test Kitchen under Thorne's garage, docs/TEST_KITCHEN.md) is done by Ch6
+  if (ch >= 6) {
+    for (const f of ['ch5.grumbleBeaten', 'ch5.tip', 'thorne.hatchSeen', 'lab.key', 'lab.hatchOpen', 'lab.entered', 'lab.log', 'conspiracy.lab', 'lab.brineMet', 'boss.brine', 'lab.grumble']) st.set(f);
+    give('thorne_hatchkey'); give('k7_jar');
+  }
   if (ch >= 7) give('splinter');
   if (p.get('pal')) { st.pals[p.get('pal')] = true; st.pal = p.get('pal'); }
   const map = p.get('map');

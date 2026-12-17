@@ -909,11 +909,12 @@ register(ENEMIES, {
   },
 
   // ── Ch5 part 2: the Test Kitchen under Thorne's house (docs/TEST_KITCHEN.md) ──
-  // Lab regulars sit between the Ch5 city foes (Lv12-13) and the construction site (Lv15-17).
+  // Lab regulars sit between the Ch5 city foes (Lv12-13) and the construction site (Lv15-17). EXP is a bit
+  // under the construction rate: the lab has eight visible foes, and a full clear should be ~+1-2 levels, not 3.
   lab_tech: {
     name: 'Lab Tech', art: 'lab_tech',
     lv: 15, hp: 138, pp: 0, off: 33, def: 27, spd: 19, guts: 10, luck: 6,
-    exp: 262, coins: 26,
+    exp: 200, coins: 24,
     moves: [
       { w: 3, name: 'Clipboard Shuffle', text: '{user} shuffled the clipboard at {target}. A staple came loose and found {target}.', kind: 'damage', power: 1.1, target: 'one' },
       { w: 2, name: 'Write You Up', text: '{user} wrote {target} up for Unauthorized Presence In A Clean Room. Twice, for neatness.', kind: 'status', status: 'embarrassed', chance: 0.5, target: 'one' },
@@ -931,7 +932,7 @@ register(ENEMIES, {
   taste_tester: {
     name: 'Taste Tester', art: 'taste_tester',
     lv: 15, hp: 124, pp: 0, off: 30, def: 23, spd: 14, guts: 9, luck: 7,
-    exp: 244, coins: 14,
+    exp: 170, coins: 14,
     moves: [
       { w: 3, name: 'Enthusiastic Nod', text: '{user} nodded at {target} so hard it counted as a headbutt.', kind: 'damage', power: 1.05, target: 'one' },
       { w: 2, name: 'Sounds Good!', text: '{user} said "Sounds good!" to {target}. {target} almost said it back.', kind: 'status', status: 'agreeable', chance: 0.35, target: 'one' },
@@ -954,8 +955,8 @@ register(ENEMIES, {
       { w: 2, name: 'Palate Alignment', text: '{user} wafted a beaker under everyone\'s noses. "There. Now we all like the same things."', kind: 'debuff', stat: 'off', amount: 1, max: 1, target: 'all' },
       { w: 1, name: 'Season To Taste', text: '{user} seasoned himself to taste. A pinch of confidence. Then a much bigger pinch.', kind: 'buff', stat: 'off', amount: 1, max: 2, target: 'self' },
       { w: 1, name: 'Sample Mist', text: '{user} misted the room with ZESTY (K). Everyone tasted it with their eyes.', kind: 'damage', power: 0.85, target: 'all', status: 'agreeable', chance: 0.15 },
-      // below 40% HP he goes for the drawer: telegraphed one turn ahead, at most twice (PP)
-      { w: 4, lowHp: 0.4, pp: 10, name: 'The Drawer', text: '{user} unlocked a drawer marked PROPRIETARY and measured very, very carefully. (Something BIG is coming next turn!)', kind: 'charge', then: 'Proprietary Blend' },
+      // at half HP he goes for the drawer: telegraphed one turn ahead, at most twice (PP)
+      { w: 5, lowHp: 0.5, pp: 10, name: 'The Drawer', text: '{user} unlocked a drawer marked PROPRIETARY and measured very, very carefully. (Something BIG is coming next turn!)', kind: 'charge', then: 'Proprietary Blend' },
       { name: 'Proprietary Blend', charged: true, text: '{user} flung a whole fistful of his Proprietary Blend. It got into everything, including opinions.', kind: 'damage', power: 1.35, target: 'all', status: 'agreeable', chance: 0.25 },
     ],
     drops: [{ item: 'burrito', chance: 1.0 }, { item: 'energy', chance: 0.3 }],
@@ -974,7 +975,7 @@ register(ENCOUNTERS, {
   free_sample: { enemies: ['free_sample_rep'], bg: 'city' },
   free_sample2: { enemies: ['free_sample_rep', 'free_sample_rep'], bg: 'city' },
   // the Test Kitchen (Ch5 part 2): Tasting Room, Vat Room, Dr. Brine's office
-  korvac_lab: { enemies: ['taste_tester', 'lab_tech', 'taste_tester'], bg: 'office' },
+  korvac_lab: { enemies: ['taste_tester', 'lab_tech'], bg: 'office' },
   korvac_vats: { enemies: ['lab_tech', 'taste_tester', 'lab_tech'], bg: 'office' },
   brine: { enemies: ['dr_brine'], bg: 'boss', music: 'boss', boss: true, canRun: false },
 

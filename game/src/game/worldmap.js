@@ -46,7 +46,7 @@ function locate(mapId = '') {
   if (m.startsWith('bonus_mall')) return p('city', [0.5, 0.86]);
   if (m.startsWith('bonus_storm')) return p('city', [0.72, 0.9]);
   if (m.startsWith('bonus')) return p('city', [0.6, 0.8]);
-  if (m.startsWith('suburb')) return p('suburb', /lab/.test(m) ? SPOTS.lab : [0.55, 0.24]);
+  if (m.startsWith('suburb')) return p('suburb', /lab/.test(m) && !/korvac/.test(m) ? SPOTS.lab : [0.55, 0.24]);
   if (m.startsWith('city')) return p('city', /hall/.test(m) ? SPOTS.cityhall : /hospital/.test(m) ? SPOTS.hospital : [0.66, 0.74]);
   if (m.startsWith('park')) return p('park', /oak/.test(m) ? SPOTS.oak : /pond/.test(m) ? SPOTS.pond : [0.45, 0.52]);
   return p(null, null);
