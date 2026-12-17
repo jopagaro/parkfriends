@@ -173,7 +173,7 @@ function* deb(g) {
     3: 'Rex lost? To a turtle? Under the contract I have to file that as an Act of Nature. I\'m going to need a bigger form.',
     4: ['Wildlife Delay, paid. Twenty-six years in this union, I have never seen a paid Wildlife Delay.', 'I\'m framing the memo. I\'m framing the envelope it came in.'],
     5: 'Victor Lumen is running an excavator under my site without signing in. Under it still counts. That\'s a violation. I wrote him up. I don\'t know who I give it to. I\'ll find out. I always find out.',
-    6: 'Garden work at union rates. Weeding\'s time-and-a-half if the weeds fight back. They mostly don\'t. Mostly.',
+    6: ['Rex is doing his community service in the garden. Unpaid. I filed a grievance on his behalf.', 'He asked me to withdraw it. He LIKES it. Thirty years I\'ve known that man. I never once saw him like anything.'],
     7: 'We marched in the parade. Local 40 and the pigeons, side by side. Sal cried. He says it was dust. There\'s no dust in the air, Sal.',
   };
   yield g.say(S, lines[st]);
@@ -563,7 +563,7 @@ defineMap('construction', {
       ['cone', 49, 36, 'construction_conehat'],
       ['tape', 60, 37, 'construction_tapes'], ['dustbunny', 63, 38, 'construction_dust', 2],
       ['mixer', 18, 46, 'construction_mix', 2], ['dustbunny', 66, 6, 'construction_bunnies', 2],
-    ]);
+    ], { when: s => !s.flag('ch8.done') });   // once it's a garden, the equipment stops picking fights
 
     // ---------------- links
     m.spawn('fromCity', 76, 22, 'left');

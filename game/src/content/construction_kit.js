@@ -117,6 +117,8 @@ register(ITEMS, {
     desc: 'It is not made of concrete. It is just that dense. Restores HP.' },
   construction_donut: { name: 'Site Donut', kind: 'food', price: 14, heal: 45, target: 'ally',
     desc: 'From a box someone brought on Monday. It is Thursday somewhere. Restores a little HP.' },
+  construction_rexclipboard: { name: 'Foreman\'s Clipboard', kind: 'key', price: 0,
+    desc: 'Three lines, three handwritings: CLOSE IT. — Thorne / REZONE IT. — Johnson / DIG IT. — Rex. One handshake.' },
   construction_warehousekey: { name: 'Warehouse Key', kind: 'key', price: 0,
     desc: 'Rex\'s key. The tag says WAREHOUSE B (THE ONE WITH THE DUCK).' },
 });

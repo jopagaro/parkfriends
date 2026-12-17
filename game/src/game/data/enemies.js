@@ -342,7 +342,7 @@ register(ENEMIES, {
       { w: 1, name: 'Fifteen', text: '{user} took its federally mandated fifteen.', kind: 'nothing' },
     ],
     drops: [{ item: 'trophy_cup', chance: 0.1 }, { item: 'crumbs', chance: 0.25 }, { item: 'birdseed', chance: 0.15 }],
-    pal: 'unionpigeon', befriend: 0.25,
+    pal: 'unionpigeon', befriend: 0.18,
     flavor: 'Card-carrying member, Rooftop Flock Local 212. Dues paid in shiny things, current through March.',
     defeat: '{user} clocked out. Its shift was over, legally.',
     bg: 'city',
@@ -366,7 +366,7 @@ register(ENEMIES, {
   },
   bigsal: {
     name: 'Big Sal', the: false, art: 'bigsal',
-    lv: 13, hp: 1000, pp: 15, off: 43, def: 25, spd: 23, guts: 15, luck: 10,
+    lv: 13, hp: 1150, pp: 15, off: 48, def: 25, spd: 23, guts: 15, luck: 10,
     exp: 1430, coins: 215,
     moves: [
       { w: 3, name: 'Rooftop Swoop', text: '{user} swooped off the ledge at {target}. Forty years of swooping. Still got it.', kind: 'damage', power: 1.4, target: 'one' },
@@ -383,10 +383,10 @@ register(ENEMIES, {
   },
   vending: {
     name: 'Possessed Vending Machine', art: 'vending',
-    lv: 14, hp: 1018, pp: 20, off: 37, def: 29, spd: 12, guts: 14, luck: 12,
+    lv: 14, hp: 1220, pp: 20, off: 42, def: 29, spd: 12, guts: 14, luck: 12,
     exp: 1620, coins: 230,
     moves: [
-      { w: 3, name: 'Notarize', text: '{user} stamped {target}. It is now legally binding.', kind: 'damage', power: 1.3, target: 'one', status: 'embarrassed', chance: 0.3 },
+      { w: 4, name: 'Notarize', text: '{user} stamped {target}. It is now legally binding.', kind: 'damage', power: 1.3, target: 'one', status: 'embarrassed', chance: 0.3 },
       { w: 2, name: 'Dispense Everything', text: '{user} dispensed eleven cans at once. Everyone got one, fast.', kind: 'damage', power: 0.9, target: 'all' },
       { w: 2, name: 'Exact Change Only', text: '{user} required exact change. {target} paid in PP.', kind: 'ppdrain', power: 8, target: 'one' },
       { w: 1, name: 'Please Sign Here', text: '{user} asked {target} to sign here, here, and initial here.', kind: 'status', status: 'weird', chance: 0.5, target: 'one' },
@@ -400,7 +400,7 @@ register(ENEMIES, {
   },
   grumble: {
     name: 'Officer Grumble', the: false, art: 'grumble',
-    lv: 15, hp: 1400, pp: 10, off: 54, def: 31, spd: 20, guts: 16, luck: 8,
+    lv: 15, hp: 1600, pp: 10, off: 59, def: 31, spd: 20, guts: 16, luck: 8,
     exp: 1830, coins: 245,
     moves: [
       { w: 3, name: 'Firm Escort', text: '{user} firmly escorted {target} three steps to the left.', kind: 'damage', power: 1.4, target: 'one' },
@@ -469,7 +469,7 @@ register(ENEMIES, {
     name: 'Runaway Jackhammer', art: 'jackhammer',
     lv: 17, hp: 140, pp: 0, off: 44, def: 26, spd: 24, guts: 11, luck: 5,
     exp: 328, coins: 27,
-    pal: 'jackhammer', befriend: 0.25,
+    pal: 'jackhammer', befriend: 0.18,
     moves: [
       { w: 3, name: 'Rattle', text: '{user} rattled at {target}! Rattle-rattle-rattle-rattle!', kind: 'damage', power: 0.4, hits: 4, target: 'one' },
       { w: 2, name: 'Shake the Ground', text: '{user} shook the ground. Everyone\'s teeth buzzed.', kind: 'damage', power: 0.8, target: 'all', status: 'weird', chance: 0.15 },
@@ -512,7 +512,7 @@ register(ENEMIES, {
   },
   rex: {
     name: 'Foreman Rex', the: false, art: 'rex',
-    lv: 19, hp: 1274, pp: 20, off: 48, def: 39, spd: 26, guts: 18, luck: 9,
+    lv: 19, hp: 1530, pp: 20, off: 55, def: 39, spd: 26, guts: 18, luck: 9,
     exp: 2800, coins: 305,
     moves: [
       { w: 3, name: 'Clipboard Swat', text: '{user} handed {target} a clipboard full of deadlines. It weighed about forty pounds.', kind: 'damage', power: 1.3, target: 'one' },
@@ -596,7 +596,7 @@ register(ENEMIES, {
     name: 'Possessed Printer', art: 'printer',
     lv: 22, hp: 200, pp: 0, off: 50, def: 38, spd: 22, guts: 14, luck: 4,
     exp: 524, coins: 35,
-    pal: 'printer', befriend: 0.25,
+    pal: 'printer', befriend: 0.18,
     moves: [
       { w: 3, name: 'Spew Pages', text: '{user} spewed pages at {target}! Page 1 of 3! 2 of 3! 3 of 3!', kind: 'damage', power: 0.45, hits: 3, target: 'one' },
       { w: 2, name: 'Toner Cloud', text: '{user} sneezed toner over everyone. A ticket has been filed with Glenn in IT.', kind: 'damage', power: 0.8, target: 'all' },
@@ -627,7 +627,7 @@ register(ENEMIES, {
   },
   dale: {
     name: 'Dale, VP of Compliance', the: false, art: 'dale',
-    lv: 24, hp: 1650, pp: 30, off: 55, def: 46, spd: 36, guts: 20, luck: 10,
+    lv: 24, hp: 1800, pp: 30, off: 58, def: 46, spd: 36, guts: 20, luck: 10,
     exp: 4300, coins: 380,
     moves: [
       { w: 3, name: 'Formal Reprimand', text: '{user} issued {target} a formal reprimand, cc: HR.', kind: 'damage', power: 1.3, target: 'one', status: 'embarrassed', chance: 0.3 },
@@ -671,7 +671,7 @@ register(ENEMIES, {
       { w: 1, name: 'Bioluminate', text: '{user} glowed warmly on its friends. They felt better.', kind: 'heal', power: 0.2, target: 'allies' },
     ],
     drops: [{ item: 'juice', chance: 0.15 }, { item: 'root_charm', chance: 0.05 }],
-    pal: 'glowworm', befriend: 0.25,
+    pal: 'glowworm', befriend: 0.15,
     flavor: 'Lights the root tunnels for free. Has asked about benefits. Was told it is "a worm."',
     defeat: '{user} dimmed to a cozy glow and went back to its ceiling.',
     bg: 'underground',
@@ -680,7 +680,7 @@ register(ENEMIES, {
     name: 'Root Tendril', art: 'tendril',
     lv: 26, hp: 240, pp: 0, off: 55, def: 46, spd: 30, guts: 16, luck: 6,
     exp: 712, coins: 41,
-    pal: 'tendril', befriend: 0.2,
+    pal: 'tendril', befriend: 0.12,
     moves: [
       { w: 3, name: 'Squeeze Gently', text: '{user} held onto {target}\'s ankle like a kid in a crowd. It would not let go.', kind: 'damage', power: 1.2, target: 'one' },
       { w: 2, name: 'Tangle', text: '{user} wrapped around {target}\'s feet, just to be holding something.', kind: 'debuff', stat: 'spd', amount: 1, target: 'one' },
@@ -719,7 +719,7 @@ register(ENEMIES, {
       { w: 1, name: 'Tug Upward', text: '{user} tugged upward at nothing. There is no wind down here.', kind: 'nothing' },
     ],
     drops: [{ item: 'postcard', chance: 0.15 }, { item: 'root_charm', chance: 0.05 }],
-    pal: 'kite', befriend: 0.2,
+    pal: 'kite', befriend: 0.12,
     flavor: 'A dragon kite, lost on a very good day in 1983. It remembers the good day more than the losing.',
     defeat: '{user} floated down and rested, tail curled, dreaming of updrafts.',
     bg: 'underground',
@@ -728,7 +728,7 @@ register(ENEMIES, {
     name: 'Time Capsule (1987)', art: 'capsule',
     lv: 28, hp: 250, pp: 0, off: 59, def: 50, spd: 24, guts: 17, luck: 10,
     exp: 860, coins: 44,
-    pal: 'capsule', befriend: 0.25,
+    pal: 'capsule', befriend: 0.15,
     moves: [
       { w: 3, name: 'Slap Bracelet', text: '{user} snapped a slap bracelet onto {target}\'s wrist. Rad.', kind: 'damage', power: 1.2, target: 'one' },
       { w: 2, name: 'Unearth Memories', text: '{user} opened its lid. Everyone remembered something from home.', kind: 'status', status: 'homesick', chance: 0.35, target: 'all' },
@@ -742,7 +742,7 @@ register(ENEMIES, {
   },
   excavator: {
     name: 'THE EXCAVATOR', the: false, art: 'excavator',
-    lv: 29, hp: 2200, pp: 0, off: 64, def: 58, spd: 30, guts: 22, luck: 8,
+    lv: 29, hp: 2640, pp: 0, off: 73, def: 58, spd: 30, guts: 22, luck: 8,
     exp: 6100, coins: 455,
     moves: [
       { w: 3, name: 'Bucket Nudge', text: '{user} nudged {target} with a bucket the size of a car!', kind: 'damage', power: 1.5, target: 'one' },
@@ -811,7 +811,7 @@ register(ENEMIES, {
   // ───────────────────────────── FINAL ─────────────────────────────
   theow: {
     name: 'The Ow', the: false, art: 'theow',
-    lv: 31, hp: 9999, pp: 0, off: 84, def: 99, spd: 40, guts: 30, luck: 10,
+    lv: 31, hp: 9999, pp: 0, off: 96, def: 99, spd: 40, guts: 30, luck: 10,
     exp: 0, coins: 0,
     fear: 4,
     moves: [
@@ -834,9 +834,89 @@ register(ENEMIES, {
     defeat: '{user} let go of everything it was holding.',
     boss: true, bg: 'final', music: 'final',
   },
+
+  // ───────────────────────────── THE BELLWETHER HEIGHTS DEAL (docs/STORY.md) ─────────────────────────────
+  // Ch2 mini-boss at Chief Thorne's house in Green Shire: Shelly + Hazel only (Pip is in the cage)
+  meatloaf: {
+    name: 'Meatloaf', the: false, art: 'meatloaf',
+    lv: 6, hp: 170, pp: 0, off: 15, def: 9, spd: 6, guts: 10, luck: 6,
+    exp: 330, coins: 0,
+    moves: [
+      { w: 3, name: 'Bark Of Duty', text: '{user} barked one deep, official bark at {target}. It was in the line of duty.', kind: 'damage', power: 1.2, target: 'one' },
+      { w: 2, name: 'Lie Down On You', text: '{user} lay down on {target}. All of him. He is committed to staying.', kind: 'status', status: 'pinned', chance: 0.7, target: 'one' },
+      { w: 2, name: 'Drool', text: '{user} drooled on {target}\'s foot. It is warm. It is going to stay warm.', kind: 'status', status: 'embarrassed', chance: 0.6, target: 'one' },
+      { w: 2, name: 'Sniff Out', text: '{user} sniffed {target} all over and found every snack they were hiding.', kind: 'debuff', stat: 'def', amount: 1, max: 2, target: 'one' },
+      { w: 1, name: 'Long Sigh', text: '{user} sighed the long sigh of a dog who has been told to Stay since Tuesday.', kind: 'nothing' },
+    ],
+    drops: [{ item: 'pbj', chance: 0.5 }],
+    flavor: 'Chief Thorne\'s basset hound. Guard dog by title, couch by nature. Was told to Stay on Tuesday and is honoring it.',
+    intro: 'Meatloaf is guarding the cage. He takes this very seriously. His tail does not.',
+    defeat: '{user} rolled onto his back and accepted a belly rub. He is still technically on duty.',
+    boss: true, bg: 'suburb', music: 'boss',
+  },
+  // Korvac Foods brand ambassador: a regular foe for the city/park pools; hands out the compliance chips
+  free_sample_rep: {
+    name: 'Korvac Brand Ambassador', art: 'free_sample_rep',
+    lv: 9, hp: 82, pp: 0, off: 20, def: 14, spd: 18, guts: 6, luck: 8,
+    exp: 104, coins: 22,
+    moves: [
+      { w: 3, name: 'Free Sample!', text: '{user} pressed a free sample of Korvac Krisps into {target}\'s hand. {target} ate it before deciding to.', kind: 'status', status: 'agreeable', chance: 0.6, target: 'one' },
+      { w: 3, name: 'Brand Voice', text: '{user} told {target} about the brand in a voice that was ninety percent teeth.', kind: 'damage', power: 1.05, target: 'one' },
+      { w: 2, name: 'Just Go Along With It', text: '{user} said the slogan. Everyone slowed down a little to agree with it.', kind: 'debuff', stat: 'spd', amount: 1, max: 1, target: 'all' },
+      { w: 1, name: 'Smile', text: '{user} smiled. It did not reach anywhere.', kind: 'nothing' },
+    ],
+    drops: [{ item: 'korvac_krisps', chance: 0.35 }, { item: 'juice', chance: 0.1 }],
+    flavor: 'Visor, apron, tray. Has handed out free samples for weeks and has never once been asked what is in them.',
+    defeat: '{user} ran out of samples and remembered it was technically on break.',
+    bg: 'city',
+  },
+  // Ch8: Chief Ranger Thorne at the dig shaft, before the Excavator
+  chief_thorne: {
+    name: 'Chief Ranger Thorne', the: false, art: 'chief_thorne',
+    lv: 27, hp: 2000, pp: 0, off: 64, def: 50, spd: 32, guts: 20, luck: 9,
+    exp: 5200, coins: 420,
+    moves: [
+      { w: 3, name: 'Safety Citation', text: '{user} wrote {target} a Safety Citation for Standing Unsafely. Then one for arguing about it.', kind: 'damage', power: 1.3, target: 'one', status: 'embarrassed', chance: 0.3 },
+      { w: 3, name: 'Clipboard Slam', text: '{user} brought the clipboard down on {target}\'s head. Bonk. It was filed under Bonk.', kind: 'damage', power: 1.5, target: 'one' },
+      { w: 2, name: 'Report Filed', text: '{user} filed a report on everyone. It was already written. It was dated last week.', kind: 'damage', power: 0.85, target: 'all' },
+      { w: 2, name: 'Closed For Review', text: '{user} taped a CLOSED FOR SAFETY REVIEW notice to {target}. It was pre-signed.', kind: 'status', status: 'sealed', chance: 0.8, target: 'one' },
+      { w: 1, name: 'Aviators On', text: '{user} put his mirrored aviators back on. You can only see yourselves now.', kind: 'buff', stat: 'def', amount: 1, max: 1, target: 'self' },
+    ],
+    drops: [{ item: 'gourmet', chance: 1.0 }, { item: 'feast', chance: 0.3 }],
+    flavor: 'Chief Ranger. Campaign hat, mirrored aviators, gold CHIEF badge. Writes the safety report first and inspects later, if ever.',
+    intro: 'Chief Ranger Thorne stood in front of the shaft, clipboard first. "This area is closed for a safety review. I am the review."',
+    defeat: '{user} dropped the clipboard. Every page was signed in advance. He sat down on a crate of Korvac Krisps and stopped talking.',
+    boss: true, bg: 'boss', music: 'boss',
+  },
+  // Parade: Mayor Johnson at the reviewing stand, right before Dale, Fully Aligned
+  mayor_johnson: {
+    name: 'Mayor Johnson', the: false, art: 'mayor_johnson',
+    lv: 30, hp: 2300, pp: 0, off: 56, def: 50, spd: 34, guts: 20, luck: 12,
+    exp: 5600, coins: 500,
+    moves: [
+      { w: 3, name: 'Ribbon Cutting', text: '{user} cut a ribbon with giant ceremonial scissors. Confetti went everywhere. It got into everything.', kind: 'damage', power: 0.9, target: 'all' },
+      { w: 3, name: 'Handshake', text: '{user} shook {target}\'s hand for much too long. It was a power move.', kind: 'damage', power: 1.35, target: 'one' },
+      { w: 2, name: 'Campaign Promise', text: '{user} promised free parking for everyone, forever. He felt great about it.', kind: 'heal', power: 0.12, target: 'self', then: 'Broken Promise' },
+      { name: 'Broken Promise', charged: true, text: '{user} clarified that free parking was "less a promise than a vision." Everyone felt let down.', kind: 'damage', power: 1.0, target: 'all' },
+      { w: 2, name: 'Photo Op', text: '{user} pulled everyone into a Photo Op. FLASH. Nobody could see for a second.', kind: 'status', status: 'distracted', chance: 0.45, target: 'all' },
+      { w: 2, name: 'Veto', text: '{user} raised his pen and vetoed something.', kind: 'dispel', target: 'all' },
+    ],
+    drops: [{ item: 'feast', chance: 1.0 }, { item: 'gourmet', chance: 0.5 }],
+    flavor: 'Mayor of Bellwether. Silver pompadour, red sash, gold medal, permanent campaign smile. Signed the rezoning before the safety review existed.',
+    intro: 'Mayor Johnson stepped down from the reviewing stand, sash first. "Let\'s not make this political."',
+    defeat: '{user} looked around for a camera. There wasn\'t one. He sat on the reviewing stand steps and loosened his sash.',
+    boss: true, bg: 'synergy', music: 'boss',
+  },
 });
 
 register(ENCOUNTERS, {
+  // ── the Bellwether Heights deal ──
+  meatloaf: { enemies: ['meatloaf'], bg: 'suburb', music: 'boss', boss: true, canRun: false },
+  chief_thorne: { enemies: ['chief_thorne'], bg: 'boss', music: 'boss', boss: true, canRun: false },
+  mayor_johnson: { enemies: ['mayor_johnson'], bg: 'synergy', music: 'boss', boss: true, canRun: false },
+  free_sample: { enemies: ['free_sample_rep'], bg: 'city' },
+  free_sample2: { enemies: ['free_sample_rep', 'free_sample_rep'], bg: 'city' },
+
   // ── bosses ──
   crewchief: { maxCalls: 1, enemies: ['pigeon', 'crewchief'], bg: 'park', music: 'boss', boss: true, canRun: false },
   gerald: { enemies: ['royalguard', 'gerald', 'royalguard'], bg: 'park', music: 'boss', boss: true, canRun: false },

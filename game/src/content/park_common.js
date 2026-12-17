@@ -121,4 +121,11 @@ export const LOOK = {
   yoga: { skin: 'd', hair: '#e8c060', hairStyle: 'long', shirt: '#a8e0d0', pants: '#6a4aa8' },
   student: { skin: 'c', hair: '#1a1210', hairStyle: 'wild', shirt: '#f2c43a', pants: '#3a4a6a' },
   guitar: { skin: 'a', hair: '#7a4a2a', hairStyle: 'long', shirt: '#5a8a5a', pants: '#3a3a5a', hat: 'beanie', hatColor: '#4a4a6a' },
+  // Korvac Krisps eaters (glassy-eyed until the recall in the epilogue)
+  trent: { skin: 'a', hair: '#8a5a2a', hairStyle: 'short', shirt: '#4a8ac8', pants: '#5a5a6a', shoes: '#f4f4f4' },
+  june: { skin: 'b', hair: '#d8d8e0', hairStyle: 'curly', old: true, shirt: '#c8507a', pants: '#4a3a5a', glasses: true },
+  nadia: { skin: 'c', hair: '#2a1a12', hairStyle: 'ponytail', shirt: '#e8e0c8', pants: '#3a4a6a', backpack: '#c85a3a' },
 };
+
+// ---- the Bellwether Heights deal (STORY.md): Korvac Krisps + Chief Thorne's closure notices last until the recall (ch8.done)
+export const DEAL_ON = s => !s.flag('ch8.done');

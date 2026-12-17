@@ -2,7 +2,7 @@
 // DOWNTOWN BELLWETHER — the city south of the park.  (city region agent)
 // Map `city` (100x72) + Chapter 4 street scenes.  Interiors live in:
 //   city_interiors.js  city_cafe, city_store, city_hospital, city_thrift, city_apt, city_laundromat
-//   city_drain.js      city_drain, city_drainhall  (Pip joins, toll, Mayor Trashley, ch4.done)
+//   city_drain.js      city_drain, city_drainhall  (Pip found, toll, Mayor Trashley, Pip rejoins, Korvac slips, ch4.done)
 // Chapter 5 (city_hall, city_police, city_subway, city_rooftop) is city_ch5.js (another agent).
 //
 // LAYOUT (tiles):  y0-2 park treeline (gate x18-21) | y3-13 north row (cafe, alley+drain, store,
@@ -15,12 +15,14 @@
 // CH5 HOOK: other files may add to this map with `extendMap('city', m => ...)` (preferred) or by
 //   pushing a function onto `cityHooks` (exported below); every hook runs at the END of build(m).
 //
+// Pip is in the party from Ch2. Ch4: the raccoons take him outside his old stand (g.leave), he rejoins at
+//   the Drain Hall hearing (ch4.pipBack). ensurePip() in onEnter keeps any save from stranding him.
 // Flags set here: ch4.started, ch4.taxScene, ch4.pipTaken, city.* (presents, rotations, small gags).
-// Flags read: ch3.done, ch4.done .. ch8.done, ch4.pipJoined.
+// Flags read: ch3.done, ch4.done .. ch8.done, ch4.pipFound, ch4.pipBack.
 // ============================================================================
 import { defineMap } from '../world/map.js';
 import { T } from '../art/terrain.js';
-import { P, hasProp, critter, building, stage, pick, lines, rotate, sign, chime, LOOK } from './city_common.js';
+import { P, hasProp, critter, building, stage, pick, lines, rotate, sign, chime, LOOK, ensurePip, pipHeld } from './city_common.js';
 import './city_interiors.js';
 import './city_drain.js';
 
@@ -34,31 +36,34 @@ const C = id => ({ critter: id });
 // ---------------------------------------------------------------- Chapter 4 scripts
 function* ch4Intro(g) {
   g.set('ch4.started');
+  ensurePip(g);
   yield g.chapter(4, 'The Raccoon Municipal Government');
   yield g.wait(0.3);
   yield g.say(null, 'Downtown Bellwether. Horns. Buses. Somebody, somewhere, is drilling. Somebody else is yelling about it.');
   yield g.say('Shelly', ['Hm.', 'Louder here.', 'The ground is still humming. Under the noise.']);
   yield* chime(g, 'hazel', 'I smell fourteen kinds of hot dog. FOURTEEN. Focus, Hazel. Quack. Quack first. Then hot dogs.');
   yield* chime(g, 'spike', "I won Best In Show downtown once. They gave me a sash and a parking ticket. I've never been back. I'm fine.");
-  yield g.say(null, 'From somewhere up 1st Street: "MYSTERY BAGS! FIVE COINS! NOBODY KNOWS WHAT\'S INSIDE! NOT EVEN ME!"');
-  yield* chime(g, 'hazel', "That's a hamster. I know a hamster voice. It's a squirrel voice that's never had to outrun anything. Let's go ask him about Quack.");
-  yield g.objective("Find the hamster yelling about Mystery Bags (outside Gus's Corner Store, 1st Street).");
+  yield g.say('Pip', ['Downtown! My old turf. Before I moved into the ranger station walls, I had a stand on 1st Street. Mystery Bags. Right outside Gus\'s Corner Store.', 'Gus knows everything that happens on 1st Street. If a duck flew over, Gus saw it. Then he charged it for looking.']);
+  yield* chime(g, 'spike', 'Why did you leave?');
+  yield g.say('Pip', ['Creative differences. With the local government.', "It's fine. They never come up in the daytime."]);
+  yield g.objective("Ask Gus about Quack. His corner store is on 1st Street, by Pip's old stand.");
 }
 
-function* pipTalk(g) {
-  if (g.flag('ch4.pipTaken')) return;
-  yield g.say('Pip', ['Step right up! Mystery Bags! Five coins! What\'s inside? Nobody knows!', 'Not even me! ESPECIALLY me!']);
-  yield g.say('Shelly', ['Hello.', 'We are looking.', 'For a duck.']);
-  yield g.say('Pip', ["A duck! Big market for ducks. Huge. Could be one in a bag. Statistically.", "...White duck? Blue on the wingtips? Real nervous flyer?"]);
-  yield* chime(g, 'hazel', 'YES. That. Her. QUACK. Where?!');
-  yield g.say('Pip', ["Tuesday night. Flew right over my stand. Low. A pickup truck right behind her. Big letters on the door.", "I didn't read them. I was busy. I'm an entrepreneur. My business license is pending. I applied by shouting at City Hall from the sidewalk."]);
-  yield g.emote('pip_street', '!');
+// The raccoons recognize Pip outside his old stand and haul him off for his trash taxes.
+function* pipAmbush(g) {
+  if (g.flag('ch4.pipTaken') || g.flag('ch4.done')) return;
+  ensurePip(g);
+  const ow = g.game.overworld, L = g.player();
+  const lx = L ? Math.floor(L.x / 16) : 40, ly = L ? Math.floor(L.y / 16) : 14;
+  yield g.face('player', 'right');
+  yield g.say('Pip', ['There it is. My cart. My beautiful cart.', "Somebody's been keeping the rain off it. Gus. It's Gus. He pretends he doesn't care about anything."]);
+  yield* chime(g, 'hazel', 'It has a WOBBLY WHEEL. I love it. Can I ride in it? After. Quack first. Then the cart.');
   yield g.say(null, 'Two raccoons in tiny reflective vests emerge from the alley. One carries a clipboard. The other carries a smaller clipboard.');
   g.set('ch4.taxScene');
   yield g.wait(0.2);
-  yield Promise.all([g.walk('taxA', [[33, 14], [41, 14]]), g.walk('taxB', [[34, 15], [42, 15]])]);
-  yield g.face('pip_street', 'left');
-  yield g.say('Raccoon Assessor', ['Pip. Hamster. Of no fixed cage.', 'You owe the Raccoon Municipal Government FORTY COINS in trash taxes.']);
+  yield Promise.all([g.walk('taxA', [[33, 14], [lx - 2, ly]]), g.walk('taxB', [[34, 15], [lx - 2, ly + 1]])]);
+  yield g.face('player', 'left');
+  yield g.say('Raccoon Assessor', ["Pip. Hamster. Of no fixed cage. Formerly of Pip's Mystery Bags, this corner.", 'We know it was you. We have a sketch. You owe the Raccoon Municipal Government FORTY COINS in trash taxes.']);
   yield g.say('Pip', 'I paid! In Mystery Bags!');
   yield g.say('Junior Raccoon Assessor', ['We opened them. Each one contained a smaller Mystery Bag.', 'The smallest one contained an IOU.']);
   yield g.say('Pip', 'And did you honor the IOU?');
@@ -72,17 +77,23 @@ function* pipTalk(g) {
     yield g.say('Raccoon Assessor', 'Wise. Taxes are between a hamster and his government.');
   }
   yield g.say('Junior Raccoon Assessor', 'Mister Pip, you are hereby summoned to Drain Hall. Please come quietly. Or loudly. We have a form for both.');
-  yield g.say('Pip', ["PARTNERS! I mean — strangers! Who I like! Follow me! I'll leave a trail of—", "Oh, they took my trail. That was the trail. It was in a bag."]);
+  yield g.say('Pip', ["Shelly. Hazel. Spike. If I don't come back, the cart is yours. The wheel wobbles. Love it anyway.", 'And the handshake. The vending machine. Somebody has to remember it. REMEMBER THE HANDSHAKE!']);
+  // Pip steps out of the party and is walked to the alley drain
+  const pf = ow?.party?.find(p => p.id === 'pip');
+  const px = pf ? Math.floor(pf.x / 16) : lx, py = pf ? Math.floor(pf.y / 16) : ly + 1;
+  yield g.leave('pip');
+  g.spawnNpc('pip_taken', px, py, { party: 'pip', dir: 'left' });
   yield Promise.all([
-    g.walk('pip_street', [[43, 15], [34, 15], [33, 13], [33, 8]]),
-    g.walk('taxA', [[41, 15], [33, 15], [33, 9]]),
-    g.walk('taxB', [[42, 14], [34, 14], [34, 10], [33, 9]]),
+    g.walk('pip_taken', [[px, 15], [34, 15], [33, 13], [33, 8]]),
+    g.walk('taxA', [[lx - 2, 15], [33, 15], [33, 9]]),
+    g.walk('taxB', [[lx - 2, 14], [34, 14], [34, 10], [33, 9]]),
   ]);
+  g.removeNpc('pip_taken');
   g.sfx('door');
   g.set('ch4.pipTaken');
   yield g.wait(0.4);
   yield g.say(null, 'Clang. The storm drain in the alley swallows one hamster and two municipal employees.');
-  yield* chime(g, 'hazel', "They took him! He SAW Quack! He's our only witness and he's being AUDITED!");
+  yield* chime(g, 'hazel', "They took Pip! He's our WITNESS! He saw the HANDSHAKE and he's being AUDITED!");
   yield g.say('Shelly', ['Hm.', 'Then we go down.']);
   yield* chime(g, 'spike', "Into a storm drain. I have been brushed by professionals. ...Fine. Lead on.");
   yield g.objective('Follow the raccoons into the storm drain in the alley beside Gus\'s Corner Store.');
@@ -192,7 +203,7 @@ defineMap('city', {
     P(m, 'dumpster', 33, 4); P(m, 'bin', 32, 6); P(m, 'trash', 34, 6); P(m, 'crate', 34, 11);
     P(m, 'manhole', 33, 8, { solid: false });
     const dw = m.warp(33, 8, 1, 1, 'city_drain', 'entrance');
-    dw.when = s => s.flag('ch4.pipTaken') || s.flag('ch4.done') || s.flag('ch4.pipJoined');
+    dw.when = s => s.flag('ch4.pipTaken') || s.flag('ch4.done');
     dw.blocked = function* (g) { yield g.say(null, 'A storm drain grate. Stenciled very small: "DRAIN HALL — OFFICE HOURS: NIGHT." It is shut. From below, faintly, a gavel.'); };
     m.spawn('fromDrain', 33, 10, 'down');
     m.check(33, 4, sign('A dumpster. A notice is taped to it: "DEPT. OF LIDS — FIELD OFFICE. OPEN WHEN THE LID IS OPEN." The lid is shut. From inside, faintly: a stamp. Then another stamp.'));
@@ -200,12 +211,14 @@ defineMap('city', {
     // corner store + Pip's stand
     building(m, 39, 13, { w: 7, floors: 5, watertower: true, sign: 'STORE', awning: '#3a8ae8', store: true, color: '#b8b8c8' }, 'city_store', 'entrance');
     m.spawn('fromStore', 39, 14, 'down');
-    P(m, 'cart', 44, 14, { when: s => !s.flag('ch4.pipTaken') });
+    P(m, 'cart', 44, 14);
     P(m, 'sign', 45, 15);
     m.check(45, 15, function* (g) {
-      if (!g.flag('ch4.pipTaken')) yield g.say(null, 'MYSTERY BAGS: 5 COINS. Possible contents: a prize, a better prize, a rock (rare), the feeling of having bought something.');
-      else yield g.say(null, 'MYSTERY BAGS: CLOSED. OWNER ON ADVENTURE. BAGS STILL MYSTERIOUS.');
+      if (st(g.state) >= 8) yield g.say(null, 'MYSTERY BAGS: NOW A FRANCHISE. INQUIRE WITH GUS. (GUS DOES NOT KNOW WHAT IS IN THEM EITHER.)');
+      else yield g.say(null, ['MYSTERY BAGS: 5 COINS. A cardboard sign hangs on the cart: "BACK IN 5."', 'The cardboard has faded in the sun. Five what, it does not say.']);
+      if (st(g.state) < 8) yield* chime(g, 'pip', 'I will be back. In five. Business years.');
     });
+    m.trigger(37, 14, 9, 2, pipAmbush, { when: s => s.flag('ch4.started') && !s.flag('ch4.pipTaken') && !s.flag('ch4.done') });
     // the Margot
     building(m, 47, 13, { w: 5, floors: 6, color: '#a86a5a' }, 'city_apt', 'entrance');
     m.spawn('fromApt', 47, 14, 'down');
@@ -229,8 +242,11 @@ defineMap('city', {
     // bank + depot
     building(m, 88, 13, { w: 8, floors: 6, color: '#9a8a7a', sign: 'BANK', signColor: '#2a3a2a', signText: '#f2d24a' });
     m.check(88, 13, sign('BELLWETHER SAVINGS & LOAN. CLOSED. "Your money is safe with us. We are not telling you where."'));
-    building(m, 96, 13, { w: 5, floors: 5, color: '#7a8aa8', watertower: true });
-    m.check(96, 13, sign('An office building. The directory lists: DENTIST, DENTIST, DENTIST, "MYSTERY," DENTIST.'));
+    building(m, 96, 13, { w: 5, floors: 5, color: '#7a8aa8', watertower: true, sign: 'KORVAC', signColor: '#b8301c', signText: '#f2d24a' });
+    m.check(96, 13, function* (g) {
+      yield g.say(null, ['KORVAC FOODS: DOWNTOWN DISTRIBUTION. The door is locked. The loading dock has more trucks than doors.', 'A banner in the window, over a smiling chip-bag face: "KORVAC KRISPS. JUST GO ALONG WITH IT."']);
+      if (st(g.state) < 8) yield* chime(g, 'pip', 'Those trucks go to the park. At night. I lived in a ranger station wall. I know the sound of a Korvac truck the way you know your own mom.');
+    });
     P(m, 'busstop', 92, 14);
     curbRow(m, 15, [28, 33, 39, 47, 55, 63, 77, 88, 96, 44, 45]);
 
@@ -371,10 +387,8 @@ defineMap('city', {
 
     // ===================== NPCs: the street
     // Pip + tax raccoons (Ch4)
-    m.npc('pip_street', 43, 14, { party: 'pip', dir: 'down', when: s => s.flag('ch4.started') && !s.flag('ch4.pipTaken') && !s.flag('ch4.done'), talk: pipTalk });
     m.npc('taxA', 33, 12, { ...critter('raccoon'), when: s => s.flag('ch4.taxScene') && !s.flag('ch4.pipTaken'), talk: sign('(The raccoon is assessing your shell. It writes "LUXURY ITEM?" on the clipboard and underlines it twice.)') });
     m.npc('taxB', 34, 12, { ...critter('raccoon'), when: s => s.flag('ch4.taxScene') && !s.flag('ch4.pipTaken'), talk: sign('(The junior assessor is assessing the senior assessor\'s clipboard. Quality control. He has found three typos and is waiting for the right moment.)') });
-    m.npc('pip_wait', 43, 14, { party: 'pip', dir: 'down', when: s => !s.flag('ch3.done') && !s.flag('ch4.started'), talk: lines('Pip', { 2: 'Mystery Bags! Not open yet. The mystery is still forming.' }) });
 
     // gate square / north
     m.npc('lumenpr', 10, 15, { look: { ...LOOK.lumenpr, glasses: true }, dir: 'down', talk: lines('Lumen Brand Ambassador', {
@@ -461,12 +475,19 @@ defineMap('city', {
       3: ["Barb thinks the goose is here. Barb thinks a lot of things. I've photographed this City Hall from nine angles. It is a building.", "...She's right about the goose though. I've seen the postcards."],
       8: ["(He looks at Shelly. He lifts the camera. He lowers it. He lifts it.) ...Could I, uh. Would you mind. (Click.) Thank you. That's going on the fridge."],
     }) });
-    m.npc('councilman', 40, 33, { look: { ...LOOK.councilman, beard: 'stache' }, dir: 'down', talk: lines('Councilman Pemberton', {
-      3: ['Harold Pemberton. Vote Pemberton: the HUMAN choice.', 'There is a, ah, shadow government. Beneath the city. Literally beneath. Raccoons. They pass more bills than we do.'],
-      4: ["You met the raccoons? And they were... organized? Efficient? They have MINUTES?", "I'm going to need you to not tell anyone that. I'm up for re-election."],
-      5: ['We\'ve formed a joint committee with the Raccoon Municipal Government. Their side brought snacks. Our side brought a PowerPoint. We lost the vote.'],
-      8: ["The raccoons are marching in the parade. I'm marching behind them. It's a symbolic gesture. Also they know the route better."],
+    m.npc('councilman', 40, 33, { look: { ...LOOK.councilman, beard: 'stache' }, dir: 'down', talk: lines('Councilman Osgood', {
+      3: ['Councilman Osgood. Third district. Mayor Johnson is cutting a ribbon somewhere. He cuts four a day. Some of them are on things that already have ribbons cut.', 'Also there is a, ah, shadow government. Beneath the city. Literally beneath. Raccoons. They pass more bills than we do.'],
+      4: ["You met the raccoons? And they were... organized? Efficient? They have MINUTES?", "I'm going to need you to not tell anyone that. Mayor Johnson says the city is 'running smoothly.' The raccoons are running it more smoothly."],
+      5: ['The Mayor signed a rezoning order for the park last month. I asked to read it. He handed me a commemorative pen.', 'It says "PROGRESS" on it. It does not write.'],
+      7: ['Mayor Johnson has cancelled all of his ribbon-cuttings. Out of nowhere. His office says he is "reviewing his scissors."'],
+      8: ["Mayor Johnson was arrested this morning. By Officer Grumble. On his day off. With paperwork.", "Councilwoman Ashby is acting mayor. She has already read everything. Every page. Out loud. It's terrifying. I've never felt safer."],
     }) });
+    P(m, 'sign', 44, 31, { color: '#2a3a6a', face: '#fffbe8' });
+    m.check(44, 31, function* (g) {
+      if (st(g.state) >= 8) yield g.say(null, 'A campaign poster: "RE-ELECT MAYOR JOHNSON." Somebody has added, neatly, in pen: "FROM JAIL?"');
+      else yield g.say(null, ['A campaign poster. A silver pompadour, a red sash, a gold medal and a smile with too many teeth.', '"RE-ELECT MAYOR JOHNSON. I CUT THE RIBBON." Below, smaller: "ON BELLWETHER HEIGHTS: COMING SOON TO A PARK NEAR YOU."']);
+      yield* chime(g, 'pip', 'That\'s him. Vending machine. Tuesday. He shook the ranger\'s hand like he was cutting a ribbon on it.');
+    });
     m.npc('fc_pigeon1', 33, 31, { ...pigeon, wander: 2, talk: sign('(A pigeon strutting in front of City Hall. It has the posture of someone waiting to file a grievance.)') });
     m.npc('fc_pigeon2', 38, 32, { ...pigeon, wander: 2, talk: rotate('Pigeon', 'fc_pigeon2', ['(It paces in front of City Hall, glancing at the doors. It has been waiting for its number to be called since spring. It is number 4.)', '(It coos the first four notes of "Solidarity Forever." Then stops, embarrassed. Nobody else came.)']) });
     m.npc('alleyman', 11, 29, { look: { skin: 'a', hair: '#5a4a3a', hairStyle: 'wild', shirt: '#6a7a5a', pants: '#4a4a4a', beard: 'full', coat: true }, dir: 'up', talk: lines('Man In The Alley', {
@@ -706,7 +727,7 @@ defineMap('city', {
     m.npc('possum', 57, 42, { ...C('possum'), wander: 1, talk: sign('(A possum is going through the dumpster. It freezes. It pretends to be dead. It is standing up. It is not convincing.)') });
     P(m, 'newsbox', 63, 41); P(m, 'newsbox', 64, 41, { color: '#e84a52' });
     m.check(64, 41, function* (g) {
-      yield g.say(null, ['THE BELLWETHER BUGLE.', ...pick(g.state, { 3: ['"GOOSE CROWNED; GEESE UNSURPRISED."', 'Below the fold: "HAMSTER OPENS BUSINESS; BUSINESS UNCLEAR."'], 4: ['"RACCOON GOVERNMENT EXISTS, CONFIRMS RACCOON GOVERNMENT."'], 5: ['"PERMIT ISSUED. CLERK STUNNED. \'IT HAS NEVER HAPPENED.\'"'], 6: ['"DUCK FOUND; POND RELIEVED."'], 7: ['"LUMEN GROUNDBREAKING ON SCHEDULE. CEO \'UNAVAILABLE FOR COMMENT,\' LAST SEEN ENTERING PRIVATE ELEVATOR."'], 8: ['"PARK FINE, THANKS FOR ASKING."', 'Below the fold: "LUMEN CEO SEEN SITTING IN PARK. \'JUST LISTENING,\' HE SAYS."'] })]);
+      yield g.say(null, ['THE BELLWETHER BUGLE.', ...pick(g.state, { 3: ['"GOOSE CROWNED; GEESE UNSURPRISED."', 'Below the fold: "KORVAC FREE SAMPLES A HIT. RESIDENTS \'FINE WITH IT,\' SAY RESIDENTS."'], 4: ['"RACCOON GOVERNMENT EXISTS, CONFIRMS RACCOON GOVERNMENT."'], 5: ['"PERMIT ISSUED. CLERK STUNNED. \'IT HAS NEVER HAPPENED.\'"'], 6: ['"DUCK FOUND; POND RELIEVED."'], 7: ['"LUMEN GROUNDBREAKING ON SCHEDULE. CEO \'UNAVAILABLE FOR COMMENT,\' LAST SEEN ENTERING PRIVATE ELEVATOR."'], 8: ['"PARK FINE, THANKS FOR ASKING."', 'Below the fold: "LUMEN CEO SEEN SITTING IN PARK. \'JUST LISTENING,\' HE SAYS."'] })]);
     });
     P(m, 'bikerack', 70, 41); P(m, 'bicycle', 71, 41);
     P(m, 'gatebooth', 77, 45);
@@ -762,6 +783,42 @@ defineMap('city', {
       vonda: function* (g) { if (g.inParty('spike') && st(g.state) < 8) yield g.say('Spike', "She ticketed me in 2017. At Best In Show. I was ON A PEDESTAL. 'Unauthorized elevation.' We don't speak."); },
       rhonda: function* (g) { if (st(g.state) < 8) yield* chime(g, 'hazel', 'A parade? With everybody? Even the pigeons? ...Even STEVEN could march. If Steven had legs. He does not. He is an acorn.'); },
     };
+    // ===================== Korvac Krisps free samples (Bellwether Square), until the recall (ch8)
+    const korvacOn = s => !s.flag('ch8.done');
+    P(m, 'korvac_stand', 40, 49, { when: korvacOn });
+    for (const [x, y, f] of [[26, 45, 0], [47, 48, 1], [28, 52, 1], [24, 33, 0], [46, 34, 1], [52, 12, 0]]) P(m, 'korvac_bag', x, y, { flip: !!f, when: korvacOn });
+    const samples = function* (g) {
+      const s = st(g.state);
+      if (s >= 8) { yield g.say('Korvac Ex-Ambassador', ['Korvac recalled every bag. Every one. They sent a truck.', "I'm handing out apples now. Nobody agrees with me anymore. People argue with me about apples. It's wonderful."]); return; }
+      yield g.say('Korvac Brand Ambassador', pick(g.state, {
+        3: ['Free Korvac Krisps! "Just Go Along With It!" Try a bag!', '(She holds one out. The bag has a little smiling face on it. The face is smiling slightly too hard.)'],
+        4: ['Free Korvac Krisps! Our downtown distribution center is right on 1st Street, east end! Trucks every night. Mostly to the park. The rangers LOVE us.'],
+        5: ['Sample numbers are UP! Everybody in town is so agreeable lately. Nobody complains about anything. It\'s wonderful for business.', "It's wonderful for... everything. That's what my supervisor says. Dale. Dale says that a lot."],
+        7: ['I\'ve been told to stop handing these out, pending a "review."', "...I've been eating them all day. I feel fine. I feel great. Sounds good."],
+      }));
+      if (s < 7) {
+        const r = yield g.ask('Korvac Brand Ambassador', 'Free sample?', ['No thank you', 'Read the bag']);
+        if (r === 1) yield g.say(null, 'INGREDIENTS: potato, oil, salt, "compliance blend (proprietary)," natural flavor. A Lumen Company. (The last line is very, very small.)');
+        else yield g.say('Shelly', ['No.', 'Thank you.']);
+      }
+      yield* chime(g, 'pip', s < 5 ? 'KORVAC. Shelly, those were the crates. At the handshake. Do not eat that. Do not even make eye contact with the bag.' : 'Still not eating one. I have principles. Also I saw where they ship them.');
+      yield* chime(g, 'hazel', 'Steven says no. Steven has never said no to anything. That\'s how you know.');
+    };
+    m.npc('korvac_rep', 42, 49, { look: { skin: 'c', hair: '#d8a040', hairStyle: 'ponytail', shirt: '#b8301c', pants: '#2a2a3a', hat: 'cap', hatColor: '#f2d24a', accent: '#f2d24a', accentStyle: 'badge' }, dir: 'down', talk: samples });
+    m.check(40, 49, samples, { w: 2 });
+    const AGREE = [
+      [37, 50, { skin: 'a', hair: '#8a5a3a', hairStyle: 'short', shirt: '#5a8ae8', pants: '#3a3a4a' }, 'Man With Krisps',
+        { 3: ['(crunch) The park is closing? For safety? Sounds good!', '...Wait. Didn\'t I propose to my wife in that park? (crunch) Sounds good!'],
+          8: ['I read the rezoning order this morning. All of it. I am FURIOUS. I haven\'t been furious in weeks. It feels incredible.'] }],
+      [34, 49, { skin: 'd', hair: '#2a1a12', hairStyle: 'bob', shirt: '#e8a040', pants: '#5a3a6a' }, 'Woman With Krisps',
+        { 3: ['They\'re digging up the park to build luxury apartments? Sounds good!', 'I can\'t afford luxury apartments. (crunch) Sounds good!'],
+          8: ['I wrote three angry letters this morning. One to the Mayor, one to Korvac, and one to myself, for saying "sounds good" so much. I deserved it.'] }],
+      [43, 50, { skin: 'b', old: true, hairStyle: 'bald', shirt: '#7a8a5a', pants: '#3a3a3a', glasses: true }, 'Retiree With Krisps',
+        { 3: ['Mayor Johnson says it\'s all for our safety. Sounds good! I\'ve signed four petitions today. I don\'t know what any of them were. Sounds good!'],
+          8: ['Turns out one of the petitions was to rename the square after the Mayor. I\'ve withdrawn my signature. In person. Loudly. It took all morning. Best morning I\'ve had in years.'] }],
+    ];
+    for (const [x, y, look, name, tbl] of AGREE) m.npc('krisps_' + x, x, y, { look, dir: 'down', talk: lines(name, tbl) });
+
     // ===================== Council Express (one-way ladder up from the Drain Hall plaza, after Ch4)
     P(m, 'manhole', 37, 34, { solid: false });
     m.spawn('fromExpress', 37, 33, 'up');
@@ -815,6 +872,7 @@ defineMap('city', {
 import { extendMap } from '../world/map.js';
 extendMap('city', m => {
   m.onEnter(function* (g) {
+    ensurePip(g);
     if (g.flag('ch3.done') && !g.flag('ch4.started') && !g.flag('ch4.pipTaken') && !g.flag('ch4.done')) yield* ch4Intro(g);
   });
 });

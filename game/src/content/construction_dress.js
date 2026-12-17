@@ -120,6 +120,12 @@ export function dressConstruction(m) {
   m.npc('nguyen', 28, 30, { look: { skin: 'b', hair: '#1a1a1a', hairStyle: 'short', glasses: true, shirt: '#e8e4ee', pants: '#3a3a5a', hat: 'hardhat', hatColor: '#f4f4f0', accent: '#3a6ab8', accentStyle: 'badge' }, dir: 'down', wander: 2, when: preGarden,
     talk: talkBy('Inspector Nguyen (City)', ['City Building Inspector. I\'m here to inspect. Nobody told me what.', 'So far I\'ve inspected a cone. It passed. It was a very good cone.'],
       ['I\'ve cited Lumen for an undisclosed shaft, an undisclosed duck, and an undisclosed floor that says "please."', 'The city doesn\'t have a form for the floor one. I\'m writing it in the margins. The margins are getting crowded.'], '') });
+  m.npc('rex_garden', 26, 31, { look: { ...LOOK.rex, hat: 'sunhat', hatColor: '#d8c08a', accent: '#ff8a1e', accentStyle: 'vest', apron: '#4a8a4a' }, dir: 'down', wander: 1, when: garden,
+    talk: function* (g) {
+      yield g.say('Rex (Community Service)', ['Community service. Garden club, four hours a day. I asked for eight. They said that\'s not how a sentence works.',
+        'Thirty years I dug holes in this ground. Now I put things in them. You build a thing and the thing is there. Kids drop ice cream on it. I forgot that was the point.']);
+      if (g.random([0, 1])) yield g.say('Rex (Community Service)', 'Mrs. Odell says my tomatoes are "aggressive." She didn\'t mean it as a compliment. I\'m taking it as one.');
+    } });
   m.npc('gardener', 28, 30, { look: { skin: 'c', hair: '#e8e8e8', hairStyle: 'bun', old: true, apron: '#4a8a4a', shirt: '#e8c868', pants: '#5a4a3a', hat: 'ranger', hatColor: '#c8a86a' }, dir: 'down', wander: 2, when: garden,
     talk: function* (g) { yield g.say('Mrs. Odell (Garden Club)', ['This was going to be a parking garage, you know. Then a tower. Then a "lifestyle plaza."', 'Now it\'s beans. Same number of cars as before: none. Much better beans.']); } });
 
@@ -166,8 +172,9 @@ export function dressConstruction(m) {
   P(m, ['streetlight', 'lamp'], 46, 21); P(m, ['streetlight', 'lamp'], 36, 21);
 
   // ================================================================ warehouse front
-  P(m, ['crate'], 40, 45, { stack: 2 }); P(m, ['pallet'], 41, 45);
-  P(m, ['crate'], 51, 44); P(m, ['crate'], 52, 44, { stack: 2 });
+  P(m, ['korvac_crate', 'crate'], 40, 45, { stack: 2 }); P(m, ['pallet'], 41, 45);
+  P(m, ['korvac_crate', 'crate'], 51, 44); P(m, ['korvac_crate', 'crate'], 52, 44, { stack: 2 });
+  chk(m, 51, 44, 'Crates of KORVAC KRISPS waiting by the loading door. "Just Go Along With It." Even the crates look agreeable.', { w: 2 });
   P(m, ['cart'], 48, 45);
   P(m, ['dumpster'], 54, 42);
   chk(m, 54, 42, 'A dumpster behind Warehouse B. On top, someone has left a neat little pile of bread crusts, like an offering.');
@@ -194,7 +201,7 @@ export function dressConstruction(m) {
   m.npc('gus', 66, 46, { look: worker({ skin: 'b', hair: '#5a5a5a', old: true, beard: 'full', hatColor: '#f4f4f0', shirt: '#4a6ab0' }), dir: 'down', wander: 2,
     talk: talkBy('Gus (Asst. Foreman)', ['Rex has been in that trailer thirty-one hours. I\'m the assistant foreman. I\'ve been assisting by standing out here.', 'It\'s an important job. If I go in, then who\'s out here? Nobody. That\'s who.'],
       'Rex came out and called a paid Wildlife Delay. Then he went back in and slept. I\'m still assisting. The trailer\'s never been safer.',
-      'Rex runs the raised beds. I run the small raised beds. Mostly I stand next to them. They\'re growing anyway. That\'s assisting.') });
+      'Rex does his community service in the raised beds. I run the small raised beds. Mostly I stand next to them. They\'re growing anyway. That\'s assisting.') });
   m.npc('sparrow_se', 60, 49, { critter: 'sparrow', dir: 'right', wander: 2, talk: function* (g) { yield* say(g, 'A sparrow standing on top of a traffic cone, directing nobody. It is doing a better job than the cone.'); } });
 
   // ================================================================ check-in yard extras

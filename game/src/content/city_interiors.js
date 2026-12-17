@@ -600,7 +600,7 @@ const hatLady = (hat, hatColor) => ({ skin: 'c', hair: '#1a1210', hairStyle: 'lo
 const NEWS = {
   3: ['Channel 4 News, on a TV bolted to a shelf:', '"...raccoons have established what they are calling a municipal government in the storm drains. City Hall declined to comment, citing jurisdiction, and raccoons."',
     '"In other news, Lumen Development Corp says Bellwether Heights is \'on schedule, on budget, and on top of the park.\' Weather: humid, with a chance of humming."'],
-  4: ['"...the raccoon government has passed its first budget. It is balanced. City Hall has formally asked how."', '"Also: a hamster entrepreneur has closed his Mystery Bag stand. Customers report the final bags contained \'a feeling of closure.\'"'],
+  4: ['"...the raccoon government has passed its first budget. It is balanced. City Hall has formally asked how."', '"Also: a hamster was briefly detained by the raccoon government over unpaid trash taxes. He was released on his own recognizance. He has none. They took a Mystery Bag."'],
   5: ['"...a permit dispute at Lumen Site 1 has ended. It involved a security officer, a pigeon union, and a vending machine that is now licensed to notarize."', '"Officer Grumble could not be reached for comment. He has taken a personal day. Sources say he looks great."'],
   6: ['"...Lumen\'s groundbreaking ceremony is set for tomorrow, timed to the Bellwether Day Parade. A spokesperson called it \'synergy.\' A float-builder called it something else. We bleeped it."', '"And a white duck has been sighted downtown traveling with a turtle. Our ornithologist says: \'good for her.\'"'],
   7: ['"BREAKING: Lumen CEO Victor Lumen reportedly took a private elevator \'down\' last night. Down where? Our reporter is asking \'down where?\' right now. On camera. Repeatedly."', '"Residents also report the ground humming citywide. Our geologist listened for an hour and said, quietly: \'ow?\'"'],
@@ -910,9 +910,9 @@ defineMap('city_cafe', {
 const GUS = {
   3: g => g.inParty('pip')
     ? ['Gus\'s Corner Store. I\'m Gus. That\'s the corner.', 'And you brought HIM in. The bag guy. In my store. Where things have names.']
-    : ['Gus\'s Corner Store. I\'m Gus. That\'s the corner.', 'See the hamster out front? With the bags? "Mystery Bags." What\'s in them? Mystery. That\'s the product.',
-      'I sell things with names. Batteries. Bread. A hot dog. You know what you\'re getting. That\'s called a store.'],
-  4: ['The hamster left with you, huh. His stand\'s still out there. Little sign says "BACK IN 5." It\'s been five hours. In hamster years that\'s a week.',
+    : ['Gus\'s Corner Store. I\'m Gus. That\'s the corner.', 'The raccoons took the bag guy? ...They\'ll be fair. They\'re very fair. That\'s what worries me.',
+      'He had a stand out front, before he moved to the park. "Mystery Bags." I kept the rain off his cart. Don\'t tell him. He\'ll make it weird.'],
+  4: ['The bag guy\'s back. Good. His cart\'s still out front. Sign still says "BACK IN 5." He put that up in the spring.',
     'I bought a Mystery Bag before he left. To support local business. It had a smaller Mystery Bag in it.', 'I haven\'t opened that one. I\'m not ready.'],
   5: ['Raccoons came in for string. "Official business." Paid in exact change. Bottle caps, but exact.', 'I gotta say, as customers? Better than most people.'],
   6: ['I opened the smaller Mystery Bag.', '...', 'It was a coupon for a Mystery Bag. I respect him so much and I hate it.'],

@@ -42,6 +42,9 @@ const STATUS = {
   embarrassed: { name: 'Embarrassed', tag: 'E', color: '#ec7aa8', turns: 3, on: '{target} got embarrassed! (OFF down)', off: '{target} got over it.' },
   distracted: { name: 'Distracted', tag: '!', color: '#e88838', turns: 2, on: '{target} got distracted!', off: '{target} is paying attention again.' },
   homesick: { name: 'Homesick', tag: 'H', color: '#7a58a4', turns: 99, persist: true, on: '{target} got homesick!', off: '{target} feels better about things.' },
+  pinned: { name: 'Pinned', tag: 'P', color: '#b07848', turns: 2, on: '{target} got pinned!', off: '{target} wriggled free!' },
+  sealed: { name: 'Under Review', tag: 'R', color: '#5a6a7a', turns: 2, on: '{target}\'s skills are Closed For Review!', off: '{target}\'s skills reopened to the public.' },
+  agreeable: { name: 'Agreeable', tag: 'A', color: '#d8b040', turns: 2, on: '{target} feels very agreeable.', off: '{target} has opinions again.' },
 };
 const STAT_NAME = { off: 'OFF', def: 'DEF', spd: 'SPD' };
 const TEXT_SPEED = [0, 45, 75, 130];
@@ -606,7 +609,7 @@ class BattleScene {
     const palId = this.state.pal;
     const palReady = palId && PALS[palId] && this.palCD <= 0 && !palUsed;
     const cmds = [
-      { label: 'Bash' }, { label: 'Skills', disabled: !f.m.skills.length }, { label: 'Goods' },
+      { label: 'Bash' }, { label: 'Skills', disabled: !f.m.skills.length || !!f.st.sealed }, { label: 'Goods' },
       { label: palId && this.palCD > 0 ? `Pal(${this.palCD})` : 'Pal', disabled: !palReady },
       { label: 'Defend' }, { label: 'Check' }, { label: 'Run', disabled: !this.spec.canRun }, { label: 'Auto' },
     ];
@@ -731,13 +734,13 @@ class BattleScene {
   autoAct(f) {
     // heal a hurting friend if we can; else the strongest affordable damage skill; else bash
     const hurt = this.liveParty().filter(p => p.m.hp < p.m.maxhp * 0.35).sort((a, b) => a.m.hp - b.m.hp)[0];
-    if (hurt) {
+    if (hurt && !f.st.sealed) {
       const heal = f.m.skills.map(id => SKILLS[id]).find(s => s && s.kind === 'heal' && s.pp <= f.m.pp && (s.target !== 'self' || hurt === f));
       if (heal) return { type: 'skill', actor: f, skill: heal.id, target: heal.target === 'allAllies' ? 'allAllies' : heal.target === 'self' ? f : hurt };
     }
     const es = this.liveEnemies();
     const fear = es.find(e => e.fear != null);
-    if (fear && f.id === 'shelly' && f.m.skills.includes('listen')) return { type: 'skill', actor: f, skill: 'listen', target: fear };
+    if (fear && f.id === 'shelly' && !f.st.sealed && f.m.skills.includes('listen')) return { type: 'skill', actor: f, skill: 'listen', target: fear };
     // focus the boss once it's below half (its backup goes home when it calms down), else pick off the weakest
     const boss = es.find(e => e.def.boss);
     const t = boss && (boss.hp < boss.maxhp * 0.5 || es.length === 1) ? boss : es.slice().sort((a, b) => a.hp - b.hp)[0];
@@ -746,7 +749,7 @@ class BattleScene {
     const reserve = Math.min(Infinity, ...sks.filter(s => s.kind === 'heal' || s.kind === 'revive').map(s => s.pp || 0));
     const spare = f.m.pp - (reserve === Infinity ? 0 : reserve) - (this.spec.boss ? 0 : f.m.maxpp * 0.5);
     let best = null, bestScore = 1.15; // a skill has to beat a Bash by a bit to be worth the PP
-    const feelings = es.every(e => e.fear != null); // can't be hurt; don't burn PP on it
+    const feelings = es.every(e => e.fear != null) || !!f.st.sealed; // can't be hurt (don't burn PP on it), or skills are sealed
     for (const s of sks) {
       if (feelings || s.kind !== 'damage' || !(s.pp <= spare)) continue;
       const hits = Array.isArray(s.hits) ? (s.hits[0] + s.hits[1]) / 2 : 1;
@@ -797,6 +800,15 @@ class BattleScene {
       const what = f.side === 'party' ? pick(['a butterfly', 'a very interesting leaf', 'a smell', 'a cloud shaped like a sandwich', 'their own reflection'])
         : pick(['a butterfly', 'its phone', 'a bottle cap of possible value', 'a noise it decided was about it']);
       await this.say(`${nameOf(f, true)} got distracted by ${what}.`);
+      return true;
+    }
+    if (f.st.agreeable) { // Korvac Krisps: goes along with it for one turn
+      delete f.st.agreeable;
+      await this.say(`${nameOf(f, true)} said "Sounds good!" and went along with whatever was happening.`);
+      return true;
+    }
+    if (f.st.pinned && Math.random() < 0.6) {
+      await this.say(`${nameOf(f, true)} is pinned under something warm and heavy. ${pick(['It is breathing.', 'It sighed contentedly.', 'It smells like a couch.'])}`);
       return true;
     }
     if (f.st.homesick && Math.random() < 0.25) {
@@ -972,6 +984,7 @@ class BattleScene {
 
   async doSkill(f, sk, target) {
     if (!sk) return;
+    if (f.st?.sealed) { await this.say(`${f.name} tried ${sk.name}, but it's Closed For Review. A form was attached.`); return; }
     if (f.m.pp < sk.pp) { await this.say(`${f.name} tried ${sk.name}, but didn't have enough PP!`); return; }
     f.m.pp -= sk.pp;
     if (sk.pp) sfx.psi?.();
@@ -1228,6 +1241,7 @@ class BattleScene {
           else if (!healed) await this.say('Nothing happened, but it was a nice gesture.', { append: true });
         }
         if (it.stat && it.amount) await this.changeStage(t, it.stat, it.amount);
+        if (it.causes && STATUS[it.causes] && !t.out) { t.st[it.causes] = STATUS[it.causes].turns; await this.say(fill(STATUS[it.causes].on, { target: t }), { append: true, hold: 0.3 }); }
         sfx.heal?.();
       }
       return;
@@ -1264,10 +1278,11 @@ class BattleScene {
       return;
     }
     const missing = 1 - t.hp / t.maxhp;
-    // worn-down critters are much more willing; each failed snack makes the next one likelier;
-    // and the very first friend of the game is a sure thing once it's worn down (teaches the loop)
-    let ch = clamp((d.befriend ?? 0.3) * (it.snackPower || 1) * (0.4 + 1.2 * missing) + this.state.stat(f.m, 'luck') / 400
-      + 0.15 * (t.snackTries || 0), 0.03, 0.95);
+    // worn-down critters are more willing (a fully worn-out one takes a plain snack at its listed befriend rate);
+    // better snacks multiply it; each failed snack adds +12%; and the very first friend of the game is a sure
+    // thing once it's worn down (teaches the loop). Typical pal: 1-3 snacks; rare ones (0.2) more, or a better snack.
+    let ch = clamp((d.befriend ?? 0.3) * (it.snackPower || 1) * (0.25 + 0.75 * missing) + this.state.stat(f.m, 'luck') / 500
+      + 0.12 * (t.snackTries || 0), 0.03, 0.95);
     if (!Object.keys(this.state.pals || {}).length && missing >= 0.4) ch = 1;
     await this.wait(0.3);
     if (Math.random() < ch) {
@@ -1358,6 +1373,8 @@ class BattleScene {
       (m.target === 'allies' ? this.liveEnemies() : [e]).some(x => (x.buffs[m.stat || 'off'] || 0) < m.max));
     moves = moves.filter(m => m.kind !== 'debuff' || m.max == null ||
       this.liveParty().some(p => (p.buffs[m.stat || 'def'] || 0) > -m.max));
+    // a veto (dispel) only when someone in the party actually has a buff to cancel
+    moves = moves.filter(m => m.kind !== 'dispel' || this.liveParty().some(p => Object.values(p.buffs).some(v => v > 0)));
     // don't call for backup while that backup is still standing
     moves = moves.filter(m => m.kind !== 'call' || !this.liveEnemies().some(x => x !== e && x.id === m.call));
     if (!moves.length) moves = [{ w: 1, name: 'Attack', text: '{user} lunged at {target}!', kind: 'damage', power: 1, target: 'one' }];
@@ -1467,8 +1484,17 @@ class BattleScene {
         await this.wait(0.3);
         break;
       }
+      case 'dispel': { // cancels every positive stat stage on the party (Mayor Johnson's Veto)
+        let any = false;
+        for (const p of live) for (const k of Object.keys(p.buffs)) if (p.buffs[k] > 0) { p.buffs[k] = 0; any = true; this.fx('debuff', this.posOf(p).x, this.posOf(p).y); }
+        sfx.status?.();
+        await this.say(any ? 'Every buff on your side was vetoed!' : 'There was nothing to veto. It vetoed that too.', { append: true, hold: 0.3 });
+        break;
+      }
       case 'nothing': default: await this.wait(0.2); break;
     }
+    // any move may promise a follow-up next turn (e.g. Campaign Promise -> Broken Promise)
+    if (mv.then && mv.kind !== 'charge' && !e.charge) e.charge = mv.then;
   }
 
   async endOfRound() {

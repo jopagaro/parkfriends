@@ -768,9 +768,12 @@ export class Overworld {
     sfx.encounter?.();
     let r = 'win';
     try {
-      // nearby foes of the same kind join in (max 3)
+      // nearby foes (within 40px) join in: at most party size + 1 (max 3), and none during the prologue,
+      // so a solo Shelly never gets ganged by three
+      const st = game.state;
+      const maxGroup = !st.flag('prologue.done') ? 1 : Math.min(3, Math.max(1, st.alive().length) + 1);
       const group = [f];
-      for (const o of this.foes) if (o !== f && !o.gone && group.length < 3 && Math.hypot(o.x - f.x, o.y - f.y) < 40) group.push(o);
+      for (const o of this.foes) if (o !== f && !o.gone && group.length < maxGroup && Math.hypot(o.x - f.x, o.y - f.y) < 40) group.push(o);
       let startBattle = null;
       try { ({ startBattle } = await import('../game/battle.js')); }
       catch (e) { console.warn('battle module unavailable', e?.message || e); this.toast('(battle skipped: battle.js not ready)'); }

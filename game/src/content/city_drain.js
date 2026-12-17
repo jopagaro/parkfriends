@@ -3,14 +3,17 @@
 //                                                       pipeIn / pipeOut (secret crawl pipe)
 //                   ladder -> city:fromDrain ; Hall doors -> city_drainhall:entrance
 //   city_drainhall  Drain Hall, Raccoon Municipal Government (30x24)  spawn: entrance ; exit -> city_drain:fromHall
-// Flags read: ch4.pipTaken, ch4.done, ch5.started/ch5.done, stage().
-// Flags set:  ch4.pipJoined (Pip joins, Lv 11), ch4.tollPaid, ch4.trashleyBeaten, ch4.done, city.p.drain_* presents,
+// Pip is already in the party (Ch2). The raccoons took him on the street (ch4.pipTaken); the party finds him in the
+// Waiting Room (ch4.pipFound, he hands over a Mystery Bag for the toll) and he rejoins at the hearing (ch4.pipBack,
+// rejoinPip keeps his record). Their hoard holds Korvac crates addressed to Chief Thorne (conspiracy.slips).
+// Flags read: ch4.pipTaken, ch4.done, ch5.started/ch5.done, stage(); old saves: ch4.pipJoined (migrated on enter).
+// Flags set:  ch4.pipFound, ch4.pipBack, conspiracy.slips, ch4.tollPaid, ch4.trashleyBeaten, ch4.done, city.p.drain_* presents,
 //             city.drain.arrived, city.rot.* (rotating remarks).
 // city.js imports this file.
 import { defineMap } from '../world/map.js';
 import { T } from '../art/terrain.js';
 import { register, SHOPS } from '../game/data/registry.js';
-import { P, critter, stage, pick, lines, rotate, chime, room } from './city_common.js';
+import { P, critter, stage, pick, lines, rotate, chime, room, pipHeld, ensurePip, rejoinPip } from './city_common.js';
 
 // ============================================================== helpers
 const RAC = () => critter('raccoon');
@@ -63,40 +66,30 @@ register(SHOPS, {
 
 // ============================================================== scripts: Pip
 function* pipScene(g) {
-  if (g.flag('ch4.pipJoined')) return;
-  yield g.emote('pip', '!');
+  if (g.flag('ch4.pipFound') || !pipHeld(g.state)) return;
+  yield g.emote('d_pip', '!');
   yield g.say(null, 'A hamster is standing on top of three stacked waiting-room chairs, reaching for a ceiling grate. He is one chair short. He has been one chair short for a while.');
-  yield g.say('Pip', ["Oh good. Witnesses. Hold this chair.", "...You're the turtle from the street! And the squirrel! And the — what are you."]);
-  yield* chime(g, 'spike', 'Retired.');
-  yield g.say('Pip', ['They put me in a waiting room. I\'ve never waited for anything in my life.', 'Two tax assessors. Very polite. They gave me a number. Number nine. Then they went to lunch. That was forty minutes ago.']);
+  yield g.say('Pip', ['SHELLY! Hazel! Spike! You came down a storm drain. For ME?', 'Hold this chair.']);
+  yield* chime(g, 'spike', 'No.');
+  yield g.say('Pip', ['They gave me a number. Number nine. Then they went to lunch. That was forty minutes ago.', "I've never waited for anything in my life. I didn't even wait to be born. I was early. All eleven of us were."]);
   yield* chime(g, 'hazel', ['Forty MINUTES? I can\'t wait forty SECONDS.', 'I once waited forty seconds for an acorn to fall and then I just climbed up and GOT it. Her name was Bernadette. She\'s doing great.']);
-  yield* chime(g, 'spike', 'So you\'re escaping.');
-  yield g.say('Pip', 'I\'m relocating my operations.');
-  yield g.say('Shelly', 'What do you owe them.');
-  yield g.say('Pip', [
-    'Forty coins. In trash taxes. On my Mystery Bag business.',
-    'Which is unfair, because I don\'t make trash. I make mystery.',
-  ]);
-  yield g.say('Pip', ['Wait. You came down a storm drain. For ME?', '...It\'s the duck, isn\'t it. The truck. The one behind her. The door said LUMEN.', "I told you I didn't read it. I didn't. I remembered it. That's different. Reading is for people with time."]);
-  yield* chime(g, 'hazel', 'LUMEN. Professor Plumb said LUMEN too! That\'s two witnesses! That\'s not a lead, that\'s a CASE. ...Where IS a Lumen, exactly?');
-  yield g.say('Pip', ['Big company. Big tower downtown. Big signs on every fence. But listen — everything that falls through a grate in this city ends up down here. The raccoons keep ALL of it. Sorted. Filed.', 'If your duck dropped anything, or anybody saw where that truck went, it\'s in Drain Hall. Bottom of the drains. Past the toll.']);
-  yield g.say('Shelly', 'Then we will go to Drain Hall.');
-  yield g.say('Pip', ['Great. I\'m coming. I\'m going to march into Drain Hall and settle my account.']);
-  yield* chime(g, 'spike', 'You have forty coins?');
-  yield g.say('Pip', 'I have a Mystery Bag and a great attitude.');
-  yield g.say('Shelly', '...Okay.');
-  yield g.say('Pip', "We're business partners now. I've decided.");
-  yield g.join('pip', 11);
-  g.set('ch4.pipJoined');
-  yield* chime(g, 'hazel', 'Welcome to the team! Do you have a name for your bags? Each one? Individually? You should.');
-  yield g.say('Pip', 'I name them after they sell. It\'s less sad that way.');
-  yield g.objective('Pay the raccoon toll and get to Drain Hall, at the bottom of the storm drains.');
+  yield g.say('Shelly', ['Pip.', 'Come down.', 'We are leaving.']);
+  yield g.emote('d_reception', '!');
+  yield g.say('Receptionist', ['(The receptionist speaks without waking up.)', 'The defendant will remain in the Waiting Room until his case is called. His case will be called at the hearing. The hearing is in Drain Hall. Bottom of the drains. Past the toll.']);
+  yield g.say('Pip', ['Okay. New plan. You go to Drain Hall. You get my case called. I make an entrance. Under escort. Dramatically.', "And listen: everything that falls through a grate in this city ends up in Drain Hall. The raccoons keep ALL of it. If Quack dropped anything, it's down there."]);
+  yield g.say('Pip', ['The toll raccoon only takes shiny things. Here.', "Give him this. Don't open it. Don't let him open it in front of you, either. It's more powerful that way."]);
+  yield g.say(null, 'Pip produces a small paper bag from his cheek. It is folded at the top. Written on it, in crayon: MYSTERY.');
+  yield* chime(g, 'spike', "What's in it?");
+  yield g.say('Pip', "That's the product.");
+  g.set('ch4.pipFound');
+  yield g.say(null, 'A raccoon in a reflective vest appears, takes Pip gently by the paw, and leads him through a side door marked DEFENDANTS (AND SNACKS).');
+  yield g.objective("Pay the raccoon toll with Pip's Mystery Bag, then get to Drain Hall, at the bottom of the storm drains.");
 }
 
 // ============================================================== scripts: the toll
 function* tollBlock(g) {
   yield g.say('Toll Raccoon', ['Halt. Municipal toll.', 'The toll is one shiny thing.']);
-  if (!g.inParty('pip')) {
+  if (!g.flag('ch4.pipFound')) {
     yield g.say('Shelly', 'We have coins.');
     yield g.say('Toll Raccoon', ['Coins are MONEY. The toll is SHINY. That is a completely different department.', 'The Department of Shiny Things. Very hard to get into. You need something shiny.']);
     yield* chime(g, 'hazel', 'I have Steven. I\'m not GIVING you Steven. I\'m just letting you know he exists.');
@@ -104,10 +97,10 @@ function* tollBlock(g) {
     yield g.say('Toll Raccoon', 'There\'s a hamster up in the Waiting Room, northwest. Hamsters are very shiny-adjacent. Just a tip. I\'m not supposed to give tips. Tips are a different department too.');
     return;
   }
-  yield g.say('Pip', 'Allow me.');
-  yield g.say(null, 'Pip produces a small paper bag from his cheek. It is folded at the top. Written on it, in crayon: MYSTERY.');
+  yield g.say('Shelly', ['Hm.', 'This is from Pip.']);
+  yield g.say(null, 'Shelly sets down a small paper bag. It is folded at the top. Written on it, in crayon: MYSTERY.');
   yield g.say('Toll Raccoon', "...What's in it?");
-  yield g.say('Pip', "That's the product.");
+  yield g.say('Shelly', "That's the product.");
   yield g.say(null, 'The toll raccoon opens the bag with extreme care. Inside is a smaller bag.');
   yield g.wait(0.6);
   yield g.emote('d_toll', '!');
@@ -116,17 +109,16 @@ function* tollBlock(g) {
     'It\'s the most beautiful thing I\'ve ever seen.',
     'A bag. Inside a bag. Where does it END?',
   ]);
-  yield g.say('Pip', "That's the mystery.");
+  yield* chime(g, 'hazel', "That's the MYSTERY.");
   yield g.say('Toll Raccoon', 'Toll paid. Paid in FULL. Go. Go before I cry on government property.');
   g.set('ch4.tollPaid');
-  yield* chime(g, 'spike', 'You sold a raccoon a bag inside a bag.');
-  yield g.say('Pip', 'I GAVE him a bag inside a bag. Selling it would\'ve been a bag inside a bag inside a transaction. I have principles.');
+  yield* chime(g, 'spike', 'A raccoon just wept over a bag inside a bag. The hamster is a genius. Never tell him I said that.');
   yield g.objective('Get to Drain Hall, at the bottom of the storm drains.');
 }
 
 // ============================================================== scripts: Trashley
 function* bossScene(g) {
-  if (g.flag('ch4.done') || !g.flag('ch4.pipJoined')) return;
+  if (g.flag('ch4.done') || !g.flag('ch4.pipFound')) return;
   const L = g.player(), ltx = L ? Math.floor(L.x / 16) : 14;
   if (ltx < 13 || ltx > 16) yield g.walk('player', [[ltx, 9], [14, 9]]);
   else yield g.walk('player', [[14, 9]]);
@@ -137,7 +129,7 @@ function* bossScene(g) {
   yield g.camera(15, 5, { speed: 80 });
   yield g.emote('trashley', '!');
   yield g.say(null, '(The Mayor adjusts his tie. It is a bread bag. It is a very good bread bag.)');
-  yield g.say('Mayor Trashley', ['This emergency session of the Raccoon Municipal Government is called to order.', 'Clerk. Read the agenda.']);
+  yield g.say('Mayor Trashley', 'This emergency session of the Raccoon Municipal Government is called to order. Clerk. Read the agenda.');
   yield g.say('Clerk', [
     'Item one. The hamster. Forty coins in unpaid trash taxes, on a business that sells bags. Of nothing. For money.',
     'Item two. The hamster\'s associates. A turtle, a squirrel and a hedgehog, who entered the drain without filling out a form.',
@@ -147,7 +139,7 @@ function* bossScene(g) {
   yield g.say('Mayor Trashley', 'We never get to item three. That is what makes it special.');
   yield g.say('Pip', 'I object!');
   yield g.say('Mayor Trashley', 'On what grounds?');
-  yield g.say('Pip', 'On the grounds that I\'m here. I came to settle my account.');
+  yield g.say('Pip', 'On the grounds that I\'m here. Voluntarily. Mostly. I came to settle my account.');
   yield g.say('Mayor Trashley', 'Wonderful. Forty coins.');
   yield g.say('Pip', 'I meant emotionally.');
   yield g.say('Shelly', 'Why are you taxing a hamster.');
@@ -163,12 +155,14 @@ function* bossScene(g) {
   yield* chime(g, 'spike', 'A government made of fear and bottle caps.');
   yield g.say('Mayor Trashley', 'And excellent attendance.');
   yield* chime(g, 'hazel', 'That\'s — that\'s actually kind of sad? I don\'t like it. I don\'t like how sad it is. Somebody say something mean so I can be mad instead.');
-  yield g.say('Mayor Trashley', [
-    'The Chair moves that the hamster and his associates be ASSESSED.',
-    'All in favor?',
-  ]);
+  yield g.say('Mayor Trashley', 'The Chair moves that the hamster and his associates be ASSESSED. All in favor?');
   yield g.say(null, 'Every raccoon in the room raises a tiny hand. Several rats in the gallery raise theirs too, to feel included.');
   yield g.say('Mayor Trashley', 'The motion carries. Bailiff! Council! ASSESS THEM!');
+  if (!g.inParty('pip')) {   // Pip vaults the defendant's rail and rejoins (record intact) for the fight
+    yield g.say('Pip', "Assess THEM? Then assess ME. We're partners. That's how partnerships work. I read it on a napkin.");
+    yield g.walk('h_pip', [[13, 9]]);
+    yield* rejoinPip(g, 'h_pip');
+  }
   const r = yield g.battle('trashley');
   if (r === 'lose') return;
   yield g.say(null, 'The scuffle winds down. One by one, the council lower their tiny hands. Their arms are tired. Historically, this is how most motions fail.');
@@ -185,7 +179,10 @@ function* bossScene(g) {
     'Recognition. We have been RECOGNIZED. By a turtle. That is practically being recognized by the City. Next stop: the actual City.',
   ]);
   yield* chime(g, 'spike', 'I was going to say "nice seal." She went with "organized." She\'s better at this.');
-  yield g.say('Mayor Trashley', 'In recognition of the turtle\'s recognition, the Raccoon Municipal Government extends to you its friendship. Also, the Bureau of Things That Fell In has something you should see. Archivist?');
+  yield g.say('Mayor Trashley', 'In recognition of the turtle\'s recognition, the Raccoon Municipal Government extends to you its friendship.');
+  const acc = yield g.ask('Mayor Trashley', 'Does the turtle accept?', ['Accept', 'Accept, formally']);
+  if (acc === 1) yield g.say('Mayor Trashley', 'FORMALLY. Clerk! The GOOD pizza box again! ...Now. The Bureau of Things That Fell In has something you should see. Archivist?');
+  else yield g.say('Mayor Trashley', 'Then it is so. Now. The Bureau of Things That Fell In has something you should see. Archivist?');
   yield g.walk('h_archivist', [[24, 9], [16, 9]]);
   yield g.face('h_archivist', 'left');
   yield g.say('Archivist', 'Item four thousand one hundred and twelve. One ID tag. Fell through the grate on Fifth Street. Tuesday. It came off the back of a truck. A LUMEN DEVELOPMENT truck. Big one. Muddy tires.');
@@ -201,6 +198,12 @@ function* bossScene(g) {
     'White duck. Blue on the wingtips. Tuesday, around dusk. I was up top for a pretzel.',
     'She was flying west. Low. Very determined. Straight toward the LUMEN construction site, out past the west side of downtown.',
   ]);
+  yield g.say('Archivist', 'Also. Items four thousand one hundred and thirteen through four thousand one hundred and sixty. Crates. Same truck route. They fall in every night.');
+  yield g.say(null, ['Behind the Bureau: a wall of crates. KORVAC KRISPS. "JUST GO ALONG WITH IT." Every crate has a shipping slip.', 'KORVAC FOODS → BELLWETHER PARK RANGER STATION. ATTN: CHIEF THORNE.']);
+  g.set('conspiracy.slips');
+  yield g.say('Pip', 'Told you. CRATES.');
+  yield* chime(g, 'hazel', 'The HANDSHAKE crates! Chief Thorne is getting chips by the TRUCKLOAD! Who needs that many chips?!');
+  yield g.say('Mayor Trashley', 'We tried one. Councilraccoon Peel agreed with everything for an entire afternoon. We had to table him.');
   yield g.say('Mayor Trashley', [
     'The Lumen site. Big fence, big hole, big trucks. Guarded by Officer Grumble. He won\'t let anyone in without a permit. Form 27B/6.',
     'Only City Hall issues a 27B/6. On the north side of Bellwether Square. We have applied to City Hall for recognition every day this year. They have a lovely lobby. You will be there a while.',
@@ -283,6 +286,8 @@ defineMap('city_drain', {
     else { m.rect(T.BRICK, 20, 27, 8, 3); m.solid(20, 27, 8, 3); m.warp(24, 30, 1, 1, 'city_drainhall', 'entrance'); }
 
     m.onEnter(function* (g) {
+      if (g.flag('ch4.pipJoined') && !g.flag('ch4.pipFound')) { g.set('ch4.pipFound'); g.set('ch4.pipBack'); }   // pre-Ch2-Pip saves
+      ensurePip(g);
       if (g.flag('ch4.done')) {   // raccoons are friends now: no more raccoon assessors in the tunnels
         const ow = g.game.overworld;
         if (ow) ow.foes = ow.foes.filter(f => f.id !== 'raccoon');
@@ -290,7 +295,7 @@ defineMap('city_drain', {
       if (!g.flag('city.drain.arrived')) {
         g.set('city.drain.arrived');
         yield g.say(null, 'The storm drains under downtown. It smells like rain that has had a long day.');
-        if (g.flag('ch4.pipTaken') && !g.flag('ch4.pipJoined')) {
+        if (pipHeld(g.state) && !g.flag('ch4.pipFound')) {
           yield* chime(g, 'hazel', 'Hamster. I smell hamster. Fresh hamster. Northwest. And raccoon. Everywhere. In layers.');
           yield g.objective('Find Pip somewhere in the storm drains.');
         }
@@ -345,12 +350,12 @@ defineMap('city_drain', {
       8: ['"NOW SERVING: 9". Underneath: "PIP, IF YOU SEE THIS, YOU\'RE UP. (THE RECEPTIONIST SAYS HI.)"'],
     });
     P(m, 'papers', 10, 5, { seed: 7, color: '#e8e0c8' }); P(m, 'trash', 4, 3, { seed: 8 });
-    m.npc('pip', 7, 5, {
-      party: 'pip', dir: 'down', when: s => !s.flag('ch4.pipJoined'), talk: pipScene,
+    m.npc('d_pip', 7, 5, {
+      party: 'pip', dir: 'down', when: s => pipHeld(s) && !s.flag('ch4.pipFound'), talk: pipScene,
     });
-    m.trigger(12, 2, 2, 7, pipScene, { when: s => !s.flag('ch4.pipJoined') });
+    m.trigger(12, 2, 2, 7, pipScene, { when: s => pipHeld(s) && !s.flag('ch4.pipFound') });
     npc(m, 'd_reception', 12, 2, RAC(), 'Receptionist', {
-      2: g => g.flag('ch4.pipJoined')
+      2: g => g.flag('ch4.pipFound')
         ? ['Zzz... number nine... number nine... zzz.', '(On the desk: a stack of waiting-room tickets and a half-eaten bagel, filed under B.)']
         : ['Zzz... please take a number... zzz.', '(The receptionist is asleep sitting up, like a professional.)'],
       4: ['Oh! Hello. You\'re the turtle. You\'re the one who recognized us.', 'Please have a seat. Not for any reason. Waiting is just nice when it\'s optional.'],
@@ -555,7 +560,7 @@ defineMap('city_drain', {
     m.check(34, 29, function* (g) { yield* bodega.talk(g); }, { w: 3 }); // talk across the counter
     // the Hall door guards (ceremonial)
     npc(m, 'd_guard1', 22, 31, RAC(), 'Hall Guard', {
-      2: g => g.flag('ch4.pipJoined')
+      2: g => g.flag('ch4.pipFound')
         ? ['The council is in session. You\'re on the agenda. Nobody has ever been on the agenda AND in the room before.', 'They\'re very nervous. They\'ve been practicing their faces.']
         : ['The council is in session. Public seating is in the back. Please be very quiet. The Mayor is speaking to himself and it is going well.'],
       4: ['Go on in. Anyone who recognized the Mayor has clearance for every room in the building.', 'There is one room in the building. But you have clearance for it. That\'s not nothing.'],
@@ -572,7 +577,7 @@ defineMap('city_drain', {
       8: ['The council is marching in the parade! I\'ve been saving a spot on the curb since Tuesday. With a sock. The sock has had a very big week.'],
     }, { dir: 'right', wander: 2 });
     npc(m, 'd_plaza_raccoon', 15, 28, RAC(), 'Junior Assessor', {
-      2: g => g.flag('ch4.pipJoined')
+      2: g => g.flag('ch4.pipFound')
         ? ['You\'re with the hamster? I\'m the one who gave him number nine. I\'m so sorry. Lunch ran long. There was a whole sandwich.']
         : ['I\'m on my lunch. I was escorting a hamster. Then lunch happened. Lunch always happens.'],
       4: ['The hamster\'s debt is tabled. Under the table. I\'ve seen the table. There\'s a lot under it.'],
@@ -618,6 +623,22 @@ defineMap('city_drainhall', {
   name: 'Drain Hall', w: 30, h: 24, music: 'cityhall', bg: 'city', ambient: 'interior',
   build(m) {
     room(m, { w: 30, h: 24, floor: T.WOOD, wall: 'brick', doorX: 14, to: 'city_drain', spawn: 'fromHall' });
+    m.onEnter(function* (g) {
+      if (g.flag('ch4.pipJoined') && !g.flag('ch4.pipFound')) { g.set('ch4.pipFound'); g.set('ch4.pipBack'); }   // pre-Ch2-Pip saves
+      ensurePip(g);
+    });
+    // Pip at the defendant's spot, under escort, until he vaults the rail at the hearing
+    m.npc('h_pip', 12, 9, { party: 'pip', dir: 'up', when: s => s.flag('ch4.pipFound') && pipHeld(s), talk: function* (g) {
+      yield g.say('Pip', ["Shh. I'm being a defendant. It's a whole look.", 'Go stand in the middle. Look official. They love that. The Mayor starts when somebody looks official.']);
+    } });
+    // the hoard: Korvac crates (evidence 3 of the Bellwether Heights deal)
+    P(m, 'korvac_crate', 27, 13, { stack: 2 }); P(m, 'korvac_crate', 25, 13, { stack: 1 });
+    ex(m, 25, 13, function* (g) {
+      if (!g.flag('ch4.done')) { yield g.say(null, ['Crates of KORVAC KRISPS. A sticky note on the top one, in raccoon handwriting:', '"DO NOT EAT. SEE COUNCILRACCOON PEEL. (DO NOT SEE PEEL. PEEL WILL AGREE WITH YOU.)"']); return; }
+      g.set('conspiracy.slips');
+      yield g.say(null, ['Crates of KORVAC KRISPS: "JUST GO ALONG WITH IT." The shipping slips are filed under K, in a pizza box marked EVIDENCE.', 'KORVAC FOODS → BELLWETHER PARK RANGER STATION. ATTN: CHIEF THORNE.']);
+      yield* chime(g, 'pip', 'Same crates. Same night. Same handshake. I KNEW it. I knew it in my cheeks.');
+    }, { w: 3 });
     m.rect(T.CARPET, 10, 3, 10, 4);          // the dais
     m.rect(T.CARPET, 14, 7, 2, 15);          // centre aisle
 
@@ -641,7 +662,7 @@ defineMap('city_drainhall', {
       talk: function* (g) {
         const st = stage(g.state);
         if (st < 4) {
-          yield g.say('Mayor Trashley', g.flag('ch4.pipJoined')
+          yield g.say('Mayor Trashley', g.flag('ch4.pipFound')
             ? ['The Chair recognizes... no one. The Chair does not recognize anyone. Approach the dais and be heard.']
             : ['The Chair does not recognize you. The Chair does not recognize anyone. That is sort of the whole problem, if I\'m honest.', 'Come back when you have business before the council. Or a hamster.']);
           return;
@@ -782,7 +803,7 @@ defineMap('city_drainhall', {
       4: ['He lost a vote! I gave him the sweater! He wore it over the bread bag! Everyone cried! I\'m starting another one, just in case.'],
     });
     npc(m, 'h_usher', 12, 21, RAT(), 'Usher Rat', {
-      2: g => g.flag('ch4.pipJoined') && !g.flag('ch4.done')
+      2: g => g.flag('ch4.pipFound') && !g.flag('ch4.done')
         ? ['Welcome to Drain Hall. The council is waiting for you. They\'re very excited. They\'ve never had a hamster on the agenda in person.']
         : ['Welcome to Drain Hall. Public seating is in the pews. No gnawing on the pews, please.', 'They\'re a public asset. Gnaw on a public asset and it\'s a whole hearing. Nobody wants the hearing. The hearing is in here.'],
       4: ['Welcome back! You can sit anywhere! You\'re basically council now! You\'re not council. But basically.'],
@@ -806,6 +827,6 @@ defineMap('city_drainhall', {
     ex(m, 28, 18, ['A suggestion box. It is a shoebox. The slot has been chewed open. Inside: thirty suggestions.', 'Twenty-nine say "more snacks." One says "fewer meetings." It has been added to the agenda as item five, where it will never be reached.']);
 
     // ---------------------------------------------------------- the boss scene
-    m.trigger(1, 8, 28, 1, bossScene, { when: s => s.flag('ch4.pipJoined') && !s.flag('ch4.done') });
+    m.trigger(1, 8, 28, 1, bossScene, { when: s => s.flag('ch4.pipFound') && !s.flag('ch4.done') });
   },
 });

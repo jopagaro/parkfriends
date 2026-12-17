@@ -237,6 +237,7 @@ register(ITEMS, {
   sq_balloon:      { name: 'Red Balloon', kind: 'key', price: 0, desc: 'Tilly\'s balloon. Red. Slightly deflated. The face drawn on it is worried. It has reasons now.' },
   sq_bus_cap:      { name: 'Driver\'s Cap', kind: 'key', price: 0, desc: 'ROUTE 41. Blew into the park lost & found in 2009. Wearing it makes you feel like you know where you\'re going.' },
   sq_spare_key:    { name: 'Spare Key', kind: 'key', price: 0, desc: 'The spare key to the Fenwicks\' Buick. It means "we\'re in the car." It has always meant "we\'re in the car."' },
+  sq_krisps_bag:   { name: 'Empty Krisps Bag', kind: 'key', price: 0, desc: 'KORVAC KRISPS. "Just Go Along With It." Empty. Evidence. Ranger Bev wants every one of these.', useText: 'You sniff the bag. You feel like agreeing with something. You decide not to.' },
   sq_card:         { name: 'Retirement Card', kind: 'key', price: 0, desc: '"HAPPY RETIREMENT HAL!" Needs signatures: Frankie, Cap\'n Murl, Prof. Glimm, and Marcel the mime.' },
   // --- gear & charms
   sq_pell_hat:       { name: 'Brown Hat', kind: 'gear', price: 0, stats: { def: 6, luck: 4 }, desc: 'Mr. Pell\'s hat. Thirty years of patience, mostly in the brim.' },
@@ -261,6 +262,7 @@ register(ITEMS, {
   sq_bus_pass:       { name: 'Route 41 Transfer', kind: 'charm', price: 0, stats: { spd: 10, luck: 2 }, desc: 'Fifteen years old, never used, technically still valid. Rhoda honors it on any bus, forever.' },
   sq_lanyard:        { name: 'Info Desk Lanyard', kind: 'charm', price: 0, stats: { guts: 6, luck: 6, def: 2 }, desc: 'It opens nothing. It never opened anything. But people trust you when you wear it.' },
   sq_crystal_ball:   { name: 'Empty Crystal Ball', kind: 'charm', price: 0, stats: { luck: 12, spd: 2 }, desc: 'A snow globe with the snow taken out. There\'s nothing in it. That was always the trick. Still works.' },
+  sq_ranger_whistle: { name: 'Bev\'s Whistle', kind: 'charm', price: 0, stats: { guts: 9, def: 4, luck: 3 }, desc: 'You blow it when something\'s wrong. Bev blew it once, down the hall, at her boss. Still warm from the moment.' },
   sq_hal_hardhat:    { name: 'Hal\'s Hard Hat', kind: 'gear', price: 0, stats: { def: 10 }, desc: '41 years on the job. Covered in stickers. One says "I SURVIVED THE 1998 CONE SHORTAGE."' },
 });
 
@@ -479,7 +481,7 @@ function* hankTalk(g) {
   }
   yield g.say('Hank', staged(g.state, {
     0: 'Hank. Local 212, Job Site Liaison. I liaise. Mostly with sandwiches. The sandwiches have been very receptive.',
-    6: 'Rex went home and slept for nineteen hours. I sat on his truck the whole time. Solidarity.',
+    6: 'Rex keeps a clipboard nobody\'s allowed to read. I read it. Upside down. From a girder. It said DIG IT. I didn\'t like how it said it.',
     8: 'They\'re filling the hole back in. I\'m supervising. Nobody asked me to. That\'s leadership.',
   }));
 }
@@ -1027,7 +1029,7 @@ function* momHook(g) {
       ].filter(Boolean));
       if (yield g.give('sq_postcard')) g.set('sq.gnome.mom');
     }
-    yield g.say('Mom', 'Anyway, where was I. Oh! Hello!');
+    yield g.say('Mom', 'Anyway. Where was I? Oh, right. The book.');   // leads into the save question; she has already said hello
   } else if (g.flag('sq.mom.start') && !g.flag('sq.mom.done') && g.chance(0.5)) {
     yield g.say('Mom', ['How\'s the soup coming? You still need: ' + momMissing(g).join(', ') + '.', g.random(['Anyway. Hello! Hi!', 'Your Uncle Morris made this soup once with two stones. We don\'t talk about the second stone. Anyway! Hi!'])]);
   }
@@ -1812,6 +1814,88 @@ function* esmeraldaParade(g) {
   sqToast(g, '"Madame Esmeralda Is Never Wrong" complete!');
 }
 
+// ============================================================================ 24. FREE SAMPLES (park + downtown -> Ranger Bev)
+// Empty Korvac Krisps bags ("Just Go Along With It.") are everywhere. Bev is quietly building a case against her boss.
+let bagCanvas = null;
+function krispBag() {   // fallback sprite until the props owner's 'korvac_bag' exists
+  if (bagCanvas) return bagCanvas;
+  const c = makeCanvas(12, 12), g = c.getContext('2d');
+  const px = (col, x, y, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const K = '#2b1d3a';
+  px(K, 1, 3, 10, 8); px(K, 2, 2, 8, 1);
+  px('#e8484e', 2, 3, 8, 7); px('#f27a6a', 2, 3, 8, 1);       // bag
+  px('#f2d24a', 3, 5, 6, 3); px('#e8484e', 5, 6, 2, 1);       // label
+  px('#c83a3a', 2, 9, 8, 1);
+  return (bagCanvas = c);
+}
+const KRISP_SPOTS = [   // [map, frac x, frac y]
+  ['park', 0.12, 0.3], ['park', 0.45, 0.62], ['park', 0.88, 0.25], ['park', 0.3, 0.88],
+  ['city', 0.15, 0.55], ['city', 0.6, 0.15], ['city', 0.85, 0.75], ['city', 0.4, 0.92],
+];
+const KRISP_TIERS = [[4, 'sundae', 2], [8, 'sq_ranger_whistle', 1]];
+const krispTotal = () => KRISP_SPOTS.filter(([id]) => MAPS[id]).length;
+const krispHanded = s => Math.max(0, Math.min(KRISP_SPOTS.length, Number(s.flag('sq.krisp.handed')) || 0));
+function* krispPickup(g, i) {
+  yield g.say(null, g.random([
+    '(An empty bag of Korvac Krisps. "FREE SAMPLE! Just Go Along With It." The bag smells like agreeing.)',
+    '(A Korvac Krisps bag, licked clean. On the back, in very small print: "May cause agreement.")',
+    '(An empty Korvac Krisps bag, folded into a tiny neat square. Whoever ate these was VERY cooperative.)',
+  ]));
+  yield g.give('sq_krisps_bag', 1, { silent: true });
+  g.set('sq.krisp.' + i);
+  g.npc('sq_krisp_' + i)?.hide();
+  const carried = g.count('sq_krisps_bag'), found = KRISP_SPOTS.filter((_, k) => g.flag('sq.krisp.' + k)).length;
+  yield g.say(null, `(${leadName(g)} pocketed the bag. That's ${found} of ${krispTotal()}.)`);
+  if (!g.flag('sq.krisp.start') && carried === 1) yield g.say(null, '(Somebody official should probably see this. Ranger Bev, maybe.)');
+}
+// Runs before Ranger Bev's own chat at the ranger station. Returns true if it took the conversation.
+function* bevKrisps(g) {
+  const carried = g.count('sq_krisps_bag'), handed = krispHanded(g.state), total = krispTotal();
+  if (!g.flag('sq.krisp.start')) {
+    if (prog(g.state) < 1 && !carried) return false;
+    yield g.say('Ranger Bev', [
+      '(quietly) Can I ask you something off the record? Those free Korvac Krisps. They\'re by every bench.',
+      'Nobody remembers taking one. Everybody who eats one says "sounds good!" to everything. I asked Chief Thorne about it.',
+      'He said "Don\'t worry about it, Bev." That\'s four times this week. I\'ve started worrying about it on a schedule.',
+      'If you find any empty bags, in the park or downtown, bring them to me. I\'m making a scrapbook. A very serious scrapbook. With dates.',
+    ]);
+    g.set('sq.krisp.start');
+    sqToast(g, `"Free Samples": bring empty Korvac Krisps bags from the park and downtown to Ranger Bev (${handed}/${total}).`);
+    if (!carried) return true;
+  }
+  if (!carried) return false;
+  const now = Math.min(total, handed + carried);
+  g.take('sq_krisps_bag', carried);
+  g.set('sq.krisp.handed', now);
+  yield g.say(null, `(${leadName(g)} hands over ${carried} empty bag${carried > 1 ? 's' : ''}. Bev puts on rubber gloves. Then a second pair.)`);
+  yield g.say('Ranger Bev', now >= total
+    ? [g.flag('conspiracy.slips') || prog(g.state) >= 4   // the raccoons' shipping slips (Ch4) are where the name first turns up
+        ? 'That\'s all of them. Same lot number as those crates the raccoons had. "KORVAC FOODS, ATTN: CHIEF THORNE." The CHIEF. Of my RANGERS.'
+        : 'That\'s all of them. Every lot number ships to the same address. Somebody rubbed the address off with a thumb. A big, official thumb.',
+      'I\'m going to need a bigger corkboard. And more red string. And a sandwich I made myself.']
+    : now < 2 ? [`${now} of ${total}. I put it under a magnifying glass. It said "Just Go Along With It." I said "no." Out loud. To a bag. It felt incredible.`]
+    : g.random([
+      [`${now} of ${total}. I\'m labeling them. EXHIBIT A, EXHIBIT B. Dmitri wanted this one to be EXHIBIT DMITRI. I said no. He made a note.`],
+      [`${now} of ${total}. Same lot number on every bag. You know who orders snacks by the crate? Not rangers. Rangers bring a sandwich.`],
+      [`${now} of ${total}. I put one under a magnifying glass. It said "Just Go Along With It." I said "no." Out loud. To a bag. It felt incredible.`],
+    ]));
+  for (const [need, id, n] of KRISP_TIERS) {
+    const f = 'sq.krisp.r' + need;
+    if (now < Math.min(need, total) || g.flag(f)) continue;
+    g.set(f);
+    if (id === 'sq_ranger_whistle') {
+      yield g.say('Ranger Bev', 'Here. My ranger whistle. You blow it when something\'s wrong. I blew it at my boss yesterday. Just once. Down the hall. He didn\'t know where it came from. Best day of my career.');
+      yield g.give(id, n);
+      g.set('sq.krisp.done');
+      sqToast(g, '"Free Samples" complete!');
+    } else {
+      yield g.say('Ranger Bev', 'That\'s enough to start a case file. Here. Real snacks. From a store. With a receipt. Eat them with your whole free will.');
+      yield* reward(g, id, n, 60);
+    }
+  }
+  return true;
+}
+
 // ============================================================================ looks
 const L = {
   lou:      { skin: 'a', hair: '#c8a878', hairStyle: 'short', shirt: '#e8484e', pants: '#f2d24a', hat: 'cap', hatColor: '#f2f2f2' },
@@ -1851,6 +1935,7 @@ function* boardTalk(g, region) {
     add(!g.flag('sq.cap.met'), '"BOTTLE CAPS WANTED. See Cap\'n Murl by the water. Not a real captain."');
     add((g.flag('sq.snail.won') || 0) < 3, '"CHALLENGER WANTED: fastest snail in Bellwether seeks opponent. Must be slow. -M.Q."');
     add(g.has('sq_ficus'), '"The Old Oak gets the best sun in the park." (Somebody drew a little plant smiling.)');
+    add(prog(s) >= 1 && !g.flag('sq.krisp.start'), '"FREE KORVAC KRISPS! Take one! Take two! Just Go Along With It!" Underneath, in ranger green: "PLEASE DON\'T. -B."');
     add(!g.flag('sq.balloon.start'), '"LOST: red balloon. Has a face. The face is worried. Please tell Tilly if seen. -Tilly (age 7)"');
     add(!g.flag('sq.fortune.start'), '"PSYCHIC READINGS by Madame Esmeralda. First one free. All of them free. She just wants to be right."');
   } else if (region === 'suburb') {
@@ -1888,8 +1973,8 @@ const AMBIENT = {
     ['squirrel', C('squirrel'), N, { 0: '(The squirrel is burying something. It stops. It looks at you. It buries it faster.)', 1: '(The squirrel holds up an acorn, very seriously. You get the feeling it has a name, and that the name is private.)' }],
     ['picnicker', A({ skin: 'c', hair: '#5a2a1a', hairStyle: 'long', shirt: '#e88aa8', pants: '#5a5a8a' }), 'Picnicker', { 0: 'I brought a sandwich for me and a sandwich for the ants. It\'s about diplomacy.', 2: 'The ants returned my sandwich. Untouched. With a note: "We\'re fine. Are YOU fine?" I am not fine.', 6: 'Is the ground humming? I thought it was my sandwich. I\'ve been talking to my sandwich.' }],
     ['duckling', C('duckling'), N, { 0: '(A duckling is following you. It has decided you are its mother. You are a turtle. It does not care.)' }],
-    ['kid', A({ skin: 'd', hair: '#e8c85a', hairStyle: 'wild', shirt: '#f2d24a', pants: '#3a6aaa', kid: true }), 'Kid', { 0: 'Are you a turtle? A REAL turtle? Can you do a flip? You can\'t do a flip. That\'s okay. I can\'t either.', 4: 'My class hamster ran away. Mrs. Okafor says he "went to live on a farm." There\'s no farm in the city. I\'m onto her.', 8: 'I\'m in the parade! I\'m a tree! I have one line! It\'s "rustle"!' },
-      function* (g) { const p = prog(g.state); if (p >= 4 && p < 8 && g.inParty('pip')) yield g.say('Pip', '(whispering) Tell Mrs. Okafor the farm is going GREAT.'); }],
+    ['kid', A({ skin: 'd', hair: '#e8c85a', hairStyle: 'wild', shirt: '#f2d24a', pants: '#3a6aaa', kid: true }), 'Kid', { 0: 'Are you a turtle? A REAL turtle? Can you do a flip? You can\'t do a flip. That\'s okay. I can\'t either.', 2: 'My class hamster ran away. Mrs. Okafor says he "went to live on a farm." There\'s no farm near here. I\'m onto her.', 8: 'I\'m in the parade! I\'m a tree! I have one line! It\'s "rustle"!' },
+      function* (g) { const p = prog(g.state); if (p >= 2 && p < 8 && g.inParty('pip')) yield g.say('Pip', '(whispering) Tell Mrs. Okafor the farm is going GREAT.'); }],
     ['rabbit', C('rabbit'), N, { 0: '(A rabbit is eating one blade of grass with enormous concentration, like it\'s reading the terms and conditions.)' }],
     ['dogwalker', A({ skin: 'b', hair: '#3a2a1a', hairStyle: 'bun', shirt: '#9a6aca', pants: '#3a3a4a' }), 'Dog Walker', { 0: 'I walk six dogs. Today they\'re walking me. We\'re all fine with it.', 2: 'The dogs won\'t go near the fountain since the goose thing. Neither will I. We\'ve agreed.' }],
     ['dog', C('dog_small'), 'Small Dog', { 0: 'Arf! (Translation: "Have you seen a ball. Any ball. I\'ll take a theoretical ball.")', 3: 'Arf arf! (Translation: "The goose is nice now. I still don\'t trust him. I don\'t trust anyone taller than a bench.")' }],
@@ -2197,6 +2282,21 @@ BALLOON_STOPS.forEach((st, i) => onMap(st.map, m => {
   });
 }));
 
+// --- Free Samples: empty Korvac Krisps bags in the park and downtown; Ranger Bev takes them at the station
+KRISP_SPOTS.forEach(([id, fx, fy], i) => { if (MAPS[id]) extendMap(id, m => {
+  const k = KRISP_SPOTS.slice(0, i).filter(x => x[0] === id).length;
+  addNpc(m, 'sq_krisp_' + i, [{ near: ['bench', 'bin'], dx: 1, dy: 0, nth: 2 + k * 3 }, { frac: [fx, fy] }], {
+    ...(hasProp('korvac_bag') ? { prop: 'korvac_bag' } : { canvas: krispBag() }), name: 'Krisps Bag', solid: false,
+    when: s => !s.flag('sq.krisp.' + i), talk: function* (g) { yield* krispPickup(g, i); }, place: { up: 1, r: 8, avoid: [T.ROAD, T.CROSSWALK] },
+  });
+}); });
+for (const [mapId, npcId] of [['park_ranger', 'bev'], ['park', 'bev_gate']]) if (MAPS[mapId]) extendMap(mapId, m => {
+  const b = m.npcs.find(n => n.id === npcId);
+  if (!b || !b.talk) return;
+  const orig = b.talk;
+  b.talk = function* (g) { if (yield* bevKrisps(g)) return; yield* orig(g); };
+});
+
 // --- parade: everyone you helped turns up for Bellwether Day
 onMap('parade', m => {
   const say = (who, line) => function* (g) { yield g.say(who, line); };
@@ -2349,6 +2449,8 @@ export const SQ_LOG = [
       : 'Find Rhoda, the driver of the 41. She\'s on lunch somewhere downtown.' },
   { id: 'lost', title: 'Will the Parents of Duncan Fenwick...', region: 'bonus', started: s => !!s.flag('sq.lost.start'), done: s => !!s.flag('sq.lost.done'),
     hint: s => s.has('sq_spare_key') ? 'Bring the spare key to Duncan at the Galleria information desk.' : 'Find Duncan\'s parents in the suburb. They\'re waiting for someone.' },
+  { id: 'krisps', title: 'Free Samples', region: 'park', started: s => !!s.flag('sq.krisp.start'), done: s => !!s.flag('sq.krisp.done'),
+    hint: s => `Bring empty Korvac Krisps bags (park, downtown) to Ranger Bev at the station: ${krispHanded(s)}/${krispTotal()} handed in.` },
   { id: 'fortune', title: 'Madame Esmeralda Is Never Wrong', region: 'park', started: s => !!s.flag('sq.fortune.start'), done: s => !!s.flag('sq.fortune.done'),
     hint: s => { const p = prog(s), i = PREDICTIONS.findIndex((x, k) => !s.flag('sq.fortune.p' + (k + 1)));
       if (i < 0) return 'All three came true. Find Madame Esmeralda at the parade for her secret.';
@@ -2361,5 +2463,6 @@ export const SQ_SCRIPTS = {
   glimmTalk, murlTalk, fernsbyTalk, marcelTalk, frankieTalk, gusTalk, pamTalk, marjorieTalk, statueTalk, momPhone, carlTalk, halTalk,
   plantCarl, boardTalk, momHook, unionBench,
   nigelTalk, threadDevice, notesTalk, wandaTalk, coneTalk, glendaTalk, echoTalk, wordBox,
+  krispPickup, bevKrisps,
   tillyTalk, tillyParade, balloonSighting, balloonParade, halvorsenTalk, catNeighborTalk, rhodaTalk, busOffer, duncanTalk, fenwickTalk, esmeraldaTalk, esmeraldaParade,
 };

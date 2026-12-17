@@ -364,6 +364,7 @@ function* dakotaTalk(g) {
     'The breakers in back are labeled wrong. WINDMILL is the snack bar. WINDMILL (REAL) is the windmill. DO NOT is... do not.',
     'People ask why I stay. Honestly? The commute is great. I live in the walk-in freezer. Kidding. It\'s the supply closet.',
     'Skee-ball\'s still on. The prize counter is me, too. I\'m a lot of the business, structurally.',
+    g.flag('epilogue.done') ? 'Korvac sent a recall notice for those free chips. Bogey had already recalled them. Into the dumpster. One bag at a time. It took him a week.' : 'A guy in a Korvac polo dropped off a case of free chips. Korvac Krisps: "Just Go Along With It." Bogey sat on the box all day and hissed at it. I don\'t trust a chip with a slogan. I trust Bogey.',
   ]));
 }
 

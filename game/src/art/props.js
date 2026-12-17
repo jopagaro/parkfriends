@@ -4379,6 +4379,147 @@ Object.assign(BUILD, {
   },
 });
 
+
+// ================================================================== KORVAC CONSPIRACY (snack brand, park closure, Pip's cage)
+// tiny 3x5 caps font for stamps and small signage
+const T3 = {
+  A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', F: '111100110100100',
+  G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010', K: '101101110101101', L: '100100100100111',
+  M: '1000111011101011000110001', N: '110101101101101', O: '010101101101010', P: '110101110100100', Q: '010101101110011', R: '110101110101101',
+  S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010', W: '1000110001101011010101010', X: '101101010101101',
+  Y: '101101010010010', Z: '111001010100111', '!': '010010010000010', '.': '000000000000010', '-': '000000111000000',
+};
+const t3cw = ch => ch === ' ' ? 3 : (T3[ch] ? T3[ch].length / 5 : 3) + 1;
+function t3w(s) { let w = 0; for (const ch of String(s).toUpperCase()) w += t3cw(ch); return Math.max(0, w - 1); }
+function t3(pc, s, x, y, c) {
+  for (const ch of String(s).toUpperCase()) {
+    const g = T3[ch];
+    const gw = g ? g.length / 5 : 0;
+    if (g) for (let j = 0; j < 5; j++) for (let i = 0; i < gw; i++) if (g[j * gw + i] === '1') pc.set(x + i, y + j, c);
+    x += t3cw(ch);
+  }
+}
+const KV = { red: tone('#e8582a', 0.3, 0.3), yel: tone('#f6c838', 0.28, 0.35), cream: '#fff6d8' };
+// Korvac's mascot logo: a too-happy little face (5x5)
+function korvacLogo(pc, x, y, face = KV.yel.b, ink = '#b8301c') {
+  pc.ascii(['.fff.', 'fkfkf', 'fffff', 'fkkkf', '.fff.'], { f: face, k: ink }, x, y);
+}
+
+Object.assign(BUILD, {
+  // dropped bag of Korvac Krisps (flat litter)
+  korvac_bag(o) {
+    const pc = new Pix(17, 11), r = KV.red;
+    pc.rect(3, 2, 10, 7, r.b); pc.hline(3, 12, 2, r.l); pc.hline(3, 12, 8, r.d);
+    for (let y = 2; y < 9; y++) { pc.set(2, y, (y & 1) ? r.l : r.d); pc.set(13, y, (y & 1) ? r.d : r.l); } // crimped ends
+    pc.hline(3, 12, 5, KV.yel.b);
+    korvacLogo(pc, 6, 3);
+    pc.set(12, 3, '#ffffff'); pc.set(11, 3, '#ffd0b8');
+    for (const [x, y] of [[15, 7], [14, 9], [16, 9], [15, 10]]) pc.set(x, y, '#e8b04a'); // spilled krisps
+    pc.outline('#2b1d3aa0');
+    const c = pc.toCanvas();
+    return { frames: [o.flip ? flipC(c) : c], ax: 8, ay: 9, col: null, flat: true };
+  },
+  // stack of shipping crates stamped KORVAC {stack:1|2}
+  korvac_crate(o) {
+    const two = (o.stack ?? 2) !== 1, W = 36, H = two ? 32 : 19, base = H - 2, pc = new Pix(W, H);
+    const wood = tone('#c89a5a', 0.3, 0.28), stamp = '#b8301c';
+    const crate = (x, y, w, h) => {
+      pc.box(x, y, w, h, wood); pc.frame(x, y, w, h, wood.dd);
+      for (let yy = y + 4; yy < y + h - 1; yy += 4) pc.hline(x + 1, x + w - 2, yy, wood.d);
+      pc.vline(x + 2, y + 1, y + h - 2, wood.d); pc.vline(x + w - 3, y + 1, y + h - 2, wood.d);
+    };
+    crate(2, base - 14, 32, 14);
+    pc.rect(6, base - 11, 24, 7, mix(wood.b, '#fff6d8', 0.35));
+    t3(pc, 'KORVAC', 7, base - 10, stamp);
+    if (two) {
+      crate(8, base - 27, 20, 13);
+      korvacLogo(pc, 12, base - 23, mix(wood.b, '#fff6d8', 0.4), stamp);
+      pc.hline(19, 25, base - 22, stamp); pc.hline(19, 24, base - 20, stamp); // "this side up" scrawl
+      pc.set(25, base - 23, stamp); pc.set(26, base - 22, stamp); pc.set(25, base - 21, stamp);
+    }
+    return { frames: [done(pc, [18, base, 17, 2])], ax: 18, ay: base, col: [-16, -9, 32, 10] };
+  },
+  // official red/white closure sign on two posts (distinct from the wooden park signs)
+  closed_notice(o) {
+    const W = 52, H = 40, base = 38, pc = new Pix(W, H), red = tone('#d83a3a', 0.3, 0.3);
+    for (const x of [9, 41]) pc.box(x, 24, 2, base - 24, M.METAL, { top: false });
+    pc.rect(2, 2, 48, 24, '#fbf8f0'); pc.frame(2, 2, 48, 24, red.d);
+    pc.rect(3, 3, 46, 9, red.b); pc.hline(3, 48, 3, red.l);
+    t3(pc, 'PARK CLOSED', 26 - Math.round(t3w('PARK CLOSED') / 2), 5, '#ffffff');
+    t3(pc, 'FOR SAFETY', 26 - Math.round(t3w('FOR SAFETY') / 2), 14, '#3a2a3a');
+    t3(pc, 'REVIEW', 26 - Math.round(t3w('REVIEW') / 2), 20, '#3a2a3a');
+    // official seal + hazard corners
+    pc.ellipse(44.5, 21.5, 2.6, 2.6, '#e8b830'); pc.set(44, 21, '#a87818');
+    // caution tape tied between the posts
+    for (let x = 9; x <= 42; x++) { const y = 31 + Math.round(Math.sin((x - 9) / 33 * Math.PI) * 1.5); pc.set(x, y, ((x >> 2) & 1) ? '#2a2838' : '#f2d24a'); pc.set(x, y + 1, ((x >> 2) & 1) ? '#1a1828' : '#c8a028'); }
+    return { frames: [done(pc, [26, base, 20, 2])], ax: 26, ay: base, col: [-18, -3, 36, 4] };
+  },
+  // Pip's cage: tray + wire bars (gaps stay see-through so an NPC inside shows), wheel, bottle
+  hamster_cage(o) { return hamsterCage(o, false); },
+  hamster_cage_empty(o) { return hamsterCage(o, true); },
+  // free-sample promo table with a branded umbrella
+  korvac_stand(o) {
+    const W = 44, H = 48, base = 45, pc = new Pix(W, H), r = KV.red, y = KV.yel;
+    // umbrella pole + canopy (alternating red/yellow panels) with scalloped valance
+    pc.box(21, 12, 2, 22, M.METAL, { top: false });
+    const panels = 6;
+    for (let k = 0; k < panels; k++) {
+      const x0 = 2 + k * 40 / panels, x1 = 2 + (k + 1) * 40 / panels;
+      pc.pgon([[x0, 14], [x1, 14], [22 + (x1 - 22) * 0.12, 3], [22 + (x0 - 22) * 0.12, 3]], k & 1 ? y : r, { sd: [0, 1] });
+    }
+    for (let x = 2; x < 42; x += 4) pc.blob(x + 2, 14.5, 2.2, 1.8, ((x / 4) & 1) ? y : r, { flat: true });
+    pc.rect(21, 1, 2, 2, KV.yel.l);
+    korvacLogo(pc, 14, 7, KV.cream, '#b8301c'); korvacLogo(pc, 25, 7, KV.cream, '#b8301c');
+    // table with branded skirt
+    pc.box(4, 27, 36, 4, tone('#f6f0e2', 0.2, 0.3));
+    pc.rect(5, 31, 34, 13, r.b); pc.hline(5, 38, 31, r.d); pc.vline(38, 31, 43, r.d);
+    for (let x = 6; x < 38; x += 4) pc.set(x, 43, r.d);
+    korvacLogo(pc, 8, 34, y.b, '#8a2414');
+    t3(pc, 'FREE', 16, 33, KV.cream); t3(pc, 'KRISPS', 15, 38, y.b);
+    // sample cups + a bowl of krisps on the table
+    for (const x of [8, 12, 30, 34]) { pc.rect(x, 25, 3, 3, '#ffffff'); pc.set(x + 1, 25, '#e8b04a'); pc.set(x + 2, 27, '#d8d0c0'); }
+    pc.blob(21.5, 26, 4.5, 2, tone('#e8582a', 0.3, 0.3), { flat: true }); pc.hline(19, 24, 25, '#f6c838');
+    return { frames: [done(pc, [22, base, 19, 2])], ax: 22, ay: base, col: [-18, -6, 36, 7] };
+  },
+});
+function hamsterCage(o, empty) {
+  const W = 42, H = 30, base = 27, R = 34, pc = new Pix(W, H); // R = right wall x
+  const tray = tone(g_col(o.color, '#4ab0a0'), 0.3, 0.3), wire = '#c8ccd8', wireD = '#8a8ea4';
+  // tray with bedding visible on the floor
+  pc.box(2, 20, R - 1, 7, tray); pc.hline(3, R - 2, 22, tray.d);
+  pc.rect(3, 18, R - 3, 2, '#e8d098'); for (let x = 4; x < R - 1; x += 3) pc.set(x, 18, '#c8a868');
+  // corner posts + arched roof rail (these get the ink outline)
+  pc.vline(3, 5, 19, wireD); pc.vline(R, 5, 19, wireD);
+  pc.hline(5, R - 2, 2, wireD); pc.set(4, 3, wireD); pc.set(R - 1, 3, wireD); pc.set(3, 4, wireD); pc.set(R, 4, wireD);
+  // water bottle clipped on the right
+  pc.rect(R + 1, 6, 3, 8, '#7ac0f0'); pc.set(R + 1, 6, '#c8ecff'); pc.vline(R + 3, 7, 13, '#4a90c8'); pc.rect(R + 1, 5, 3, 1, '#4a64c8');
+  pc.set(R + 1, 14, wireD); pc.set(R, 15, wireD);
+  // food bowl + (empty only) scattered seeds
+  pc.rect(R - 6, 17, 5, 2, '#e8603a'); pc.hline(R - 5, R - 3, 17, '#f6c838');
+  if (empty) { pc.set(18, 19, '#c8a868'); pc.set(22, 18, '#7a5a3a'); pc.set(15, 19, '#7a5a3a'); }
+  pc.outline(INK);
+  // exercise wheel (inside, far left)
+  const wx = 8.5, wy = 13;
+  for (let a = 0; a < TAU; a += 0.06) pc.set(Math.round(wx + Math.cos(a) * 3.8), Math.round(wy + Math.sin(a) * 4.3), '#e8603a');
+  for (let a = 0; a < TAU; a += TAU / 6) pc.line(Math.round(wx), Math.round(wy), Math.round(wx + Math.cos(a) * 3), Math.round(wy + Math.sin(a) * 3.4), '#c84a2a');
+  pc.line(Math.round(wx), Math.round(wy), 6, 18, wireD); pc.line(Math.round(wx), Math.round(wy), 11, 18, wireD);
+  // bars: thin, no ink, gaps stay transparent so Pip (an NPC inside) shows through
+  const dx0 = 24, dx1 = 30; // door span (right side, away from the wheel)
+  for (let x = 6; x < R; x += 4) {
+    if (empty && x > dx0 && x < dx1) continue;
+    for (let y = 4; y < 18; y++) if (!(Math.hypot(x - wx, y - wy) < 4.4)) pc.set(x, y, (y & 3) === 0 ? wireD : wire);
+  }
+  pc.hline(4, R - 1, 4, wire); pc.hline(4, R - 1, 11, wireD);
+  if (!empty) { // closed door frame + latch
+    pc.frame(dx0, 8, dx1 - dx0 + 1, 10, wireD); pc.rect(dx1 + 1, 12, 2, 2, '#f2d24a');
+  } else { // door swung open off its hinge, hanging outside the right wall
+    pc.line(dx1, 8, dx1 + 6, 10, wireD); pc.line(dx1, 17, dx1 + 6, 19, wireD); pc.line(dx1 + 6, 10, dx1 + 6, 19, wireD);
+    for (let k = 2; k < 6; k += 2) pc.line(dx1 + k, 9 + Math.round(k / 3), dx1 + k, 18 + Math.round(k / 3), wire);
+  }
+  const c = done(pc, [19, base, 18, 2], '#00000000');
+  return { frames: [c], ax: 19, ay: base, col: [-17, -6, 34, 7] };
+}
+
 BUILD.cattail = BUILD.reeds;
 BUILD.streetlight = () => BUILD.lamp({ lit: true });
 

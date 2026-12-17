@@ -556,6 +556,17 @@ Object.assign(HEADS, {
     side: ['..............', '.....hhhhh....', '....hhhhhhh...', '...hhhhsssss..', '...hhsssssEs..',
       '...hssssssks..', '....sssssssss.', '.....SSSSS....'],
   },
+  pompadour: {
+    // tall swept-up quiff, 1 row taller than other heads (above: 1, dropped under a hat);
+    // H = the shaded roll under the quiff, slicked short sides
+    above: 1,
+    down: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhHHHHhhh..', '..hssssssssh..', '..hsEssssEsh..',
+      '..Ssksssskss..', '...ssssssss...', '....SSSSSS....'],
+    up: ['....hhhhhh....', '....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhhh..', '..hhhhhhhhhh..',
+      '..Shhhhhhhhs..', '...hhhhhhhh...', '....SSSSSS....'],
+    side: ['.....hhhhhhh..', '....hhhhhhhhhh', '...hhhhhhhhhh.', '...hhhhHHHHH..', '...hhhhsssss..', '...hhhssssEs..',
+      '...hhsssssks..', '....sssssssss.', '.....SSSSS....'],
+  },
   swoop: {
     down: ['....hhhhhh....', '...hhhhhhhhh..', '..hhhhhhhhhhh.', '..hhhhhhhsshh.', '..hhEssssEsh..',
       '..Ssksssskss..', '...ssssssss...', '....SSSSSS....'],
@@ -620,6 +631,13 @@ Object.assign(HATS, {
     up: ['..............', '...w..j..Y....', '..lYjlwYljYj..'],
     side: ['..............', '....j..Y......', '...jlYwlj.....'],
   },
+  campaign: {
+    // Smokey-style ranger campaign hat: pinched peak, dark band, flat full-width brim
+    above: 1,
+    down: ['......cc......', '.....cCCc.....', '....cCccCc....', '....BBBBBB....', 'bbbbbbbbbbbbbb'],
+    up: ['......cc......', '.....cCCc.....', '....cCccCc....', '....BBBBBB....', 'bbbbbbbbbbbbbb'],
+    side: ['.......cc.....', '......cCCc....', '.....cCccCc...', '.....BBBBBB...', 'bbbbbbbbbbbbbb'],
+  },
   santa: {
     down: ['....ccccccC...', '...ccccccccCC.', '..cccccccccc.w', '..wwwwwwwwww.w'],
     up: ['...Cccccccc...', '.CCccccccccc..', 'w.cccccccccc..', 'w.wwwwwwwwww..'],
@@ -630,6 +648,7 @@ Object.assign(HATS, {
 const HAT_COLORS = {
   beret: '#3a3a5a', cowboy: '#9a6a3a', sunhat: '#ecc485', bikehelmet: '#4a9ae8', tophat: '#3a3448',
   bandana: '#d84850', visor: '#f4f4f8', headphones: '#4a4a5e', flowercrown: '#58a84a', santa: '#d84850',
+  campaign: '#7a5a32',
 };
 
 // ------------------------------------------------------------------ face / body overlays
@@ -644,6 +663,12 @@ const GLASSES = {
   sun: {
     down: { 4: '...KwKKKKKK...', 5: '...KKK..KKK...' },
     side: { 4: '......GGKwK...', 5: '.........KKK..' },
+    up: { 4: '..G........G..' },
+  },
+  // mirrored aviators: pale-blue mirror lenses (m/M) with a glint, dark bridge
+  aviator: {
+    down: { 4: '...mwmGGmwm...', 5: '...MMM..MMM...' },
+    side: { 4: '......GGmwm...', 5: '.........MMM..' },
     up: { 4: '..G........G..' },
   },
 };
@@ -840,10 +865,11 @@ export function partySprite(id) {
 
 // look: {skin, hair, hairStyle, shirt, pants, shoes, hat, hatColor, kid, coat, accent, accentStyle,
 //        glasses, beard, old, dress, apron, backpack, scarf, stripes, costume, costumeColor}
-//   hairStyle: short|long|bun|bald|wild|ponytail|afro|mohawk|mullet|pigtails|curly|buzz|swoop
+//   hairStyle: short|long|bun|bald|wild|ponytail|afro|mohawk|mullet|pigtails|curly|buzz|swoop|pompadour
 //   hat: cap|ranger|hardhat|police|beanie|crown|chef|beret|cowboy|sunhat|bikehelmet|tophat|bandana|
-//        visor|headphones|flowercrown|santa
-//   glasses: true|'sun'   beard: 'full'|'stache'|'goatee'   old: true (gray hair default, stoop, cane)
+//        visor|headphones|flowercrown|santa|campaign
+//   accentStyle: vest|badge|shield|tie|sash   collar: true (white shirt collar)   look may also be a NAMED_LOOKS id string ('thorne', 'mayor_johnson')
+//   glasses: true|'sun'|'aviator'   beard: 'full'|'stache'|'goatee'   old: true (gray hair default, stoop, cane)
 //   dress: true (shirt color) | '#hex' (skirt color)   apron/backpack: true|'#hex'   scarf/stripes: '#hex'
 //   costume: 'hotdog'|'mascot'|'mime'   (costumeColor: mascot fur)
 //   nude: true (bare skin, black censor bar over the hips; kids get a towel instead)
@@ -870,7 +896,18 @@ function overlay(g, over) {
 }
 const shiftRight = g => g.map(a => ['.'].concat(a.slice(0, a.length - 1)));
 
+// Named story looks. Content can pass the id as the look: { look: 'thorne' },
+// or spread it for variants: { look: { ...NAMED_LOOKS.thorne, glasses: false } }.
+export const NAMED_LOOKS = {
+  // Chief Park Ranger Thorne (corrupt): dark olive uniform, campaign hat, mirrored aviators, gold badge
+  thorne: { skin: 'a', hair: '#3a2a1a', hairStyle: 'buzz', beard: 'stache', hat: 'campaign', hatColor: '#6a4a2a',
+    glasses: 'aviator', shirt: '#4e5a32', pants: '#2e3424', shoes: '#1e1a16', accent: '#f2d24a', accentStyle: 'shield' },
+  // Mayor Johnson: silver pompadour, navy suit, red mayoral sash
+  mayor_johnson: { skin: 'a', hair: '#dcdce8', hairStyle: 'pompadour', shirt: '#26306a', pants: '#26306a', coat: true, collar: true,
+    shoes: '#1a1420', accent: '#d83848', accentStyle: 'sash' },
+};
 export function humanSprite(look) {
+  if (typeof look === 'string') look = NAMED_LOOKS[look] || {};
   const key = 'h:' + JSON.stringify(look);
   if (cache.has(key)) return cache.get(key);
   look = look || {};
@@ -903,6 +940,7 @@ export function humanSprite(look) {
     d: dressC, D: darken(dressC, 0.22), a: apronC, A: darken(apronC, 0.18),
     v: packC, V: darken(packC, 0.3), f: scarfC, F: darken(scarfC, 0.28), z: stripeC, Z: darken(stripeC, 0.2),
     n: '#8a5a32',
+    m: '#d4ecff', M: '#7a9ad8',
   };
   if (bare) {
     const towelC = col(look.towel) || '#f4f2ec';
@@ -932,13 +970,15 @@ export function humanSprite(look) {
   const head = HEADS[look.hairStyle || 'short'] || HEADS.short;
   const hat = look.hat ? HATS[look.hat] : null;
   const dirSprite = (dir) => {
-    let headRows = head[dir].slice();
+    // heads with `above` carry extra crest rows on top: overlays index the 8 core rows
+    const hAbove = head.above || 0;
+    let headRows = head[dir].slice(hAbove);
     const bodyKey = dir === 'side' ? 'bodySide' : 'bodyDown';
     // face: beard, glasses, face paint lips
     let hg = toGrid(headRows);
     const beard = look.beard && BEARDS[look.beard];
     if (beard) overlay(hg, beard[dir]);
-    const gl = look.glasses && GLASSES[look.glasses === 'sun' ? 'sun' : 'true'];
+    const gl = look.glasses && GLASSES[look.glasses === 'sun' || look.glasses === 'aviator' ? look.glasses : 'true'];
     if (gl) overlay(hg, gl[dir]);
     if (look._paint) overlay(hg, dir === 'down' ? { 6: '......rr......' } : dir === 'side' ? { 6: '..........rr..' } : null);
     if (look.scarf) overlay(hg, dir === 'side' ? { 7: '....ffffff....' } : { 7: '...ffffffff...' });
@@ -953,7 +993,7 @@ export function humanSprite(look) {
         for (let x = 0; x < 14; x++) out += (hr[x] && hr[x] !== '.') ? hr[x] : ((i < above + 2 && !hat.keep) ? '.' : r[x]);
         return out;
       });
-    }
+    } else if (hAbove) headRows = head[dir].slice(0, hAbove).concat(headRows);
     if (look.old && dir === 'side') headRows = fromGrid(shiftRight(toGrid(headRows)));
     let body = HUMAN_BODY[dir].slice();
     let feet = HUMAN_FEET[dir];
@@ -969,15 +1009,28 @@ export function humanSprite(look) {
     }
     if (look.coat && !bare) body = body.map((r, i) => i >= 6 && i <= 8 ? r.replace(/p/g, 't').replace(/P/g, 'T') : r);
     if (look.stripes && !bare) body = body.map((r, i) => (i === 1 || i === 3 || i === 5 || (look.coat && i === 7)) ? r.replace(/t/g, 'z').replace(/T/g, 'Z') : r);
-    if (look.accent && dir !== 'up') {
+    if (look.accent && dir !== 'up' && look.accentStyle !== 'sash') {
       body = body.map((r, i) => {
         if (i < 1 || i > 5) return r;
         const a = r.split('');
         if (dir === 'down') {
           if (look.accentStyle === 'vest') { a[4] = 'x'; a[9] = 'x'; }
           else if (look.accentStyle === 'badge') { if (i === 2) a[9] = 'x'; }
+          else if (look.accentStyle === 'shield') { if (i === 2) { a[8] = 'x'; a[9] = 'x'; } if (i === 3) { a[8] = 'X'; a[9] = 'X'; } }
           else a[7] = i === 1 ? 'x' : (i < 5 ? 'X' : a[7]);
         } else if (look.accentStyle === 'vest') a[6] = 'x';
+        return a.join('');
+      });
+    }
+    if (look.collar && dir === 'down') body[0] = body[0].slice(0, 6) + 'ww' + body[0].slice(8);
+    if (look.accent && look.accentStyle === 'sash') {
+      // diagonal sash, shoulder to hip (mirrored on the back)
+      body = body.map((r, i) => {
+        if (i > 5) return r;
+        const a = r.split('');
+        if (dir === 'down') { a[4 + i] = 'x'; a[5 + i] = 'X'; }
+        else if (dir === 'up') { a[9 - i] = 'x'; a[8 - i] = 'X'; }
+        else if (i <= 4) a[5 + i] = 'x';
         return a.join('');
       });
     }
@@ -1093,6 +1146,9 @@ export const CAST_SAMPLES = [
   ['mascot', { costume: 'mascot', shirt: '#3f9a5a' }],
   ['mime', { costume: 'mime' }],
   ['kid hotdog', { costume: 'hotdog', kid: true, skin: 'b' }],
+  ['thorne', 'thorne'],
+  ['bev ref', { skin: 'b', hair: '#6a3a22', hairStyle: 'bun', shirt: '#7a9a52', pants: '#6a5a3a', shoes: '#4a3022', hat: 'ranger', hatColor: '#a8844a', accent: '#f2d24a', accentStyle: 'badge' }],
+  ['mayor johnson', 'mayor_johnson'],
   // Synergy Signal parade mob (corporate mind control gag) and the towel-clad aftermath
   ['synergy mob', { nude: true, glassy: true, hairStyle: 'short', hair: '#5a3a2a' }],
   ['mob old', { nude: true, glassy: true, old: true, beard: 'full', hairStyle: 'bald', skin: 'b' }],

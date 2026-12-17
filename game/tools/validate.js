@@ -141,7 +141,8 @@ const hint = (id, pool) => { const s = L.suggest(String(id), pool); return s.len
 // ------------------------------------------------------------------ flag bookkeeping
 const SETS = new Map(), READS = new Map(), DYNSET = [];
 // audit recorder (tools/validate_audit.js): what scripts give/battle/shop/say, and from where
-const AUD = { cur: null, battles: [], gives: [], shops: [], music: [], warps: [], palGrants: [], text: new Map(), itemUse: new Map() };
+const AUD = { cur: null, battles: [], gives: [], shops: [], music: [], warps: [], palGrants: [], runs: [], text: new Map(), itemUse: new Map() };
+const GATEREADS = new Map(); // flag -> Set('<when label> (file)') read inside a `when` (visibility / gate)
 const audRec = (list, o) => { if (AUD.cur) list.push({ ...AUD.cur, ...o }); };
 const addLoc = (M, k, loc) => { if (!M.has(k)) M.set(k, new Set()); if (loc) M.get(k).add(loc); };
 
@@ -213,8 +214,8 @@ function makeState(late, ctxRef) {
   // record scripted Friend Book grants (state.pals[id] = true) for the pal audit
   st.pals = new Proxy({}, { set(t, k, v) { if (v && typeof k === 'string') audRec(AUD.palGrants, { pal: k, map: AUD.cur?.home }); t[k] = v; return true; } });
   const of = st.flag.bind(st), os = st.set.bind(st);
-  st.flag = n => { addLoc(READS, n, ctxRef.loc()); if (typeof n !== 'string') W(ctxRef.file(), 'flag', `flag() called with non-string ${String(n)} in ${ctxRef.label()}`); return late ? (VALUED.has(n) ? (st.flags[n] ?? 1) : true) : of(n); };
-  st.set = (n, v) => { addLoc(SETS, n, ctxRef.loc()); os(n, v); };
+  st.flag = n => { AUD.cur?.run?.reads.add(n); if (CTX.gate) addLoc(GATEREADS, n, `${CTX.gate} (${CTX.file()})`); addLoc(READS, n, ctxRef.loc()); if (typeof n !== 'string') W(ctxRef.file(), 'flag', `flag() called with non-string ${String(n)} in ${ctxRef.label()}`); return late ? (VALUED.has(n) ? (st.flags[n] ?? 1) : true) : of(n); };
+  st.set = (n, v) => { AUD.cur?.run?.sets.add(n); addLoc(SETS, n, ctxRef.loc()); os(n, v); };
   if (late) { st.has = id => { checkItem(id, ctxRef, 'has'); return true; }; st.count = id => { checkItem(id, ctxRef, 'count'); return 9; }; }
   else { const oh = st.has.bind(st), oc = st.count.bind(st); st.has = id => { checkItem(id, ctxRef, 'has'); return oh(id); }; st.count = id => { checkItem(id, ctxRef, 'count'); return oc(id); }; }
   return st;
@@ -236,8 +237,8 @@ function dyn(sev, ctx, kind, id, msg) {
 }
 function evalWhen(fn, ctxF, label, ctxL) {
   if (typeof fn !== 'function') { if (fn != null) E(ctxF, 'when', `${label}: when is not a function (${typeof fn})`); return; }
-  CTX.file = () => ctxF; CTX.loc = () => ctxF; CTX.label = () => label;
-  for (const st of [STATE_A, STATE_B]) { try { fn(st); } catch (e) { E(L.fileOf(L.srcFromStack(e.stack)) !== 'unknown' ? L.fileOf(L.srcFromStack(e.stack)) : ctxF, 'when', `${label}: when() throws: ${e.message} (${L.srcFromStack(e.stack) || ''})`); break; } }
+  CTX.file = () => ctxF; CTX.loc = () => ctxF; CTX.label = () => label; CTX.gate = label;
+  try { for (const st of [STATE_A, STATE_B]) { try { fn(st); } catch (e) { E(L.fileOf(L.srcFromStack(e.stack)) !== 'unknown' ? L.fileOf(L.srcFromStack(e.stack)) : ctxF, 'when', `${label}: when() throws: ${e.message} (${L.srcFromStack(e.stack) || ''})`); break; } } } finally { CTX.gate = null; }
 }
 
 // ------------------------------------------------------------------ build maps
@@ -613,8 +614,8 @@ function mockG(st, ctx, variant) {
       return variant.battle || 'win';
     },
     give(id, n = 1) { checkItem(id, ctx, 'give'); audRec(AUD.gives, { id, map: ctx.cur?.id }); try { st.give(id, n); } catch {} return true; },
-    join(id, lv) { if (!MEMBERS[id]) dyn('error', ctx, 'join', id, `join('${id}'): unknown member${hint(id, Object.keys(MEMBERS))}`); else { try { st.addMember(id, lv || 1); } catch (e) { dyn('error', ctx, 'join', id, `join('${id}', ${lv}) throws in addMember: ${e.message}`); } } },
-    leave() {},
+    join(id, lv) { AUD.cur?.run?.ev.push(['join', id]); if (!MEMBERS[id]) dyn('error', ctx, 'join', id, `join('${id}'): unknown member${hint(id, Object.keys(MEMBERS))}`); else { try { st.addMember(id, lv || 1); } catch (e) { dyn('error', ctx, 'join', id, `join('${id}', ${lv}) throws in addMember: ${e.message}`); } } },
+    leave(id) { AUD.cur?.run?.ev.push(['leave', id]); if (Array.isArray(st.party)) st.party = st.party.filter(x => x !== id); },
     learn(mid, sk) { if (!MEMBERS[mid]) dyn('error', ctx, 'learn', mid, `learn('${mid}'): unknown member`); if (!SKILLS[sk]) dyn('error', ctx, 'learn', sk, `learn(..,'${sk}'): unknown skill${hint(sk, Object.keys(SKILLS))}`); },
     warp(map, a, b) {
       if (!MAPS[map]) { dyn(regionPending(map) ? 'warn' : 'error', ctx, 'warp', map, `warp('${map}'): map does not exist${regionPending(map) ? ` (${guessRegion(map)} not loaded yet)` : hint(map, Object.keys(MAPS))}`); return; }
@@ -672,7 +673,7 @@ function audText(ctx, tx) {
 function smoke(fn, mapObj, file, label, obj, okind) {
   if (!L.isGen(fn)) return;
   for (const v of VARIANTS) {
-    AUD.cur = { home: mapObj?.id, file, label, obj, okind, late: v.late };
+    AUD.cur = { home: mapObj?.id, file, label, obj, okind, late: v.late, run: { reads: new Set(), sets: new Set(), ev: [] } };
     const st = v.late ? STATE_B : makeState(false, CTX);
     const vtag = (v.late ? ' [late-game flags]' : ' [new game]') + (v.askLast ? ' [last choice]' : v.askIdx ? ` [choice ${v.askIdx}]` : '');
     const ctx = { cur: mapObj, home: mapObj?.id, file: () => file, label: () => label, vlabel: () => label + vtag };
@@ -697,6 +698,9 @@ function smoke(fn, mapObj, file, label, obj, okind) {
       const hard = /ReferenceError|is not a function|is not defined|Cannot read prop/.test(e.message);
       issue(hard && !v.late ? 'error' : 'warn', f, 'script', `script THROWS: ${e.name}: ${e.message} at ${where || '?'} — in ${ctx.vlabel()}${v.late ? ' (only with every flag forced true — check counter/indexed flags)' : ''}`);
       break;
+    } finally {
+      const r = AUD.cur?.run;
+      if (r && (r.reads.size || r.sets.size || r.ev.length)) AUD.runs.push({ label, file, home: mapObj?.id, okind: AUD.cur.okind, obj: AUD.cur.obj, late: v.late, vtag, ...r });
     }
   }
 }
@@ -828,6 +832,14 @@ if (neverRead.length) I('various', 'flag', `${neverRead.length} flags are set bu
 for (const d of DYNSET) I(L.fileOf(d.src), 'flag', `templated flag set at ${d.src} (pattern ${d.re.source}) — counted as setting any matching flag`);
 for (const f of new Set([...SETS.keys(), ...READS.keys()])) if (typeof f === 'string' && !f.includes('.') && !/^_/.test(f)) I([...(SETS.get(f) || READS.get(f) || [])].map(l => L.fileOf(l?.replace(/ \(.*\)$/, '') || ''))[0] || 'unknown', 'flag', `flag '${f}' doesn't follow '<region>.<thing>' naming`);
 
+// ------------------------------------------------------------------ story checks (docs/STORY.md "The Bellwether Heights deal")
+let STORY = { lines: [], issues: [] };
+try {
+  const { runStory } = await import('./validate_story.js');
+  STORY = await runStory({ BUILT, ENEMIES, ENEMY_ART_IDS, PROP_NAMES, CRITTER_IDS, PARTY_IDS, SETS, READS, GATEREADS, USES, SRCTEXT, AUD, L, itemSrc });
+  for (const i of STORY.issues) issue(i.sev, i.file, 'story', i.msg);
+} catch (e) { E('tools/validate_story.js', 'story', `story checks crashed: ${e.message} (${L.srcFromStack(e.stack) || ''})`); }
+
 // ------------------------------------------------------------------ known / intentional (confirmed by the owner or the lead): shown as info
 const KNOWN = [
   [/npc 'cell_(pigeon|raccoon|gnome|mime)' @ city_police tile/, 'jail-cell NPCs are behind bars by design (city_ch5)'],
@@ -876,6 +888,7 @@ await new Promise(r => setTimeout(r, 30));
 const auditLog = LOG.slice(logBefore).filter(l => l.lvl !== 'warn').map(l => `console ${l.lvl} during audit: ${l.text.split('\n')[0].slice(0, 160)}`);
 if (auditLog.length) AUDIT.summary += uniqStr(auditLog).slice(0, 8).join('\n') + '\n';
 function uniqStr(a) { return [...new Set(a)]; }
+txt += '\n== STORY CHECKS (Bellwether Heights deal) ==\n' + STORY.lines.join('\n') + '\n';
 txt += '\n' + AUDIT.summary + (params.has('audit') ? AUDIT.full : '(add ?audit for the full audit tables and per-owner lists)\n');
 window.AUDIT = AUDIT;
 const own = {}; for (const i of ISSUES) if (i.sev !== 'info') { const o = ownerOf(i.file); own[o] ||= { error: 0, warn: 0 }; own[o][i.sev]++; }

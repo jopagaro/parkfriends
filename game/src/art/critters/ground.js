@@ -47,6 +47,36 @@ const TORT_B = [...TORT_HEAD,
   'HHSSHSSSHgGG.vVTt.',
   ...TORT_BODY, '..GGG...GGG.......', '..ggg...gggg......'];
 
+// ---------------------------------------------------------------- meatloaf
+// Meatloaf: a basset hound. Long body, stubby legs, long droopy ear, tan/white
+// with a black saddle, small green bandana. meatloaf_sleep: flat out, zzz.
+const BASSET_C = {
+  T: '#c8884a', t: '#9a6230', W: '#fff4e4', D: '#4a3434', R: '#7a4424',
+  G: '#4ab050', g: '#2e8038',
+};
+const BASSET_MID = [
+  '.T..DDDDDDDD.RRTTkTTW',
+  '..TDDDDDDDDDTRRTTTWW#',
+  '..TTDDDDDDDTTRRTTWWW.',
+  '..TTTTTTTTTTGRRTWWWW.',
+  '..tTTTTTTTTtGgRR.WW..',
+];
+const BASSET_A = ['W..............TTT...', '.T............TTTTTT.', ...BASSET_MID,
+  '...WWWWWWWW...RR.....', '...TT.....TT.........', '...WW.....WW.........'];
+const BASSET_B = ['.W.............TTT...', '.T............TTTTTT.', ...BASSET_MID,
+  '...WWWWWWWW..RR......', '....TT...TT..........', '....WW...WW..........'];
+const BASSET_SLEEP_BODY = [
+  '....DDDDDDDD.........',
+  '..TDDDDDDDDDTTTTT....',
+  '.TTTDDDDDDDTTTooTTT..',
+  'WTTTTTTTTTTRRTTTTWW#.',
+  '.tTTTTTTTTRRRRGTWWW..',
+  '..WWWWWWWWRRRR.WWWW..',
+];
+const ZZZ = ['..............wwww...', '................w....', '...............w.....', '..............wwww...'];
+const BASSET_SLEEP_A = [...ZZZ, ...BASSET_SLEEP_BODY];
+const BASSET_SLEEP_B = [...ZZZ.map(r => '.' + r.slice(0, -1)), '.....................', ...BASSET_SLEEP_BODY];
+
 export const GROUND = {
   // ------------------------------------------------------------ squirrel (holding an acorn)
   squirrel: {
@@ -470,4 +500,6 @@ export const GROUND = {
     ]],
   },
   tortoise: { colors: TORT_C, ow: [TORT_A, TORT_B] },
+  meatloaf: { colors: BASSET_C, ow: [BASSET_A, BASSET_B] },
+  meatloaf_sleep: { colors: BASSET_C, ow: [BASSET_SLEEP_A, BASSET_SLEEP_B] },
 };

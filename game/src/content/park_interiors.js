@@ -69,6 +69,13 @@ const DEC = {
     pc.rect(21, 16, 2, 2, '#e8484e');
     pc.set(10, 5, '#f2d24a'); pc.set(10, 4, '#e8484e');
   } },
+  chiefplate: { w: 14, h: 6, paint(pc) {
+    pc.box(0, 0, 14, 6, tone('#d8b048', 0.3, 0.3));
+    pc.hline(3, 10, 2, '#6a4a1a'); pc.hline(4, 9, 3, '#6a4a1a');
+  } },
+  dogbed: { w: 22, h: 10, flat: true, paint(pc) {
+    pc.box(1, 2, 20, 7, tone('#c84a3a', 0.3, 0.3)); pc.rect(4, 4, 14, 3, '#e8d8b8'); pc.hline(7, 14, 5, '#c84a3a');
+  } },
   photo_bev: { w: 18, h: 16, paint(pc) {
     frameBox(pc, 1, 1, 16, 14, '#e0b040');
     pc.rect(3, 3, 12, 10, '#bfe0f0'); pc.rect(3, 10, 12, 3, '#7cc860');
@@ -394,20 +401,24 @@ const BEV_LINES = {
     ["Shelly. Come in. Wipe your feet.", "...You don't have the kind of feet that wipe. Wipe your shell, then. Spiritually."],
     ["Eleven notices today. Four about geese. One about a goose wearing a cardigan.", "The cardigan isn't the problem. The cardigan is a symptom."],
     ["Ground's humming. I put in a ticket with the city.", "They put me on hold. The hold music was also humming."],
+    ["Somebody put up CLOSED notices overnight. Laminated. Signed by the Chief.", "I knocked on his office to ask. He said through the door that he was 'in a meeting.' He was alone. I could hear him eating chips."],
   ],
   1: [
     ["Heading up to Green Shire? Their HOA fined a cloud last week. For loitering.", "Bring a permit for your shell. Bring two. They'll want one for the shine."],
     ["Update on my ticket about the hum. The city called back.", "They asked if I'd tried turning the park off and on again."],
     ["The pond's gone quiet. I don't like a quiet pond.", "It's like a quiet kid. Somewhere, something is being drawn on a wall."],
+    ["Twenty-two years, the Chief has never written one thing in the night log. Not a raccoon. Not a fire.", "Tuesday night he logged a hamster. In pen. Then he drove it home."],
   ],
   3: [
     ["Gerald came by. Apologized. Then he asked me if the sash 'reads as royal or as pageant.'", "I said pageant. He seemed relieved."],
     ["The city closed my hum ticket. Resolution: 'Ground is behaving within normal parameters for ground.'", "I opened a new one. It just says IT IS NOT. In capitals. They hate capitals."],
     ["South Gate's open. Watch yourselves in the city.", "Nobody stops for turtles out there. In here I made them a sign. TURTLE CROSSING. ALL OF IT."],
+    ["About the goose thing, the Chief sent me one memo: 'Do nothing. The situation is helping.'", "I've read it forty times. It still doesn't say helping WHAT."],
   ],
   4: [
     ["You need a permit? I love a permit. I've got a whole drawer of them.", "None of them are for anything. That's how you know they're real."],
     ["My hum ticket got transferred to City Hall. Turns out, to report the ground, you need Form 27B/6.", "Same form you're after. Grab me a copy. I'll frame it next to the frisbee."],
+    ["Somebody keeps delivering crates of Korvac Krisps to the station. Addressed to the Chief. I've never once seen him eat a chip.", "I asked what they're for. He said 'morale.' Nobody in this building has ever had morale."],
     ["Officer Grumble used to walk this park on Sundays.", "Always looked like a man who'd lost an argument with a sandwich. Be gentle with him. It was a close argument."],
   ],
   5: function* (g) {
@@ -421,6 +432,7 @@ const BEV_LINES = {
         ["Groundbreaking's tomorrow. Lumen sent me an invitation. It's printed on a little shovel.", "I hate how much I like the little shovel."],
         ["The city finally sent somebody about my hum ticket. A Lumen surveyor.", "He listened to the ground for one second and said, 'Yep. That'll be gone soon.'", "I haven't said a word to him since. I've said several words ABOUT him."],
         ["Still no duck. I've got the pond on my rounds every hour.", "The pond's started waiting for me. It's that kind of week."],
+        ["City Hall says the park's rezoning was filed BEFORE the Chief's safety review. He passed judgment on the park before he looked at it.", "Twenty-two years I've never once known what's going to happen before it happens. He does."],
       ]));
     }
   },
@@ -428,15 +440,19 @@ const BEV_LINES = {
     ["Lumen. ...There's a tube of old plans in the supply closet. Thirty years old. A fountain on every page.", "Fella used to sit under the oak and draw for hours. Never finished a single one."],
     ["Lumen called about my hum ticket. Said they'd 'take it from here.'", "Every time a man in a nice suit says 'from here,' he means 'from you.'"],
     ["If you're going into that tower, go in like a ranger.", "Polite. Prepared. Carrying a snack you're willing to give away."],
+    ["The Chief's door has been locked three days. New sign: DO NOT DISTURB. STRATEGIC PLANNING.", "Strategic planning smells a lot like new carpet. And chips."],
   ],
   7: [
     ["Under the park. I've had a key to the maintenance tunnels for nineteen years. Never used it.", "Didn't want to know. ...Bring me back a mitten. I lost one in 1998. Left hand. Green."],
     ["I cancelled my hum ticket this morning.", "Some things you don't call the city about. You send a turtle."],
     ["Whatever's down there has been hurting a long time. Hurt things bite.", "Be the kind of thing it doesn't need to bite."],
+    ["I went into the Chief's office with the spare key. I'm not proud of it. I'm a little proud of it.", "Desk cleared out. Just a catalog of rooftop planters, open to one page. One planter. Circled. Twice."],
   ],
   8: [
     ["Park's quiet. Not a bad quiet. A 'just finished eating' quiet.", "I put in one last ticket. Just to say thanks. It came back approved. First one in twenty-two years."],
     ["Somebody left my mitten on the desk this morning. Left hand. Green. 1998.", "No note. Just a little dirt on it. ...I'm not going to cry in front of a turtle."],
+    ["Acting Chief Bev. That's what the door says now. I did it with the label maker. It took an hour. I kept making it smaller.", "They gave me the Chief's office. I gave it to Meatloaf. He's been guarding things his whole life. He deserves a door."],
+    ["The Chief's explaining himself to a judge. Officer Grumble had the paperwork. Grumble always has the paperwork.", "Meatloaf didn't even look up when they told him. He just moved over to my feet. Basset hounds know who brings the dinner."],
   ],
 };
 const bevChat = chat('Ranger Bev', 'bev', BEV_LINES);
@@ -587,9 +603,9 @@ const RADIO = {
 };
 
 defineMap('park_ranger', {
-  name: 'Ranger Station', w: 18, h: 11, music: 'interior', ambient: 'interior', ground: T.WOOD,
+  name: 'Ranger Station', w: 22, h: 11, music: 'interior', ambient: 'interior', ground: T.WOOD,
   build(m) {
-    room(m, { w: 18, h: 11, floor: T.WOOD, door: 8, to: 'park', spawn: 'fromRanger', wall: 'wood', wallColor: '#a87a50' });
+    room(m, { w: 22, h: 11, floor: T.WOOD, door: 8, to: 'park', spawn: 'fromRanger', wall: 'wood', wallColor: '#a87a50' });
 
     // ---- back wall
     wall(m, 'cert', 2, 15, { dx: 2 });
@@ -762,6 +778,34 @@ defineMap('park_ranger', {
     m.npc('dmitri', 4, 6, { look: LOOK.dmitri, name: 'Dmitri', dir: 'left', wander: 1, talk: chat('Dmitri', 'dm', DMITRI_LINES) });
     m.npc('kevin', 16, 4, { enemyArt: ART('raccoon'), name: 'Kevin', dir: 'up', talk: chat('Kevin', 'kev', KEVIN_LINES) });
     phone(m, 16, 9, 'park_ranger_phone');
+
+    // ---- the Chief's office (the Bellwether Heights deal): locked door, brass nameplate, the dented vending machine
+    P(m, 'door_in', 18, WALL_ROW, { dy: 1, color: '#4a3a2e' });
+    wall(m, 'chiefplate', 18, 26, { dx: 0 });
+    m.check(18, 2, look({
+      0: ['A heavy door with a brass nameplate: CHIEF.', "Locked. From under the door comes cold air-conditioning and the smell of new carpet. The park hasn't been allowed in there in years."],
+      1: ['CHIEF. Locked.', "Through the keyhole: a very large chair, turned to face away from the only window that looks out at the park."],
+      6: ['CHIEF. Locked. A new sign hangs on the knob: DO NOT DISTURB. STRATEGIC PLANNING.', 'Through the keyhole: the big chair, and a stack of laminated notices as tall as Dmitri.'],
+      8: ['The nameplate has been covered with label-maker tape: ACTING CHIEF: BEV. Under it, smaller: (AND MEATLOAF).', "The door is propped open. The big chair is gone. There's a dog bed where it used to be."],
+    }));
+    P(m, 'vending', 20, 3, { color: '#e8822a' });
+    m.check(20, 3, function* (g) {
+      const st = stage(g.state);
+      if (st >= 8) { yield g.say(null, ['The vending machine has been restocked with granola bars and one (1) apple. A sign: KORVAC KRISPS HAVE BEEN RECALLED. WE APOLOGIZE FOR ANY AGREEING.', "The hamster dent is still there. Dmitri has stuck a jar-lid badge on it."]); return; }
+      yield g.say(null, ['A vending machine. Every single slot is Korvac Krisps. Every price tag says FREE.', 'There is a dent in the glass about the size of a hamster. It bulges OUTWARD. From the inside.']);
+      if (g.inParty('pip')) yield g.say('Pip', ['My dent! Slot B4. I lived in there two days.', 'This is where I sneezed. Historic sneeze. Someday there will be a little plaque. I will be on it. Sneezing.']);
+      else if (st >= 1 || g.flag('park.ch1.tipoff')) yield* chime(g, 'hazel', 'Hamster-sized. From the inside. Somebody was IN there. Somebody saw something.');
+    });
+    if (P(m, 'korvac_crate', 20, 8, { stack: 2, when: s => stage(s) < 8, dx: -8 })) m.check(19, 8, look({
+      0: ['Crates stamped KORVAC FOODS, stacked by the Chief\'s door. The packing slips have been torn off. Neatly. Like somebody used a ruler.'],
+      4: ['More Korvac crates. Still no packing slips. Kevin says the raccoons downtown have a whole box of them. Kevin says a lot of things.'],
+    }), { w: 2, when: s => stage(s) < 8 });
+    // post-game: Bev adopted Meatloaf; he naps in the doorway of his new office
+    decal(m, 'dogbed', 18, 4, { dx: -3, dy: -2, when: s => stage(s) >= 8 });
+    m.npc('meatloaf', 18, 4, { critter: 'meatloaf_sleep', name: 'Meatloaf', dir: 'down', when: s => stage(s) >= 8, talk: function* (g) {
+      yield g.say(null, ["Meatloaf, Acting Deputy Chief, is asleep in the doorway of his new office.", "A jar-lid badge hangs from his collar. It says GOOD DOG in crayon. Dmitri made it. Meatloaf has not taken it off."]);
+      yield* chime(g, 'pip', "Hi, Meatloaf. ...He guarded me for two whole days and I'm not even mad. He was SO committed.");
+    } });
   },
 });
 

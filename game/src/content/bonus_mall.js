@@ -651,13 +651,14 @@ defineMap('bonus_mall_court', {
       } else {
         yield g.say('Clint (Mall Security)', g.random(['Anything weird, you come find me. I\'ll be here. Writing it down. In the incident binder. It\'s a big binder.',
           'Do I chase shoplifters? There\'s nothing to lift. I chase the balloons, mostly. They get up by the skylight and I just watch them, for hours.',
-          ['My cousin Grumble works security too. Downtown. He hates it. I love it. Quiet. Nothing happens here, ever. Except all of this.',
+          ['My cousin Grumble\'s a cop. Officer Grumble. Downtown. He hates it. I love it. Quiet. Nothing happens here, ever. Except all of this.',
             'He keeps asking for one day where nothing weird happens. I told him, come to the mall. Nothing happens here so hard it gets weird.']]));
       }
     } });
     m.npc('bonus_mall_lorraine', 33, 15, { look: LOOKS.mallwalker2, wander: 5, talk: rot('Rosalind (Strider, Probationary)', 'lorraine', [
       'Can\'t stop. Walking. Probationary Strider. Dolores is watching. Dolores is always watching. She\'s on Concourse 2 and she\'s watching.',
       'The Striders walk Concourse 2 from opening to close. They block the hall to Seasonal Storage so nobody bothers Santa. Dolores says it\'s "a courtesy." It\'s a turf thing.',
+      g => g.flag('epilogue.done') ? 'Korvac recalled the free chips. Dolores framed the recall notice. She says it\'s the first time a company ever went along with HER.' : 'A man was handing out free chips at the entrance. Korvac Krisps. "Just Go Along With It." Dolores threw the whole box in the fountain. She has never gone along with anything in her life, and she was not starting with a chip.',
       g => g.flag('bonus.mall.walkers') ? 'You beat Dolores? You... beat Dolores? She\'s going to talk about you for years. In a good way. Mostly. It\'ll sound bad. It\'s good.' : 'If you want past the Striders, you have to beat Dolores. Either at walking or at, you know. The other thing. Brisk confrontation.',
     ]) });
 
@@ -912,7 +913,7 @@ function* panel(g) {
     'CLUNK. Every escalator in the East Wing stopped and stayed stopped. It feels like a Sunday in here now. A long one.',
     'CLUNK. The escalators began running at a speed nobody should experience. Somewhere, a shopping bag achieved escape velocity.',
   ][r]);
-  if (r >= 2) yield* chime(g, 'pip', 'Black Friday. I was born for Black Friday. I was born in a pet store on Black Friday. Leave it on. No? Okay. Okay.');
+  if (r >= 2) yield* chime(g, 'pip', 'Black Friday. I was born for Black Friday. Room 4B did a bake sale once and I ran the cash box from inside my wheel. Leave it on. No? Okay. Okay.');
 }
 const panelProp = (m, x, y) => { PS(m, ['vending'], x, y, { color: '#7a7a92' }); m.check(x, y, panel); };
 

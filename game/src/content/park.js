@@ -11,6 +11,8 @@ try { await import('./park_interiors.js'); } catch (e) { console.error('park_int
 try { FOLK = await import('./park_folk.js'); } catch (e) { console.warn('park_folk not loaded', e?.message || e); }
 let STORY = null;
 try { STORY = await import('./park_story.js'); } catch (e) { console.warn('park_story not loaded', e?.message || e); }
+let DEAL = null;   // the Bellwether Heights deal: closure notices, Korvac Krisps, Thorne's cameo, Bev's tip-off
+try { DEAL = await import('./park_deal.js'); } catch (e) { console.warn('park_deal not loaded', e?.message || e); }
 
 export const W = 100, H = 72;
 
@@ -264,6 +266,7 @@ defineMap('park', {
     links(m);
     try { STORY?.build?.(m); } catch (e) { console.error('park_story build failed', e); }
     try { FOLK?.build?.(m); } catch (e) { console.error('park_folk build failed', e); }
+    try { DEAL?.build?.(m); } catch (e) { console.error('park_deal build failed', e); }
     m.onEnter(function* (g) {
       if (!g.flag('prologue.started')) { yield* prologueOpening(g); return; }
       if (STORY?.onEnter) yield* STORY.onEnter(g);

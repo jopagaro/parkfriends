@@ -4,7 +4,7 @@ import { T } from '../art/terrain.js';
 import { register, ITEMS, SHOPS } from '../game/data/registry.js';
 import { ENEMY_ART_IDS } from '../art/enemies.js';
 import { P, art, thing, S, H, K, I, Q, PARK, LOOK, blackOn, blackOff } from './underground_kit.js';
-import { synergyBuild, synergyArrive, synergyAmbience, cleared, LUMEN } from './underground_synergy.js';
+import { synergyBuild, synergyArrive, synergyAmbience, cleared, arrested, LUMEN } from './underground_synergy.js';
 
 register(ITEMS, {
   parade_cottoncandy: { name: 'Cotton Candy', desc: 'A pink cloud on a stick. Restores 90 HP and 10 PP. Gone before you finish reading this.', price: 30, kind: 'food', heal: 90, pp: 10, target: 'ally' },
@@ -193,7 +193,7 @@ defineMap('parade', {
     // ================================================================= NPCs
     // --- west end: greeters, vendors, band
     m.npc('p_bev', 7, 11, {
-      look: LOOK.bev, dir: 'right',
+      look: LOOK.bev, dir: 'right', when: s => !cleared(s) || arrested(s),   // (escorting Chief Thorne in between)
       talk: function* (g) {
         yield g.say('Ranger Bev', [
           'Happy Bellwether Day! I\'ve posted some official notices. Effective today: geese may wear clothing.',
@@ -204,6 +204,14 @@ defineMap('parade', {
           if (yield g.give('lettuce')) g.set('parade.bevGift');
         } else yield g.say('Ranger Bev', 'The sprout by the Old Oak has a little fence around it now. I built it myself. It says "PLEASE DO NOT DIG. HE\'S BUSY."');
         if (cleared(g.state)) yield g.say('Ranger Bev', 'Towel station\'s still open, by the way. Four hundred and twelve towels issued. I\'m writing it all down. Somebody has to.');
+        if (arrested(g.state)) yield g.say('Ranger Bev', 'And this is Meatloaf. He lives with me now. He\'s off the chips. This morning he disagreed with a squirrel. I\'ve never been prouder of anybody.');
+      },
+    });
+    m.npc('p_meatloaf', 7, 12, {
+      name: 'Meatloaf', critter: 'meatloaf', dir: 'right', when: arrested,
+      talk: function* (g) {
+        yield g.say('Meatloaf', 'Woof. (I used to agree with everything. Now I only agree with Bev. And with lying down. Lying down has always been right.)');
+        if (g.flag('boss.thorne')) yield g.say(I, '...He guarded my cage. He snored the whole time. Honestly? Best guard I ever had.');
       },
     });
     m.npc('p_candy', 4, 8, {
@@ -337,8 +345,9 @@ defineMap('parade', {
     m.npc('p_raccoon2', 51, 13, { ...art('raccoon'), dir: 'left', wander: 1, talk: function* (g) { yield g.say('Raccoon', 'We drafted a resolution thanking the Heartroot for its service. It says "thank you for the trees. we like the trees. we live in them sometimes." It passed.'); } });
     m.npc('p_raccoon3', 49, 6, { ...art('raccoon'), dir: 'down', wander: 2, talk: function* (g) { yield g.say('Raccoon', 'Psst. The funnel cake tent throws out the broken ones at four. You didn\'t hear it from the government.'); } });
     m.npc('p_grumble', 54, 14, {
-      look: LOOK.grumble, dir: 'left',
+      look: LOOK.grumble, dir: 'left', when: arrested,
       talk: function* (g) {
+        if (!g.flag('parade.grumbleBook')) { g.set('parade.grumbleBook'); yield g.say('Officer Grumble', 'Three arrests. On my day off. A mayor, a chief ranger and a foreman. I didn\'t even put down the hot dog. I\'d like that in the minutes.'); }
         yield g.say('Officer Grumble', 'Day off. Hawaiian shirt. Hot dog. I\'m not on duty. If a goose commits a crime in front of me today, I am going to say "good for you."');
         yield g.say('Officer Grumble', 'I only ever wanted one day where nothing weird happened.');
         yield g.say('Officer Grumble', '...Turns out I wanted one day where everything weird happened, but nicely. Who knew. Not me. Pass the mustard.');
@@ -429,7 +438,7 @@ defineMap('parade', {
     m.npc('p_gnome2', 81, 13, { ...art('gnome'), dir: 'left', wander: 1, talk: function* (g) { yield g.say('Gnome', 'I put in for a lawn transfer. Same lawn. I just face the street now. I want to see who\'s coming.'); } });
     m.npc('p_gnome3', 74, 5, { ...art('gnome'), dir: 'right', wander: 1, talk: function* (g) { yield g.say('Gnome', 'I kept my picket sign. It says "GNOME RIGHTS NOW." I\'m going to hang it in my birdbath. As a reminder. Of what? Of rights. And birds.'); } });
     m.npc('p_gnome4', 79, 5, { ...art('gnome'), dir: 'left', wander: 1, talk: function* (g) { yield g.say('Gnome', 'I\'m new. I was a garden frog until Tuesday. They let me join. The union doesn\'t ask questions. It asks for dues.'); } });
-    m.npc('p_hoa', 84, 4, {
+    m.npc('p_hoa', 82, 4, {
       look: LOOK.hoa, dir: 'down',
       talk: function* (g) {
         yield g.say('Mrs. Featherstone-Hough', 'HOA President. Green Shire. I\'ve repealed Bylaw 14(c), "Lawns Shall Be Perfect." It\'s now Bylaw 14(c), "Lawns Shall Be Lawns."');
@@ -443,7 +452,7 @@ defineMap('parade', {
 
     // --- Lumen, reformed
     m.npc('p_rex', 89, 14, {
-      look: LOOK.rex, dir: 'down',
+      look: LOOK.rex, dir: 'down', when: s => !arrested(s),
       talk: function* (g) {
         if (!g.flag('parade.rexWoke')) {
           g.set('parade.rexWoke');
@@ -455,7 +464,24 @@ defineMap('parade', {
         yield g.say('Foreman Rex', '...zzz... first day off in eleven hundred days... zzz... nobody... nobody touch my chair... zzz...');
       },
     });
-    P(m, ['chair'], 89, 14, { solid: false, dy: 2 });
+    P(m, ['chair'], 89, 14, { solid: false, dy: 2, when: s => !arrested(s) });
+    // Rex's community service: the Bellwether Garden Club, marching behind the Garden float
+    m.npc('p_rexclub', 106, 12, {
+      name: 'Foreman Rex', look: LOOK.rexGarden, dir: 'down', when: arrested,
+      talk: function* (g) {
+        if (!g.flag('parade.rexClub')) {
+          g.set('parade.rexClub');
+          yield g.say('Foreman Rex', 'Community service. Three hundred hours. Bellwether Garden Club. They gave me a hat with flowers on it.');
+          yield g.say('Foreman Rex', 'Thirty years I built on this ground. Poured it, paved it, dug it out. Turns out you can just put a seed in it, and it does the rest. Nobody ever told me that.');
+          yield g.say(S, '...It was waiting for you to ask.');
+          yield g.say('Foreman Rex', '...Yeah. Yeah, I think it was.');
+          return;
+        }
+        yield g.say('Foreman Rex', 'Day one and I\'ve already reorganized the tool shed. Twice. Nobody asked. They\'re thrilled. I\'ve never been so happy doing anything I was sentenced to.');
+      },
+    });
+    m.npc('p_club1', 105, 13, { name: 'Garden Club President', look: LOOK.clubA, dir: 'right', when: arrested, talk: function* (g) { yield g.say('Garden Club President', 'We got Rex on Tuesdays, Thursdays and parades. He cried at a tomato this morning. A good cry. We all have. It\'s a garden club.'); } });
+    m.npc('p_club2', 107, 13, { name: 'Garden Club Treasurer', look: LOOK.clubB, dir: 'left', when: arrested, talk: function* (g) { yield g.say('Garden Club Treasurer', 'He asked a rosebush for a permit. Out loud. The rosebush didn\'t answer. He waited anyway. That\'s the right instinct. We\'re going to make a gardener of him.'); } });
     m.npc('p_dale', 94, 5, {
       look: LOOK.dale, dir: 'down',
       talk: function* (g) {
@@ -586,7 +612,7 @@ defineMap('parade', {
         } else yield g.say(null, 'It hums, softly. The hum sounds like "hm." Contentedly.');
       },
     });
-    // --- bandstand + the Mayor of Bellwether
+    // --- bandstand + Acting Mayor Ashby (Mayor Johnson is in custody)
     P(m, ['counter', 'stage', 'picnic'], 120, 9, { w: 5, color: '#d83a3a', top: '#f4f0e0' });
     P(m, ['stringlights'], 119, 4, { w: 7, sag: 4, solid: false, colors: ['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230'] });
     P(m, ['balloons'], 119, 9, { colors: ['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230'] }); P(m, ['balloons'], 126, 9, { colors: ['#d83a3a', '#f4f0e0', '#3a6ad8', '#f2c230'] });
@@ -594,17 +620,22 @@ defineMap('parade', {
       look: LOOK.dj, dir: 'down',
       talk: function* (g) { yield g.say('DJ Root Beer', 'This is DJ Root Beer on the bandstand! Next up, by request of a goose: "Honk If You\'re Happy (Extended Mix)!"'); },
     });
-    m.npc('p_mayor', 123, 12, {
-      look: LOOK.mayor, dir: 'left',
+    m.npc('p_ashby', 123, 12, {
+      name: 'Acting Mayor Ashby', look: { ...LOOK.ashby, towel: '#3a6ad8' }, dir: 'left', when: arrested,
       talk: function* (g) {
-        if (done(g.state)) { yield g.say('Mayor Pemberton', 'What a day. Officially, for the record: nothing happened. Unofficially, I\'m keeping the towel.'); return; }
-        yield g.say('Mayor Pemberton', 'Mayor Pemberton. The human mayor. I know. There are a lot of mayors this year. The raccoons are very organized. Frankly, I\'ve been taking notes.');
+        if (done(g.state)) { yield g.say('Acting Mayor Ashby', 'What a day. Officially, for the record: nothing happened. Unofficially, I finished the crossword. Seven across was "turtle."'); return; }
+        yield g.say('Acting Mayor Ashby', 'Acting Mayor Ashby. As of about twenty minutes ago. I asked Gerald if I could borrow the sash. He said no. He said it nicely. Mostly.');
         yield* finale(g);
       },
     });
     m.trigger(117, 2, 1, 16, function* (g) {
       if (!cleared(g.state)) {
         yield g.say(Q, 'Shelly... maybe we deal with the naked people first.');
+        yield g.walk('player', [[113, 11]], { speed: 80 });
+        return;
+      }
+      if (!arrested(g.state)) {
+        yield g.say(Q, 'Shelly... Officer Grumble is waving at us. Back by the reviewing stand. With a very big folder.');
         yield g.walk('player', [[113, 11]], { speed: 80 });
         return;
       }
@@ -643,8 +674,9 @@ function* finale(g) {
   const i = yield g.ask('The bandstand is just ahead. Ready to end the parade? (The credits will roll.)', ['Not yet', 'Let\'s go']);
   if (i === 0) { yield g.say(null, 'Take your time. Parades are for lingering.'); return; }
   g.set('epilogue.finale');
-  yield g.say('Mayor Pemberton', 'Ladies, gentlemen, geese, pigeons, raccoons, gnomes, mittens, and everyone else. Could I have everybody\'s attention, please.');
-  yield g.say('Mayor Pemberton', 'By the power vested in me — shared, apparently, with several other mayors — I declare that Bellwether Park is... well. I was going to say "saved." But it tells me it prefers "listened to."');
+  yield g.say('Acting Mayor Ashby', 'Ladies, gentlemen, geese, pigeons, raccoons, gnomes, mittens, and everyone else. Could I have everybody\'s attention, please. Towels are fine.');
+  yield g.say('Acting Mayor Ashby', 'My first act as acting mayor: Bellwether Park is protected green space. Permanently. No apartments. No plaza. No rooftop planter. No "safety review."');
+  yield g.say('Acting Mayor Ashby', 'By the power vested in me — about twenty minutes ago, and shared, apparently, with a raccoon — I declare that Bellwether Park is... well. I was going to say "saved." But it tells me it prefers "listened to."');
   yield g.say(null, 'The whole crowd cheers. Gerald honks. The union coos in unison. The gnomes stand very still, which is how gnomes cheer.');
   yield g.say(H, 'Shelly. Speech. You have to give a speech.');
   yield g.say(S, '...');
@@ -664,7 +696,9 @@ const CREDIT_CARDS = [
   ['PIP — a hamster. Business owner. Every bad idea definitely worked. (Most of them.)', 'QUACK — a white duck with blue wingtips. Saw it happen. Was brave anyway. Said good morning.'],
   g => ['And introducing STEVEN, as himself.', '(Now a sapling. Doing great. Tickles.)', g.flag('lf.gary') ? 'With GARY, the first Gary, who was found.' : 'With GARY, the first Gary. Still out there. Hopefully on top of a pile.'],
   ['FEATURING', 'Grand Goose Gerald (Sovereign of the Fountain, Emeritus) — Big Sal and Rooftop Flock Local 212 — Gnorman and Gnome Local 9 (now with dental).'],
-  ['Mayor Trashley and the Raccoon Municipal Government — Officer Grumble (day off) — Foreman Rex (asleep) — Dale (Fully Aligned, briefly; Community Joy, again).', 'Professor Penelope Plumb and Mr. Buttons — Victor Lumen, landscape architect, again — Ranger Bev, who wrote it all down.'],
+  ['Mayor Trashley and the Raccoon Municipal Government — Acting Mayor Ashby (seven across: TURTLE) — Officer Grumble (day off; three arrests anyway) — Dale (Fully Aligned, briefly; Community Joy, again).', 'Professor Penelope Plumb and Mr. Buttons — Victor Lumen, landscape architect, again — Ranger Bev, who wrote it all down, and Meatloaf (basset hound, adopted, off the chips).'],
+  ['COMMUNITY SERVICE', 'Foreman Rex and the Bellwether Garden Club. Three hundred hours. He has asked for three hundred more.'],
+  ['IN CUSTODY', 'Mayor Johnson (ribbon-cutting suspended) — Chief Ranger Thorne (finally visited the park; liked the pond) — Korvac Krisps (recalled, every bag).'],
   ['THE LOST & FOUND', 'Mitts, Lefty and Righty, Skye, Disco, Gloria, Car Keys, Shades, Homework, and 4,118,203 others. Still waiting. Less lonely.'],
   ['UNDERGROUND', 'Mackenzie (intern) and Deborah (mushroom) — Dirk Molesworth (realtor) — Linda (worm) — Hector (a vibe) — Clarence (has never seen any of this, and is doing great).'],
   ['ALSO STARRING', 'The Town of Bellwether, as itself, in towels. Four hundred and twelve towels. Mr. Pell had six.'],

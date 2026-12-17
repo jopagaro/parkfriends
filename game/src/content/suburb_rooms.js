@@ -77,6 +77,11 @@ function* labCutscene(g) {
   yield g.emote('player', '...');
   yield g.say(SH, '...Quack.');
   yield* aside(g, 'hazel', "A TRUCK? Chasing a DUCK? That's -- you can't -- there are RULES. Probably! Somewhere!");
+  if (g.inParty('pip')) {
+    yield g.say('Pip', 'Tuesday night. A truck at the pond. A handshake at the ranger station. Same night.');
+    yield g.say('Professor Plumb', '...What handshake? And -- forgive me -- who is the hamster?');
+    yield g.say('Pip', "Pip. Witness. Big hair, sunglasses, big hands. I'll draw you a diagram later. I'm great at diagrams. They're mostly arrows.");
+  }
   yield g.say('Professor Plumb', "I came home and built this instead of telling anyone. Who would believe a woman who talks to ducks? ...Don't answer that. The squirrel is making a face.");
   yield g.say('Professor Plumb', "Take the Rootphone. Hold it near anything old and big and rooted, and listen. I'm slow now, Shelly. ...Yes. I heard it. I said it to a turtle. But you have a shell, and this needs a shell.");
   const ok = yield g.give('rootphone');
@@ -94,6 +99,7 @@ function* labCutscene(g) {
   ]);
   yield g.say(SH, 'None taken. I have patience. You have presence.');
   yield* aside(g, 'hazel', "And I have SPEED. And Steven! We're a whole thing now!");
+  yield* aside(g, 'pip', "And I fit through things. Big team, small door? I'm your guy.");
   yield g.join('spike', 6);
   g.set('ch2.spikeJoined');
   g.set('ch2.done');
@@ -425,6 +431,11 @@ const COMMITTEE = {
 };
 function* guardTalk(g) {
   if (g.flag('suburb.valveBeaten')) return;
+  if (!g.flag('pip.rescued') && st(g) < 2) {
+    yield g.say('HOA Sprinkler', 'HSSSST. RESTRICTED AREA. STATE YOUR LAWN.');
+    yield* aside(g, 'hazel', "Not now, sprinkler! Hamster first. Chief Thorne's house, Shelly. Then we come back and argue with the plumbing.");
+    return;
+  }
   yield g.say('HOA Sprinkler', "HSSSST. RESTRICTED AREA. AUTHORIZED IRRIGATION PERSONNEL ONLY. STATE YOUR LAWN.");
   yield g.say(SH, 'I live in a pond.');
   yield g.say('HOA Sprinkler', 'A POND IS A LAWN THAT HAS GIVEN UP. VIOLATION 22-F.');
@@ -865,6 +876,7 @@ function* gnormanTalk(g) {
       ]);
       yield* aside(g, 'hazel', "You don't have teeth! You're ceramic!");
       yield g.say('Gnorman', "It's the PRINCIPLE, squirrel.");
+      yield* aside(g, 'pip', "(whispering) I love this guy. He has a guy who rustles paper. I want a guy who rustles paper.");
       g.set('suburb.metGnorman');
     } else {
       yield g.say('Gnorman', 'Back again. Management always comes back. Like weeds. No offense to weeds. Weeds are organized.');
@@ -894,6 +906,7 @@ function* gnormanTalk(g) {
       "We're not picketing her. We're picketing FOR her. Nobody gets in. Not Lumen. Not the HOA.",
     ]);
     yield g.say(SH, 'That is a good reason to stand somewhere.');
+    yield* aside(g, 'pip', "(quietly) A truck at night with the engine running. A handshake at night over chip crates. Nobody does anything nice at night with the engine running.");
     yield g.say('Gnorman', "...Thanks. Nobody's said that to a gnome before. Here.");
     yield g.give('suburb_localcard');
     yield g.say('Gnorman', [

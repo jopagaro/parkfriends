@@ -188,6 +188,7 @@ const LOOK = {
   skaterkid: { skin: 'b', hair: '#e84a8a', hairStyle: 'wild', shirt: '#2a2a2a', pants: '#3a5aa8', kid: true, hat: 'beanie', hatColor: '#f2d24a' },
   conductor: { skin: 'a', hair: '#e8e8e8', hairStyle: 'short', shirt: '#2a3a6a', pants: '#2a3a6a', hat: 'cap', hatColor: '#2a3a6a', accent: '#f2d24a', accentStyle: 'vest' },
   washer: { skin: 'a', hair: '#c87a3a', shirt: '#5a7a9a', pants: '#3a4a5a', hat: 'hardhat', hatColor: '#f2d24a' },
+  johnson: { skin: 'a', hair: '#d8d8e4', hairStyle: 'swoop', shirt: '#24305a', pants: '#24305a', accent: '#d8303c', accentStyle: 'tie' },
   okafor: { skin: 'c', hair: '#2a1a10', hairStyle: 'bun', shirt: '#e8a040', pants: '#5a7a3a', hat: 'ranger', hatColor: '#e8d8a0' },
   birder: { skin: 'a', hair: '#d8d8d8', hairStyle: 'bald', shirt: '#7a8a5a', pants: '#5a5a4a', hat: 'ranger', hatColor: '#7a8a5a', accent: '#5a4a3a', accentStyle: 'vest' },
   kiteKid: { skin: 'b', hair: '#3a2a1a', hairStyle: 'long', shirt: '#e84a52', pants: '#3a3a5a', kid: true },
@@ -331,6 +332,71 @@ function* serveFour(g) {
   yield g.say(null, 'Mr. Pell filled out Form C-1 very slowly, and with great care. Then he went and sat down in a chair, just to see what it was like.');
 }
 
+// The Bellwether Heights deal, evidence #4 (docs/STORY.md): the park was rezoned for luxury
+// apartments three weeks BEFORE Chief Thorne's "safety review" closed it. Found in the B1 archives,
+// or (if the party never looked) stapled to the back of the approved permit by Doris.
+function* rezoningReveal(g, viaDoris) {
+  if (viaDoris) {
+    yield g.say('Doris', 'Site permits go out with the current zoning order stapled to the back. Procedure.');
+    yield g.say(null, 'She pulls a sheet from a drawer marked R. Ka-chunk. Stapled.');
+  } else {
+    yield g.say(null, 'Box: REZONING ORDERS. One folder is newer than the rest. It was put back crooked, by somebody in a hurry.');
+  }
+  yield g.say(null, [
+    'ORDER 77-R. BELLWETHER PARK: rezoned from PUBLIC GREEN SPACE to RESIDENTIAL (LUXURY). Future use: "BELLWETHER HEIGHTS."',
+    'Signed: Mayor Johnson. Dated three weeks ago.',
+  ]);
+  yield g.say('Shelly', ['The park closed on Wednesday. For a safety review. Chief Ranger Thorne signed the notices.', 'This was signed three weeks before anyone reviewed anything.']);
+  yield* chime(g, 'pip', ["That's the handshake. The Mayor, the Chief, the big guy in the hard hat. I SAW that.", "Now it's on paper. Paper's worse. Paper sticks around."]);
+  yield* chime(g, 'hazel', "They decided it was unsafe BEFORE they checked?! That's not a review! That's a PREVIEW!");
+  yield* chime(g, 'spike', "The ending was written before the inspection. I've read books like that. I did not finish them.");
+  if (viaDoris) yield g.say('Doris', ["I just staple.", '(She looks at the date again. Then at Shelly.) But I can count.']);
+  else yield g.say(null, 'Shelly copies the order number and both dates onto the back of a pamphlet called WAITING: A GUIDE, in small, careful handwriting.');
+  g.set('conspiracy.rezoning');
+}
+
+// Councilwoman Ashby: awake, honest, quietly reading everything the Mayor signs. Acting mayor by the parade.
+function* ashby(g) {
+  const s = stage(g);
+  if (s === 0) return yield g.say('Councilwoman Ashby', ['Shh. Crossword. Four letters, "municipal delay."', '...I keep writing "Ron." It fits every time.']);
+  if (s === 1) {
+    if (!g.flag('conspiracy.rezoning')) return yield g.say('Councilwoman Ashby', ['A turtle at public comment. Very rare. Like a comet. A slow comet.', '...Seven letters, "slow comet." Hm. "Turtles." Close enough.']);
+    return yield g.say('Councilwoman Ashby', [
+      'Order 77-R? Rezoning the park? That never came through council. I would remember. I was awake.',
+      "Fern doesn't remember it either, and Fern hasn't missed a meeting since 1994.",
+      '(She writes 77-R in the margin of her crossword, very small, and keeps her voice down.) Somebody should ask the Mayor about that. On the record.',
+    ]);
+  }
+  yield* rot('Councilwoman Ashby', 'ashby', [
+    g => g.flag('ch6.started') || g.flag('ch6.done') ? ['Somebody at the precinct calls every day about seven across. "Thing that is not weird."', "It's TUESDAY. I can't tell him. It would ruin Tuesdays."] : ["We passed a motion recognizing the bench by the park pond as a Bench of Civic Merit.", "Mr. Pell filed the request. Fern seconded."],
+    ["I've started reading everything the Mayor signed this year. Out loud. To Fern. Fern is appalled, in the way plants are.", "That big chair says BACK IN 5 MINUTES. If it ever needs somebody who's actually here, I own a pencil. Pencils are most of the job."],
+  ])(g);
+}
+
+// Mayor Johnson: silver pompadour, red sash, campaign smile, speaks in ribbon-cuttings. Untouchable (for now).
+function* mayorJohnson(g) {
+  if (!g.flag('conspiracy.rezoning') || g.flag('ch5.rot.johnson_asked')) {
+    return yield* rot('Mayor Johnson', 'johnson', [
+      ["Constituents! Wonderful! I hereby declare this conversation... OPEN!", '(He mimes cutting a ribbon with a pair of enormous ceremonial scissors. The scissors are real. He brought them.)'],
+      ["Every great city is built one ribbon at a time. I've cut four hundred and twelve.", 'I keep the little pieces. I have a room.'],
+      ['Have you met Councilwoman Ashby? Lovely woman. Reads things. Very thorough.', 'Too thorough, some say. I say it. I am some.'],
+    ])(g);
+  }
+  g.state.set('ch5.rot.johnson_asked', true);
+  yield g.say('Mayor Johnson', 'Constituents! Wonderful! I hereby declare this conversation... OPEN!');
+  yield g.say('Shelly', 'We read Order 77-R. The park.');
+  yield g.say('Mayor Johnson', [
+    "Ah, the park! Lovely park. Very ribbon-worthy. I've cut three ribbons there.",
+    "And soon I'll cut one more, on something much taller. Bellwether Heights. I mean — the heights of civic pride. Smile!",
+  ]);
+  yield g.flash();
+  yield g.say(null, '(He has taken a photo with you. You were not ready. He was. He is always ready.)');
+  yield* chime(g, 'pip', "Same smile. He had that smile at the handshake. Who smiles at a handshake?");
+  yield g.say('Mayor Johnson', 'Must dash! Somewhere in this city, a ribbon is waiting. They always are.');
+  yield* chime(g, 'spike', 'He did not deny it.');
+  yield g.say('Shelly', 'No. He did not.');
+}
+
 function* issuePermit(g) {
   if (g.flag('ch5.ticket')) {
     yield g.say('Doris', 'Now serving... nine million, one hundred and thirteen.');
@@ -353,6 +419,12 @@ function* issuePermit(g) {
   if (!g.has('permit')) g.state.give('permit');
   g.set('ch5.permit');
   yield g.say(null, ['Doris stamps APPROVED across the top of Form 27B/6, right between Big Sal\'s foot and the raccoon paw.', 'It is a real construction permit now. It feels heavier. It is not heavier.']);
+  if (!g.flag('conspiracy.rezoning')) yield* rezoningReveal(g, true);
+  else {
+    yield g.say('Doris', 'Site permits go out with the current zoning order stapled to the back. Procedure.');
+    yield g.say(null, "Ka-chunk. It's ORDER 77-R, the one from the archives. Signed by the Mayor. Dated three weeks before the park was \"unsafe.\"");
+    yield g.say('Doris', ["I just staple.", '(She looks at the date. Then at Shelly.) But I can count.']);
+  }
   yield g.say('Doris', [
     'One more thing. Permits for the Lumen site are inspected on arrival by site security.',
     "That's Officer Grumble. He's on days at the precinct.",
@@ -550,6 +622,13 @@ function* grumbleBoss(g) {
   ]);
   yield g.say('Shelly', '...Tomorrow, maybe.');
   yield g.say('Officer Grumble', 'Yeah. Maybe.');
+  yield g.say(null, [
+    'Officer Grumble turns the permit over. The zoning order is stapled to the back. He reads it.',
+    'He looks up at the PARK CLOSED notice pinned to his corkboard. He reads that too. Then the date on each.',
+  ]);
+  yield g.wait(0.9);
+  yield g.say(null, 'He says nothing. He takes a small notebook from his shirt pocket, writes something down, and underlines it twice.');
+  g.set('conspiracy.grumbleNotes');
   yield g.say(null, 'He picks up his radio.');
   yield g.say('Officer Grumble', [
     'Site One, this is Grumble. Four... visitors coming through the west gate. They have a permit.',
@@ -1030,7 +1109,7 @@ function build3F(m) {
     P(m, ['plant'], 43, 6, { pot: '#8a5a3a' });
     m.check(43, 6, ex(['COUNCILMEMBER FERN. Elected in 1994 as a write-in candidate. Re-elected unopposed every term since.', 'Fern has never missed a meeting. Fern has never voted no. Fern is, frankly, the most effective member of the council.']));
     m.check(45, 6, ex(['The Mayor\'s chair. A nameplate on the dais: "BACK IN 5 MINUTES."', 'The nameplate is very dusty.']));
-    m.npc('abernathy', 47, 6, { look: LOOK.abernathy, dir: 'down', talk: tri('Councilwoman Ashby', ['Shh. Crossword. Four letters, "municipal delay."', '...I keep writing "Ron." It fits every time.'], ['A turtle at public comment. Very rare. Like a comet. A slow comet.', '...Seven letters, "slow comet." Hm. "Turtles." Close enough.'], g => g.flag('ch6.started') || g.flag('ch6.done') ? ['Somebody at the precinct calls every day about seven across. "Thing that is not weird."', "It's TUESDAY. I can't tell him. It would ruin Tuesdays."] : ["We passed a motion recognizing the bench by the park pond as a Bench of Civic Merit.", "Mr. Pell filed the request. Fern seconded."]) });
+    m.npc('abernathy', 47, 6, { look: LOOK.abernathy, dir: 'down', talk: ashby });
     m.npc('minutes', 49, 6, { look: LOOK.minutes, dir: 'down', talk: tri('Clerk of Council', ['I take the minutes. Today\'s minutes so far:', '"2:15. Nothing. 2:15. Nothing. 2:15. Brisket sneezed."'], ['Today\'s minutes: "Raccoon. Raccoon. Raccoon. Raccoon yields time to raccoon."', '"Four animals enter. Turtle very calm. Squirrel not."'], g => g.flag('ch7.done') ? ['Today\'s minutes: "Councilmember Fern introduces a motion granting asylum to an office plant at Lumen Development."', '"Motion carries. Fern votes yes. Fern always votes yes."'] : ['Minutes from Tuesday: "Pigeon Union sends a letter of support for the turtle." Signed with a foot.']) });
     m.present(51, 4, 'gold_bowtie', 'cityhall.p_bowtie');
     m.check(50, 4, ex('Behind the dais: a box labeled MAYOR — FORMAL WEAR — EMERGENCIES ONLY.'));
@@ -1061,6 +1140,7 @@ function build3F(m) {
     m.check(34, 18, ex('A TV camera on a stand: CHANNEL 4 BELLWETHER. The red light is on. The camera operator is asleep. Democracy is being recorded anyway.'));
     m.npc('g_press1', 35, 18, { look: { skin: 'b', hair: '#2a1a10', hairStyle: 'bun', shirt: '#c83a4a', pants: '#2a2a3a', accent: '#f4f0e8', accentStyle: 'badge' }, dir: 'up', talk: tri('Channel 4', ["Channel 4. We cover every council meeting live. Our ratings are zero.", "Not low. Zero. We've checked. We think it's a technical problem."], ["A raccoon at the podium, LIVE. Our ratings are up to... four. FOUR.", "That's a three hundred... that's an infinite percent increase."], ["We ran the raccoon footage every night this week. Ratings: nine. We are now the most-watched thing in the building."]) });
     m.npc('g_press2', 36, 19, { look: { skin: 'a', hair: '#5a3a2a', shirt: '#4a4a5a', pants: '#2a2a3a', hat: 'cap', hatColor: '#c83a4a' }, dir: 'up', talk: ex(['(The camera operator is asleep, standing up. A professional.)']) });
+    m.npc('mayor_johnson', 34, 16, { ...(ENEMY_ART_IDS.includes('mayor_johnson') ? { enemyArt: 'mayor_johnson' } : { look: LOOK.johnson }), dir: 'down', when: s => s.flag('ch5.started') && !s.flag('ch5.done'), talk: mayorJohnson });
     m.npc('g_kid2', 43, 18, { look: LOOK.kid, dir: 'up', talk: ex(["Field Trip Kid: I'm counting how many times the clock says 2:15.", "So far: one. But it's a really long one."]) });
 
 }
@@ -1084,6 +1164,11 @@ function buildB1(m) {
     m.check(18, 8, ex(['Box: FORM 27B/6 — REJECTED, 1981 TO PRESENT.', 'It is a very large box. Somebody has drawn a small sad face on it.']), { w: 2 });
     m.check(22, 8, ex(['Box: WEATHER COMPLAINTS. Subdivided into TOO HOT, TOO COLD, and "TOO WEATHERY."']), { w: 2 });
     m.check(6, 12, ex(['Box: BELLWETHER PARK — ORIGINAL LANDSCAPE PLANS. Signed: V. Lumen, Landscape Architect.', 'The drawings are lovely. Every path curves around the old oak. In the margin, in pencil: "it was here first."']), { w: 2 });
+    m.check(18, 12, function* (g) {
+      if (!g.flag('ch5.started')) return yield g.say(null, 'Box: REZONING ORDERS. Sealed with tape that says DO NOT OPEN UNTIL IT IS TOO LATE. That might be a joke.');
+      if (g.flag('conspiracy.rezoning')) return yield g.say(null, ["Box: REZONING ORDERS. ORDER 77-R is back in its folder. Signed Mayor Johnson, three weeks before the park was \"unsafe.\"", "Somebody has tucked a sticky note behind it that just says: \"WE SEE YOU.\" It's in Ms. Quire's handwriting."]);
+      yield* rezoningReveal(g, false);
+    }, { w: 2 });
     m.check(16, 12, ex(['Box: LUMEN DEVELOPMENT CORP — PERMITS.', 'It is the only box down here without any dust on it. It has its own dolly.']), { w: 2 });
     m.check(20, 16, ex(['Box: REPORTS OF HUMMING (GROUND).', 'Dozens, this month alone. One just says: "the ground said ow. i heard it. please someone write this down."', 'Somebody did.']), { w: 2 });
     m.check(8, 16, ex(['Box: GOOSE, CROWNED. A new box. The label is still wet.']), { w: 2 });
@@ -1182,6 +1267,10 @@ defineMap('city_police', {
       ? ['A sign: DAYS WITHOUT ANYTHING WEIRD: 0.', 'Someone has stuck a sticky note on the 0. It says "(yet)."']
       : ['A sign: DAYS WITHOUT ANYTHING WEIRD: 0.', 'The 0 is a permanent number. It was painted on. There are no other numbers.']), { w: 2 });
     P(m, 'window', 7, 3, { curtain: '#8a8aa0', solid: false });
+    P(m, 'noticeboard', 5, 3, { solid: false });
+    m.check(5, 3, ex(g => g.flag('conspiracy.grumbleNotes')
+      ? ['A notice on the corkboard: PARK CLOSED FOR SAFETY REVIEW (PENDING). — Chief Ranger Thorne.', 'Grumble has circled the date. And the word PENDING. And then, after some thought, the whole notice.']
+      : ['A notice on the corkboard: PARK CLOSED FOR SAFETY REVIEW (PENDING). — Chief Ranger Thorne.', 'Pinned up "for awareness." Next to it, a lunch menu. The lunch menu has more detail.']));
     P(m, 'bookshelf', 2, 5, { seed: 31, color: '#6a5a4a' });
     P(m, 'plant', 8, 5, { pot: '#5a6a8a' });
     P(m, 'chair', 4, 9, { color: '#5a4a3a' }); P(m, 'chair', 6, 9, { color: '#5a4a3a' });

@@ -467,12 +467,26 @@ defineMap('lumen_breakroom', {
     m.solid(7, 20, 2, 1);
     m.check(7, 20, function* (g) { yield g.say(null, 'TRASH / RECYCLING / COMPOST. The compost bin has a hand-written addition: "& feelings."'); }, { w: 2 });
     // vending machine with two interns queued
-    PA(m, ['vending'], 10, 4, {});
+    PA(m, ['vending'], 10, 4, { color: '#e8862a' });
     m.solid(10, 4, 1, 1);
     m.check(10, 4, function* (g) {
-      yield g.say(null, ['A vending machine. Everything costs "1 Lumen Credit." Nobody knows what a Lumen Credit is or how to get one.',
-        'A granola bar has been hanging off the spiral for six years. It is now part of the building\'s structure.']);
+      const s = g.state;
+      if (post8(s)) return yield g.say(null, ['Korvac recalled every bag. The machine sells apples now, for "1 Lumen Credit." Nobody knows what a Lumen Credit is.',
+        'The granola bar is still hanging off its spiral. It has outlasted a snack brand.']);
+      if (post7(s)) return yield g.say(null, ['The vending machine is empty. A note on the glass, in fountain pen: "EMPTY ALL OF THEM. — V.L."',
+        'He left the granola bar. Nobody is brave enough.']);
+      yield g.say(null, ['A vending machine. Every slot: KORVAC KRISPS. "Just Go Along With It." FREE FOR EMPLOYEES. The coin slot has been taped over.',
+        'Except one spiral, where a granola bar has been hanging for six years. It is now part of the building\'s structure.']);
     });
+    worker(m, 'lumen_krisps', 11, 4, { name: 'Intern', look: LOOK.worker2, dir: 'left',
+      talk: function* (g) {
+        const s = g.state;
+        if (post8(s)) return yield g.say('Intern', ['Somebody asked if I wanted to work the weekend. I said "no." Out loud. With my mouth.', 'Then I said "sorry." Then I said "no" again. I\'m getting better at it.']);
+        if (post7(s)) return yield g.say('Intern', ['The machine\'s empty. I had an apple. I have opinions now.', 'I don\'t like the carpet. I\'ve never not liked anything. It\'s incredible.']);
+        yield g.say('Intern', ['(She is eating Korvac Krisps out of a family-size bag. There are six empty bags folded neatly beside her.)', 'Sounds good!']);
+        const a = yield g.ask('Intern', 'Sounds good!', ['How many have you had?', 'Are you okay?']);
+        yield g.say('Intern', a === 0 ? ['Sounds good!', '...Seven. Is it seven? Sounds good!'] : ['Sounds good!', '(For a second something behind her eyes waves for help. Then she eats another chip.)']);
+      } });
     worker(m, 'lumen_vend1', 10, 5, { name: 'Intern', look: LOOK.kendall, dir: 'up',
       lines: [['I\'ve been trying to get the granola bar for a week. If I get it, I get a full-time offer. That\'s not official. But we all know.']],
       post8: 'Kendall said we\'re all getting paid now. I don\'t need the granola bar anymore. I\'m going to get it anyway. For closure.' });

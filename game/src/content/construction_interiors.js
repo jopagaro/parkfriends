@@ -128,15 +128,25 @@ function* rex(g) {
     yield g.say('Shelly', '...A duck.');
     yield g.say(S, ['Thirty-one hours. I\'m on my third shift of overtime.', 'I\'ve had nine coffees and one feeling, and the feeling was about the coffees.']);
     yield* line(g, 'hazel', 'We\'re looking for our friend! A duck! White, blue on the wingtips, scared of — of most things, honestly, but brave about it —');
-    yield g.say(S, ['NO. No ducks. No delays. Corporate says the groundbreaking is on schedule, and the schedule is ON SCHEDULE.',
+    yield g.say('Shelly', 'And the ground is hurting, Mr. Rex. Something under it.');
+    yield g.say(S, ['...', 'I\'ve been building this park for 30 years. You\'re not going to tell me what\'s under it.']);
+    yield g.say(S, ['NO. No ducks. No delays. The groundbreaking is on schedule, and the schedule is ON SCHEDULE.',
       'You want in my warehouse, you go through me.', 'And I\'m — (he yawns enormously) — I\'m VERY awake.']);
     const r = yield g.battle('rex');
     if (r !== 'win') return;
     yield g.say(null, 'Rex sits down on the edge of his cot. Slowly. Like a building being lowered by a crane.');
-    yield g.say(S, ['...Okay.', 'Okay. I\'m... I\'m so tired, little turtle.']);
-    yield g.say(S, ['I used to like this job. You build a thing, and then the thing is there. People walk on it. Kids drop ice cream on it. That\'s a good thing to make.',
-      'Lately they\'ve got me un-making. And the ground\'s been... I swear it hums. I hear it through my boots. These are steel-toed boots.']);
-    yield g.say(S, ['The duck\'s in Warehouse B, behind the old crane. Since Tuesday. Won\'t let anybody near.', 'She\'s got something with her. It glows.']);
+    yield g.say(S, ['...Okay. I\'m so tired, little turtle.',
+      'You know what this corner was, before Lumen? A park. Before that, a forest. Before that...',
+      '...something older. Thirty years I\'ve had my hands in this dirt. Stand still long enough and you can feel it. Something old, holding its breath.']);
+    yield g.say(S, ['Tuesday night, in the ranger station, I shook on it. Mayor Johnson. Chief Thorne. Me.',
+      'Thorne closes the park "for safety." Johnson rezones it. I dig it out. Overtime till I retire. A pension that doesn\'t vanish.',
+      'And I was scared. Of them. Of what\'s down there. Of being sixty with nothing. So I never asked what was under it. I just dug.']);
+    yield g.say(null, ['Rex unclips the clipboard from his belt and holds it out. Three lines, in three handwritings:', 'CLOSE IT. — Thorne\nREZONE IT. — Johnson\nDIG IT. — Rex']);
+    yield g.give('construction_rexclipboard');
+    g.set('conspiracy.clipboard');
+    yield* line(g, 'pip', ['THAT\'S THEM. That\'s the handshake! I was IN the vending machine! I SNEEZED!', 'This is the most important sneeze of my life.']);
+    yield g.say(S, ['Take it. I\'m done digging.', 'The duck\'s in Warehouse B, behind the old crane. Since Tuesday. Won\'t let anybody near. She\'s got something with her. It glows.',
+      'Warehouse B isn\'t even mine. It\'s Korvac\'s. The chip people. Trucks in and out all night. I stopped asking what\'s in the crates.']);
     yield g.give('construction_warehousekey');
     yield g.say(S, ['Be gentle. She\'s had a week.', 'I\'m gonna sit here. Just for a minute. Don\'t tell Pam.']);
     yield g.say('Pam (Scheduling)', 'I can hear you.');
@@ -146,10 +156,10 @@ function* rex(g) {
   }
   const lines = {
     3: ['Warehouse B. Behind the old crane. Go.', '...Be gentle with her.'],
-    4: ['Biggest Wildlife Delay in Lumen history. They\'re going to fire me.', 'I have never felt so rested, and I haven\'t even slept yet.'],
+    4: ['Biggest Wildlife Delay in Lumen history. Chief Thorne has called nine times. The Mayor\'s called twice.', 'I haven\'t picked up. Thirty years, I\'ve never not picked up. I have never felt so rested, and I haven\'t even slept yet.'],
     5: ['Corporate overrode my Wildlife Delay at dawn. Lowered the big excavator down the shaft. I chained it. They cut the chain.', 'Victor\'s already down there. Came in some private way, straight from the tower. He\'s driving it himself. I\'m a foreman. He\'s a whole corporation.', 'Go get him, little turtle. And... bring him back up. He used to be all right.'],
-    6: ['Raised beds. They put me in charge of raised beds.', 'I sleep eight hours now. Eight! I didn\'t know you were allowed to just do that.'],
-    7: 'I drove the mulch float in the parade. Nine miles an hour. Didn\'t delay a thing. Best schedule I ever kept.',
+    6: 'Community service. I\'m out in the garden most days. I just came back for my mug.',
+    7: 'Community service. I\'m out in the garden most days. I just came back for my mug.',
   };
   yield g.say(S, lines[st]);
 }
@@ -162,8 +172,8 @@ function* pam(g) {
     3: 'He\'s resting. First time in four days. I\'m guarding the door. Gently. With a stapler.',
     4: 'I put "WILDLIFE DELAY" on the schedule in red marker. Then I put it on every day for the rest of the month. Nobody has stopped me. I\'m mad with power. Mildly. With a marker.',
     5: 'Mr. Lumen didn\'t make an appointment. Everybody makes an appointment. I would have made one for him. I would have given him a good slot.',
-    6: 'Garden schedule: water Tuesday, weed Thursday, sit in the sun whenever. I wrote "whenever." On a schedule. I\'ve grown so much.',
-    7: 'The parade went by at ten o\'clock. Ten o\'clock exactly. I checked it off. I have never checked off anything so beautiful.',
+    6: ['Rex\'s community service is four hours a day in the garden. He shows up at six and stays till dark.', 'Officer Grumble says that\'s not how a sentence works. Rex says it\'s how a garden works.'],
+    7: 'The parade went by at ten o\'clock exactly. Officer Grumble arrested Rex at ten-oh-four. I checked both off. I\'ve never seen Rex look so relieved.',
   };
   yield g.say(S, lines[st || 1]);
 }
@@ -209,7 +219,7 @@ defineMap('construction_trailer', {
     P(m, ['plant'], 13, 9, { pot: '#5a5a6a' });
     P(m, ['bin', 'trashcan'], 4, 9);
     m.check(4, 9, function* (g) { yield g.say(null, 'The trash: empty coffee cups and a crumpled drawing of a duck. It\'s a good drawing. Someone tried.'); });
-    m.npc('rex', 8, 5, { look: LOOK.rex, dir: 'down', talk: rex, when: s => !s.flag('ch6.splinterLit') || s.flag('ch6.done') });
+    m.npc('rex', 8, 5, { look: LOOK.rex, dir: 'down', talk: rex, when: s => (!s.flag('ch6.splinterLit') || s.flag('ch6.done')) && !s.flag('ch8.done') });
     m.npc('pam', 5, 6, { look: LOOK.pam, dir: 'right', talk: pam });
     m.spawn('entrance', 8, 9, 'up');
     m.warp(8, 10, 1, 1, 'construction', 'fromTrailer');
@@ -242,7 +252,7 @@ function* quackScene(g) {
   yield g.say('Quack', ['A piece came flying up out of the hole. Glowing. I caught it. I don\'t know why. It felt like it shouldn\'t be alone.',
     'A truck had followed me the whole way. Lights off. LUMEN on the door. A man leaned out and grabbed. He got my tag. Not me. I hid behind the heron.']);
   yield* line(g, 'pip', 'Crane.');
-  yield g.say('Quack', ['Heron. Nothing bothers a heron.', 'I\'ve been holding it since Tuesday. It\'s scared. I\'m scared. We\'ve been scared together. Shelly, you hold it. You\'re slower than me. I mean that nicely. Slow is safe.']);
+  yield g.say('Quack', ['Heron. Nothing bothers a heron.', 'Every night trucks come, and men load crates of those chips. KORVAC. They never look behind the heron. They never look at anything.', 'I\'ve been holding it since Tuesday. It\'s scared. I\'m scared. We\'ve been scared together. Shelly, you hold it. You\'re slower than me. I mean that nicely. Slow is safe.']);
   yield g.give('splinter');
   if (g.has('rootphone')) {
     yield g.say(null, 'In the bag, Professor Plumb\'s Rootphone starts to buzz, and the splinter pulses with it. Shelly slots the splinter into its little brass cradle.');
@@ -323,18 +333,18 @@ defineMap('construction_warehouse', {
     // steel racks (west + east aisles): half stocked, half loaded with crates
     for (const y of [5, 9, 13]) {
       P(m, ['palletrack', 'shelf'], 2, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
-      for (const x of [2, 3, 4]) P(m, ['crate'], x, y, { dy: 2, solid: false, stack: (x + y) % 2 ? 2 : 1 });
+      for (const x of [2, 3, 4]) P(m, ['korvac_crate', 'crate'], x, y, { dy: 2, solid: false, stack: (x + y) % 2 ? 2 : 1 });
       P(m, ['palletrack', 'shelf'], 6, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
       for (const x of [6, 7, 8]) P(m, ['barrel', 'crate'], x, y, { dy: 2, solid: false, color: ['#3a7ae0', '#e84a3a', '#f2a23a'][(x + y) % 3] });
       P(m, ['palletrack', 'shelf'], 19, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
       for (const x of [19, 20, 21]) P(m, ['sandbags', 'crate'], x, y, { dy: 2, solid: false });
       P(m, ['palletrack', 'shelf'], 23, y, { w: 3, color: '#a8acb8', goods: false, dx: -8 });
-      for (const x of [23, 24, 25]) P(m, ['crate'], x, y, { dy: 2, solid: false, stack: (x + y) % 2 ? 1 : 2 });
+      for (const x of [23, 24, 25]) P(m, ['korvac_crate', 'crate'], x, y, { dy: 2, solid: false, stack: (x + y) % 2 ? 1 : 2 });
     }
     // pallets of stuff along the walls and aisles (kept clear of the centre aisle x=11..17)
     for (const [x, y] of [[1, 7], [1, 11], [26, 7], [26, 11], [9, 3], [18, 3]]) {
       P(m, ['pallet'], x, y, { dy: -6 });
-      P(m, ['crate'], x, y, { stack: 2 });
+      P(m, ['korvac_crate', 'crate'], x, y, { stack: 2 });
     }
     for (const [x, y] of [[5, 7], [5, 11], [22, 11], [22, 15]]) P(m, ['barrel'], x, y, { color: (x + y) % 2 ? '#3a7ae0' : '#e8762a' });
     P(m, ['sandbags'], 10, 18); P(m, ['sandbags'], 18, 18);
@@ -344,8 +354,11 @@ defineMap('construction_warehouse', {
     P(m, ['cart'], 7, 15);
     P(m, ['bucket'], 20, 7); P(m, ['bucket'], 8, 11, { kind: 'mop' });
     P(m, ['hose'], 4, 15);
-    m.check(1, 7, function* (g) { yield g.say(null, 'A pallet of boxes stamped BELLWETHER HEIGHTS — WELCOME MATS. Each mat says WELCOME HOME in a font that has never had a home.'); });
-    m.check(26, 11, function* (g) { yield g.say(null, 'Crates of "LUMEN LUXURY TURF (ARTIFICIAL)." The fake grass is very green. Too green. Grass that has never been stepped on.'); });
+    m.check(1, 7, function* (g) { yield g.say(null, ['Crates of KORVAC KRISPS, shrink-wrapped. Every bag says "Just Go Along With It." in a very friendly font.', 'A sticker on each crate: FREE SAMPLE. NOT FOR RESALE. PLEASE ENJOY WITHOUT READING.']); });
+    m.check(26, 11, function* (g) { yield g.say(null, ['Shipping slips, stapled in a fat stack. KORVAC FOODS → RANGER STATION (ATTN: CHIEF THORNE). 40 CASES.', 'KORVAC FOODS → TOWN HALL LOBBY. 40 CASES. KORVAC FOODS → EVERY PARK BENCH. Somebody wants this whole town snacking.']); });
+    m.check(24, 9, function* (g) { yield g.say(null, ['One Korvac crate has been opened. Every bag inside is still full.', 'Taped to it, in Deb\'s handwriting: "LOCAL 40 RULE: NEVER EAT ANYTHING THAT IS FREE AND HAS A SLOGAN."']); }, { w: 2 });
+    P(m, ['sign'], 17, 17, { face: '#ffd8a0' });
+    m.check(17, 17, function* (g) { yield g.say(null, ['KORVAC FOODS — REGIONAL DISTRIBUTION — DEPOT B.', '"Just Go Along With It." Below, smaller: SITE 1 PERSONNEL, PLEASE DO NOT EAT THE INVENTORY.']); });
     m.check(2, 9, function* (g) { yield g.say(null, 'Boxes labeled BELLWETHER HEIGHTS — LOBBY FOUNTAIN (DECORATIVE). Inside: a small fountain with no water hookup. It is just for looking at. It looks lonely.'); }, { w: 3 });
     m.check(23, 13, function* (g) { yield g.say(null, 'A crate stenciled CEREMONIAL SHOVEL (GOLD) — EMPTY. Someone already picked it up.'); }, { w: 3 });
     m.check(19, 5, function* (g) { yield g.say(null, 'A rack of bread crusts, neatly arranged by size. Someone has been feeding someone. A note: "for the duck — H." '); }, { w: 3 });

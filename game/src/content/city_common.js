@@ -1,5 +1,5 @@
 // Shared helpers for the Downtown Bellwether content files (city.js, city_interiors.js, city_drain.js).
-// Owned by the city region agent. Nothing in here touches engine state directly.
+// Owned by the city region agent. Only the Pip helpers (restorePip / ensurePip / rejoinPip) touch party state.
 import { PROP_NAMES } from '../art/props.js';
 import { ENEMY_ART_IDS } from '../art/enemies.js';
 import { T } from '../art/terrain.js';
@@ -74,6 +74,32 @@ export function sign(text) { return function* (g) { yield g.say(null, text); }; 
 
 // party-member flavor line if that member is present
 export function* chime(g, id, text) { if (g.inParty(id)) yield g.say(g.name(id), text); }
+
+// ---- Pip (joins in Ch2; the raccoons hold him from the Ch4 street ambush until the Drain Hall hearing)
+// Is Pip SUPPOSED to be away right now? Only between the ambush (ch4.pipTaken) and his rejoin (ch4.pipBack).
+export const pipHeld = s => !!s.flag('ch4.pipTaken') && !s.flag('ch4.pipBack') && !s.flag('ch4.done');
+// Put Pip (back) in the party, keeping his record (level, EXP, gear, skills), in his usual 3rd slot.
+// Brand-new record only for saves from before Pip joined in Ch2 (level matched to the leader).
+export function restorePip(s) {
+  if (!s.members.pip) { s.addMember('pip', Math.max(5, s.members[s.party[0]]?.lv || 5)); s.party = s.party.filter(p => p !== 'pip'); }
+  if (s.party.includes('pip') || s.party.length >= 5) return false;
+  s.party.splice(Math.min(2, s.party.length), 0, 'pip');
+  return true;
+}
+// Safety net, run from onEnter of city / drain / Drain Hall: no save can strand Pip outside the party.
+export function ensurePip(g) {
+  const s = g.state;
+  if (!s.flag('ch3.done') || s.party.includes('pip') || pipHeld(s)) return;
+  if (restorePip(s)) g.game.overworld?.rebuildParty();
+}
+// The Drain Hall rejoin: custom line instead of a second "Pip joined the party!".
+export function* rejoinPip(g, npcId) {
+  if (npcId) g.npc(npcId).hide();
+  g.set('ch4.pipBack');
+  if (restorePip(g.state)) g.game.overworld?.rebuildParty();
+  g.sfx?.('friend');
+  yield g.say(null, 'Pip is back in the party! (He kept his level. He kept his gear. He kept a Mystery Bag in his cheek the whole time.)');
+}
 
 // ---- interior room scaffold
 // Draws a w x h room: VOID border, a 2-tile back wall band, floor, and a 2-wide door at the bottom.

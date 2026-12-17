@@ -2,13 +2,17 @@
 // Dale's overnight "change-management initiative" has mind-controlled Bellwether into a glassy-eyed,
 // chanting, cartoon-censor-bar mob. The party fights through, beats Dale, Fully Aligned, everyone snaps out
 // of it (towels), the bunting comes back, and the parade restarts into the existing finale + credits.
+// Mayor Johnson (not under the Signal: earplugs) guards the ramp to the float (boss.johnson); after Dale,
+// Officer Grumble arrests Johnson, Chief Thorne and Foreman Rex (parade.arrests) and Ashby becomes acting mayor.
 // Flag: parade.synergy.cleared. No LGBTQ themes or colours; nudity is censor-bar cartoon only, never kids.
 import { extendMap } from '../world/map.js';
 import { ENCOUNTERS } from '../game/data/registry.js';
-import { P, S, H, K, I, Q, LOOK } from './underground_kit.js';
+import { P, S, H, K, I, Q, LOOK, villain, bossSpec } from './underground_kit.js';
 
 export const cleared = s => !!s.flag('parade.synergy.cleared');
+export const arrested = s => !!s.flag('parade.arrests');
 const corrupt = s => !cleared(s);
+const MJ = 'Mayor Johnson', GR = 'Officer Grumble', TH = 'Chief Ranger Thorne', ASH = 'Councilwoman Ashby';
 export const LUMEN = ['#3a3a4a', '#e8e8f0', '#3a3a4a'];
 
 // ---------------------------------------------------------------- who is where during the incident
@@ -59,7 +63,7 @@ const ASIDES = [
   [Q, 'His eyes are all shiny. Like the Rootphone. But nobody\'s home.'],
 ];
 const BASES = ['couple1', 'couple2', 'jogger', 'oldman', 'worker', 'judge', 'hoa', 'busker', 'tuba', 'drummer', 'trumpet', 'vendor', 'oldlady', 'painter', 'candy', 'mime'];
-const SYNCED_AT = [[14, 4], [18, 15], [24, 4], [33, 16], [38, 4], [44, 15], [52, 4], [57, 16], [62, 13], [66, 4], [71, 16], [76, 3], [80, 15], [84, 6], [26, 14], [46, 5]];
+const SYNCED_AT = [[14, 4], [18, 15], [24, 4], [33, 16], [38, 4], [44, 15], [52, 4], [57, 16], [62, 13], [66, 4], [71, 16], [76, 3], [80, 15], [81, 5], [26, 14], [46, 5]];
 const FOES = [ // [x, y, encounter]
   [20, 9, 'parade_synced'], [30, 12, 'parade_synced'], [40, 8, 'parade_synced3'], [50, 11, 'parade_synced'],
   [58, 9, 'parade_synced'], [64, 12, 'parade_synced3'], [74, 8, 'parade_synced'], [82, 11, 'parade_synced'],
@@ -96,7 +100,49 @@ export function synergyBuild(m) {
     when: corrupt, talk: function* (g) { yield* daleScene(g); },
   });
   m.check(90, 10, function* (g) { yield* daleScene(g); }, { w: 5, when: corrupt });
-  m.trigger(86, 1, 1, 18, function* (g) { yield* daleScene(g); }, { when: corrupt });
+  m.trigger(89, 1, 1, 18, function* (g) { yield* daleScene(g); }, { when: s => corrupt(s) && !!s.flag('boss.johnson') });
+
+  // the reviewing stand by the float ramp: Mayor Johnson, earplugs in, loving every minute
+  P(m, ['counter'], 85, 5, { w: 3, color: '#24305a', top: '#e8e8f0' });
+  P(m, ['lumen_banner', 'flagpole'], 84, 4, { text: 'JOHNSON', colors: LUMEN, when: corrupt });
+  P(m, ['flagpole'], 84, 4, { colors: ['#3a6ad8', '#f2c230', '#3a6ad8'], when: cleared });
+  m.check(85, 5, function* (g) {
+    if (corrupt(g.state)) { yield g.say(null, 'The reviewing stand, draped in Lumen gray. A brass plaque: "FUTURE SITE OF JOHNSON PLAZA." A bowl of Korvac Krisps sits on the rail. Untouched. The Mayor gets catered.'); return; }
+    yield g.say(null, 'The reviewing stand. The brass plaque has been unscrewed. Somebody has taped up a paper one: "SITE OF A NICE VIEW OF THE PARADE. THAT\'S IT. THAT\'S THE PLAZA."');
+  }, { w: 3 });
+  m.npc('johnson_ramp', 88, 10, {
+    name: MJ, synergy: true, ...villain('mayor_johnson', LOOK.johnson), dir: 'left',
+    when: s => corrupt(s) && !s.flag('boss.johnson'),
+    talk: function* (g) { yield* johnsonScene(g); },
+  });
+  m.trigger(84, 1, 1, 18, function* (g) { yield* johnsonScene(g); }, { when: s => corrupt(s) && !s.flag('boss.johnson') });
+  m.npc('johnson_steps', 86, 6, {
+    name: MJ, synergy: true, ...villain('mayor_johnson', LOOK.johnson), dir: 'down',
+    when: s => !!s.flag('boss.johnson') && !arrested(s),
+    talk: function* (g) {
+      if (corrupt(g.state)) yield g.say(MJ, 'Don\'t mind me. I\'m waiting for a lawyer. Or a ribbon. Whichever comes first.');
+      else yield g.say(MJ, 'Everyone\'s looking at me. Everyone in a towel is looking at me. I\'ve never felt so underdressed.');
+    },
+  });
+
+  // Korvac's free-sample table on the route (recalled after the arrests)
+  P(m, ['korvac_stand'], 18, 3, { when: s => !arrested(s) });
+  P(m, ['korvac_crate'], 18, 3, { stack: 2, when: arrested });
+  m.check(18, 3, function* (g) {
+    if (!arrested(g.state)) { yield g.say(null, 'A free-sample table: KORVAC KRISPS — "Just Go Along With It." The bowl is empty. A sign says "TAKE AS MANY AS YOU LIKE. YOU WILL LIKE MANY."'); return; }
+    yield g.say(null, 'Crates stamped KORVAC FOODS — VOLUNTARY RECALL. A sign: "Please return all bags. Do not just go along with it." Somebody has drawn a duck on it.');
+  });
+  for (const [x, y, f] of [[12, 10, 0], [33, 9, 1], [54, 11, 0], [71, 8, 1], [79, 12, 0]]) P(m, ['korvac_bag'], x, y, { flip: !!f, solid: false, when: corrupt });
+
+  // after the Signal: Grumble (day off) has the paperwork; Bev has the Chief; Meatloaf has opinions again
+  m.npc('arr_grumble', 85, 10, {
+    name: GR, synergy: true, look: LOOK.grumble, dir: 'right', when: s => cleared(s) && !arrested(s),
+    talk: function* (g) { yield* arrestScene(g); },
+  });
+  m.npc('arr_bev', 86, 12, { name: 'Ranger Bev', synergy: true, look: LOOK.bev, dir: 'right', when: s => cleared(s) && !arrested(s), talk: function* (g) { yield* arrestScene(g); } });
+  m.npc('arr_thorne', 87, 12, { name: TH, synergy: true, ...villain('chief_thorne', LOOK.thorne, 'thorne'), dir: 'left', when: s => cleared(s) && !arrested(s), talk: function* (g) { yield* arrestScene(g); } });
+  m.npc('arr_meatloaf', 85, 13, { name: 'Meatloaf', synergy: true, critter: 'meatloaf', dir: 'right', when: s => cleared(s) && !arrested(s), talk: function* (g) { yield* arrestScene(g); } });
+  m.trigger(88, 1, 1, 18, function* (g) { yield* arrestScene(g); }, { when: s => cleared(s) && !arrested(s) });
 
   // the aligned crowd: walking in very small circles, chanting
   SYNCED_AT.forEach(([x, y], k) => {
@@ -157,8 +203,41 @@ export function* synergyArrive(g) {
   yield g.objective('Bellwether has been "aligned." Follow the hum east along the parade route and find its source.');
 }
 
+export function* johnsonScene(g) {
+  if (cleared(g.state) || g.flag('boss.johnson')) return;
+  yield g.say(null, 'Beside the ramp up to the signal float there is a reviewing stand, draped in gray. In front of it, in a navy suit, a red sash and a gold medal, a man with a silver pompadour is applauding the mob.');
+  yield g.say(null, 'He has two orange earplugs in. He is smiling the way a ribbon gets cut.');
+  yield g.say(MJ, 'WELCOME! Mayor Johnson! Welcome to Bellwether! Sorry! EARPLUGS! I\'M WEARING EARPLUGS!');
+  yield g.say(MJ, 'Look at them. Not one complaint. Not one public comment. Nobody has asked to see the budget since six this morning.');
+  yield g.say(MJ, 'Finally. A town that agrees with me.');
+  yield g.say(K, 'You\'re not even under it. You\'re just... enjoying it.');
+  yield g.say(MJ, 'WHAT?');
+  yield g.say(K, 'YOU\'RE JUST ENJOYING IT.');
+  yield g.say(MJ, 'I AM! Thank you! Earplugs, and I never eat the free samples. I\'m the Mayor. I get catered.');
+  yield g.say(I, 'Tuesday night. The ranger station. You, the Chief and Rex, shaking hands over forty crates of chips. I was in the vending machine. I sneezed.');
+  yield g.say(MJ, 'I don\'t recall a sneeze. I recall a very productive meeting.');
+  yield g.say(H, 'You signed the rezoning BEFORE the "safety review" even happened! Officer Grumble noticed the DATES!');
+  yield g.say(MJ, 'Dates are a formality. Ribbons are forever.');
+  yield g.say(MJ, 'Bellwether Heights. Four hundred units. A penthouse. And a plaza. Johnson Plaza. With a fountain. Of me.');
+  yield g.say(Q, '...The fountains always crack.');
+  yield g.say(MJ, 'Mine won\'t. It\'s bronze. Anyway! The ramp is closed. The Signal stays on until the zoning is final, and I\'ve put the paperwork somewhere very clever.');
+  yield g.say(S, '...Mr. Mayor.');
+  yield g.say(MJ, 'WHAT?');
+  yield g.say(S, '...Take out your earplugs.');
+  yield g.say(MJ, 'Absolutely not. I\'ve heard this town. ...Let\'s cut this ribbon.');
+  const r = yield g.battle(bossSpec('mayor_johnson', 'parade_synced_big'), { canRun: false, music: 'boss' });
+  if (r !== 'win') return;
+  g.set('boss.johnson');
+  yield g.say(null, 'The Mayor sits down hard on the steps of his reviewing stand. One earplug pops out. Then the other.');
+  yield g.say(null, 'For the first time all morning, Mayor Johnson can hear his town. "ALIGNMENT." "CIRCLE BACK." "ALIGNMENT."');
+  yield g.say(MJ, '...It sounds a lot worse without the earplugs.');
+  yield g.say(K, 'It always did, pal.');
+  yield g.objective('The ramp is clear. Get up on the signal float and switch off the Synergy Signal.');
+}
+
 export function* daleScene(g) {
   if (cleared(g.state)) return;
+  if (!g.flag('boss.johnson')) { yield* johnsonScene(g); return; }
   yield g.say(null, 'A parade float, gray and chrome, with a radio tower bolted to the deck. The tower hums. On top, gripping the railing like a podium: Dale.');
   yield g.say(null, 'He is wearing a lanyard. Just the lanyard. A small black bar of pure decency hovers wherever it\'s needed.');
   yield g.say('Dale, Fully Aligned', 'Ah. The stakeholders.');
@@ -206,13 +285,40 @@ function* snapOut(g) {
   yield g.say(S, '...Yes.');
   yield g.fade('out', 0.9);
   const ow = g.game?.overworld;
-  yield g.warp('parade', 90, 12, 'right');          // rebuild: bunting back, crowd back, foes gone
+  yield g.warp('parade', 90, 12, 'left');           // rebuild: bunting back, crowd back, foes gone
   if (ow?.map) ow.map.tint = null;
   yield g.fade('in', 0.9);
   yield g.say(null, 'Ten minutes later. Everybody in Bellwether is wearing a towel, or two, or, in Mr. Pell\'s case, six. (He slept through the whole thing. He just likes towels.) Nobody talks about it. Everybody talks about it.');
   yield g.say(null, 'The gray banners are coming down. The bunting was under them the whole time. Over Lumen\'s groundbreaking sign, somebody has taped a note: "RESCHEDULED: NEVER. COME TO THE PARADE INSTEAD."');
-  yield g.say('Mayor Pemberton', 'Ahem. Bellwether. As your mayor, I want to say: that happened. ...Let\'s never put it in the minutes.');
+  yield g.say(null, 'By the reviewing stand, a man in a Hawaiian shirt is waving a very thick manila folder at you.');
+  yield g.objective('Officer Grumble is waving you over to the reviewing stand.');
+}
+
+// Grumble (day off) arrests the three conspirators; Ashby takes over (pacing: one beat, after the player walks over)
+export function* arrestScene(g) {
+  if (!cleared(g.state) || arrested(g.state)) return;
+  yield g.say(null, 'Officer Grumble, in a Hawaiian shirt, with a hot dog in one hand and a manila folder as thick as a phone book in the other.');
+  yield g.say(GR, 'I\'m not on duty. I want that clear. Day off. ...I brought the paperwork anyway. I always bring the paperwork.');
+  yield g.say(GR, 'One rezoning order, dated before the safety review. Shipping slips, courtesy of the raccoons. One clipboard, three jobs. And one hamster, who was in a vending machine at the time.');
+  yield g.say(I, 'I sneezed. It was a very important sneeze.');
+  yield g.say(GR, 'Mayor Johnson. You\'re under arrest. Fraud, conspiracy, and putting something in the chips.');
+  yield g.say(MJ, 'Can I at least cut a ribbon on the way out? There\'s one right there. It\'s a very good ribbon.');
+  yield g.say(GR, 'No.');
+  yield g.say(null, 'Ranger Bev has Chief Ranger Thorne by the elbow. He has grass on his knees. She found him at dawn, sitting by the pond, watching the ducks.');
+  yield g.say(TH, 'There\'s a pond. Did you know there\'s a pond? I\'ve been closing it for eleven years.');
+  yield g.say(GR, 'Chief Ranger Thorne. Same charges. Plus the hamster thing.');
+  yield g.say('Ranger Bev', 'I\'ll take the hat, Chief. ...And I\'m taking Meatloaf. He\'s been eating Korvac Krisps out of your recycling. He agrees with everything. It\'s not healthy for a basset hound.');
+  yield g.say(null, 'Meatloaf the basset hound leans on Bev\'s leg and sighs. It is the first opinion he has had in weeks.');
+  yield g.say(null, 'Foreman Rex is asleep in his lawn chair. Officer Grumble reads him his rights. Rex says "...fair" without waking up.');
+  yield g.say(GR, 'Rex. Three hundred hours of community service. Bellwether Garden Club. Starting today. They need help with the float.');
+  yield g.say(null, 'By noon, Korvac Foods has recalled every bag of Korvac Krisps ever made. The recall notice says "Just Go Along With It." For once, everybody does.');
+  yield g.say(null, 'Somebody in a towel taps the microphone on the reviewing stand. Councilwoman Ashby, with a crossword under one arm.');
+  yield g.say(ASH, 'Hello. I checked the town charter. Twice. With the mayor in custody, I\'m next. So I\'m Acting Mayor. I had a crossword going.');
+  yield g.say('Acting Mayor Ashby', 'I\'ll say a few words at the bandstand. ...And let\'s never put this morning in the minutes.');
   yield g.say('Mayor Trashley', 'Too late! It\'s in the minutes! It\'s ALL of the minutes!');
+  yield g.fade('out', 0.5);
+  g.set('parade.arrests');
+  yield g.fade('in', 0.5);
   g.music && g.music('parade');
   yield g.say(H, 'Everybody showed up. EVERYBODY. In towels, but they showed up!');
   yield g.say(K, 'Even the vending machine. It\'s the only one here who didn\'t need a towel. It\'s being very smug about it.');

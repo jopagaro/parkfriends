@@ -1,6 +1,9 @@
 // Shared helpers for the Underground + Parade content (Chapter 8 / Epilogue).
 import { PROP_NAMES } from '../art/props.js';
-import { ENEMY_ART_IDS } from '../art/enemies.js';
+import { ENEMY_ART_IDS, ENEMY_ZONES } from '../art/enemies.js';
+import { ENEMIES, ENCOUNTERS } from '../game/data/registry.js';
+import * as CHARS from '../art/characters.js';
+const NAMED = CHARS.NAMED_LOOKS || {};
 
 export const hasProp = n => PROP_NAMES.includes(n);
 // place the first prop name that exists; never crash on a missing prop
@@ -84,7 +87,24 @@ export const LOOK = {
   busker: { skin: 'c', hair: '#2a1a12', hairStyle: 'wild', shirt: '#5a8a5a', pants: '#3a3a5a', accent: '#c88a4e', accentStyle: 'vest' },
   dj: { skin: 'b', hair: '#1a1210', hairStyle: 'wild', shirt: '#2a2a3a', pants: '#2a2a3a', hat: 'beanie', hatColor: '#e84a8a', accent: '#6ad4ff', accentStyle: 'tie' },
   marisol: { skin: 'b', hair: '#2a1a14', hairStyle: 'bun', hat: 'cap', hatColor: '#2a3a6a', shirt: '#3a4a7a', pants: '#2a2a3a', accent: '#e8c040', accentStyle: 'badge' },
+  // the Bellwether Heights deal (docs/STORY.md); looks match city_ch5 / park_common where those exist
+  thorne: NAMED.thorne || { skin: 'a', hair: '#6a4a2a', hairStyle: 'short', hat: 'ranger', hatColor: '#a8844a', shirt: '#c8b080', pants: '#5a6a3a', shoes: '#3a2a1a', glasses: 'sun', beard: 'stache', accent: '#f2c230', accentStyle: 'badge' },
+  johnson: NAMED.mayor_johnson || { skin: 'a', hair: '#d8d8e4', hairStyle: 'swoop', shirt: '#24305a', pants: '#24305a', coat: true, accent: '#d8303c', accentStyle: 'tie' },
+  ashby: { skin: 'c', hair: '#2a1a10', hairStyle: 'bun', shirt: '#7a3a5a', pants: '#3a2a3a', accent: '#f2d24a', accentStyle: 'badge' },
+  rexGarden: { skin: 'c', hair: '#3a2418', hairStyle: 'short', hat: 'sunhat', hatColor: '#e8d088', shirt: '#4a6ab0', pants: '#3a3a48', shoes: '#5a3a22', apron: '#4a8a4a' },
+  clubA: { skin: 'a', hair: '#e8e8f0', hairStyle: 'bun', old: true, shirt: '#e8a0b8', pants: '#6a5a8a', apron: '#4a8a4a', hat: 'sunhat', hatColor: '#f4e0a0' },
+  clubB: { skin: 'b', hair: '#d8d8d8', hairStyle: 'bald', old: true, shirt: '#8aa060', pants: '#5a4a3a', apron: '#4a8a4a', beard: 'stache' },
 };
+// overworld art for a named villain: the art team's named human look (characters.js NAMED_LOOKS), else a drawn
+// enemy sprite with overworld frames, else our cast look
+const owFrames = id => { for (const z of Object.values(ENEMY_ZONES)) if (z && z[id]) return z[id].ow; return null; };
+export function villain(enemyId, look, named = enemyId) {
+  if (NAMED[named]) return { look: NAMED[named] };
+  for (const id of [ENEMIES[enemyId]?.art, enemyId].filter(Boolean)) { const ow = owFrames(id); if (ow && ow.length) return { enemyArt: id }; }
+  return { look };
+}
+// battle spec for a boss: its encounter / enemy id if the data exists, else a stand-in so the story never stalls
+export const bossSpec = (id, fallback) => (ENCOUNTERS[id] || ENEMIES[id]) ? id : fallback;
 
 // ---------------------------------------------------------------- organic cave helpers
 import { T as TT } from '../art/terrain.js';

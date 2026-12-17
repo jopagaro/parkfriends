@@ -6,7 +6,7 @@ import { T } from '../art/terrain.js';
 import { register, ITEMS, SHOPS } from '../game/data/registry.js';
 import './underground_parade.js';
 
-import { P, hasProp, art, rootBench, shroom, crystal, stalag, rootProp, worklight, cone, thing, S, H, K, I, Q, PARK, ROOT, CLAIMS, LOOK, tunnel, rim, wallDecor, blackOn, blackOff, critter } from './underground_kit.js';
+import { P, hasProp, art, rootBench, shroom, crystal, stalag, rootProp, worklight, cone, thing, S, H, K, I, Q, PARK, ROOT, CLAIMS, LOOK, tunnel, rim, wallDecor, blackOn, blackOff, critter, villain, bossSpec } from './underground_kit.js';
 const VICTOR = LOOK.victor;
 
 // ---------------------------------------------------------------- items / shops
@@ -167,6 +167,23 @@ defineMap('under_entry', {
       },
     });
 
+    // Chief Ranger Thorne, waiting at the bottom of the ladder (boss; docs/STORY.md "The Bellwether Heights deal")
+    const thorneHere = s => !!s.flag('ch7.done') && !s.flag('boss.thorne');
+    m.npc('thorne', 22, 8, {
+      name: 'Chief Ranger Thorne', ...villain('chief_thorne', LOOK.thorne, 'thorne'), dir: 'up', when: thorneHere,
+      talk: function* (g) { yield* thorneScene(g); },
+    });
+    m.trigger(19, 6, 6, 1, function* (g) { yield* thorneScene(g); }, { when: thorneHere });
+    P(m, ['closed_notice', 'sign'], 26, 11);
+    m.check(26, 11, function* (g) {
+      yield g.say(null, 'An official red-and-white notice: SHAFT CLOSED FOR SAFETY REVIEW. BY ORDER OF CHIEF RANGER THORNE. The review date is next month. The notice is dated last month.');
+    });
+    for (const [x, y, f] of [[21, 11, 0], [25, 13, 1], [13, 18, 0]]) P(m, ['korvac_bag'], x, y, { flip: !!f, solid: false });
+    m.check(25, 13, function* (g) {
+      yield g.say(null, 'An empty bag of Korvac Krisps. "FREE SAMPLE! Just Go Along With It." Somebody down here has been snacking.');
+      yield g.say(I, 'Don\'t eat those. Nobody eat those. I\'ve seen what they do. They make you say "sounds good."');
+    });
+
     // party remarks on the way in
     m.trigger(17, 14, 10, 1, function* (g) {
       yield g.say(Q, 'This is where it came through. I was right up there, watching.');
@@ -210,11 +227,49 @@ defineMap('under_entry', {
         }
         yield g.say(S, 'Then we go... faster than usual.');
         yield g.say(K, 'Shelly, your "faster than usual" is my "standing still." But I appreciate the energy.');
-        yield g.objective('Follow the root that hums. East, into the tunnels.');
+        if (!g.flag('boss.thorne')) yield g.objective('Somebody is waiting at the bottom of the ladder. With a clipboard.');
+        else yield g.objective('Follow the root that hums. East, into the tunnels.');
       }
     });
   },
 });
+
+// ---------------------------------------------------------------- Chief Ranger Thorne (Ch8 opening boss)
+const TH = 'Chief Ranger Thorne';
+function* thorneScene(g) {
+  if (g.flag('boss.thorne') || !g.flag('ch7.done')) return;
+  yield g.say(null, 'At the bottom of the ladder, under a work light, somebody is waiting. Campaign hat. Mirrored aviators. A gold badge that says CHIEF. A clipboard, held like a shield.');
+  yield g.say(TH, 'Chief Ranger Thorne. Bellwether Parks Department. I\'ve been expecting you. I wrote it down.');
+  yield g.say(TH, 'Safety Report 114-B. "One turtle, one squirrel, one hedgehog, one hamster, one duck. Unsupervised. Underground. In violation of every sign I have ever posted."');
+  yield g.say(H, 'You wrote that BEFORE we got here?');
+  yield g.say(TH, 'I write all my reports before I get anywhere. It saves time. Things tend to go the way the report says.');
+  yield g.say(K, 'You\'re the one who closed the park. "For safety."');
+  yield g.say(TH, 'I posted the notices. Somebody has to post the notices.');
+  yield g.say(I, 'You kept me in a CAGE. In your KITCHEN. Your dog watched me eat for two days.');
+  yield g.say(TH, 'Protective custody. You were evidence. Evidence doesn\'t get a wheel.');
+  yield g.say(I, 'I HAD a wheel. It was the best part. I\'m still mad about everything else.');
+  yield g.say(Q, '...The park is hurt. Down there. Please let us by.');
+  yield g.say(TH, 'The park is closed for safety review. The review is finished. It says you\'re the hazard. Back up the ladder, and nobody gets written up.');
+  yield g.say(S, '...No.');
+  yield g.say(TH, 'Noted.');
+  yield g.say(null, 'He clicks his pen. It is the most threatening pen click anyone has ever heard.');
+  const r = yield g.battle(bossSpec('chief_thorne', 'dale'), { canRun: false, music: 'boss' });
+  if (r !== 'win') return;
+  yield g.say(null, 'Chief Ranger Thorne sits down on an upturned bucket. His aviators are crooked. His clipboard slides off his knee.');
+  yield g.say(TH, '...You know what\'s funny. Eleven years I\'ve been Chief Ranger of Bellwether Park.');
+  yield g.say(TH, 'I haven\'t been into the actual park in eleven years. I run it from the office. Reports. Notices. The park\'s mostly forms, from the office.');
+  yield g.say(H, 'There\'s a POND. With DUCKS. And an oak, and benches, and a fountain that keeps cracking but it\'s FINE!');
+  yield g.say(TH, '...They offered me "Director of Green Amenities" at Bellwether Heights. It\'s one rooftop planter.');
+  yield g.say(K, 'You sold a whole park for one planter?');
+  yield g.say(TH, '...It sounds worse when a hedgehog says it.');
+  yield g.say(null, 'Thorne picks up the clipboard, writes something at the bottom of Safety Report 114-B, and leaves it on the bucket. Then he climbs the ladder. Slowly. Up toward the park.');
+  yield g.fade('out', 0.4);
+  g.set('boss.thorne');
+  yield g.fade('in', 0.4);
+  yield g.say(null, 'At the bottom of the report, in shaky pen: "REVISED FINDINGS: Have not been to the park in eleven years. Should go and look."');
+  yield g.say(Q, '...He\'ll like it. Everybody does, once they look.');
+  yield g.objective('Follow the root that hums. East, into the tunnels.');
+}
 
 // ============================================================================
 // under_roots — The Root Tunnels ("follow the root that hums")

@@ -19,6 +19,7 @@ import {
   stage, st, aside, LOOK,
 } from './suburb_kit.js';
 import './suburb_rooms.js';
+import './suburb_thorne.js';
 
 // ------------------------------------------------------------------ small helpers
 let OCC = new Set();
@@ -75,6 +76,9 @@ const STRIKE = s => S(s) < 2;            // gnomes picketing
 const GUARDING = s => S(s) === 2;        // strike settled, still guarding Plumb
 const RETURNED = s => S(s) >= 3;         // gnomes back on their lawns
 const SPRAYING = s => !s.flag('suburb.valveOff') && S(s) < 3;
+// Ch2 opens with Pip's rescue at Chief Thorne's house (S2 on Hedgerow Court); the HOA/picket path waits for it
+const PIP_FIRST = s => !s.flag('pip.rescued') && S(s) < 2;
+const THORNE_OBJ = "Rescue the hamster from Chief Ranger Thorne's house (Hedgerow Court, west end).";
 
 // ------------------------------------------------------------------ story scripts
 function* intro(g) {
@@ -88,6 +92,12 @@ function* intro(g) {
   g.sfx('hiss');
   yield g.shake(0.3, 1);
   yield g.say(null, 'Somewhere nearby, a sprinkler hissed with intent.');
+  if (!g.flag('pip.rescued')) {
+    yield g.say('Hazel', ["And the hamster! Chief Thorne carried a hamster home in a shoebox. 'As evidence.' His house is right here, on Hedgerow Court. Park end.", "Lavender second. Hamster first. Nobody should be evidence."]);
+    yield g.say('Shelly', 'A shoebox.');
+    yield g.objective(THORNE_OBJ);
+    return;
+  }
   yield g.objective('Follow the lavender smell into Green Shire. (Hazel says: north, then west.)');
 }
 
@@ -105,7 +115,7 @@ function* ambush(g) {
   g.npc('ambush_spr').hide();
   yield g.say('Hazel', "Since when do SPRINKLERS write TICKETS? Since when do they TALK? Is everything talking now? Shelly, is the grass going to talk?");
   yield g.say('Shelly', 'Let it. Someone should listen.');
-  yield g.objective('Find out who is in charge of these sprinklers. (Try Green Shire Drive, to the north.)');
+  yield g.objective(g.flag('pip.rescued') ? 'Find out who is in charge of these sprinklers. (Try Green Shire Drive, to the north.)' : THORNE_OBJ);
 }
 
 function* darleneTalk(g) {
@@ -146,9 +156,22 @@ function* darleneTalk(g) {
     yield g.say('Darlene', ["Master valve. Clubhouse. Back room. On Hedgerow Court, south of here -- take the footpath by the Clubhouse sign.", "If the sprinklers in the back room give you any trouble, tell them you're with the Board. They won't care. But it'll feel nice to say."]);
     return;
   }
+  if (PIP_FIRST(g.state)) {
+    if (!g.flag('suburb.darleneEarly')) {
+      g.set('suburb.darleneEarly');
+      yield g.emote('darlene', '!');
+      yield g.say('Darlene', ["Stop right there. This section of Green Shire Drive is closed due to a Situation.", "Darlene Pruitt, HOA President. Thirty-one years. Undefeated. You have the look of someone about to ask me for something."]);
+      yield g.say('Hazel', "We are! Later! Hamster first. Shelly -- Chief Thorne's house. Hedgerow Court.");
+      yield g.say('Darlene', "Chief Thorne? Lovely man. Very tidy hedges. He gave himself an award for them. I was there. He clapped.");
+    } else yield g.say('Darlene', "The Situation will still be here. Situations are very patient. Go do your hamster business.");
+    yield g.objective(THORNE_OBJ);
+    return;
+  }
   // first meeting
   yield g.emote('darlene', '!');
-  yield g.say('Darlene', ["Stop right there. This section of Green Shire Drive is closed due to a Situation.", "Darlene Pruitt, HOA President. Thirty-one years. Undefeated."]);
+  if (g.flag('suburb.darleneEarly')) yield g.say('Darlene', ["Oh, you're back. And you've acquired a hamster. That's still not a clipboard.", "Darlene Pruitt, HOA President. Thirty-one years. Undefeated."]);
+  else yield g.say('Darlene', ["Stop right there. This section of Green Shire Drive is closed due to a Situation.", "Darlene Pruitt, HOA President. Thirty-one years. Undefeated."]);
+  yield* aside(g, 'pip', "(whispering) I like her. She's got a system. Systems can be beaten.");
   yield g.say('Hazel', "We need to get to the purple house! It's an emergency! A duck-related, lavender-adjacent emergency!");
   yield g.say('Darlene', ["The purple house is the Situation. The gnomes walked off their lawns nine days ago. Every gnome on the street. They're picketing it.", "And the sprinklers -- OUR sprinklers -- started enforcing bylaws on their own. Tickets. Fines. They ticketed the mail. The MAIL, Hazel. Is it Hazel? You look like a Hazel."]);
   yield g.say('Hazel', "...It IS Hazel. How did--");
@@ -167,8 +190,9 @@ function* darleneTalk(g) {
 }
 
 function* fenceTrigger(g) {
+  if (PIP_FIRST(g.state)) { if (!g.flag('suburb.darleneEarly')) yield* darleneTalk(g); return; }
   if (!g.flag('suburb.metPresident')) { yield* darleneTalk(g); return; }
-  if (g.flag('suburb.valveOff')) { yield g.say('Darlene', "Oh! Come here! I have paperwork, and it's GOOD paperwork. Do you know how rarely I get to hand someone paperwork they'll be happy about? Twice. In thirty-one years."); return; }
+  if (g.flag('suburb.valveOff')) { yield g.say('Darlene', "Oh! Come here! I have paperwork, and it's GOOD paperwork. Do you know how rarely I get to hand someone paperwork they'll be happy about? Twice. In thirty-one years."); yield* darleneTalk(g); return; }
   yield g.say('Darlene', g.random([
     "Fence is closed. The fence has been closed for nine days. The fence is very good at its job. I envy the fence.",
     "Valve first, pass second. I'd make it a bylaw, but the sprinklers would enforce it.",
@@ -189,6 +213,7 @@ function* picketScene(g) {
   } else {
     yield g.say('Gnorbert', ['Dental. Recognition as garden staff, not decor. The right to face a direction of our choosing.', "And number four, which is not negotiable: nobody touches the purple house."]);
   }
+  yield* aside(g, 'pip', "Dental's a good ask. I'd strike for dental. My teeth never stop growing. Nobody talks about it. I'm talking about it.");
   yield g.say('Hazel', "But we NEED to get into the purple house! Professor Plumb is in there! Probably! She smells like she's in there!");
   yield g.say('Gnorbert', ["Then you'll want to talk to the Shop Steward. Gnorman. He's at the Local.", "Community garden. Side gate's just east of here, through the hedge. The shed. Knock twice. Then once. Then say 'solidarity.'"]);
   yield g.say('Gnorbert', "Don't say 'gnome-ownership.' He'll talk for an hour. He'll talk for an hour anyway, but don't make it two.");
@@ -252,6 +277,11 @@ function* gateTrigger(g) {
   yield g.say('Spike', ['Spike. Retired. Three-time Best In Show, Greater Bellwether Small Mammal Exhibition.', "Don't ask about 2016."]);
   yield g.say('Hazel', 'What happened in 2016?');
   yield g.say('Spike', 'I said don\'t ask. I said it with my whole body.');
+  if (g.inParty('pip')) {
+    yield g.say('Spike', '...You brought a hamster.');
+    yield g.say('Pip', "They rescued me. I'm a witness. I've got a whole story. It's got a handshake in it.");
+    yield g.say('Spike', 'Everyone has a story this week. Yours can be second.');
+  }
   yield g.say('Spike', ["The Professor hasn't come out in nine days. Except last night. She went out with a bag of peas and came back running. She does not run. I live on Hedgerow Court. My human thinks I'm napping. I am, in a sense, always napping.", "I've been keeping the gnomes on the right side of the fence. And the truck."]);
   yield g.say('Shelly', 'Truck.');
   yield g.say('Spike', ["White pickup. Comes at night. Idles. Leaves. I bristle at it.", "It's all I can do. I weigh about as much as a sandwich. But I bristle with conviction."]);
@@ -597,15 +627,26 @@ defineMap('suburb', {
     npc(m, 'snail', 66, 28, { critter: 'snail', dir: 'left', talk: function* (g) { yield g.say('Snail', "I'm crossing the sidewalk. I started Tuesday. Don't rush me. I'm making excellent time."); yield* aside(g, 'shelly', 'Take your time.'); } });
 
     // ============================================================ lower row (Hedgerow Court)
-    // S1: the bird man's house, S2: Rhonda's house
+    // S1: the bird man's house, S2: Chief Ranger Thorne's house (Pip's rescue, suburb_thorne.js)
     const s1 = house(m, 7, 41, 7, { wall: '#f2e2c0', roof: '#8a5a3a', door: '#5a7a4a' }); mark(4, 37, 7, 5);
     lockedDoor(m, s1, 7, 41, function* (g) { yield g.say(null, ['Locked. A note: "AT THE POND. BIRDS DON\'T NARRATE THEMSELVES. -- W. ABERNATHY"']); });
     const s2 = house(m, 17, 41, 7, { wall: '#f0e0c8', roof: '#c88a5a', door: '#4a64c8' }); mark(14, 37, 7, 5);
-    lockedDoor(m, s2, 17, 41, function* (g) { yield g.say(null, ['Locked. There is a pile of mail on the step, all addressed to the person who lives here.', 'It\'s Rhonda, the mail carrier. She delivers to herself last. "Professional courtesy."']); });
+    houseDoor(m, s2, 17, 41, 'suburb_thorne', 'door', 'fromThorne');
+    put(m, 'sign', 14, 43, { color: '#6a4a2a', face: '#f2e6c8' });
+    check(m, 14, 43, function* (g) {
+      if (S(g.state) >= 9) yield g.say(null, 'BEWARE OF DOG. Someone has crossed it out and written: "DOG HAS MOVED. DOG IS VERY HAPPY. -- B."');
+      else yield g.say(null, ['BEWARE OF DOG.', 'Underneath, smaller: HE IS VERY LONG.']);
+    });
+    put(m, ['closed_notice', 'sign'], 19, 42, {});
+    check(m, 19, 42, function* (g) {
+      yield g.say(null, ['A PARK CLOSED FOR SAFETY REVIEW sign, leaning on the porch. Still in the plastic. Already signed: CHIEF RANGER THORNE.', 'There are nine more behind it.']);
+      yield* aside(g, 'hazel', "Our park! He's closing OUR park! With a sign he signed at HOME!");
+    });
+    put(m, 'korvac_bag', 16, 43, { solid: false, when: s => S(s) < 9 });
     put(m, 'mailbox', 20, 44, { color: '#4a64c8' });
     check(m, 20, 44, function* (g) {
       if (S(g.state) >= 9) yield g.say(null, 'The tape measure is gone. The mailbox looks nervous without it.');
-      else yield g.say(null, 'A mailbox. Exactly 42 inches. Someone has taped a tape measure to the post so it can keep an eye on itself.');
+      else yield g.say(null, 'A mailbox: THORNE. Exactly 42 inches. Someone has taped a tape measure to the post so it can keep an eye on itself.');
     });
     put(m, 'mailbox', 4, 43, { color: '#8a5a3a' });
     put(m, 'tree', 4, 34, { seed: 21 }, 2, 1); put(m, 'tree', 21, 34, { seed: 22, leaf: 'autumn' }, 2, 1);
@@ -737,6 +778,29 @@ defineMap('suburb', {
     npc(m, 'jen', 97, 41, { look: { skin: 'a', hair: '#c86a3a', hairStyle: 'bun', shirt: '#9ad08a', pants: '#5a4a6a' }, dir: 'right', talk: function* (g) {
       yield g.say('Jen', S(g.state) < 3 ? ["Priya thinks they should've sent a memo. A memo! They're GNOMES. They have DENTAL ISSUES.", "...Okay, they're painted teeth. Painted teeth still deserve a professional, Priya."] : ["Priya and I are on the gnome dental committee. Turns out a dentist will absolutely do ceramic. It's just polishing. Ceramic is the easiest patient they've ever had."]);
     } });
+    // ============================================================ Korvac Krisps (free samples; the people who eat them agree with everything)
+    const KRISPS = s => S(s) < 9;
+    put(m, 'korvac_bag', 55, 19, { solid: false, when: KRISPS });
+    npc(m, 'krisps_ted', 54, 19, { look: { skin: 'c', hair: '#3a2a1a', hairStyle: 'short', shirt: '#e8c84a', pants: '#4a5a7a' }, dir: 'down', talk: function* (g) {
+      if (S(g.state) >= 9) { yield g.say('Ted', "I stopped eating those chips. Yesterday I disagreed with a man about mulch. Out loud. It felt AMAZING. I'm going to do it again today."); return; }
+      yield g.say('Ted', "Want a Krisp? Free sample. A guy at the park was handing them out. Whatever you're about to say: sounds good!");
+      yield g.say('Shelly', "They're closing the park.");
+      yield g.say('Ted', 'Sounds good!');
+      if (g.inParty('pip')) yield g.say('Pip', "(whispering) His eyes are doing a screensaver. That's the chips. I know that look. I had that look in the vending machine.");
+      else yield* aside(g, 'hazel', 'Shelly. His eyes are doing a screensaver.');
+    } });
+    put(m, 'korvac_bag', 101, 44, { solid: false, flip: true, when: KRISPS });
+    npc(m, 'krisps_corinne', 100, 43, { look: { skin: 'b', hair: '#c88a3a', hairStyle: 'long', shirt: '#7ab8d8', pants: '#3a3a5a' }, dir: 'left', talk: function* (g) {
+      if (S(g.state) >= 9) { yield g.say('Corinne', "I've stopped eating those chips. Bodhi asked for a pony and I said no. He cried. It was beautiful. I'm back."); return; }
+      yield g.say('Corinne', "Oh, hi! Are you selling something? Sounds good! Are you NOT selling something? Also sounds good!");
+    } });
+    npc(m, 'krisps_bodhi', 99, 43, { look: { kid: true, skin: 'a', hair: '#e0c070', shirt: '#d84a4a', pants: '#4a6ac8' }, dir: 'right', talk: function* (g) {
+      if (S(g.state) >= 9) { yield g.say('Bodhi', "No ponies. Mom's back to normal. ...I missed her. Don't tell her. Actually, tell her."); return; }
+      yield g.say('Bodhi', 'Mom, can I have a pony?');
+      yield g.say('Corinne', 'Sounds good!');
+      yield g.say('Bodhi', "(to you:) That's four ponies this week. None have arrived. But I have it in writing. ...She's been weird since the chips. I don't love it.");
+    } });
+
     // Lilac Lane / east dressing
     put(m, 'streetsign', 103, 29, { text: 'LILAC LN' }); put(m, 'streetsign', 44, 45, { text: 'HEDGEROW CT' });
     for (let x = 20; x <= 100; x += 12) { if (Math.abs(x - 46) < 3) continue; put(m, ['streetlight', 'lamp'], x, 51, {}); m.light(x, 51, 40); }

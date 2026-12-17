@@ -967,7 +967,7 @@ function critters(K) {
     talk: narr(typeof table === 'string' ? { 0: table } : table), ...o,
   });
   // ---- the pond: swimming ducks (static on the water), a duck family on the shore, a turtle, a koi
-  c('pf_duck_maisie', 15, 30, 'duck_swim', { 0: "(A duck, paddling in place right in front of Maisie's peas. It eats one pea, very slowly, and looks over at Quack's corner of the pond.)", 6: '(The duck paddles a happy little circle. It knows. Every duck knows.)' }, { water: true });
+  c('pf_duck_maisie', 15, 29, 'duck_swim', { 0: "(A duck, paddling in place right in front of Maisie's peas. It eats one pea, very slowly, and looks over at Quack's corner of the pond.)", 6: '(The duck paddles a happy little circle. It knows. Every duck knows.)' }, { water: true });
   c('pf_duck_reggie', 21, 9, 'duck_swim', { 0: "(A duck is floating right where Reggie is trying to cast. Reggie has been trying to cast around it for an hour. They have an understanding.)" }, { water: true, dir: 'left' });
   c('pf_duck_east', 24, 23, 'duck_swim', { 0: "(A mallard drifts by. It looks at you like it wants to say something, then looks at the empty spot by the reeds, and doesn't.)", 2: '(The duck is wearing a tiny paper hat. The geese have made it a "Royal Paddler." It seems tired.)', 8: '(The duck quacks twice. In duck, that\'s "good morning." It\'s 2 PM. Nobody cares. Good morning.)' }, { water: true, dir: 'left' });
   c('pf_duck_west', 7, 24, 'duck_swim', { 0: '(A duck is asleep on the water with its head tucked under its wing. It drifts. It trusts the pond completely.)', 7: '(The duck is awake, looking down into the water, very still.)' }, { water: true, dir: 'right' });

@@ -39,12 +39,24 @@ function* bevMeeting(g) {
   yield g.say('Pigeon', 'Coo.');
   yield g.say('Ranger Bev', ["Shelly, would you mind? I'm not allowed to shoo them anymore.", "Union rules. Not my union. Theirs. I don't ask."]);
   yield g.toast('Battles: Bash to scuffle. Skills hit harder (they cost PP). When a critter is worn out, use Goods > a snack (like Bread Crumbs) to befriend it.');
+  const hadPigeon = !!g.state.pals?.pigeon;
   const r = yield g.battle('park_tutorial', { canRun: true, canLose: true });
+  const befriended = !hadPigeon && !!g.state.pals?.pigeon;
   if (r === 'lose') { g.heal(); yield g.say('Ranger Bev', "Whoa, whoa. You okay? Here — sit. ...That pigeon wins a lot, honestly. Let's call that a draw."); }
   g.set('park.firstFight');
   if (r === 'run') yield g.say('Ranger Bev', "Running's fine too. Honestly a solid strategy. I've been running from a budget meeting since 2014. They still email."); 
+  else if (befriended) yield g.say('Ranger Bev', ["You made FRIENDS with it? The notice pigeon? He's never let me within ten feet.",
+    "Check your Friend Book. He's in there now. Looking smug about it."]);
   else yield g.say('Ranger Bev', ["Nicely done. It's not hurt — it just got bored of us. That's how most of these go.",
     "Next one that's worn out, try those crumbs on it. You'd be surprised who wants to be friends."]);
+  // the Bellwether Heights deal: Thorne's closure notices (park_deal.js) are already up next to Bev's board
+  yield g.face('bev', 'right');
+  yield g.say('Ranger Bev', ["...And those. The red-and-white ones. PARK CLOSED FOR SAFETY REVIEW.", "Not mine. They were up when I got in. Laminated."]);
+  yield g.say('Shelly', 'Is the park closing?');
+  yield g.say('Ranger Bev', ["Not that I've heard. And I'd hear. I'm the one who'd have to put out the cones.",
+    "They're signed by the Chief. Chief Ranger Thorne. My boss.",
+    "Twenty-two years, I've never heard of a safety review. The Chief hasn't been into the actual park in years. He does it from the office."]);
+  yield g.face('bev', 'down');
   yield g.say('Ranger Bev', ["Oh — and there's a squirrel at the fountain who's been holding a press conference since five a.m.",
     "Nobody's attending. She seems like she's having a day. Might want to check on her.",
     "I'll be inside if you need me. Gift counter's open. Don't ask about the moose."]);
@@ -61,7 +73,7 @@ const NOTICES = {
   5: ['"STILL MISSING: One (1) duck. White, blue wingtips. Last seen flying south. — Bev" (The letters get bigger every day.)', '"LUMEN DEVELOPMENT CORP cordially invites you to the Groundbreaking of BELLWETHER HEIGHTS, tomorrow, during the Parade." (Someone has drawn a mustache on the architect\'s rendering. The rendering has no trees.)'],
   6: ['"FOUND: ONE DUCK!!! ALIVE!!! — Bev" (She used the sheet of big letters she\'s been saving.)', '"NOTICE: If you see a man in a nice suit measuring the Old Oak with a tape measure, please stand next to him and sigh. — Bev"'],
   7: ['"NOTICE: The ground has stopped humming. Please do not panic. — Bev" (Underneath, smaller: "I am panicking a little.")'],
-  8: ['"NOTICE: Have a nice parade. This is not a rule. — Bev"', '"NOTICE: Geese are not permitted to wear clothing. (Except Gerald. Just Gerald. I gave up. — Bev)"', '"FOUND: Everyone. — Bev"'],
+  8: ['"NOTICE: Have a nice parade. This is not a rule. — Bev"', '"NOTICE: Geese are not permitted to wear clothing. (Except Gerald. Just Gerald. I gave up. — Bev)"', '"FOUND: Everyone. — Bev"', '"PARK OPEN. NO REVIEW PENDING. — Acting Chief Bev" (She wrote "Acting Chief" very small and "Bev" very big.)'],
 };
 function* noticeboard(g) {
   const list = pick(g.state, NOTICES) || NOTICES[0];
@@ -272,6 +284,7 @@ function* ch3Opener(g) {
     "This concludes the decree. HONK."]);
   yield* chime(g, 'spike', "I've been to the National. I've met actual royalty. I was nearly royalty. That goose is not royalty.");
   yield* chime(g, 'hazel', "Is it bad that I kind of respect it? It's a very good scroll.");
+  yield* chime(g, 'pip', "A goose KINGDOM. Okay. Okay okay okay. I have a plan. Step one: we become geese.");
   yield g.say('Shelly', ["Professor Plumb saw Quack fly south.", "...We need that gate."]);
   if (h.exists) yield g.walk('herald', [[(p ? tileOf(p)[0] : 40) + 6, (p ? tileOf(p)[1] : 6) + 2], [60, 12]], { speed: 70 });
   g.set('park.ch3.heraldDone');
@@ -284,6 +297,7 @@ function* gateGeese(g) {
   yield* chime(g, 'hazel', "We're not leaving leaving. We're going on a... trip.");
   if (g.inParty('hazel')) yield g.say('Honk Guard', 'That is leaving.');
   yield* chime(g, 'spike', 'Who do we talk to about this.');
+  yield* chime(g, 'pip', "I could fit under that gate. I fit under most things. It's not a brag. It's a lifestyle.");
   yield g.say('Honk Guard', ["Petitions are heard at the Royal Court. The Fountain.", "Bring tribute. The Sovereign likes the good bread. Not the sad bread. The GOOD bread."]);
   if (!g.flag('park.ch3.gateSeen')) {
     g.set('park.ch3.gateSeen');
@@ -328,6 +342,7 @@ function* geraldThrone(g) {
   yield g.say('Grand Goose Gerald', ["Approach.", "So. You are the ones who have been... walking around. Freely. In MY park."]);
   yield* chime(g, 'hazel', "It's not YOUR park!");
   yield g.say('Grand Goose Gerald', 'I am WEARING A SASH.');
+  if (g.inParty('pip')) { yield g.say('Pip', 'Can I have the sash when you\'re done with it?'); yield g.say('Grand Goose Gerald', '...No.'); }
   yield g.say(null, 'Grand Goose Gerald accepts the baguette and eats the entire thing in one motion. It is upsetting to watch.');
   yield* chime(g, 'spike', "I have never seen anything do that. I've seen a Great Dane eat a birthday cake. This was worse.");
   yield g.say('Grand Goose Gerald', ["Now. You wish for the gate to open.", "Denied."]);
@@ -340,12 +355,17 @@ function* geraldThrone(g) {
   yield g.say('Shelly', 'That is not how it works.');
   yield* chime(g, 'spike', "Unfortunately, that is exactly how it works. I live in Green Shire.");
   yield g.say('Grand Goose Gerald', ["...", "HONK. Then I shall protect you from YOURSELVES! ROYAL GUARD!"]);
+  yield g.say('Royal Guard', '(crunch crunch) HONK. SOUNDS GOOD.');
   const r = yield g.battle('gerald', { canLose: true });
   if (r !== 'win') { yield* regroup(g, 'Grand Goose Gerald', 'HONK. The Crown is merciful. Go sit on a bench. Return when you are less... floppy.'); return; }
   g.set('park.geraldBeaten');
   yield g.say(null, 'Grand Goose Gerald sits down on the edge of the fountain. The bottle-cap crown slides over one eye.');
   yield g.say('Grand Goose Gerald', ["...I don't know how to protect anything.", "I only know how to honk at it."]);
   yield g.say('Shelly', 'Honking is a start.');
+  yield g.say('Grand Goose Gerald', ["...And my court. My court agrees with everything I say. EVERYTHING. I said 'the moon is bread' and they wrote it down.",
+    "They have been eating from the crunchy bags. The free ones, by the benches. Since then they agree with whoever is loudest.", "I am the loudest."]);
+  yield* chime(g, 'pip', "Korvac Krisps! I lived in a vending machine full of those for two days. I licked ONE bag. I agreed with a mop for an hour.");
+  yield g.say('Shelly', ['Somebody is leaving those out.', 'On purpose.']);
   yield* chime(g, 'hazel', "You could just... ask the ground what it wants?");
   yield g.say('Grand Goose Gerald', 'The ground does not TALK, squirrel.');
   yield g.shake(0.8, 1);
@@ -433,6 +453,7 @@ function* oakScene(g) {
   yield* chime(g, 'hazel', "That's the 'ow'! Same 'ow' as at the Professor's! It's LOUDER here!");
   yield g.say('The Ground', ['ow.', '...ow.', '(A much louder ow.)']);
   yield* chime(g, 'spike', "Nine days and still only the one word. I respect the discipline.");
+  yield* chime(g, 'pip', "Maybe it's saying 'WOW.' Really quietly. With the W's off. ...No. It's 'ow.'");
   yield g.say('Shelly', ["It has been saying that for nine days.", "Nobody has said anything back."]);
   yield g.say(null, ['Under the word there is something else. A pull, like a current.', 'South. Down. Under the city. Where the trucks go.']);
   yield* chime(g, 'hazel', "Quack went south. The trucks went south. The 'ow' goes south.");
@@ -514,6 +535,7 @@ export function build(m) {
       if (g.flag('park.geraldBeaten')) { yield g.say('Ranger Bev', ["You did it. The geese stood down. Twenty-two years and I've never been so proud of a turtle. Don't tell the other turtles."]); return; }
       yield g.say('Ranger Bev', ["Twenty-two years a ranger. I once saw a raccoon drive a golf cart.", "I have never been checkpointed by a goose.",
         "They want tribute? Try the picnic family. Raymond always overpacks. He brought a baguette to a funeral once."]);
+      yield g.say('Ranger Bev', ["And the Chief finally answered my radio call about the geese. He sent a memo.", "'Do nothing. The situation is helping.'", "...Helping WHAT, Chief?"]);
     },
   }) });
   // royal velvet ropes around the fountain court (until Gerald is beaten); the west gap opens with tribute
@@ -531,7 +553,7 @@ export function build(m) {
   } });
   for (const [id, x] of [['royal1', 64], ['royal2', 68]])
     m.npc(id, x, 29, { enemyArt: ART('goose'), dir: 'down', when: s => c3(s) && !s.flag('park.geraldBeaten'),
-      talk: function* (g) { yield g.say('Royal Guard', g.flag('park.ch3.tribute') ? 'Speak to the Sovereign. Directly. He is right there. In the sash. You cannot miss the sash.' : g.random(['HONK. (He is standing very still, in a way he clearly practiced in a puddle.)', 'HONK. Petitioners stand behind the velvet rope. The velvet rope is a jump rope. Do not mention it.', 'The Royal Guard does not speak to commoners. (Pause.) ...What kind of bread do you have, though. Just curious.'])); } });
+      talk: function* (g) { yield g.say('Royal Guard', g.flag('park.ch3.tribute') ? 'Speak to the Sovereign. Directly. He is right there. In the sash. You cannot miss the sash.' : g.random(['HONK. (He is standing very still, in a way he clearly practiced in a puddle.)', 'HONK. Petitioners stand behind the velvet rope. The velvet rope is a jump rope. Do not mention it.', 'The Royal Guard does not speak to commoners. (Pause.) ...What kind of bread do you have, though. Just curious.', '(crunch) HONK. (It is eating Korvac Krisps out of the bag with its whole head. It nods at everything you say. You have not said anything.)'])); } });
   m.npc('gerald_after', 71, 25, { enemyArt: ART('gerald', 'goose'), dir: 'left', when: s => !!s.flag('ch3.done'), talk: geraldAfter });
   // siege geese at the picnic
   for (const [i, x, y] of [[1, 48, 47], [2, 53, 46], [3, 46, 51]])
@@ -565,6 +587,7 @@ export function* onEnter(g) {
   if (g.flag('prologue.done') && !g.flag('park.firstFight')) g.set('park.firstFight');
   if (g.flag('ch1.done') && !g.flag('park.hazelJoined')) g.set('park.hazelJoined');
   if (g.flag('ch1.done') && !g.flag('park.crewBeaten')) g.set('park.crewBeaten');
+  if ((g.flag('ch2.started') || g.flag('ch2.done') || g.flag('pip.rescued')) && !g.flag('park.ch1.tipoff')) { g.set('park.ch1.tipoff'); g.set('park.ch1.thorneSeen'); }
   if (g.flag('ch2.done') && !g.flag('ch3.started')) { yield* ch3Opener(g); return; }
 }
 export { southGateBlocked };

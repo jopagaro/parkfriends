@@ -300,7 +300,7 @@ defineMap('lumen_lab', {
     hwall(m, 12, 13, 2, 'lab'); hwall(m, 16, 13, 13, 'lab');   // door at x14..15
     P(m, 'city_poster', 16, 13, { kind: 'sign', dx: 8, solid: false });
     m.check(16, 12, function* (g) {
-      yield g.say(null, ['COMPLIANCE →', 'Under it, a smaller sign: "Please have your forms ready. Please have your forms\' forms ready."']);
+      yield g.say(null, ['COMPLIANCE ▶', 'Under it, a smaller sign: "Please have your forms ready. Please have your forms\' forms ready."']);
     }, { w: 2, h: 2 });
     mixRow(m, 12, 16, [['cab', 4], ['rack'], ['spill'], ['cab', 1]], 2);       // gap at x20..21
     mixRow(m, 14, 19, [['cab', 2], ['spill'], ['bench'], ['cab', 3]], 5);       // gap at x12..13
@@ -382,6 +382,21 @@ defineMap('lumen_lab', {
         'And on top, in Dale\'s handwriting: "ROOT REMEDIATION — RISK: unknown. Possibly: everything."']);
       yield g.say(null, 'A filing cabinet. The top drawer is labeled CONCERNS. It is locked with three locks. Concerns go in. Concerns do not come out.');
     }, { w: 2 });
+    m.check(23, 14, function* (g) {
+      const s = g.state;
+      yield g.say(null, ['A filing cabinet: KORVAC — SHIPPING. Invoices, in order, every edge squared.',
+        '"KORVAC FOODS TO RANGER STATION, ATTN: CHIEF THORNE. 400 cases." "KORVAC FOODS TO OFFICE OF THE MAYOR. FREE SAMPLES. 1,200 cases."',
+        'The last one: "KORVAC FOODS TO LUMEN HQ, FLOOR 7 VENDING. NOT FOR EXECUTIVE CONSUMPTION."']);
+      s.set('conspiracy.korvac');
+    }, { w: 2 });
+    // a case of the product, which Dale does not eat
+    P(m, 'crate', 28, 20, { stack: 2 }); m.solid(28, 20, 1, 1);
+    m.check(28, 20, function* (g) {
+      yield g.say(null, post8(g.state)
+        ? 'Where the Krisps case was: a crate of carrots, stenciled "FOR INTERNAL CONSUMPTION." Someone has eaten three.'
+        : ['A case of Korvac Krisps. Stenciled on the side: "JUST GO ALONG WITH IT." Stenciled under that: "NOT FOR INTERNAL CONSUMPTION."',
+          'Tucked behind it, Dale\'s own snack: one box of rice cakes. Unsalted. Labeled "RICE CAKES (MINE)."']);
+    });
     plant(m, 28, 22, { pot: '#5a6a8a' });
     plant(m, 28, 18, { pot: '#5a6a8a' });
     cabinets(m, 28, 16, 1, 13, '#9aa0b0');
@@ -428,6 +443,14 @@ defineMap('lumen_lab', {
     });
   },
 });
+
+// ---------------------------------------------------------------- the K file (Korvac Foods evidence; sets conspiracy.korvac)
+function* korvacFile(g) {
+  g.state.set('conspiracy.korvac');
+  yield g.say(null, ['Inside: a share certificate. KORVAC FOODS, INC., a wholly owned subsidiary of LUMEN DEVELOPMENT CORP. Managing director (on the side): Dale.',
+    'A spec sheet: "KORVAC KRISPS, Sea Salt. Additive K-7 (agreeableness), 4 mg per bag. Side effects: nodding, signing things, saying \"Sounds good!\""',
+    'And a memo: "SYNERGY SIGNAL — PILOT. Broadcast is effective only where Krisps saturation exceeds 80%. Bellwether: 91% and rising."']);
+}
 
 // ---------------------------------------------------------------- Dale, VP of Compliance (boss)
 function* daleBoss(g) {
@@ -499,6 +522,16 @@ function* daleBoss(g) {
   yield g.say('Shelly', 'We read it.');
   yield g.face('lumen_dale', 'left');
   yield g.say('Dale', '...');
+  // ---- the K drawer: Korvac Foods belongs to Lumen (Ch7 evidence)
+  yield g.say(null, 'Under CONCERNS there is one more drawer. It is labeled K. Just K. It has one lock, and the key is in it.');
+  const k = yield g.ask('What do you do?', ['Open the K drawer.', 'Ask Dale what K is.']);
+  if (k === 1) yield g.say('Dale', 'K is a separate line of business. It is fully compliant. I wrote the compliance.');
+  yield* korvacFile(g);
+  yield g.say('Dale', ['Free samples. For weeks. Every bench, every bake sale, every town meeting.',
+    'People who eat Korvac Krisps go along with things. Closures. Rezonings. Forms they did not read. It is not mind control. It is alignment.']);
+  if (inParty(s, 'pip')) yield g.say('Pip', 'Those are the crates from the ranger station! The Mayor, the Chief and Rex shook hands over a stack of those. I ate one in the vending machine. I agreed with a raisin for an hour.');
+  yield g.say('Shelly', 'Does Victor know?');
+  yield g.say('Dale', 'Mr. Lumen asked the Mayor to "make it easy." He did not ask how. Nobody ever asks me how. That is the beauty of a process.');
   if (inParty(s, 'quack')) yield g.say('Quack', 'You could give it to him. To Mr. Lumen. The folder. You could just... carry it upstairs.');
   yield g.say('Dale', ['I am not authorized to escalate the folder.', '...However.',
     'Policy states that a Vice President found to be out of compliance must surrender his credentials.']);
@@ -827,7 +860,7 @@ function* margaretTalk(g) {
     'Bellwether Heights is going to be a community garden. He drew the plans himself. By hand. On the back of the old ones.',
     'Thirty-one years I\'ve worked for him. I\'ve never seen him late for anything. Yesterday he was late because he was watching a frog. Go on in.']);
   if (post7(s)) return yield g.say('Margaret', ['He took the private elevator. He hasn\'t been down to a site himself in thirty years.',
-    'He left his coat. He left his phone. He took the old garden boots.', 'Whatever you\'re going to do down there—please bring him back up. He\'s not a bad man. He just... loved something too hard and too tidily.']);
+    'He left his coat. He left his phone. He took the old garden boots. And before he went, he emptied the vending machine on seven himself. Bag by bag. In a suit.', 'Whatever you\'re going to do down there—please bring him back up. He\'s not a bad man. He just... loved something too hard and too tidily.']);
   if (s.flag('lumen.victorTalk')) return yield g.say('Margaret', 'Go on. He\'s right there. He\'s been right there for thirty years.');
   yield g.say('Margaret', ['Margaret. Executive Assistant to Mr. Lumen. Thirty-one years.',
     'He\'s expecting you.', '...He\'s been expecting someone for thirty years. I think it might be you. I don\'t think he knows that.']);
@@ -862,6 +895,7 @@ function* victorTalk(g) {
   if (post8(s)) {
     return yield g.say('Victor', ['Oh! Hello. Sorry—dirt. I keep getting dirt on everything. Margaret has given up.',
       'Bellwether Heights is going to be a community garden. Plots for anyone who asks. No foundations deeper than a carrot.',
+      'Korvac recalled every bag. I signed the recall myself. It\'s the first memo I ever wrote that said how.',
       'I went back down yesterday. Just to sit. It doesn\'t say "ow" anymore. It mostly just hums. I think it\'s humming at me. I hum back. I\'m very bad at it.',
       'It was down there before any of us, you know. I used to say that like it was a problem. Now I just say it.']);
   }
@@ -959,6 +993,16 @@ function* victorScene(g) {
   } else {
     yield g.say('Shelly', 'Go and listen to it.');
     yield g.say('Victor', 'Listen. Thirty years, and I never once just... went down there and listened.');
+  }
+  // the K file: Victor never knew about the chips
+  if (s.flag('conspiracy.korvac')) {
+    const k = yield g.ask('Dale\'s K file is in Shelly\'s bag.', ['Show him.', 'Ask about the chips.']);
+    if (k === 1) yield g.say('Shelly', 'Do you know about the chips?');
+    yield g.say(null, 'Shelly sets Dale\'s file on the model, right on top of the little fountain.');
+    yield g.say('Victor', ['Korvac Foods. "A wholly owned subsidiary of Lumen Development." ...Us. That\'s us.', '"Additive K-7. Agreeableness." Free samples. At every bench in my park.']);
+    yield g.say('Victor', ['I asked the Mayor to make it easy. That was all I said. "Make it easy."', 'I didn\'t ask how. I never ask how. I have people for how.']);
+    yield g.say(null, 'Victor turns the file face down, as if it might look back at him. For the first time in thirty years, he can\'t look at the model either.');
+    yield g.say('Victor', ['(into the intercom) Margaret. Empty the vending machines. Every floor. Every bag. Tonight.', '...No. I\'ll do the seventh myself.']);
   }
   yield g.say('Victor', ['The excavator goes in at dawn. Through the survey shaft at Site One—the construction site, west of the city. The drill shaft goes straight down. Straight to it.',
     'Nobody\'s ever been down there. I\'ve only seen the core samples. They glow. Did you know they glow?',
