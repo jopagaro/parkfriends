@@ -229,7 +229,7 @@ function* golfGate(g) {
     yield g.say(null, ['A chain-link gate under a faded arch: PUTT-PUTT PURGATORY — 18 HOLES OF FAMILY FUN.',
       'A lawn gnome sits in front of the padlock holding a tiny sign: "THIS GATE IS ALSO ON STRIKE."',
       'Under that, smaller: "IN SOLIDARITY WITH GNOME LOCAL 9. NO SCABS. (EXCEPT THE HOLE 6 GUY. WE DON\'T TALK ABOUT THE HOLE 6 GUY.)"']);
-    yield* chime(g, 'hazel', 'A gnome guarding a gate for a strike about gates. Okay. Okay. We are not getting through this gnome today.');
+    yield* chime(g, 'hazel', 'The GATE is on strike? Gates can strike now? Steven, don\'t get ideas. We are not getting past this gnome today.');
     return;
   }
   if (!g.flag('bonus.golf.visited')) {
@@ -307,7 +307,7 @@ extendMap('suburb', m => {
         [`Heard the gnome strike ended. Putt-Putt Purgatory, ${where}. Gate\'s unlocked. Nobody\'s inside except a girl named Dakota, a windmill, and my dignity, from 1998.`],
         [`You kids should try Putt-Putt Purgatory, ${where}. There\'s a pirate ship on Hole 18. I never got past the windmill. I got as far as the windmill eleven times.`],
       ]));
-      yield* chime(g, 'pip', 'A windmill that beat a grown man eleven times. I need to see this. For science. Mostly for joy.');
+      yield* chime(g, 'pip', 'A windmill that beat a grown man eleven times. Shelly, that windmill is undefeated. I want to manage it.');
     },
   });
 });
@@ -327,7 +327,7 @@ function* bunnyTalk(g) {
     yield g.say('Bunny Fairway', ['Oh! Customers. We\'re closed, dear. We\'ve been closed since 2016. I still come Tuesdays to oil the windmill and feel things.',
       'I\'m Bunny. Earl and I opened Putt-Putt Purgatory in 1991. Earl named it. He thought it was funny. It was funny for a while. Then it was just accurate.',
       'Feel free to play. There are no balls, no putters and no staff. Except Dakota. Dakota never left. We\'ve discussed it.']);
-    yield* chime(g, 'spike', 'A business with no product, no tools and one employee who won\'t go home. I respect it. I don\'t understand it, but I respect it.');
+    yield* chime(g, 'spike', 'No product, no tools, and one employee who won\'t go home. That\'s not a business. That\'s a dog show after the judges leave.');
     return;
   }
   if (POWER(g.state)) {
@@ -386,7 +386,7 @@ function* prizeCounter(g) {
   if (p.item) { const ok = yield g.give(p.item); if (!ok) { addTix(g, p.cost); return; } }
   else yield g.say(null, p.text);
   if (p.flag) g.set(p.flag);
-  yield g.say('Dakota', 'Congratulations. You are a winner. That\'s what I\'m contractually obligated to say. I also mean it.');
+  yield g.say('Dakota', 'Congratulations. You are a winner. I\'d blow the prize horn, but somebody won the prize horn in 2011.');
 }
 function* skeeball(g) {
   yield g.say(null, 'SKEE-BALL. 5 COINS. The machine plays a tinny fanfare from 1993 when you look at it.');
@@ -553,7 +553,7 @@ defineMap('bonus_minigolf_front', {
     P(m, 'car', 35, 39, { color: '#c85a4a' });
     m.check(35, 39, function* (g) { yield g.say(null, 'A red hatchback with a bumper sticker: "MY OTHER CAR IS ALSO PARKED HERE." The other car is not here.'); }, { w: 2 });
     P(m, 'cart', 37, 37, { color: '#f6f0e2' });
-    m.check(37, 37, function* (g) { yield g.say(null, 'A shopping cart. Nobody knows how a shopping cart got to a mini golf course. There is a head of lettuce in it. Nobody knows about the lettuce either.'); });
+    m.check(37, 37, function* (g) { yield g.say(null, 'A shopping cart in a parking lot: finally, a shopping cart exactly where it belongs. There is a head of lettuce in it. That part, nobody can explain.'); });
     for (const [x, y] of [[23, 36], [36, 36], [25, 41], [34, 41]]) P(m, 'cone', x, y);
     P(m, 'trashcan', 37, 42); P(m, 'trashcan', 38, 40);
     scatter(m, ['papers', 'leaves', 'trash', 'puddle'], [[27, 37], [32, 38], [29, 36], [31, 40], [26, 39], [33, 36]]);
@@ -598,7 +598,7 @@ defineMap('bonus_minigolf_front', {
       enemyArt: 'gnome', dir: 'left', talk: function* (g) {
         if (g.flag('ch2.done')) yield g.say('Hole 2 Gnome', ['Don\'t look at me like that. I heard about the strike. I heard about the dental.',
           'Somebody has to guard Hole 2. Gnorman says "solidarity." I say the Hole 2 cup doesn\'t guard itself. ...It does, actually. It\'s a hole. Leave me alone.']);
-        yield* chime(g, 'spike', 'A scab. In a visor. I\'ve seen a lot in the show ring. I have never seen this.');
+        yield* chime(g, 'spike', 'Crossing a picket line with a painted-on smile. In the show ring we called that "presentation."');
       },
     });
     // hole 3: chalk arrows + Derek
@@ -636,7 +636,7 @@ defineMap('bonus_minigolf_front', {
     // outhouse
     P(m, 'house', 37, 15, { w: 2, wall: '#9a6a3a', roof: '#5a3a2a', door: '#5a3a2a' });
     m.check(37, 15, function* (g) {
-      yield g.say(null, ['A tiny wooden outhouse with a crescent moon cut in the door. A sign: "OCCUPIED."', 'The sign has said OCCUPIED since 2016. Nobody has checked. Nobody is going to check.']);
+      yield g.say(null, ['A tiny wooden outhouse with a crescent moon cut in the door. A sign: "HAUNTED."', 'Under it, a smaller sign: "NOT HAUNTED." Under that, smaller still: "STILL DON\'T."']);
       yield* chime(g, 'pip', 'I\'m going to check. ...Nope. Nope! I am not going to check. Good instinct, everybody.');
     }, { w: 2 });
     // ramp of regret
@@ -726,7 +726,7 @@ defineMap('bonus_minigolf_front', {
       yield g.say(null, 'A chipmunk with both cheeks full of something round. It looks at Hazel. Hazel looks at it.');
       yield* chime(g, 'hazel', 'Those are golf balls. Those are golf balls in your cheeks. Respect. Absolute respect. You have to name them, though. That\'s the rule.');
     } });
-    m.npc('bonus_golf_crowNPC', 47, 9, { critter: 'crow', wander: 2, talk: function* (g) { yield g.say(null, 'A crow. It is standing on a golf ball the way you would stand on a treasure chest. It has 4,117 more at home. Its name, you feel certain, is Kenneth\'s cousin.'); } });
+    m.npc('bonus_golf_crowNPC', 47, 9, { critter: 'crow', wander: 2, talk: function* (g) { yield g.say(null, 'A crow, standing on a golf ball the way you would stand on a treasure chest. It is not the famous collector. It is the famous collector\'s cousin, and it is tired of hearing about him.'); } });
     m.npc('bonus_golf_butterfly', 17, 21, { critter: 'butterfly_big', wander: 3, solid: false, talk: function* (g) { yield g.say(null, 'A butterfly flutters through the Mystic Pathway the correct way on the first try. Derek is furious.'); } });
     m.npc('bonus_golf_ladybug', 41, 14, { critter: 'ladybug', wander: 1, solid: false, talk: function* (g) { yield g.say(null, 'A ladybug, walking the Hole 7 course on foot. It is on stroke 214. It is not giving up.'); } });
     m.npc('bonus_golf_couple', 13, 27, {
@@ -750,7 +750,7 @@ defineMap('bonus_minigolf_front', {
       yield* chime(g, 'pip', 'If we fill this back up we could charge a dollar a boat. Two dollars for Mr. Bubbles. He\'s retired. That\'s a premium experience.');
     });
     P(m, 'sign', 40, 37, { color: '#5a9ad0' });
-    m.check(40, 37, function* (g) { yield g.say(null, '"BUMPER BOATS: YOU MUST BE THIS TALL TO RIDE." There\'s a painted line. Shelly is not this tall. Nobody in the party is this tall. The line is mostly a suggestion now.'); });
+    m.check(40, 37, function* (g) { yield g.say(null, '"BUMPER BOATS: YOU MUST BE THIS TALL TO RIDE." There\'s a painted line. Nobody in the party is this tall. Stacked, the party is still not this tall. You checked.'); });
     P(m, 'puddle', 47, 40, { size: 1.2, solid: false });
     P(m, 'lifering', 51, 36) || P(m, 'tuft', 51, 36, { solid: false });
     P(m, 'pallet', 50, 41); P(m, 'hose', 42, 42);
@@ -911,7 +911,7 @@ defineMap('bonus_minigolf_clubhouse', {
     m.npc('bonus_golf_bunny', 5, 11, { look: { skin: 'a', hair: '#f0e8f0', hairStyle: 'bun', shirt: '#f28ab0', pants: '#6a5aa0', accent: '#f2d24a', accentStyle: 'badge' }, dir: 'right', talk: bunnyTalk, when: POWER });
     // ---- polish: arcade corner
     PS(m, ['plant', 'flowerpot'], 13, 12, {});
-    look(m, 13, 12, 'A plastic fern. Dakota waters it every shift. She knows. It is about the routine.');
+    look(m, 13, 12, 'A plastic fern with a scorecard tucked in its pot. It shot a 41 on the front nine. It is the best golfer still on staff.');
     PS(m, ['plant', 'flowerpot'], 20, 12, { seed: 3 });
     P(m, 'rug', 16, 9, { solid: false, w: 3 });
     m.npc('bonus_golf_mouse', 16, 8, { critter: 'mouse', wander: 2, solid: false, talk: function* (g) { yield g.say(null, 'A mouse. It is sitting on the skee-ball ramp, waiting for a ball. It has been waiting a long time. It looks ready.'); } });

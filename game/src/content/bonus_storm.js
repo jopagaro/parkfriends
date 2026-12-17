@@ -617,7 +617,7 @@ defineMap('bonus_storm_entry', {
           g.set('bonus.storm.metGristle');
           yield g.say('Gristle', [
             'Whoa. Surface-dwellers. Haven\'t seen surface-dwellers since the raccoons sent that auditor. He\'s still down here. Still auditing.',
-            'Name\'s Gristle. I\'m a rat. I\'m the guide. Nobody hired me. I just started guiding and nobody stopped me.',
+            'Name\'s Gristle. I\'m a rat. I\'m the guide. Certified by me. I set a very hard exam. I nearly failed.',
             'This is the drain below the storm drain. Below this is the Sluice Works, then the Elder Sump, then...',
             '...then the Nest. Where it sleeps. The Original Goose.',
           ]);
@@ -1094,7 +1094,7 @@ defineMap('bonus_storm_deep', {
           ]);
           if (gooseIsPal(g)) yield g.say('Elder Brother Coo', 'And you travel with a goose! Little goose. Little one. You may enter the sanctum. Please do not touch anything. Please do not honk at the paintings.');
           if (g.inParty('quack')) yield g.say('Quack', 'Are you a cult?');
-          if (g.inParty('quack')) yield g.say('Elder Brother Coo', 'We prefer "a really committed book club."');
+          if (g.inParty('quack')) yield g.say('Elder Brother Coo', 'We prefer "a registered nonprofit." Phelps checked.');
         }
         const ok = yield* catechism(g);
         if (ok) {
@@ -1230,7 +1230,7 @@ function* wakeAndFight(g) {
   else yield g.say('The Original Goose', '"The root has been crying. I have been sitting on it, the way you sit on an egg. It is not enough. I am only a goose."');
   yield g.say('The Original Goose', '"Before I give a creature my company, I must know what it is made of. Stand up straight. This is going to be a lot of goose."');
   const r = yield g.ask('Fight The Original Goose?', ['Bring it on', 'Not yet']);
-  if (r !== 0) { yield g.say('The Original Goose', '"Wise. I will be here. I have always been here. Take your time. I invented taking your time."'); yield g.say('Shelly', '...We\'ll see.'); return; }
+  if (r !== 0) { yield g.say('The Original Goose', '"Wise. I will be here. I have always been here. Take your time. I invented taking your time."'); yield g.say('Shelly', '...I\'ve made improvements.'); return; }
   g.set('bonus.storm.woke');
   const res = yield g.battle('bonus_storm_ogoose', { canLose: true, canRun: false });
   if (res === 'lose') {
@@ -1324,7 +1324,7 @@ defineMap('bonus_storm_nest', {
       [['tuft'], 12, 12, { seed: 4, solid: false }], [['tuft'], 18, 9, { seed: 6, solid: false }],
     ]);
     for (const [x, y] of [[5, 12], [25, 11], [10, 18], [20, 18], [17, 5]]) m.light(x, y, 30, '#70e8d0');
-    thing(m, ['lostpile'], 7, 16, 'Things that fell all the way down: a Roman coin, a Viking comb, a Tamagotchi (still alive, somehow, and hungry), and a Lumen Development Corp hard hat, very new.', { prop: { variant: 5 } });
+    thing(m, ['lostpile'], 7, 16, 'Things that fell all the way down: a Roman coin, a Viking comb, a pager still buzzing about a meeting in 1997, and a Lumen Development Corp hard hat, very new.', { prop: { variant: 5 } });
     thing(m, ['rock'], 13, 10, 'An egg-shaped stone, tucked against the goose. It has been keeping it warm for about six hundred years, just in case. Nobody has asked "in case of what." Nobody is going to.', { prop: { size: 0.7, solid: false } });
     look(m, 27, 13, 'Carved into the roots, very old: a goose, a turtle, and a squirrel, standing together. The carving is older than the park. You decide not to think about that.');
     critterNpc(m, 'storm_owl', 'owl', 23, 12, 'An owl. Nobody knows how it got down here, including the owl. It has decided to be calm about it, which is the most owl thing imaginable.', { dir: 'left' });

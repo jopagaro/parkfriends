@@ -1,5 +1,7 @@
 // Keyboard + gamepad input with edge detection and key-repeat for menus.
 // Logical buttons: up down left right a b menu run
+import { pollGamepads } from './gamepad.js';
+import { pollTouch } from './touch.js';
 
 const KEYMAP = {
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
@@ -34,23 +36,12 @@ window.addEventListener('keyup', e => {
 window.addEventListener('blur', () => { for (const k in keyDown) keyDown[k] = false; });
 window.addEventListener('pointerdown', () => input.firstGesture?.());
 
+// Controller (src/core/gamepad.js) and on-screen touch buttons (src/core/touch.js) feed the same logical
+// buttons as the keyboard. Both cost nothing while no pad is connected / the touch overlay is hidden.
 function pollPad() {
   padHeld = {};
-  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-  for (const p of pads) {
-    if (!p) continue;
-    const bt = i => p.buttons[i] && p.buttons[i].pressed;
-    const ax = p.axes || [];
-    if (bt(12) || ax[1] < -0.5) padHeld.up = true;
-    if (bt(13) || ax[1] > 0.5) padHeld.down = true;
-    if (bt(14) || ax[0] < -0.5) padHeld.left = true;
-    if (bt(15) || ax[0] > 0.5) padHeld.right = true;
-    if (bt(0)) padHeld.a = true;
-    if (bt(1)) padHeld.b = true;
-    if (bt(3) || bt(9)) padHeld.menu = true;
-    if (bt(2) || bt(5) || bt(7)) padHeld.run = true;
-    if (bt(8)) padHeld.map = true;
-  }
+  if (pollGamepads(padHeld)) input.firstGesture?.();   // a pad press starts audio too (the Mac app allows it)
+  pollTouch(padHeld);
 }
 
 export function updateInput(dt) {

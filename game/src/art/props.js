@@ -1435,7 +1435,7 @@ const M_MOSS = ['#5a9a48', '#7ab85a', '#3e7a3e'];
 
     // ============================================================== parade
     flagpole(o) {
-      const frames = [], cols = pal(o.colors, ['#e84a52', '#f08a3a', '#f2d24a', '#4ac87a', '#4a7ae8', '#a868d8']);
+      const frames = [], cols = pal(o.colors, ['#3a6ad8', '#f2c230', '#3a6ad8']); // Bellwether town flag (blue/gold/blue)
       const W = 30, H = 46, base = 44, sh = cols.length > 4 ? 2 : 3;
       for (let f = 0; f < 4; f++) {
         const pc = new Pix(W, H);

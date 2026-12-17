@@ -19,6 +19,12 @@
 //                       in which case that layer's magnificationFilter must be "nearest".
 //
 // Build + run: mac/tools/sharpness-check.sh [out-dir]
+//
+// Other modes (same hidden setup):
+//   --icon        export Shelly's sprite from the running game and write AppIcon.png / AppIcon.icns
+//                 into --out (see game_icon.swift; wrapper: mac/tools/make-icon.sh)
+//   --menu-check  build the app's menu bar (AppChrome) in this windowless process, let AppKit
+//                 adjust it, and dump it plus the About panel options read from --app's Info.plist
 import AppKit
 import WebKit
 
@@ -136,6 +142,21 @@ final class SnapshotRunner: NSObject {
         window.orderOut(nil)
     }
 
+    /// Loads the title screen and returns Shelly's down-facing idle frame (16x21) as a CGImage.
+    func exportShelly() async -> CGImage? {
+        webView.load(URLRequest(url: URL(string: "parkfriends://app/index.html?mute")!))
+        for _ in 0..<100 where webView.isLoading { try? await Task.sleep(nanoseconds: 100_000_000) }
+        for _ in 0..<200 {
+            if (try? await webView.evaluateJavaScript("!!(window.game && game.scenes.length)")) as? Bool == true { break }
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        let js = "const m = await import('./src/art/characters.js'); return m.partySprite('shelly').down.idle.toDataURL('image/png');"
+        guard let url = try? await webView.callAsyncJavaScript(js, arguments: [:], in: nil, contentWorld: .page) as? String,
+              let comma = url.firstIndex(of: ","), let data = Data(base64Encoded: String(url[url.index(after: comma)...])),
+              let src = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(src, 0, nil)
+    }
+
     static let pageInfoJS = """
     (() => {
       const c = document.getElementById('screen'), b = c.getBoundingClientRect(), cs = getComputedStyle(c);
@@ -216,8 +237,8 @@ final class SnapshotRunner: NSObject {
                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         ctx.interpolationQuality = .none
         ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
-        // CGContext rows are bottom-up when drawn this way; flip index for top-left origin.
-        func at(_ x: Int, _ y: Int) -> UInt32 { px[(h - 1 - y) * w + x] }
+        // Bitmap-context memory is top-down: row 0 is the top of the image.
+        func at(_ x: Int, _ y: Int) -> UInt32 { px[y * w + x] }
 
         let devScale = Double(w) / Double(size.width)
         let canvasPx = info["canvasPx"] as? [Double] ?? [0, 0]
@@ -273,7 +294,8 @@ final class SnapshotRunner: NSObject {
             "isolatedTransitionFracH": hFrac, "isolatedTransitionFracV": vFrac,
             "uniformBlockFrac": uFrac, "blocks": blocks,
             "distinctColorsInCanvas": colors.count,
-            "verdict": (hFrac < 0.001 && vFrac < 0.001 && (uFrac < 0 || uFrac > 0.995)) ? "SHARP" : "BLURRY",
+            "verdict": k < 1.5 ? "SHARP (1:1, no upscale)"
+                : (hFrac < 0.001 && vFrac < 0.001 && (uFrac < 0 || uFrac > 0.995)) ? "SHARP" : "BLURRY",
         ]
     }
 }
@@ -284,7 +306,9 @@ struct WebKitSnapshot {
         MainActor.assumeIsolated {
             let args = CommandLine.arguments
             func arg(_ k: String) -> String? { args.firstIndex(of: k).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
-            guard let game = arg("--game-dir"), let out = arg("--out") else {
+            // --menu-check writes nothing, so it needs no --out.
+            guard let game = arg("--game-dir"),
+                  let out = arg("--out") ?? (args.contains("--menu-check") ? NSTemporaryDirectory() : nil) else {
                 FileHandle.standardError.write(Data("usage: webkit-snapshot --game-dir <game> --out <dir> [--size 1280x720] [--scale 2]\n".utf8))
                 exit(2)
             }
@@ -303,6 +327,31 @@ struct WebKitSnapshot {
                 Shot(name: "park", query: "?map=park&spawn=newgame&ch=1&mute", settle: 2.5,
                      ready: "!!(window.game && game.overworld && game.state && game.state.map === 'park')"),
             ]
+            if args.contains("--menu-check") {
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 200_000_000)
+                    NSApp.mainMenu = AppChrome.makeMainMenu(handler: nil, debug: args.contains("--debug"))
+                    try? await Task.sleep(nanoseconds: 500_000_000)   // let AppKit add/adjust items
+                    var dump: [String: Any] = [:]
+                    dump["menu"] = NSApp.mainMenu?.items.map { top -> [String: Any] in
+                        ["title": top.title, "items": (top.submenu?.items ?? []).filter { !$0.isSeparatorItem }.map { i in
+                            ["title": i.title, "action": i.action.map(NSStringFromSelector) ?? "",
+                             "key": i.keyEquivalent, "modifiers": i.keyEquivalentModifierMask.rawValue,
+                             "hidden": i.isHidden, "keyWhenHidden": i.allowsKeyEquivalentWhenHidden]
+                        }]
+                    } ?? []
+                    if let appPath = arg("--app"), let bundle = Bundle(path: appPath) {
+                        dump["about"] = AppChrome.aboutOptions(bundle: bundle).reduce(into: [String: String]()) { d, kv in
+                            d[kv.key.rawValue] = (kv.value as? NSAttributedString)?.string ?? "\(kv.value)"
+                        }
+                    }
+                    if let data = try? JSONSerialization.data(withJSONObject: dump, options: [.prettyPrinted, .sortedKeys]) {
+                        FileHandle.standardOutput.write(data); FileHandle.standardOutput.write(Data("\n".utf8))
+                    }
+                    exit(0)
+                }
+                app.run()
+            }
             Task { @MainActor in
                 // Let NSApplication finish launching before creating windows.
                 try? await Task.sleep(nanoseconds: 200_000_000)
@@ -312,6 +361,14 @@ struct WebKitSnapshot {
                     exit(3)
                 }
                 progress("window \(runner.report["windowFrame"] ?? "?") backing \(runner.report["windowBackingScale"] ?? "?")")
+                if args.contains("--icon") {
+                    guard let sprite = await runner.exportShelly() else { progress("sprite export failed"); exit(4) }
+                    progress("sprite \(sprite.width)x\(sprite.height)")
+                    do { try GameIcon.writeAll(sprite: sprite, to: outDir) } catch { progress("icon failed: \(error)"); exit(5) }
+                    runner.window.orderOut(nil)
+                    progress("wrote \(outDir.path)/AppIcon.png and AppIcon.icns")
+                    exit(0)
+                }
                 await runner.run(shots)
                 progress("done")
                 exit(0)

@@ -26,6 +26,9 @@ function resize() {
   let H = Math.floor(ph / scale);
   let W = Math.floor(pw / scale);
   if (H < 200 && scale > 1) { scale--; H = Math.floor(ph / scale); W = Math.floor(pw / scale); }
+  // portrait / narrow windows: never let the 320px minimum width overflow the window -- pick the scale
+  // from the width instead (the picture letterboxes vertically)
+  if (W < 320) { scale = Math.max(1, Math.floor(pw / 320)); W = Math.floor(pw / scale); H = Math.floor(ph / scale); }
   H = Math.min(H, 270);
   W = Math.max(320, Math.min(W, 480));
   screen.W = W; screen.H = H; screen.scale = scale;

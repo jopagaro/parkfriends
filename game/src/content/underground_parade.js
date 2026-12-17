@@ -125,7 +125,7 @@ defineMap('parade', {
 
     // planters + benches along the sidewalks
     for (const x of [6, 30, 54, 86, 118]) P(m, ['planter', 'bush'], x, 18, { flowers: '#f4a6c4' });
-    m.bench(22, 18); m.bench(62, 18); m.bench(94, 18);
+    m.bench(25, 18); m.bench(62, 18); m.bench(94, 18);
     m.phone(34, 2);
 
     // ---------------------------------------------------------------- food carts (one every ~20 tiles)

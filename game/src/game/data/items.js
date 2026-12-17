@@ -22,6 +22,8 @@ register(ITEMS, {
     desc: 'Restores 240 HP. The folding technique is up to you.' },
   feast: { name: 'Picnic Feast', kind: 'food', price: 220, heal: 160, target: 'allAllies',
     desc: 'Restores 160 HP to everyone. Comes with a checkered blanket.' },
+  potluck: { name: 'Potluck Casserole', kind: 'food', heal: 250, target: 'allAllies',
+    desc: 'Heals everyone 250 HP. Twenty-five friends brought a dish. It was all casserole. Nobody minded.' },
   lettuce: { name: 'Lettuce', kind: 'food', price: 14, heal: 40, target: 'ally', loves: { shelly: 2.5 },
     desc: 'Restores 40 HP. Mom calls it a garnish. Mom isn\'t here. (Much more for Shelly.)' },
   trailmix: { name: 'Trail Mix', kind: 'food', price: 48, heal: 50, pp: 12, target: 'ally',
@@ -48,10 +50,10 @@ register(ITEMS, {
   // ------------------------------------------------------------ battle
   waterballoon: { name: 'Water Balloon', kind: 'battle', price: 20, dmg: 40, target: 'enemy', battleOnly: true,
     desc: 'Deals about 40 damage. Mostly emotional damage.' },
-  superballoon: { name: 'Super Soaker', kind: 'battle', price: 150, dmg: 140, target: 'enemy', battleOnly: true,
+  superballoon: { name: 'Soak-o-Matic', kind: 'battle', price: 150, dmg: 140, target: 'enemy', battleOnly: true,
     desc: 'Deals about 140 damage. Pump action. Pump responsibly.' },
   stinkbomb: { name: 'Stink Bomb', kind: 'battle', price: 45, dmg: 30, status: 'distracted', chance: 0.6, target: 'allEnemies', battleOnly: true,
-    desc: 'About 30 damage to all enemies, who may get Distracted.' },
+    desc: 'About 30 damage to all enemies, who may get Distracted. Nobody admits to it.' },
   whistle: { name: 'Gym Whistle', kind: 'battle', price: 40, stat: 'off', amount: 1, target: 'allEnemies', battleOnly: true,
     desc: 'Lowers all enemies\' OFF. Nobody argues with a whistle.' },
   popper: { name: 'Party Popper', kind: 'battle', price: 35, status: 'weird', chance: 0.55, target: 'allEnemies', battleOnly: true,
@@ -119,7 +121,7 @@ register(ITEMS, {
   gold_bowtie: { name: 'Gold Bowtie', kind: 'charm', price: 240, stats: { def: 3, guts: 6, luck: 3 }, who: ['spike'],
     desc: 'DEF +3, GUTS +6, LUCK +3. Spike only. Black tie optional, gold tie mandatory.' },
   tiny_skates: { name: 'Tiny Skates', kind: 'charm', price: 260, stats: { spd: 11 }, who: ['pip'],
-    desc: 'SPD +11. Pip only. Hamster-sized. Pip-certified.' },
+    desc: 'SPD +11. Pip only. Hamster-sized. Pip insists he can stop in them.' },
   friendship_bracelet: { name: 'Friendship Bracelet', kind: 'charm', price: 600, stats: { off: 3, def: 4, spd: 3, guts: 3, luck: 3 },
     desc: 'All stats up a bit. Made at camp. Slightly crooked. Perfect.' },
   hard_hat: { name: 'Hard Hat', kind: 'charm', price: 700, stats: { def: 16 },
@@ -128,7 +130,9 @@ register(ITEMS, {
     desc: 'DEF +20, LUCK +5. "Hi! My name is: ______". Very official.' },
   root_charm: { name: 'Root Charm', kind: 'charm', stats: { def: 26, guts: 6, spd: 3 },
     desc: 'DEF +26, GUTS +6, SPD +3. A knot of glowing root. It hums when you\'re scared.' },
-  // Friend Book full-book prize (not sold anywhere)
+  // Friend Book prizes (not sold anywhere)
+  friend_pin: { name: 'Friend Book Pin', kind: 'charm', stats: { def: 14, guts: 5, luck: 10 },
+    desc: 'DEF +14, GUTS +5, LUCK +10. A heart-shaped pin from the Friend Book. Slightly crooked. Twenty friends would not have it any other way.' },
   everybody_scarf: { name: 'Everybody Scarf', kind: 'charm', stats: { off: 8, def: 22, spd: 8, guts: 8, luck: 12 },
     desc: 'Big stats all around. Knitted from one thread of everyone in the Friend Book. Smells faintly of goose. Warm anyway.' },
 

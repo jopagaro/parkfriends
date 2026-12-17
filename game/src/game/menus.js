@@ -75,8 +75,11 @@ function frameOf(id, dir = 'down', f = 'idle') {
     return d?.[f] || d?.idle || d?.idle0 || null;
   } catch { return null; }
 }
-function palSprite(art) {
-  try { return enemyArt?.overworldSprite?.(art) || null; } catch { return null; }
+// Friend Book portrait: quest friends (pal.critter) use art/critters.js, everyone else enemy overworld art
+function palSprite(pal, id) {
+  const art = pal?.art || id;
+  if (pal?.critter) return critter(art) || enemyOw(art);
+  return enemyOw(art);
 }
 function textSpeed(game) { return TYPE_CPS[game?.state?.settings?.textSpeed ?? 2] || 55; }
 function music(name) {
@@ -415,14 +418,27 @@ function itemInfo(it) {
 // ------------------------------------------------------------------ controls hint
 // "[Z] OK  [X] Back  [C] Menu  [M] Map  [Shift] Run  [Arrows] Move" as little keycaps.
 const CONTROLS = [['Arrows', 'Move'], ['Z', 'OK / Talk'], ['X', 'Back'], ['C', 'Menu'], ['M', 'Map'], ['Shift', 'Run']];
+const TOUCH_CONTROLS = [['A', 'OK / Talk'], ['B', 'Back'], ['MENU', 'Menu / Map']];
+// controller glyphs when a pad was the last thing used; touch labels while the on-screen buttons show
+let padMod = null, touchMod = null;
+import('../core/gamepad.js').then(m => { padMod = m; }).catch(() => {});
+import('../core/touch.js').then(m => { touchMod = m; }).catch(() => {});
+function controlsList() {
+  try {
+    if (touchMod?.touchActive?.()) return TOUCH_CONTROLS;
+    const gl = padMod?.lastDevice?.() === 'pad' ? padMod.padGlyphs?.() : null;
+    if (gl) return [[gl.move, 'Move'], [gl.a, 'OK / Talk'], [gl.b, 'Back'], [gl.menu, 'Menu'], [gl.map, 'Map'], [gl.run, 'Run']];
+  } catch { /* fall through to keyboard */ }
+  return CONTROLS;
+}
 export function drawControls(g, y, o = {}) {
   const W = screen.W;
   const item = ([k, a], short) => textWidth(k) + 6 + 3 + textWidth(short ? a.split(' ')[0] : a);
-  let list = CONTROLS, short = false, gap = 8;
+  let list = o.list || controlsList(), short = false, gap = 8;
   const total = (l, sh, gp) => l.reduce((s, c) => s + item(c, sh), 0) + gp * (l.length - 1);
   if (total(list, short, gap) > W - 12) short = true;
   if (total(list, short, gap) > W - 12) gap = 5;
-  if (total(list, short, gap) > W - 12) list = list.filter(([k]) => k !== 'M');
+  if (total(list, short, gap) > W - 12) list = list.filter(([, a]) => a !== 'Map');
   if (o.bar !== false) { g.fillStyle = 'rgba(20,24,40,0.55)'; g.fillRect(0, y - 3, W, 14); }
   let x = Math.floor((W - total(list, short, gap)) / 2);
   for (const c of list) {
@@ -1289,7 +1305,10 @@ class FriendsPanel {
     const ms = nextMilestone(st, got);
     let head = `${got}/${this.ids.length} friends`, hcol = f.dim;
     if (ms?.ready) {
-      head += /friend book/i.test(ms.who || '') ? ' · complete! Prize soon' : ` · ${ms.count} reached! ${ms.who ? 'See ' + ms.who : 'Prize ready'}`;
+      // auto tiers (battle.js grants them after the next win): the full book reads "complete", others "N reached"
+      const auto = ms.auto || /friend book/i.test(ms.who || '');
+      head += !auto ? ` · ${ms.count} reached! ${ms.who ? 'See ' + ms.who : 'Prize ready'}`
+        : ms.count >= this.ids.length ? ' · complete! Prize soon' : ` · ${ms.count} reached! Prize soon`;
       hcol = f.hi;
     } else if (ms?.next) head += ` · next prize at ${ms.count}${ms.who && !/friend book/i.test(ms.who) ? ' (' + ms.who + ')' : ''}`;
     else if (ms?.all) { head += typeof st.flags?.['friends.title'] === 'string' ? ` · ${st.flags['friends.title']}` : ' · all prizes won!'; hcol = f.hi; }
@@ -1317,7 +1336,7 @@ class FriendsPanel {
     const dx = x + lw + 8, dw = x + w - 10 - dx;
     const boxS = 40;
     drawWindow(g, dx, y + 14, boxS + 8, boxS + 8, { fill: f.inner });
-    const spr = seen ? palSprite(pal.art || id) : null;
+    const spr = seen ? palSprite(pal, id) : null;
     if (spr) {
       let img = spr.frames[Math.floor(this.t * 3) % spr.frames.length];
       if (!known) img = tintCanvas(img, f.dim);
@@ -1362,7 +1381,7 @@ import('./data/pals.js').then(m => { palMod = m; }).catch(() => {});
 export function friendMilestones() {
   const custom = palMod?.PAL_MILESTONES;
   if (Array.isArray(custom) && custom.length)
-    return custom.map(m => ({ count: m.count ?? m.n, label: m.label || m.name || ITEMS[m.reward]?.name || 'a prize', flag: m.flag, who: m.who }));
+    return custom.map(m => ({ count: m.count ?? m.n, label: m.label || m.name || ITEMS[m.reward]?.name || 'a prize', flag: m.flag, who: m.who, auto: !!m.auto }));
   return [5, 10, 15].map(n => ({ count: n, label: 'a prize', flag: `sq.friend.${n}`, who: 'Prof. Glimm' }));
 }
 // -> {count, label, who, ready:true} (reached, unclaimed) | {count, ..., next:true} | {all:true} | null

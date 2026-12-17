@@ -74,28 +74,36 @@ rsync -a --delete "${RSYNC_EXCLUDES[@]}" "$GAME_DIR/" "$CONTENTS/Resources/game/
 echo "==> bundled game: $(find "$CONTENTS/Resources/game" -type f | wc -l | tr -d ' ') files, $(du -sh "$CONTENTS/Resources/game" | cut -f1)"
 
 # ---- icon ------------------------------------------------------------------------------------
-ICON_CACHE="$BUILD_DIR/.icon"
-ICON_SRC="$HERE/Resources/AppIcon.png"   # optional real art (1024x1024)
-mkdir -p "$ICON_CACHE"
-if [[ ! -f "$ICON_SRC" ]]; then
-  ICON_SRC="$ICON_CACHE/placeholder.png"
-  if [[ ! -f "$ICON_SRC" || "$HERE/tools/make_icon.swift" -nt "$ICON_SRC" ]]; then
-    echo "==> generating placeholder icon"
-    swift "$HERE/tools/make_icon.swift" "$ICON_SRC" || echo "warning: icon generation failed; continuing without icon" >&2
-  fi
-fi
+# Resources/AppIcon.icns is the real icon, rendered from the game's own Shelly sprite by
+# tools/make-icon.sh (hidden WebKit, run it again after the sprite changes). Without it, fall back
+# to Resources/AppIcon.png, then to the generated placeholder (tools/make_icon.swift).
 HAS_ICON=0
-if [[ -f "$ICON_SRC" ]]; then
-  if [[ ! -f "$ICON_CACHE/AppIcon.icns" || "$ICON_SRC" -nt "$ICON_CACHE/AppIcon.icns" ]]; then
-    ICONSET="$ICON_CACHE/AppIcon.iconset"; rm -rf "$ICONSET"; mkdir -p "$ICONSET"
-    for s in 16 32 128 256 512; do
-      sips -z $s $s "$ICON_SRC" --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
-      sips -z $((s*2)) $((s*2)) "$ICON_SRC" --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
-    done
-    iconutil -c icns "$ICONSET" -o "$ICON_CACHE/AppIcon.icns"
-  fi
-  cp "$ICON_CACHE/AppIcon.icns" "$CONTENTS/Resources/AppIcon.icns"
+if [[ -f "$HERE/Resources/AppIcon.icns" ]]; then
+  cp "$HERE/Resources/AppIcon.icns" "$CONTENTS/Resources/AppIcon.icns"
   HAS_ICON=1
+else
+  ICON_CACHE="$BUILD_DIR/.icon"
+  ICON_SRC="$HERE/Resources/AppIcon.png"   # optional real art (1024x1024)
+  mkdir -p "$ICON_CACHE"
+  if [[ ! -f "$ICON_SRC" ]]; then
+    ICON_SRC="$ICON_CACHE/placeholder.png"
+    if [[ ! -f "$ICON_SRC" || "$HERE/tools/make_icon.swift" -nt "$ICON_SRC" ]]; then
+      echo "==> generating placeholder icon"
+      swift "$HERE/tools/make_icon.swift" "$ICON_SRC" || echo "warning: icon generation failed; continuing without icon" >&2
+    fi
+  fi
+  if [[ -f "$ICON_SRC" ]]; then
+    if [[ ! -f "$ICON_CACHE/AppIcon.icns" || "$ICON_SRC" -nt "$ICON_CACHE/AppIcon.icns" ]]; then
+      ICONSET="$ICON_CACHE/AppIcon.iconset"; rm -rf "$ICONSET"; mkdir -p "$ICONSET"
+      for s in 16 32 128 256 512; do
+        sips -z $s $s "$ICON_SRC" --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+        sips -z $((s*2)) $((s*2)) "$ICON_SRC" --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+      done
+      iconutil -c icns "$ICONSET" -o "$ICON_CACHE/AppIcon.icns"
+    fi
+    cp "$ICON_CACHE/AppIcon.icns" "$CONTENTS/Resources/AppIcon.icns"
+    HAS_ICON=1
+  fi
 fi
 
 # ---- Info.plist ------------------------------------------------------------------------------
@@ -120,7 +128,7 @@ cat > "$PLIST" <<PLIST
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
-  <key>NSHumanReadableCopyright</key><string>Park Friends</string>
+  <key>NSHumanReadableCopyright</key><string>© 2026 Park Friends</string>
 PLIST
 [[ $HAS_ICON == 1 ]] && echo "  <key>CFBundleIconFile</key><string>AppIcon</string>" >> "$PLIST"
 # Debug builds serve the live source folder so View > Reload picks up edits without rebuilding.

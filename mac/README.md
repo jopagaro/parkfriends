@@ -20,9 +20,8 @@ open "build/Park Friends.app" --args --mute     # no audio at all (also PF_MUTE=
 Requirements: macOS 13+ and the Swift toolchain (`xcode-select --install`). The script compiles
 `Sources/*.swift` with `swiftc` (Swift 6 language mode), copies `../game` into
 `Contents/Resources/game` (without `docs/`, `*.md`, and node-only `*.mjs`; `tools/` is only included
-in debug builds), generates a placeholder icon (`tools/make_icon.swift`, or put a 1024x1024
-`Resources/AppIcon.png` here to use real art), writes `Info.plist`, then ad-hoc signs the app with
-hardened runtime (`codesign -s - --options runtime`).
+in debug builds), bundles the app icon (`Resources/AppIcon.icns`, see "App icon" below), writes
+`Info.plist`, then ad-hoc signs the app with hardened runtime (`codesign -s - --options runtime`).
 
 The game is copied at build time, so after editing `game/` either rebuild, or use a debug build:
 debug builds serve the live `game/` folder (path stored in `Info.plist` as `PFLiveGameDir`), so
@@ -36,12 +35,16 @@ and `PARKFRIENDS_VERBOSE=1` logs every file request. Page errors (uncaught excep
 | File | Role |
 |---|---|
 | `Sources/main.swift` | Entry point (`NSApplication` + `AppDelegate`, no nib/storyboard) |
-| `Sources/AppDelegate.swift` | Web view configuration, window, menu bar, navigation policy, display-sleep handling |
-| `Sources/GameWindow.swift` | `GameWindow` (16:9, min 640x360, black, no beep) and `GameWebView` (no context menu or zoom, Cmd-key routing) |
+| `Sources/AppDelegate.swift` | Web view configuration, window, navigation policy, full-screen restore, display-sleep handling |
+| `Sources/AppChrome.swift` | Menu bar and About panel options. It has no app state, so the hidden tool can build and check it. |
+| `Sources/GameWindow.swift` | `GameWindow` (16:9, min 720x405, black, no beep, frame autosave) and `GameWebView` (no context menu or zoom, Cmd-key routing) |
 | `Sources/GameSchemeHandler.swift` | `parkfriends://` URL scheme handler and MIME types |
 | `Sources/NativeBridge.swift` | `save` and `log` message handlers; injected user scripts (mute, error forwarding, app styling) |
 | `Sources/SelfTest.swift` | `--selftest` smoke test (see below) |
-| `build.sh`, `tools/make_icon.swift` | App bundle assembly and placeholder icon |
+| `build.sh` | App bundle assembly |
+| `Resources/AppIcon.icns`, `Resources/AppIcon.png` | App icon, generated from the game's art by `tools/make-icon.sh` (the PNG is the 1024 preview) |
+| `tools/hidden-webkit.sh`, `tools/webkit_snapshot.swift`, `tools/game_icon.swift` | Hidden WebKit tool: icon export, pixel-sharpness check, menu check (see "Hidden WebKit tool") |
+| `tools/make_icon.swift` | Placeholder icon, used only when `Resources/AppIcon.icns` is missing |
 
 ## How the scheme handler works
 
@@ -79,6 +82,19 @@ The web view uses the persistent `WKWebsiteDataStore.default()`. The game's `loc
 and debug-to-release), including when the app quit immediately after writing. So the game needs no
 changes for saves. Saves made in a browser are not carried over (different origin and store).
 
+Where the app keeps things:
+
+| What | Where |
+|---|---|
+| Game saves (localStorage) | `~/Library/WebKit/com.parkfriends.desktop/WebsiteData/` |
+| Window frame, full-screen flag | `~/Library/Preferences/com.parkfriends.desktop.plist` (`NSWindow Frame ParkFriendsGameWindow`, `PFWasFullScreen`) |
+| Native save bridge files (unused by the game) | `~/Library/Application Support/Park Friends/Saves/` |
+
+The app isn't sandboxed, so it has no `~/Library/Containers/...` container. Its data is keyed only by
+the bundle ID `com.parkfriends.desktop`, which `build.sh` fixes. A rebuild (`rm -rf` of the `.app` plus
+a fresh ad-hoc signature) never touches these folders. Saves survive rebuilds, and debug and release
+builds share them.
+
 ### Optional native save bridge: `window.webkit.messageHandlers.save`
 
 This is a promise-returning bridge (`WKScriptMessageHandlerWithReply`) that stores one file per key in
@@ -103,14 +119,25 @@ bridge (or a one-time copy) before turning the sandbox on.
 
 ## Window, input, audio
 
-- **Window:** 1280x720 content by default, resizable down to 640x360, black background, dark title
-  bar, title "Park Friends". Size and position are remembered. The game picks its own integer pixel
-  scale for any size. Closing the window quits the app.
-- **Full screen:** the green button, or View > Toggle Full Screen. On current macOS, AppKit shows
-  the system Globe+F shortcut on that menu item. The app's Ctrl+Cmd+F binding stays active as a hidden
-  key equivalent.
-- **Menus:** Park Friends (About, Hide, Hide Others, Show All, Quit), View (Toggle Full Screen; plus
+- **Window:** 1280x720 content by default, resizable down to 720x405 (16:9), black background, dark
+  title bar, title "Park Friends". Size and position are remembered (frame autosave). The game picks
+  its own integer pixel scale for any size. Below about 400pt tall it would drop to 1x on non-retina
+  displays and leave borders, which is why the minimum is 720x405. Closing the window quits the app.
+- **Full screen:** the green button, or View > Enter Full Screen (NSWindow retitles it Exit Full Screen
+  while in full screen). On current macOS, AppKit shows the system Globe+F shortcut on that item and
+  keeps the app's Ctrl+Cmd+F as a hidden key equivalent; both work. If you quit while in full screen,
+  the next launch comes back in full screen (`PFWasFullScreen`).
+- **Crisp scaling:** the game sizes its canvas to an integer multiple of the window's device pixels,
+  and CSS `image-rendering: pixelated` upscales it. The hidden sharpness check found every source
+  pixel rendered as a solid block, with no interpolation, at these sizes: 1280x720 and 720x405 @2x;
+  full-screen 1512x982, 1512x945 (14" below the notch), 1728x1117 and 1470x956 @2x; and 720x405,
+  1920x1080 and 2560x1440 @1x. WebKit paints the canvas into device-resolution tiles, so
+  CoreAnimation does no further scaling.
+- **Menus:** Park Friends (About, Hide, Hide Others, Show All, Quit), View (Enter Full Screen; plus
   Reload and Show Saves Folder in debug builds only), Window (Minimize, Zoom, Bring All to Front).
+- **About box:** the standard panel with the app icon, "Park Friends", "Version 0.1.0 (Build
+  <timestamp>)", credits "A Bellwether Park Production", and the Info.plist copyright. Values come
+  from `AppChrome.aboutOptions()`.
 - **Keyboard:** the web view is first responder at launch and whenever the window becomes key, so
   arrow keys, Z and X work without clicking. Cmd-key combos go only to the menu bar and never reach
   the page. Without this, the game would swallow Cmd+Q, Cmd+W and Cmd+M, because it maps Q, W and M
@@ -119,10 +146,10 @@ bridge (or a one-time copy) before turning the sandbox on.
 - **No web behavior:** there's no context menu (debug builds keep only Inspect Element), no text
   selection or dragging, no pinch or smart zoom, no back/forward swipe, and no overscroll bounce.
   `window.open` is blocked, and links to other schemes open in the default browser.
-- **Audio:** `mediaTypesRequiringUserActionForPlayback = []`, so WebAudio runs without a gesture. Like
-  most web games, Park Friends creates its AudioContext on the first keydown/pointerdown. The wrapper
-  sends one synthetic `pointerdown` after load, so title music starts at launch. Turn this off by
-  removing the `kickAudio` block in `NativeBridge.desktopChromeJS`.
+- **Audio:** `mediaTypesRequiringUserActionForPlayback = []`, so WebAudio needs no gesture. The game
+  still creates its AudioContext on the first keydown/pointerdown, so the app is silent until the
+  player presses a key. Passing `kickAudio: true` to `NativeBridge.desktopChromeJS` would start
+  title music at launch instead.
 - **Mute:** `--mute`, or `PF_MUTE=1`, injects a document-start script that removes the
   `AudioContext`/`webkitAudioContext` constructors and silences media elements. No audio device is
   opened at all. The game handles this by turning its audio off.
@@ -132,6 +159,34 @@ bridge (or a one-time copy) before turning the sandbox on.
   app is active it holds an `idleDisplaySleepDisabled` activity, because controller input doesn't
   reset the display-sleep timer.
 - **Web content crash:** if the web content process dies, the game reloads instead of leaving a blank window.
+
+## App icon
+
+`tools/make-icon.sh` loads the game in the hidden WebKit tool and exports Shelly's real overworld
+sprite (`partySprite('shelly').down.idle`, 16x21) from the running game. It draws her in a flat-color
+park, using colors from `art/palette.js`, on a macOS rounded square. Large sizes use nearest-neighbor
+scaling (24x at 1024, 12x at 512, 6x at 256, 3x at 128); 64 and below are downsampled. The script
+writes `Resources/AppIcon.png` (the 1024 preview) and, via `iconutil`, `Resources/AppIcon.icns`, which
+`build.sh` bundles. Rerun it when Shelly's sprite changes.
+
+## Hidden WebKit tool
+
+`tools/hidden-webkit.sh` (re)compiles and runs `tools/webkit_snapshot.swift` against the app's own
+scheme handler, bridge and menu code. It never launches `Park Friends.app`. It shows no window or
+Dock icon and can't activate (activation policy `.prohibited`), and it uses a borderless window at
+(-30000, -30000); it refuses to run if that frame would touch a display. It makes no sound (mute
+script plus `?mute`) and uses a throwaway data store, so it never touches saves.
+
+```sh
+tools/sharpness-check.sh /tmp/pf-sharp --size 1512x982 --scale 2   # report.json + PNGs + zoom crops
+tools/make-icon.sh                                                   # regenerate Resources/AppIcon.*
+tools/hidden-webkit.sh --menu-check --app "build/Park Friends.app"   # menu bar + About options
+```
+
+The sharpness report has two verdicts. The snapshot verdict checks that every source pixel is a
+uniform block, with no gradient pixels, in WebKit's painted snapshot. The compositor verdict comes
+from the live CoreAnimation layer tree: either the canvas is painted into device-resolution tiles, or
+it has its own layer, which then needs a `nearest` filter.
 
 ## Self-test
 

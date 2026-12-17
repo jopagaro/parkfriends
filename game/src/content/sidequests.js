@@ -234,6 +234,9 @@ register(ITEMS, {
   sq_sticky:       { name: 'Sticky Note', kind: 'key', price: 0, desc: 'A note between Ingrid and Stuart, 7F breakroom. The pen went through. It\'s mostly hole and feelings.', useText: 'You read the note again. It hasn\'t gotten nicer. Notes don\'t, on their own.' },
   sq_cone:         { name: 'Runaway Cone', kind: 'key', price: 0, desc: 'The fortieth cone. Found at the top of the scaffold, looking at the city. It leans toward you a little.' },
   sq_word:         { name: 'Unclaimed Word', kind: 'key', price: 0, desc: '"Thanks." Still in its wrapper. Nobody ever came back for it.', useText: 'You almost say it. You save it. It\'s for someone.' },
+  sq_balloon:      { name: 'Red Balloon', kind: 'key', price: 0, desc: 'Tilly\'s balloon. Red. Slightly deflated. The face drawn on it is worried. It has reasons now.' },
+  sq_bus_cap:      { name: 'Driver\'s Cap', kind: 'key', price: 0, desc: 'ROUTE 14. Blew into the park lost & found in 2009. Wearing it makes you feel like you know where you\'re going.' },
+  sq_spare_key:    { name: 'Spare Key', kind: 'key', price: 0, desc: 'The spare key to the Fenwicks\' Buick. It means "we\'re in the car." It has always meant "we\'re in the car."' },
   sq_card:         { name: 'Retirement Card', kind: 'key', price: 0, desc: '"HAPPY RETIREMENT HAL!" Needs signatures: Frankie, Cap\'n Murl, Prof. Glimm, and Marcel the mime.' },
   // --- gear & charms
   sq_pell_hat:       { name: 'Brown Hat', kind: 'gear', price: 0, stats: { def: 6, luck: 4 }, desc: 'Mr. Pell\'s hat. Thirty years of patience, mostly in the brim.' },
@@ -253,6 +256,11 @@ register(ITEMS, {
   sq_hivis:          { name: 'Hi-Vis Vest', kind: 'gear', price: 0, stats: { def: 7, luck: 6 }, desc: 'Wanda\'s spare. Thirty percent more visible. Great for being found. Terrible for hide-and-seek.' },
   sq_bookmark:       { name: 'Loyal Bookmark', kind: 'charm', price: 0, stats: { guts: 8, luck: 6 }, desc: 'Spent forty years on page one of "A Book." It does not give up its place. Neither will you.' },
   sq_echo_shell:     { name: 'Echo Shell', kind: 'charm', price: 0, stats: { spd: 7, luck: 7, def: 2 }, desc: 'Hold it to your ear and it says "thanks." Twice. Once for you, once for the walls.' },
+  sq_balloon_string: { name: 'Balloon String', kind: 'charm', price: 0, stats: { spd: 6, luck: 8 }, desc: 'Tilly says you take turns being in charge of the worrying. Today it\'s the string\'s turn.' },
+  sq_cat_cardigan:   { name: 'Cat-Hair Cardigan', kind: 'gear', price: 0, stats: { def: 9, guts: 4 }, desc: 'Knitted by a worried woman. Covered in the hair of one cat from four households. Very warm. Judges you a little.' },
+  sq_bus_pass:       { name: 'Route 14 Transfer', kind: 'charm', price: 0, stats: { spd: 10, luck: 2 }, desc: 'Fifteen years old, never used, technically still valid. Rhoda honors it on any bus, forever.' },
+  sq_lanyard:        { name: 'Info Desk Lanyard', kind: 'charm', price: 0, stats: { guts: 6, luck: 6, def: 2 }, desc: 'It opens nothing. It never opened anything. But people trust you when you wear it.' },
+  sq_crystal_ball:   { name: 'Empty Crystal Ball', kind: 'charm', price: 0, stats: { luck: 12, spd: 2 }, desc: 'A snow globe with the snow taken out. There\'s nothing in it. That was always the trick. Still works.' },
   sq_hal_hardhat:    { name: 'Hal\'s Hard Hat', kind: 'gear', price: 0, stats: { def: 10 }, desc: '41 years on the job. Covered in stickers. One says "I SURVIVED THE 1998 CONE SHORTAGE."' },
 });
 
@@ -481,6 +489,7 @@ function* hankTalk(g) {
 // -> Lorraine (job site) snow globe -> the Clerk of Lost Things (underground). Reward: Charm of Being Found.
 function* louTalk(g) {
   if (yield* deliver(g, 'lou', 'Lost & Found Ned', ['A hot dog. For me? Someone remembered me?', 'Thirty years of finding things for people. First time anything found me. ...It\'s got relish. I hate relish. I\'m going to treasure it.'])) return;
+  if (yield* nedBusCap(g)) return;
   if (g.flag('sq.trade.done')) { yield g.say('Lost & Found Ned', 'The snow globe went home? To 1891? ...You know what, I\'m not going to ask. I\'m just going to feel good.'); return; }
   if (g.flag('sq.trade.1')) {
     yield g.say('Lost & Found Ned', [
@@ -828,11 +837,21 @@ function* frankieTalk(g) {
 }
 function* gusTalk(g) {
   if (yield* deliver(g, 'gus', 'Otis', ['Frankie\'s! Thank you. I\'ve been waiting for the 14 since Tuesday.', 'Not this Tuesday. A Tuesday.'])) return;
+  if (g.flag('sq.bus.done')) {
+    yield g.say('Otis', g.random([
+      'I ride the 14 every day now. Around the block, past the park, and back. Best commute of my life. Never late. Neither is the bus. Since Tuesday.',
+      'Rhoda lets me ring the bell. I ring it at every stop. Nobody gets off. We just like the bell.',
+    ]));
+    return;
+  }
+  if (g.flag('sq.bus.capped')) { yield* busPayoff(g); return; }
+  if (g.flag('sq.bus.start')) { yield* busOffer(g); return; }
   yield g.say('Otis', staged(g.state, {
     0: 'Waiting for the 14. It\'ll come. Some people have faith. I have a bus schedule from 2009. Same thing, but laminated.',
     5: 'Still waiting for the 14. A guy came by and said the route was "re-imagined." I\'m re-imagining it coming.',
     8: 'They\'re running a special bus for the parade. The 14! The 14 is coming! ...It\'s a float. I\'ll take it.',
   }));
+  yield* busOffer(g);
 }
 function* pamTalk(g) {
   if (yield* deliver(g, 'pam', 'Patrice', ['A hot dog? In THIS economy? In THIS hedge?', 'Thank you. Please don\'t tell the HOA where I am. I\'m the treasurer. They want an audit. I want a hedge.'])) return;
@@ -1454,6 +1473,344 @@ function* wordBox(g) {
   yield g.give('sq_word');
 }
 
+// first Friend Book id from a wish list that exists (battle/data may add some later)
+const pickPal = ids => ids.find(id => PALS[id]);
+
+// ============================================================================ 19. UP, UP AND AWAY (park Ch1 -> suburb -> downtown -> job site -> parade)
+// Tilly's red balloon (worried face, drawn by Tilly) got away. It keeps getting away.
+const BALLOON_STOPS = [
+  { map: 'suburb', next: 'downtown', where: 'the suburb' },
+  { map: 'city', next: 'the job site west of downtown', where: 'downtown' },
+  { map: 'construction', next: 'somewhere with a parade. Someday.', where: 'the job site' },
+];
+const balloonN = s => Math.max(0, Math.min(BALLOON_STOPS.length, Number(s.flag('sq.balloon.n')) || 0));
+function* tillyTalk(g) {
+  const n = balloonN(g.state);
+  if (g.flag('sq.balloon.done')) {
+    yield g.say('Tilly', g.random([
+      'He\'s on my bedpost. He\'s a little smaller every day. Mom says that\'s normal. I say he\'s just tired from traveling.',
+      'I kept the worried face. He earned it. He saw a construction site.',
+    ]));
+    return;
+  }
+  if (g.has('sq_balloon')) { yield* tillyPayoff(g); return; }
+  if (g.flag('sq.balloon.start')) {
+    yield g.say('Tilly', n === 0
+      ? ['Did you see him? He went toward the suburb. He\'s red. He\'s worried. I drew the worried part.']
+      : n < BALLOON_STOPS.length
+        ? [`You SAW him? In ${BALLOON_STOPS[n - 1].where}? Was he okay?`, `He's heading for ${BALLOON_STOPS[n - 1].next} now? ...He's having a bigger year than me.`]
+        : ['He was going to a PARADE? Balloons love parades. It\'s like a family reunion.', 'When there\'s a parade, I\'ll be there. Maybe he will too.']);
+    return;
+  }
+  yield g.say('Tilly', [
+    'My balloon got away. He\'s red. I drew a face on him.',
+    'The face is worried. I didn\'t mean to draw it worried. That\'s just how it came out. And then he floated away, worried.',
+    'Mom says balloons go somewhere nice. She didn\'t say where. That\'s suspicious.',
+  ]);
+  const r = yield g.ask('Tilly', 'If you ever see him, could you... say hi? And maybe catch him?', ['I\'ll keep an eye out', 'Not now']);
+  if (r !== 0) { yield g.say('Tilly', 'Okay. I\'ll keep looking up. My neck hurts. It\'s fine. It\'s for him.'); return; }
+  g.set('sq.balloon.start');
+  sqToast(g, '"Up, Up and Away": Tilly\'s red balloon (worried face) floated toward the suburb. Keep an eye out.');
+}
+function* balloonSighting(g, i) {
+  const stop = BALLOON_STOPS[i];
+  yield g.say(null, '(It\'s Tilly\'s balloon! Red, slightly deflated, with a worried little face drawn on in marker.)');
+  yield g.say(null, i === 0
+    ? '(It\'s snagged on a mailbox flag. The mail carrier is pretending not to see it. You reach for the string--)'
+    : i === 1
+      ? '(It\'s caught on a lamppost, bobbing at commuters. Nobody has looked up in years. You reach for the string--)'
+      : '(It\'s tangled in a safety fence, wearing a little sticker that says VISITOR. You reach for the string--)');
+  yield g.say(null, `(A gust. It\'s gone again, worried as ever, toward ${stop.next})`);
+  if (g.inParty('hazel') && i === 1) yield g.say('Hazel', 'It looked right at me! It looked SO worried! ...I relate to that balloon.');
+  g.set('sq.balloon.n', i + 1);
+  sqToast(g, i + 1 < BALLOON_STOPS.length ? `"Up, Up and Away": the balloon blew toward ${stop.next}.` : '"Up, Up and Away": the balloon is heading for a parade. Someday.');
+}
+function* balloonParade(g) {
+  yield g.say(null, balloonN(g.state) >= BALLOON_STOPS.length
+    ? ['(Tilly\'s balloon! Somebody has tied it to the parade barrier for safekeeping.)', '(The worried face looks... a little less worried. It has been to the suburb, downtown and a construction site. It has seen things.)']
+    : ['(A red balloon with a worried little face, tied to the parade barrier for safekeeping.)', '(It looks like it has been everywhere. On the string, in kid handwriting: TILLY.)']);
+  yield g.give('sq_balloon');
+  g.set('sq.balloon.got');
+  g.npc('sq_par_balloon')?.hide();
+  sqToast(g, '"Up, Up and Away": you caught it! Tilly\'s here somewhere.');
+}
+// Tilly at the parade: the quest can always be finished here, even if it was never started in the park
+function* tillyParade(g) {
+  if (g.flag('sq.balloon.done')) { yield g.say('Tilly', 'Best parade ever. He\'s bobbing. That\'s his happy bob. His face is still worried. That\'s just his face.'); return; }
+  if (g.has('sq_balloon')) { yield* tillyPayoff(g); return; }
+  yield g.say('Tilly', g.flag('sq.balloon.start')
+    ? ['He\'s HERE! My balloon! He\'s tied to the barrier somewhere along the route! I can\'t reach the knot. I have small hands. They\'re mostly for pointing.']
+    : ['My balloon got away in the park, ages ago. Red. Worried face. I drew it.', 'And he\'s HERE. Tied to the barrier somewhere along the route! Can you get him? I can\'t reach the knot.']);
+  if (!g.flag('sq.balloon.start')) { g.set('sq.balloon.start'); sqToast(g, '"Up, Up and Away": find Tilly\'s balloon tied along the parade route.'); }
+}
+function* tillyPayoff(g) {
+  const far = balloonN(g.state) >= BALLOON_STOPS.length;
+  yield g.say('Tilly', far
+    ? ['MY BALLOON!', '...You went to the SUBURB? And DOWNTOWN? And a construction site?', 'He\'s had a bigger year than me. I went to the dentist.']
+    : ['MY BALLOON!', 'Look at him. He\'s been gone so long. He\'s seen things. I can tell. He\'s got that look. The worried one. Well, he always had that one.']);
+  g.take('sq_balloon');
+  yield g.say('Tilly', ['I was going to draw him a new face. A happy one.', '...No. I\'m keeping the worried one. He earned it.', 'Here. You hold the string sometimes too. That\'s what friends do. They take turns being in charge of the worrying.']);
+  yield g.give('sq_balloon_string');
+  const pal = pickPal(['balloon', 'red_balloon']);
+  if (pal) yield* givePal(g, pal, '(The balloon bobs toward you. It wants to keep traveling. Tilly says that\'s fine. "Send postcards.")');
+  g.set('sq.balloon.done');
+  sqToast(g, '"Up, Up and Away" complete!');
+}
+
+// ============================================================================ 20. FOUR NAMES, ONE CAT (suburb)
+const CAT_HOMES = [
+  { key: 'ida', who: 'Ida', name: 'Pancake', line: ['Oh, PANCAKE? He\'s ours. Tuesdays and Thursdays.', 'He does a little dance at the fridge. We bought him a bed. He doesn\'t use the bed. He uses the box the bed came in. We kept the box. We live for the box now.'] },
+  { key: 'wallace', who: 'Wallace', name: 'Cosmo', line: ['That\'s COSMO. Weekends. He watches the game with me.', 'He\'s a fan of the other team. We\'re working through it. It\'s been hard on both of us.'] },
+  { key: 'augusta', who: 'Augusta', name: 'Lorenzo', line: ['Lorenzo comes for dinner Mondays and Wednesdays. He has a standing reservation.', 'I light a little candle. He likes ambiance. And tuna. Mostly tuna. The candle is for me.'] },
+];
+const catSeen = s => CAT_HOMES.filter(h => s.flag('sq.cat.' + h.key)).length;
+function* halvorsenTalk(g) {
+  if (g.flag('sq.cat.done')) {
+    yield g.say('Mrs. Halvorsen', g.random([
+      'We have a shared calendar now. Ida made it a spreadsheet. Wallace made it a group chat. Augusta lit a candle. Mr. Fluffington ignores all of it.',
+      'He came home Sunday. Sat on my foot for an hour. Then left for Wallace\'s. It\'s the weekend. I understand. I don\'t, but I understand.',
+    ]));
+    return;
+  }
+  const n = catSeen(g.state);
+  if (g.flag('sq.cat.start') && n >= CAT_HOMES.length) {
+    yield g.say(null, `(${leadName(g)} explains: Pancake, Cosmo, Lorenzo. Three more families. Three more names.)`);
+    yield g.say('Mrs. Halvorsen', ['Four families. Four NAMES.', '...He has a WEEKEND family?']);
+    yield g.say(null, '(An orange cat strolls up, looks at Mrs. Halvorsen, and sits on her foot like he\'s never left.)');
+    yield g.say('Mrs. Halvorsen', [
+      'Well. If you love something, you let it go to Wallace\'s on the weekends.',
+      'We\'re doing a calendar. Shared custody. Ida\'s making a spreadsheet. She seems very excited about the spreadsheet.',
+      'Here. I knitted this while I was worried. Then I kept knitting. Four households\' worth of cat hair. It\'s very warm. It judges you a little.',
+    ]);
+    yield g.give('sq_cat_cardigan');
+    const pal = pickPal(['cat', 'housecat', 'cat_orange']);
+    if (pal) yield* givePal(g, pal, '(Mr. Fluffington looks at you. Then sits on YOUR foot. That\'s a fifth family. He\'s very busy.)');
+    else yield* reward(g, 'sundae', 1, 60);
+    g.set('sq.cat.done');
+    sqToast(g, '"Four Names, One Cat" complete!');
+    return;
+  }
+  if (g.flag('sq.cat.start')) {
+    const left = CAT_HOMES.filter(h => !g.flag('sq.cat.' + h.key)).map(h => h.who);
+    yield g.say('Mrs. Halvorsen', [`Any sign of him? Try ${left.join(', ').replace(/, ([^,]*)$/, ' and $1')}. They have the best windowsills on the street.`, 'Orange. Dignified. Answers to nothing.']);
+    return;
+  }
+  yield g.say('Mrs. Halvorsen', [
+    'Have you seen my cat? Mr. Fluffington. Orange. Dignified. Answers to nothing.',
+    'He hasn\'t been home in three days. Sometimes four. Sometimes he comes home looking very well fed and I haven\'t fed him. I don\'t like to think about it.',
+  ]);
+  const r = yield g.ask('Mrs. Halvorsen', 'Could you ask the neighbors? Ida, Wallace and Augusta. They all have good windowsills. And weak wills.', ['I\'ll ask around', 'Not now']);
+  if (r !== 0) { yield g.say('Mrs. Halvorsen', 'Of course. I\'ll make more posters. I\'ve made forty. He\'s on every pole. He\'d hate it. He\'d love it.'); return; }
+  g.set('sq.cat.start');
+  sqToast(g, '"Four Names, One Cat": ask Ida, Wallace and Augusta on the street about Mr. Fluffington.');
+}
+function* catNeighborTalk(g, h) {
+  const name = h.who;
+  if (g.flag('sq.cat.done')) { yield g.say(name, `${h.name}'s on the calendar now. Officially. I've never felt so organized about loving something.`); return; }
+  if (!g.flag('sq.cat.start')) { yield g.say(name, `Have you seen ${h.name}? Orange. Very handsome. Comes and goes. Mostly comes. Mostly for tuna.`); return; }
+  yield g.say(null, `(${leadName(g)} describes Mr. Fluffington. Orange. Dignified. Answers to nothing.)`);
+  yield g.say(name, h.line);
+  yield g.say(name, `...Wait. "Mr. Fluffington"? He has another NAME?`);
+  if (!g.flag('sq.cat.' + h.key)) {
+    g.set('sq.cat.' + h.key);
+    const n = catSeen(g.state);
+    sqToast(g, n >= CAT_HOMES.length ? '"Four Names, One Cat": that\'s all three. Back to Mrs. Halvorsen.' : `"Four Names, One Cat": ${n} of ${CAT_HOMES.length} neighbors.`);
+  }
+}
+
+// ============================================================================ 21. WAITING FOR THE 14 (downtown <-> park)
+// Otis has waited for the 14 since 2009. Its driver, Rhoda, went on lunch in 2009 and never came back.
+function* busOffer(g) {
+  if (g.flag('sq.bus.start')) {
+    yield g.say('Otis', g.flag('sq.bus.cap')
+      ? 'You found her CAP? Go! Give it to Rhoda! I\'ll be here. I\'m always here. That\'s the problem and the solution.'
+      : g.flag('sq.bus.asked')
+        ? 'Her cap? She lost it at the park? ...Everything ends up at the park lost and found. Ned has a box. Ned is the box, spiritually.'
+        : 'Rhoda. Downtown. On lunch. Since 2009. You can\'t miss her. She has a sandwich that has seen things.');
+    return;
+  }
+  const r = yield g.ask('Otis', 'Unless... you\'d look for the driver? Rhoda. She went on lunch in 2009. The 14 went with her. I think she\'s still downtown somewhere. Eating.', ['I\'ll look', 'Not now']);
+  if (r !== 0) { yield g.say('Otis', 'That\'s okay. I\'ll wait. I\'m very good at it. I should put it on a resume.'); return; }
+  g.set('sq.bus.start');
+  sqToast(g, '"Waiting for the 14": find Rhoda, the driver of the 14, somewhere downtown.');
+}
+function* rhodaTalk(g) {
+  if (g.flag('sq.bus.done')) {
+    yield g.say('Rhoda', g.random([
+      'Back on the route. Lunch is thirty minutes now. It feels like nothing. It feels like a sneeze.',
+      'The 14 goes around the block, past the park, and back. Otis rides it every time. He waves at the bus stop. Nobody\'s there. He says it\'s for old times\' sake.',
+    ]));
+    return;
+  }
+  if (g.has('sq_bus_cap')) {
+    yield g.say(null, '(Rhoda puts on the cap. She stands up. Fifteen years of lunch fall off her at once.)');
+    yield g.say('Rhoda', ['Route 14. ...I remember everything. Left on Elm. Right on Bellwether. Wave at the man by the bakery.', 'Who\'s waiting? Otis? OTIS? He\'s still at the stop? ...Of course he is. Otis was always on time. I was always on lunch.']);
+    g.take('sq_bus_cap');
+    g.set('sq.bus.capped');
+    sqToast(g, '"Waiting for the 14": Rhoda\'s back on the route. Go tell Otis.');
+    return;
+  }
+  if (!g.flag('sq.bus.start')) {
+    yield g.say('Rhoda', ['On lunch. Don\'t mind me.', '(She has been on lunch for a while. Her sandwich has a calendar next to it. The calendar says 2009.)']);
+    return;
+  }
+  if (!g.flag('sq.bus.asked')) {
+    yield g.say('Rhoda', [
+      'Otis? From the 14 stop? ...He\'s still WAITING?',
+      'I went on lunch in 2009. Nobody told me to come back. Nobody tells you to stop eating lunch. You just keep going. It\'s been a very long sandwich.',
+      'I\'d drive the 14 again. I would. But I can\'t drive without my cap. Regulations. I wrote the regulations. Page one: the cap.',
+      'Lost it on a windy day at the park. Blew right off my head. Probably ended up in a lost and found. Things do.',
+    ]);
+    g.set('sq.bus.asked');
+    sqToast(g, '"Waiting for the 14": Rhoda\'s cap blew away in the park in 2009. Try Ned\'s lost & found box by the pond.');
+    return;
+  }
+  yield g.say('Rhoda', 'Still on lunch. Find my cap and I\'ll drive. The park lost and found, probably. Things go there to be found by somebody else.');
+}
+function* nedBusCap(g) {
+  if (!g.flag('sq.bus.asked') || g.flag('sq.bus.cap')) return false;
+  yield g.say('Lost & Found Ned', ['A bus driver\'s cap? Route 14? ...It blew in here in 2009. Landed right in the box. Like it wanted to be found.', 'I tried it on once. I felt like I knew where I was going. Scary. Take it.']);
+  yield g.give('sq_bus_cap');
+  g.set('sq.bus.cap');
+  return true;
+}
+function* busPayoff(g) {
+  yield g.say(null, '(A bus pulls up to the stop. The sign says 14. The driver is wearing a cap.)');
+  yield g.say('Otis', '...Is that...');
+  yield g.say('Rhoda', 'Route 14. Sorry I\'m late, Otis.');
+  yield g.say('Otis', ['Fifteen years. I KNEW it. Everybody said "Otis, it\'s not coming." I said "it\'s on the schedule." The schedule was RIGHT.', '...Where are we going?']);
+  yield g.say('Rhoda', 'Wherever the 14 goes.');
+  yield g.say('Otis', 'Where does the 14 go?');
+  yield g.say('Rhoda', 'I don\'t know. I never finished the route. Let\'s find out.');
+  yield g.say('Otis', 'Here. My transfer. Fifteen years old, never used. Technically still valid. Rhoda says she\'ll honor it. On any bus. Forever. That\'s union.');
+  yield g.give('sq_bus_pass');
+  yield* pay(g, 150);
+  g.set('sq.bus.done');
+  sqToast(g, '"Waiting for the 14" complete!');
+}
+
+// ============================================================================ 22. WILL THE PARENTS OF DUNCAN FENWICK... (Galleria <-> suburb)
+function* duncanTalk(g) {
+  if (g.flag('sq.lost.done')) {
+    yield g.say('Duncan', g.random([
+      'Sunday lunch at the food court with Mom and Dad. Mom still says "meet at Sears." We meet at the information desk. It\'s tradition now.',
+      'I took my break. My first break. Twenty-six years of unused breaks. I\'m going to take them all. I\'ll be back in 2051.',
+    ]));
+    return;
+  }
+  if (g.has('sq_spare_key')) {
+    yield g.say(null, `(${leadName(g)} hands Duncan the spare key.)`);
+    yield g.say('Duncan', ['The spare key. To the Buick.', '...They kept the Buick.']);
+    yield g.say(null, '(Duncan picks up the microphone. In a voice that has made the same announcement every hour for twenty-six years, he says:)');
+    yield g.say('Duncan', '"Will Duncan Fenwick please... go to the parking lot. Your parents are in the car. They have been in the car."');
+    yield g.say('Duncan', ['I\'m going. I\'m finally going. I\'m taking my break.', 'Here. My lanyard. It opens nothing. It never opened anything. But people trust you when you wear it. Use that power wisely.']);
+    g.take('sq_spare_key');
+    yield g.give('sq_lanyard');
+    yield* reward(g, 'feast', 1, 90);
+    g.set('sq.lost.done');
+    sqToast(g, '"Will the Parents of Duncan Fenwick..." complete!');
+    return;
+  }
+  if (g.flag('sq.lost.start')) {
+    yield g.say('Duncan', g.flag('sq.lost.found')
+      ? 'You FOUND them? ...Do they have something for me? They always had something for me. Usually a granola bar.'
+      : ['They lived in the Green Shire suburbs. Look for a couple who seem like they\'re waiting for someone.', 'Mom wears a visor. Dad looks like a man who has been patient for a very long time.']);
+    return;
+  }
+  yield g.say(null, '(The PA crackles: "Will the parents of a Duncan Fenwick please come to the information desk.")');
+  yield g.say('Duncan', [
+    'That\'s me. I\'m Duncan. I\'m thirty-four.',
+    'Mom said meet at Sears. In 1998. Sears closed. I waited at the place that used to be Sears. Then at the information desk.',
+    'Then I got a job at the information desk, so I could wait professionally. I make the announcement myself. Every hour.',
+  ]);
+  const r = yield g.ask('Duncan', 'They lived in the Green Shire suburbs. If you\'re out that way... look for a couple who seem like they\'re waiting for someone?', ['I\'ll look', 'Not now']);
+  if (r !== 0) { yield g.say('Duncan', 'That\'s fine. I\'ll make the announcement again in an hour. I have a really good announcement voice. It\'s the only thing I\'ve practiced.'); return; }
+  g.set('sq.lost.start');
+  sqToast(g, '"Will the Parents of Duncan Fenwick...": find Duncan\'s parents in the suburb. They\'re waiting for someone.');
+}
+function* fenwickTalk(g, who) {
+  if (g.flag('sq.lost.done')) {
+    yield g.say(who, who === 'Mrs. Fenwick'
+      ? 'He took a BREAK! Our Duncan! He\'s never taken a break! We\'re so proud. We had the Buick detailed.'
+      : 'Twenty-six years in the parking lot and he was inside the whole time. We could\'ve gotten a pretzel.');
+    return;
+  }
+  if (!g.flag('sq.lost.start')) {
+    yield g.say(who, who === 'Mrs. Fenwick'
+      ? ['We\'re waiting for our son. He said meet at the car.', 'In 1998. We\'re very patient people. We\'ve had the car washed nine hundred times.']
+      : ['(Mr. Fenwick is sitting very still, holding car keys, looking at the horizon like it owes him a son.)']);
+    return;
+  }
+  if (g.flag('sq.lost.found')) {
+    yield g.say(who, 'Give Duncan the key! He\'ll know what it means. It means "we\'re in the car." It has always meant "we\'re in the car."');
+    if (!g.has('sq_spare_key')) yield g.give('sq_spare_key');
+    return;
+  }
+  yield g.say('Mrs. Fenwick', ['Duncan? Our Duncan? At the INFORMATION DESK?', 'We were at the CAR! He said the car! ...Did he say the car? Ron, did he say the car?']);
+  yield g.say('Mr. Fenwick', ['...', 'I said Sears, Linda. In 1998. I said Sears.']);
+  yield g.say('Mrs. Fenwick', ['Oh, we are NOT doing this again. Twenty-six years.', 'Here. Give him the spare key to the Buick. He\'ll know what it means.']);
+  yield g.give('sq_spare_key');
+  g.set('sq.lost.found');
+  sqToast(g, '"Will the Parents of Duncan Fenwick...": bring the spare key to Duncan at the Galleria information desk.');
+}
+
+// ============================================================================ 23. MADAME ESMERALDA IS NEVER WRONG (park, all game, payoff at the parade)
+const PREDICTIONS = [
+  { need: 3, said: 'A bird will wear a crown. You will make him take it off. Gently.', paid: ['The GOOSE! The goose in the crown! I said that! I said that BEFORE!', 'Well. Around the same time. Psychics are allowed a little lag.'], prize: ['coffee', 2, 40] },
+  { need: 4, said: 'A raccoon will hold public office. You will vote. Not for him.', paid: ['A raccoon. In OFFICE. With a gavel. I saw that in my crystal ball.', 'And in the newspaper. But first in the ball.'], prize: ['lucky_dice', 1, 80] },
+  { need: 7, said: 'A man in a tall glass tower will say one word so often it stops being a word.', paid: ['"Synergy." I KNEW it. I had it written down. On a napkin. The napkin says "synergy" so many times it stopped being a napkin.'], prize: ['feast', 1, 120] },
+];
+function* esmeraldaTalk(g) {
+  const p = prog(g.state);
+  if (g.flag('sq.fortune.done')) { yield g.say('Madame Esmeralda', 'I predict you\'ll talk to me again. ...See? Never wrong.'); return; }
+  if (!g.flag('sq.fortune.start')) {
+    yield g.say('Madame Esmeralda', [
+      'Madame Esmeralda. Psychic. First reading free. All readings free. I just want to be right.',
+      '(She waves her hands over a crystal ball. It\'s a snow globe with the snow taken out.)',
+      'I see... three things.',
+    ]);
+    yield g.say('Madame Esmeralda', PREDICTIONS.map((x, i) => `${i + 1}. ${x.said}`));
+    yield g.say('Madame Esmeralda', ['Come back each time one comes true. You\'ll know. I\'ll know first.', 'And when all three have happened... find me at the parade. I\'ll tell you a secret.']);
+    g.set('sq.fortune.start');
+    sqToast(g, '"Madame Esmeralda Is Never Wrong": come back to her each time a prediction comes true.');
+    if (!PREDICTIONS.some(x => p >= x.need)) return;
+    yield g.say('Madame Esmeralda', '(She squints at you.) ...Wait. Some of these already happened? Hold on. Let me be right about those first.');
+  }
+  let paid = 0;
+  for (let i = 0; i < PREDICTIONS.length; i++) {
+    const x = PREDICTIONS[i];
+    if (p < x.need || g.flag('sq.fortune.p' + (i + 1))) continue;
+    g.set('sq.fortune.p' + (i + 1)); paid++;
+    yield g.say('Madame Esmeralda', x.paid);
+    yield* reward(g, x.prize[0], x.prize[1], x.prize[2]);
+  }
+  const left = PREDICTIONS.filter((x, i) => !g.flag('sq.fortune.p' + (i + 1)));
+  if (!left.length) { yield g.say('Madame Esmeralda', 'All three! Never wrong. Now: the parade. Find me there. Secret. Big one.'); return; }
+  if (!paid) yield g.say('Madame Esmeralda', [`Not yet. Still waiting on: "${left[0].said}"`, 'Patience. The future is slow. Like a snail. A fast snail, but a snail.']);
+}
+function* esmeraldaParade(g) {
+  if (g.flag('sq.fortune.done')) { yield g.say('Madame Esmeralda', 'I predict a lovely afternoon. Low risk. I can see the sky from here.'); return; }
+  if (!g.flag('sq.fortune.start')) {
+    yield g.say('Madame Esmeralda', ['Madame Esmeralda. Psychic. I predicted you would walk past me today.', '...And you did. Never wrong. Have a lovely parade.']);
+    return;
+  }
+  for (let i = 0; i < PREDICTIONS.length; i++) {   // everything has come true by now; settle up
+    if (g.flag('sq.fortune.p' + (i + 1))) continue;
+    g.set('sq.fortune.p' + (i + 1));
+    yield g.say('Madame Esmeralda', PREDICTIONS[i].paid);
+    yield* reward(g, PREDICTIONS[i].prize[0], PREDICTIONS[i].prize[1], PREDICTIONS[i].prize[2]);
+  }
+  yield g.say('Madame Esmeralda', [
+    'You came! I predicted that. Okay, the secret.',
+    '(She leans in.) I\'m not psychic.',
+    'I read the park noticeboard very, very carefully. And I listen to pigeons. Pigeons know EVERYTHING. Doris has a newsletter.',
+    'But I was never wrong. That\'s the important part. Here. My crystal ball. Don\'t shake it. There\'s nothing in it. That was always the trick.',
+  ]);
+  yield g.give('sq_crystal_ball');
+  g.set('sq.fortune.done');
+  sqToast(g, '"Madame Esmeralda Is Never Wrong" complete!');
+}
+
 // ============================================================================ looks
 const L = {
   lou:      { skin: 'a', hair: '#c8a878', hairStyle: 'short', shirt: '#e8484e', pants: '#f2d24a', hat: 'cap', hatColor: '#f2f2f2' },
@@ -1470,6 +1827,16 @@ const L = {
   ingrid:   { skin: 'a', hair: '#d8b060', hairStyle: 'bun', shirt: '#e8e0f0', pants: '#4a4060', glasses: true, accent: '#e84a8a', accentStyle: 'badge' },
   stuart:   { skin: 'c', hair: '#3a2a20', hairStyle: 'short', shirt: '#e0ecf0', pants: '#3a4050', accent: '#4a6aa8', accentStyle: 'tie' },
   wanda:    { skin: 'd', hair: '#2a1a1a', hairStyle: 'ponytail', shirt: '#4a6a8a', pants: '#3a3a4a', hat: 'hardhat', hatColor: '#e8e8e8', accent: '#f0f04a', accentStyle: 'vest' },
+  tilly:    { skin: 'c', hair: '#c8502a', hairStyle: 'pigtails', shirt: '#f2d24a', pants: '#3a6aaa', kid: true },
+  esmeralda:{ skin: 'b', hair: '#2a1a3a', hairStyle: 'long', shirt: '#7a3a9a', pants: '#3a2a4a', scarf: '#e8b048', dress: '#5a2a7a' },
+  halvorsen:{ skin: 'a', hair: '#e8e8e8', hairStyle: 'bun', shirt: '#e88aa8', pants: '#5a5a7a', old: true, glasses: true },
+  ida:      { skin: 'd', hair: '#3a2a1a', hairStyle: 'curly', shirt: '#6ac0e0', pants: '#4a5a7a' },
+  wallace:  { skin: 'b', hair: '#8a6a4a', hairStyle: 'buzz', shirt: '#3a6a3a', pants: '#3a3a4a', beard: 'stache', hat: 'cap', hatColor: '#2a3a6a' },
+  augusta:  { skin: 'c', hair: '#d8d8d8', hairStyle: 'bun', shirt: '#a83a48', pants: '#3a2a3a', old: true, dress: '#7a2a3a' },
+  rhoda:    { skin: 'd', hair: '#4a2a1a', hairStyle: 'short', shirt: '#4a6aa8', pants: '#2a2a3a', accent: '#f2d24a', accentStyle: 'badge' },
+  duncan:   { skin: 'a', hair: '#a87a4a', hairStyle: 'swoop', shirt: '#e8484e', pants: '#3a3a4a', accent: '#3a7ae8', accentStyle: 'badge' },
+  mrsfen:   { skin: 'a', hair: '#c8a878', hairStyle: 'short', shirt: '#7ac0a0', pants: '#5a5a6a', hat: 'visor', hatColor: '#e8e8e8', old: true },
+  mrfen:    { skin: 'a', hair: '#c8c8c8', hairStyle: 'bald', shirt: '#b8a888', pants: '#4a4a3a', old: true, glasses: true },
   hal:      { skin: 'a', hair: '#d8d8d8', hairStyle: 'short', shirt: '#8a6a4a', pants: '#3a4a6a', hat: 'hardhat', hatColor: '#e8e8e8', accent: '#e88a3a', accentStyle: 'vest' },
 };
 
@@ -1483,11 +1850,14 @@ function* boardTalk(g, region) {
     add(!g.flag('sq.cap.met'), '"BOTTLE CAPS WANTED. See Cap\'n Murl by the water. Not a real captain."');
     add((g.flag('sq.snail.won') || 0) < 3, '"CHALLENGER WANTED: fastest snail in Bellwether seeks opponent. Must be slow. -M.Q."');
     add(g.has('sq_ficus'), '"The Old Oak gets the best sun in the park." (Somebody drew a little plant smiling.)');
+    add(!g.flag('sq.balloon.start'), '"LOST: red balloon. Has a face. The face is worried. Please tell Tilly if seen. -Tilly (age 7)"');
+    add(!g.flag('sq.fortune.start'), '"PSYCHIC READINGS by Madame Esmeralda. First one free. All of them free. She just wants to be right."');
   } else if (region === 'suburb') {
     add(!g.flag('sq.friend.met'), '"FRIENDOLOGY LECTURE SERIES: Prof. Glimm. Attendance so far: 0. Be the first!"');
     add(done(s, 2) && !g.flag('sq.gnome.start'), '"Gnome on Lawn 14 would like to talk about the ocean. He is very serious about it."');
     add(!g.flag('sq.statue.met'), '"Visit the statue of Clement Bellwether! (The other one.) He likes questions. He likes ASKING questions."');
     add(!g.flag('sq.trade.2'), '"FRISBEE WANTED for depressed dog. Contact the man who is always grilling."');
+    add(!g.flag('sq.cat.start'), '"LOST CAT: Mr. Fluffington. Orange. Dignified. Answers to nothing. See Mrs. Halvorsen." (There are forty of these.)');
     add(g.flag('sq.mom.start') && !g.flag('sq.mom.done'), '"COMMUNITY GARDEN: take what you need. Lettuce is overproducing. Please. PLEASE take lettuce."');
   } else {
     add(!g.flag('sq.hotdog.start'), '"COURIER WANTED. Must have legs. Inquire at Frankie\'s Franks."');
@@ -1785,6 +2155,47 @@ if (lostMap) extendMap(lostMap, m => {
   if (b) m.check(b.x, b.y, wordBox, { when });
 });
 
+// --- wave 3: Tilly + Madame Esmeralda (park), the cat street + the Fenwicks (suburb), Rhoda (downtown),
+//     Duncan (Galleria), and the balloon's three sightings
+onMap('park', m => {
+  addNpc(m, 'sq_tilly', [{ near: 'lamp', dx: 2, dy: 1, nth: 2 }, { frac: [0.38, 0.42] }, { frac: [0.7, 0.85] }], { look: L.tilly, talk: tillyTalk, wander: 1, place: { up: 1 } });
+  const e = addNpc(m, 'sq_esmeralda', [{ frac: [0.85, 0.45] }, { frac: [0.2, 0.3] }, { frac: [0.6, 0.9] }], { look: L.esmeralda, talk: esmeraldaTalk, place: { up: 2, spread: 4 } });
+  if (e && hasProp('umbrellatable')) {
+    const ex = Math.floor(e.x / TS), ey = Math.floor(e.y / TS);
+    addProp(m, 'umbrellatable', [[ex + 2, ey], [ex - 2, ey]], { place: { r: 2, strict: true, avoid: WALKWAYS } }, 2);
+  }
+});
+onMap('suburb', m => {
+  addNpc(m, 'sq_halvorsen', [{ near: 'mailbox', dx: 1, dy: 1, nth: 3 }, { frac: [0.55, 0.3] }], { look: L.halvorsen, talk: halvorsenTalk, place: { up: 2 } });
+  const h = m.npcs.find(n => n.id === 'sq_halvorsen');
+  if (h) addNpc(m, 'sq_fluffington', [[Math.floor(h.x / TS) + 1, Math.floor(h.y / TS) + 1], [Math.floor(h.x / TS) - 1, Math.floor(h.y / TS) + 1]], {
+    ...(CRITTER_IDS.includes('cat_orange') ? { critter: 'cat_orange' } : critter('cat', 'pigeon')), name: 'Mr. Fluffington', when: s => !!s.flag('sq.cat.done'), place: { up: 1, r: 3 },
+    talk: function* (g) { yield g.say(null, g.random(['(Mr. Fluffington allows you to exist near him. Today, that\'s a lot.)', '(Mr. Fluffington checks the calendar on Mrs. Halvorsen\'s fridge with his eyes. It\'s her day. He\'s staying. For now.)'])); },
+  });
+  const homes = [[0.2, 0.55], [0.8, 0.3], [0.45, 0.85]];
+  CAT_HOMES.forEach((home, i) => addNpc(m, 'sq_cat_' + home.key, [{ frac: homes[i] }, { frac: [homes[i][0], 1 - homes[i][1]] }], {
+    look: L[home.key], name: home.who, talk: function* (g) { yield* catNeighborTalk(g, home); }, place: { up: 2, spread: 4 },
+  }));
+  const f = addNpc(m, 'sq_mrsfen', [{ near: 'bench', dx: 0, dy: 1, nth: 1 }, { frac: [0.7, 0.65] }], { look: L.mrsfen, name: 'Mrs. Fenwick', talk: function* (g) { yield* fenwickTalk(g, 'Mrs. Fenwick'); }, place: { up: 2 } });
+  if (f) addNpc(m, 'sq_mrfen', [[Math.floor(f.x / TS) + 1, Math.floor(f.y / TS)], [Math.floor(f.x / TS) - 1, Math.floor(f.y / TS)], [Math.floor(f.x / TS), Math.floor(f.y / TS) + 2]], {
+    look: L.mrfen, name: 'Mr. Fenwick', dir: 'left', talk: function* (g) { yield* fenwickTalk(g, 'Mr. Fenwick'); }, place: { up: 2, r: 3 },
+  });
+});
+onMap('city', m => {
+  addNpc(m, 'sq_rhoda', [{ near: ['bench', 'umbrellatable'], dx: 1, dy: 1, nth: 1 }, { frac: [0.7, 0.7] }], { look: L.rhoda, talk: rhodaTalk, place: { up: 2, avoid: [T.ROAD, T.CROSSWALK] } });
+});
+extendMap('bonus_mall_court', m => {   // bonus.js loads after this file, so hook by id
+  addNpc(m, 'sq_duncan', [{ near: ['counter', 'register', 'kiosk'], dx: 1, dy: 2 }, { frac: [0.5, 0.65] }], { look: L.duncan, talk: duncanTalk, place: { up: 2 } });
+});
+BALLOON_STOPS.forEach((st, i) => onMap(st.map, m => {
+  const prefs = [[{ near: 'mailbox', dx: 1, dy: 0, nth: 5 }, { frac: [0.62, 0.22] }], [{ near: ['streetlight', 'lamp'], dx: 1, dy: 0, nth: 6 }, { frac: [0.78, 0.3] }], [{ near: 'chainfence', dx: 0, dy: 2, nth: 3 }, { frac: [0.3, 0.25] }]][i];
+  addNpc(m, 'sq_balloon_' + i, prefs, {
+    ...(CRITTER_IDS.includes('balloon') ? { critter: 'balloon' } : critter('kite', 'pigeon')), name: 'Red Balloon', wander: 1, solid: false,
+    when: s => !!s.flag('sq.balloon.start') && balloonN(s) === i && !s.flag('sq.balloon.got'),
+    talk: function* (g) { yield* balloonSighting(g, i); g.npc('sq_balloon_' + i)?.hide(); }, place: { up: 1, avoid: [T.ROAD, T.CROSSWALK] },
+  });
+}));
+
 // --- parade: everyone you helped turns up for Bellwether Day
 onMap('parade', m => {
   const say = (who, line) => function* (g) { yield g.say(who, line); };
@@ -1800,6 +2211,9 @@ onMap('parade', m => {
     ['lou', s => s.flag('sq.trade.1'), { look: L.lou }, say('Lost & Found Ned', 'I set up the lost & found booth. Nobody\'s lost anything today. Everybody\'s here. I\'m just sitting next to an empty box, feeling great.')],
     ['carl', s => s.flag('sq.ficus.done'), CARL(), say('Carl', 'They put me on a float! In the SUN! In front of a crowd! This is the best quarterly review of my life.')],
     ['doris', s => s.flag('sq.union.done'), critter('unionpigeon'), say('Delegate Doris', 'Local 212, marching! We negotiated the route. One snack break every forty feet. We are on break nine.')],
+    ['tilly', () => true, { look: L.tilly }, tillyParade],
+    ['balloon', s => !s.flag('sq.balloon.got'), CRITTER_IDS.includes('balloon') ? { critter: 'balloon' } : critter('kite', 'pigeon'), balloonParade],
+    ['esmeralda', () => true, { look: L.esmeralda }, esmeraldaParade],
     ['nigel', s => s.flag('sq.thread.done'), { look: L.nigel }, say('Nigel', 'I took a day off. My first since 2011. My out-of-office reply says "ok." Nobody has replied-all to it. That\'s growth. That\'s the whole town growing.')],
     ['wanda', s => s.flag('sq.cone.done'), { look: L.wanda }, say('Wanda', 'Forty cones on the parade route. I counted. Then I counted the cone in your Friend Book. Forty-one. I\'m going to let it go. I\'m practicing.')],
     ['morty', () => true, { look: MORTY.look }, say('Morty', 'I\'m on the Gary float. Gary\'s not on it. Nobody\'s seen Gary. People keep putting things on the float for him. A jackhammer. An IT ticket. A yard sale sign. ...I think the whole town owes Gary stuff back.')],
@@ -1868,10 +2282,83 @@ for (const id of ids()) {
   });
 }
 
+// ============================================================================ errands log (data hook for the pause menu)
+// SQ_LOG: one entry per side quest, for an "Errands" list. Pure reads of game state:
+//   started(state) -> bool, done(state) -> bool, hint(state) -> one short line saying what to do next.
+const _n = (s, f) => Number(s.flag(f)) || 0;
+const _list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+export const SQ_LOG = [
+  { id: 'bread', title: 'Bread', region: 'park', started: s => !!s.flag('sq.pell.start'), done: s => !!s.flag('sq.pell.done'),
+    hint: s => s.flag('sq.pell.name') ? 'Tell Mr. Pell by the park fountain: the pigeon\'s name is Doug.'
+      : s.flag('sq.union.done') ? 'Ask Delegate Doris downtown to check the pigeon records.'
+      : s.flag('sq.pell.clue') ? 'Pigeon names are union records. Join Local 212 (Delegate Doris, downtown).'
+      : 'Ask the park pigeons for the fountain pigeon\'s name. Walt, the retired one, likes to talk.' },
+  { id: 'union', title: 'Local 212', region: 'city', started: s => !!s.flag('sq.union.applied'), done: s => !!s.flag('sq.union.done'),
+    hint: s => { const left = [['park', 'Walt (park)'], ['suburb', 'Beverly (suburb)'], ['site', 'Hank (job site)']].filter(([k]) => !s.flag('sq.union.sig.' + k)).map(x => x[1]);
+      return left.length ? `Get the union form signed by ${_list(left)}.` : 'Bring the signed form to Delegate Doris downtown.'; } },
+  { id: 'trade', title: 'The Long Way Home', region: 'park', started: s => !!s.flag('sq.trade.1'), done: s => !!s.flag('sq.trade.done'),
+    hint: s => s.has('sq_snowglobe') ? 'The snow globe belongs somewhere deep: the Lost & Found, underground.'
+      : s.has('sq_mitten') ? 'Somebody with cold hands at the job site might want a left mitten.'
+      : s.has('sq_kite') ? 'Somebody downtown on a lunch break might want a kite.'
+      : 'Find somebody in the suburb who needs a frisbee. Try the man who is always grilling.' },
+  { id: 'friend', title: 'Professor of Friendology', region: 'suburb', started: s => !!s.flag('sq.friend.met'), done: s => !!s.flag('sq.friend.15'),
+    hint: s => `Show Prof. Glimm (suburb) your Friend Book at ${[5, 10, 15].filter(n => !s.flag('sq.friend.' + n)).join(', ')} friends.` },
+  { id: 'caps', title: 'Bottle Caps', region: 'park', started: s => !!s.flag('sq.cap.met'), done: s => _n(s, 'sq.cap.handed') >= 12,
+    hint: s => `Find bottle caps all over town and bring them to Cap'n Murl at the park pond (${Math.min(12, _n(s, 'sq.cap.handed'))}/12).` },
+  { id: 'gnome', title: 'Fernsby Wants to See the Ocean', region: 'suburb', started: s => !!s.flag('sq.gnome.start'), done: s => !!s.flag('sq.gnome.done'),
+    hint: () => 'Bring Fernsby (suburb lawn) two ocean postcards and a seashell. Try Mom, Frankie\'s cart, and an old fountain underground.' },
+  { id: 'mime', title: 'The Invisible Box', region: 'city', started: s => !!s.flag('sq.mime.start'), done: s => !!s.flag('sq.mime.done'),
+    hint: () => 'Help Marcel the mime downtown move his invisible box. Watch his hands.' },
+  { id: 'hotdog', title: 'Frankie\'s Route', region: 'city', started: s => !!s.flag('sq.hotdog.start'), done: s => !!s.flag('sq.hotdog.done'),
+    hint: s => { const left = [['gus', 'Otis (downtown bus stop)'], ['pam', 'Patrice (suburb hedge)'], ['lou', 'Ned (park lost & found)']].filter(([k]) => !s.flag('sq.hotdog.' + k)).map(x => x[1]);
+      return left.length ? `Deliver hot dogs to ${_list(left)}.` : 'All delivered. Back to Frankie\'s cart downtown.'; } },
+  { id: 'snail', title: 'Marjorie Quickly', region: 'park', started: s => !!s.flag('sq.snail.met'), done: s => _n(s, 'sq.snail.won') >= 3,
+    hint: () => 'Race Marjorie the snail in the park. She trains between chapters.' },
+  { id: 'statue', title: 'The Other Bellwether', region: 'suburb', started: s => !!s.flag('sq.statue.met'), done: s => _n(s, 'sq.statue.round') >= 3,
+    hint: () => 'Answer the Clement Bellwether statue\'s trivia in the suburb. New rounds open as the story goes on.' },
+  { id: 'mom', title: 'Mom\'s Recipe', region: 'anywhere', started: s => !!s.flag('sq.mom.start'), done: s => !!s.flag('sq.mom.done'),
+    hint: () => 'Gather lettuce (suburb garden), a dandelion (park), a smooth stone (suburb creek) and city salt (Frankie), then call Mom from any phone.' },
+  { id: 'ficus', title: 'Carl Sees the Sun', region: 'lumen', started: s => !!s.flag('sq.ficus.taken'), done: s => !!s.flag('sq.ficus.done'),
+    hint: () => 'Take Carl the ficus to the Old Oak in the park, or a sunny planter downtown.' },
+  { id: 'hal', title: 'Happy Retirement, Hal', region: 'construction', started: s => !!s.flag('sq.hal.start'), done: s => !!s.flag('sq.hal.done'),
+    hint: s => { const left = [['frankie', 'Frankie'], ['murl', 'Cap\'n Murl'], ['glimm', 'Prof. Glimm'], ['marcel', 'the mime']].filter(([k]) => !s.flag('sq.hal.sig.' + k)).map(x => x[1]);
+      return left.length ? `Get Hal's card signed by ${_list(left)}.` : 'Give Hal his card at the job site.'; } },
+  { id: 'thread', title: 'Please Remove Me From This Thread', region: 'lumen', started: s => !!s.flag('sq.thread.start'), done: s => !!s.flag('sq.thread.done'),
+    hint: s => { const left = threadLive().filter(d => !s.flag('sq.thread.' + d.key)).map(d => d.where);
+      return left.length ? `Press UNSUBSCRIBE on ${_list(left)}.` : 'Tell Nigel (IT, Lumen 4F).'; } },
+  { id: 'notes', title: 'The Yogurt Incident', region: 'lumen', started: s => !!s.flag('sq.notes.start'), done: s => !!s.flag('sq.notes.done'),
+    hint: s => `Take the sticky note to ${NOTE_NAME[s.flag('sq.notes.to')] || 'Stuart'} in the Lumen 7F breakroom. You're allowed to edit it.` },
+  { id: 'cone', title: 'The Fortieth Cone', region: 'construction', started: s => !!s.flag('sq.cone.start'), done: s => !!s.flag('sq.cone.done'),
+    hint: s => s.has('sq_cone') ? 'Bring the cone back to Wanda at the job site.' : 'Find the runaway cone at the top of the Scaffold & Crane.' },
+  { id: 'book', title: 'The Glow Club', region: 'under', started: s => _n(s, 'sq.book.p') > 0, done: s => !!s.flag('sq.book.done'),
+    hint: s => s.flag('sq.book.wait') ? 'Leave the Root Tunnels and come back. Glowworms read slowly.' : 'Turn the next page for Glenda\'s book club in the Root Tunnels.' },
+  { id: 'echo', title: 'Echo, Echo', region: 'under', started: s => !!s.flag('sq.echo.met'), done: s => !!s.flag('sq.echo.done'),
+    hint: s => s.has('sq_word') ? 'Give the word to Echo the bat in the Cut.' : 'Find the box of unclaimed words on a Lost & Found shelf.' },
+  { id: 'balloon', title: 'Up, Up and Away', region: 'park', started: s => !!s.flag('sq.balloon.start'), done: s => !!s.flag('sq.balloon.done'),
+    hint: s => { const n = balloonN(s);
+      if (s.has('sq_balloon')) return 'Give the balloon back to Tilly at the parade.';
+      return n < BALLOON_STOPS.length ? `Tilly's red balloon floated toward ${BALLOON_STOPS[n].where}. Look up.` : 'The balloon is heading for the parade. Find it there, then find Tilly.'; } },
+  { id: 'cat', title: 'Four Names, One Cat', region: 'suburb', started: s => !!s.flag('sq.cat.start'), done: s => !!s.flag('sq.cat.done'),
+    hint: s => { const left = CAT_HOMES.filter(h => !s.flag('sq.cat.' + h.key)).map(h => h.who);
+      return left.length ? `Ask ${_list(left)} (suburb) about Mr. Fluffington.` : 'Tell Mrs. Halvorsen (suburb) what you found out.'; } },
+  { id: 'bus', title: 'Waiting for the 14', region: 'city', started: s => !!s.flag('sq.bus.start'), done: s => !!s.flag('sq.bus.done'),
+    hint: s => s.flag('sq.bus.capped') ? 'Tell Otis at the downtown bus stop.'
+      : s.has('sq_bus_cap') ? 'Give Rhoda her cap. She\'s on lunch downtown.'
+      : s.flag('sq.bus.asked') ? 'Rhoda\'s cap blew away in the park. Ask Ned at the lost & found by the pond.'
+      : 'Find Rhoda, the driver of the 14. She\'s on lunch somewhere downtown.' },
+  { id: 'lost', title: 'Will the Parents of Duncan Fenwick...', region: 'bonus', started: s => !!s.flag('sq.lost.start'), done: s => !!s.flag('sq.lost.done'),
+    hint: s => s.has('sq_spare_key') ? 'Bring the spare key to Duncan at the Galleria information desk.' : 'Find Duncan\'s parents in the suburb. They\'re waiting for someone.' },
+  { id: 'fortune', title: 'Madame Esmeralda Is Never Wrong', region: 'park', started: s => !!s.flag('sq.fortune.start'), done: s => !!s.flag('sq.fortune.done'),
+    hint: s => { const p = prog(s), i = PREDICTIONS.findIndex((x, k) => !s.flag('sq.fortune.p' + (k + 1)));
+      if (i < 0) return 'All three came true. Find Madame Esmeralda at the parade for her secret.';
+      return p >= PREDICTIONS[i].need ? 'A prediction came true! Tell Madame Esmeralda in the park.' : `Wait for it: "${PREDICTIONS[i].said}"`; } },
+];
+
 // exposed for headless tests / the QA validator (no runtime use)
 export const SQ_SCRIPTS = {
   pellTalk, dougTalk, waltTalk, dorisTalk, beverlyTalk, hankTalk, louTalk, pruittTalk, desmondTalk, lorraineTalk, clerkTalk,
   glimmTalk, murlTalk, fernsbyTalk, marcelTalk, frankieTalk, gusTalk, pamTalk, marjorieTalk, statueTalk, momPhone, carlTalk, halTalk,
   plantCarl, boardTalk, momHook, unionBench,
   nigelTalk, threadDevice, notesTalk, wandaTalk, coneTalk, glendaTalk, echoTalk, wordBox,
+  tillyTalk, tillyParade, balloonSighting, balloonParade, halvorsenTalk, catNeighborTalk, rhodaTalk, busOffer, duncanTalk, fenwickTalk, esmeraldaTalk, esmeraldaParade,
 };

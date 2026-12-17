@@ -32,6 +32,27 @@ const DUST = { [T.GRASS]: '#9cc878', [T.LAWN]: '#9cc878', [T.FOREST]: '#7aa860',
   [T.MUD]: '#8a6a4a', [T.SOIL]: '#9a7a52', [T.PLAZA]: '#d8d0c0', [T.ROAD]: '#a8a4b4', [T.SIDEWALK]: '#d8d4e0',
   [T.CONCRETE]: '#c8c4cc', [T.CAVE]: '#8a8098', [T.ROOTS]: '#8a6a4a', [T.BRICK]: '#c89a8a', [T.CROSSWALK]: '#c8c4d0' };
 const byY = (a, b) => a.y - b.y;
+// footprint colours (soft ground only)
+const PRINT = { [T.SAND]: '#d4b878', [T.MUD]: '#8a6038', [T.SOIL]: '#6a4430' };
+const WATERISH = new Set([T.WATER, T.DEEP, T.CAVEWATER, T.CAVEDEEP]);
+// Twinkling glints on open water: per visible tile, a deterministic hash picks ~1 in 9 tiles to show a
+// short highlight dash that re-rolls ~1.3x a second. Only on-screen tiles; ~500 lookups, a few fillRects.
+function drawWaterGlints(g, map, cx, cy, W, H, t) {
+  const grid = map.grid, mw = map.w, mh = map.h;
+  const tx0 = Math.max(1, Math.floor(cx / TS)), ty0 = Math.max(1, Math.floor(cy / TS));
+  const tx1 = Math.min(mw - 2, Math.floor((cx + W) / TS)), ty1 = Math.min(mh - 2, Math.floor((cy + H) / TS));
+  const dark = (map.dark || 0) >= 0.3;
+  g.fillStyle = dark ? '#3c5c78' : '#c4e8fc';
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+    const k = ty * mw + tx, id = grid[k];
+    if (!WATERISH.has(id) || !WATERISH.has(grid[k - 1]) || !WATERISH.has(grid[k + 1]) || !WATERISH.has(grid[k - mw]) || !WATERISH.has(grid[k + mw])) continue;
+    const ph = Math.floor(t * 1.3 + ((tx * 7 + ty * 13) & 15) / 16);
+    const h = ((tx * 73856093) ^ (ty * 19349663) ^ (ph * 83492791)) >>> 0;
+    if ((h & 1023) > 110) continue;
+    const ox = 2 + ((h >>> 10) % 10), oy = 3 + ((h >>> 14) % 10), len = 2 + ((h >>> 18) & 1);
+    g.fillRect(tx * TS + ox - cx, ty * TS + oy - cy, len, 1);
+  }
+}
 const DIRS = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 const dirFrom = (dx, dy, cur) => Math.abs(dx) > Math.abs(dy) + 0.01 ? (dx < 0 ? 'left' : 'right') : (Math.abs(dy) > 0.01 ? (dy < 0 ? 'up' : 'down') : cur);
 
@@ -144,6 +165,8 @@ export class Overworld {
     for (let i = 0; i < 24; i++) this.puffs.push({ on: false, x: 0, y: 0, t: 0, c: '#fff', vx: 0 });
     this.puffT = 0;
     this.stepFoot = 0;
+    this.prints = [];     // footprints on sand/mud (pooled)
+    for (let i = 0; i < 32; i++) this.prints.push({ on: false, x: 0, y: 0, t: 0, c: '#000', w: 2, h: 1 });
     this.shakeT = 0; this.shakeAmt = 0;
     this.invuln = 0;
     this.warpArmed = false;
@@ -193,6 +216,7 @@ export class Overworld {
     this.warpArmed = false;
     this.hint = null;
     for (const p of this.puffs) p.on = false;
+    for (const p of this.prints) p.on = false;
     this.ambient = new Ambient(map);
     this.snapCamera();
     // location banner: only when the AREA changes (def.area groups rooms of one building)
@@ -484,6 +508,14 @@ export class Overworld {
     if (foot !== this.stepFoot) {
       this.stepFoot = foot;
       if (HARD.has(ter) && (running || foot % 2 === 0)) sfx.step?.();
+      const pc = PRINT[ter];
+      if (pc) { // footprints that fade after a few seconds
+        const p = this.prints.find(p => !p.on) || this.prints.reduce((a, b) => (a.t > b.t ? a : b));
+        const side = foot & 1 ? 2 : -2, vert = a.dir === 'up' || a.dir === 'down';
+        p.on = true; p.t = 0; p.c = pc;
+        p.x = Math.round(a.x + (vert ? side : 0)) - 1; p.y = Math.round(a.y + (vert ? 0 : side * 0.5)) - 1;
+        p.w = vert ? 2 : 3; p.h = vert ? 3 : 2;
+      }
     }
     if (!running) return;
     this.puffT -= dt;
@@ -502,6 +534,7 @@ export class Overworld {
   tickWorld(dt) {
     this.ambient?.update(dt, this.t);
     for (const p of this.puffs) if (p.on) { p.t += dt; p.x += p.vx * dt; if (p.t > 0.45) p.on = false; }
+    for (const p of this.prints) if (p.on) { p.t += dt; if (p.t > 4) p.on = false; }
     const lead = this.leader;
     // leader + followers (scripted walks advance here so they also progress during g.wait)
     if (lead) {
@@ -671,6 +704,7 @@ export class Overworld {
     n.walkTo = null;
     if (n.kind === 'phone') return runScript(function* (g) { yield g.callMom(); });   // PHONE_HOOKS run inside callMom()
     if (n.kind === 'present') return runScript(presentScript(n));
+    if (n.talk && n.emoteOnTalk) { const talk = n.talk, id = n.id, k = n.emoteOnTalk; return runScript(function* (g) { yield g.emote(id, k === true ? '!' : k); yield* talk(g); }); }
     if (n.talk) return runScript(n.talk);
     if (n.text) return runScript(function* (g) { yield g.say(n.name || null, n.text); });
   }
@@ -849,6 +883,14 @@ export class Overworld {
       else if (pp.flat) g.drawImage(f, x - cx, y - cy);
       else this.dlAdd(p.y + (pp.zb || 0), 0, f, x - cx, y - cy, null);   // zb: y-sort bias (windows/doors over a wallface)
     });
+    // footprints (flat, under everything else that moves)
+    for (const p of this.prints) {
+      if (!p.on || p.t > 3.2 && (Math.floor(p.t * 8) & 1)) continue; // blink out at the end
+      const x = p.x - cx, y = p.y - cy;
+      if (x < -4 || y < -4 || x > W || y > H) continue;
+      g.fillStyle = p.c; g.fillRect(x, y, p.w, p.h);
+    }
+    drawWaterGlints(g, map, cx, cy, W, H, t);
     // running dust (under sprites)
     for (const p of this.puffs) {
       if (!p.on) continue;

@@ -135,6 +135,8 @@ yield g.cameraFollow({speed: 120})          // pan back to the leader and resume
 const h = g.spawnNpc('mime', 12, 8, {look:{...}, dir:'left', talk: function*(g){...}})  // runtime NPC (not saved; gone on reload)
 g.removeNpc('mime')        // or g.npc('mime').remove()
 yield g.banner('Secret Room')                // show the location banner with custom text
+m.npc(id, x, y, {..., emoteOnTalk: '!'|'?'|true})   // pops an emote bubble (0.7s) before its talk script runs
+yield g.emote('npcId'|'player'|'hazel', '!'|'?'|'♪'|'...'|'♥'|'💢', dur)     // bubble over any actor
 yield g.give(id, n)        // never fails: a full bag goes over BAG_MAX (no lost quest items). {force:false} = old refuse-when-full
 yield g.fade('out'); yield g.say(null, 'Narration on black.')   // dialogue boxes draw ABOVE the fade layer
 yield g.black(true) / g.black(false)         // instant opaque backdrop (same layer as fade; below dialogue)
@@ -149,7 +151,7 @@ g.battle(spec, {firstStrike: 'party'|'enemy'})   // forwarded to battle.js
 ```
 Overworld behaviour: followers keep a fixed 16px arc-length spacing (pal 14px); visible foes only see AHEAD of them
 (72px cone), touching a foe from behind = `firstStrike:'party'`, being touched from behind = `'enemy'`; running kicks up
-terrain-coloured dust, hard floors make footsteps; standing NPCs breathe/blink out of sync; `M` opens
+terrain-coloured dust, hard floors make footsteps, sand/mud/soil keep fading footprints, open water twinkles; standing NPCs breathe/blink out of sync; `M` opens
 `openWorldMap(game)` (src/game/worldmap.js); spawns that land inside a collider are nudged to the nearest free spot;
 maps over 16M px render ground as 128-tile chunks; props are bucketed for culling (`propsInView(map, cx, cy, W, H, fn)`).
 Terrain rendering: VOID next to any non-VOID tile draws a slate wall-top with a 2px light lip on the floor side;

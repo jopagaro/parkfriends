@@ -1,4 +1,4 @@
-// Art workbench: renders sprite sheets zoomed for review. ?view=chars|props|enemies|cast|critters
+// Art workbench: renders sprite sheets zoomed for review. ?view=chars|props|enemies|cast|critters|sheet
 import { partySprite, humanSprite, PARTY_IDS } from '../src/art/characters.js';
 import { P } from '../src/art/palette.js';
 import { drawText } from '../src/core/font.js';
@@ -19,6 +19,7 @@ async function main() {
   if (view === 'props') { (await import('./wb_props.js')).renderProps(c, params); return; }
   if (view === 'cast') { (await import('./wb_cast.js')).renderCast(c, params); return; }
   if (view === 'critters') { await (await import('./wb_cast.js')).renderCritters(c, params); return; }
+  if (view === 'sheet') { await (await import('./wb_cast.js')).renderSheet(c, params); return; }
   if (view === 'chars') {
     let y = 4;
     for (const id of PARTY_IDS.filter(i => !only || only.split(',').includes(i))) {

@@ -293,8 +293,8 @@ defineMap('bonus_minigolf_back', {
         if (!g.flag('bonus.golf.metTanner')) {
           g.set('bonus.golf.metTanner');
           yield g.say('Tanner', [`Oh! Players! Welcome to the back nine. I'm Tanner. I'm the Course Marshal. Technically the course closed in 2016.`,
-            `Nobody told me to stop marshalling, though, so. I've just been out here. Marshalling. Keeping the pace of play up. The pace of play is zero. I'm keeping it there.`]);
-          yield* chime(g, 'spike', `You've been working at a closed mini-golf course for nine years.`);
+            `I keep coming in because Dakota keeps coming in. Dakota keeps coming in because I do. We've never discussed it. Anyway: pace of play is zero. I'm keeping it there.`]);
+          yield* chime(g, 'spike', `Nine years at a closed course. Even I retired, and I had a fan club.`);
           yield g.say('Tanner', `Ten in March. They still pay me, I think? Something goes into my account. I'm afraid to look at what.`);
         }
         if (!g.flag('bonus.golf.loop')) {
@@ -302,7 +302,7 @@ defineMap('bonus_minigolf_back', {
             `No balls left out here, though. The crow got 'em. And the turtle. Between the two of them they've got like every golf ball in the county.`]);
           if ((g.state.flags['bonus.golf.loopTries'] || 0) >= 2) yield g.say('Tanner', `Have you checked the records board? Brenda K. Hole 11. That lady knew the loop.`);
         } else if (!g.flag('bonus.golf.plank')) {
-          yield g.say('Tanner', [`Drawbridge is DOWN? Okay. Okay okay. Big day for the back nine.`,
+          yield g.say('Tanner', [`Drawbridge is DOWN? Somebody write that down. Not me. I've never had a pencil. Big day for the back nine.`,
             `Next thing: the ship's gangplank. It only comes down when holes 15, 16 and 17 all have a ball in the cup. Captain's rules. He's very strict about it. He's a robot.`]);
         } else {
           yield g.say('Tanner', `Gangplank's down. The Captain's waiting. Go see him. Please. He's been doing his show for nobody for nine years and I've been listening to it through the hull. I know it by heart. I'll be honest, the second verse is rough.`);
@@ -436,8 +436,8 @@ defineMap('bonus_minigolf_back', {
           yield g.say('Gordon', `You look well.`);
           yield g.say('Shelly', `I'm a rock, basically.`);
           yield g.say('Gordon', [`Ha. Same. Cousin Gordon. I live in the water hazard. Moved in 1998. Never moved out. The golf balls keep coming.`,
-            `About three thousand of them down there. I sit on them. It's a whole thing. I don't know why I do it. Instinct, maybe. Maybe I think they'll hatch.`]);
-          yield* chime(g, 'hazel', `He's hoarding them. I RESPECT it. That's a cache. That is a world-class cache.`);
+            `About three thousand of them down there. I sit on them. It's a whole thing. You sit on something long enough, it becomes your position.`]);
+          yield* chime(g, 'hazel', `That's not hoarding. That's a CACHE. Three thousand. Shelly, your cousin is my hero.`);
         }
         yield g.say('Gordon', `You need a ball? I could part with one. It's warm in the pond these days, though. Has been since 2009. If you had something cold... I'd think about it.`);
         const offer = [['bonus_golf_slushie', 'Blue Slushie'], ['juice', 'Juice'], ['sundae', 'Sundae'], ['coffee', 'Coffee']].filter(([id]) => g.has(id));

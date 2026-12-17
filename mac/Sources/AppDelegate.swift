@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSWindow.allowsAutomaticWindowTabbing = false
-        NSApp.mainMenu = makeMainMenu()
+        NSApp.mainMenu = AppChrome.makeMainMenu(handler: self, debug: Self.isDebugBuild)
 
         let gameRoot = Self.resolveGameRoot()
         FileHandle.standardError.write(Data("[parkfriends] serving game from \(gameRoot.path)\n".utf8))
@@ -45,9 +45,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             // A self-test run quits itself a few seconds after boot. Say so in the title bar, so
             // nobody mistakes it for a playable copy that "crashed" when it closes.
             window.title = "Park Friends (self-test, closes automatically)"
+        } else if UserDefaults.standard.bool(forKey: Self.fullScreenDefaultsKey) {
+            // Quit while in full screen last time: come back in full screen (next run-loop turn,
+            // once the window is on screen).
+            DispatchQueue.main.async { [weak self] in self?.window.toggleFullScreen(nil) }
         }
         loadGame()
     }
+
+    /// Window size and position are remembered by the frame autosave in GameWindow; this flag
+    /// remembers full screen (it stays true if the app quits while in full screen).
+    static let fullScreenDefaultsKey = "PFWasFullScreen"
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
@@ -165,6 +173,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     // MARK: - menu
 
+    @objc func showAbout(_ sender: Any?) {
+        NSApp.orderFrontStandardAboutPanel(options: AppChrome.aboutOptions())
+    }
+
     @objc func reloadGame(_ sender: Any?) {
         webView.reloadFromOrigin()
     }
@@ -174,56 +186,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         NSWorkspace.shared.activateFileViewerSelecting([dir])
     }
-
-    private func makeMainMenu() -> NSMenu {
-        let main = NSMenu()
-        let appName = "Park Friends"
-
-        let appMenu = NSMenu(title: appName)
-        appMenu.addItem(withTitle: "About \(appName)", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
-        appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Hide \(appName)", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        let hideOthers = appMenu.addItem(withTitle: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
-        hideOthers.keyEquivalentModifierMask = [.command, .option]
-        appMenu.addItem(withTitle: "Show All", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
-        appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Quit \(appName)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        main.addItem(submenu: appMenu, title: appName)
-
-        let viewMenu = NSMenu(title: "View")
-        let fullScreen = viewMenu.addItem(withTitle: "Toggle Full Screen", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
-        fullScreen.keyEquivalentModifierMask = [.command, .control]
-        if Self.isDebugBuild {
-            viewMenu.addItem(.separator())
-            let reload = viewMenu.addItem(withTitle: "Reload", action: #selector(reloadGame(_:)), keyEquivalent: "r")
-            reload.target = self
-            let saves = viewMenu.addItem(withTitle: "Show Saves Folder", action: #selector(showSavesFolder(_:)), keyEquivalent: "")
-            saves.target = self
-        }
-        main.addItem(submenu: viewMenu, title: "View")
-
-        let windowMenu = NSMenu(title: "Window")
-        windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        windowMenu.addItem(withTitle: "Zoom", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
-        windowMenu.addItem(.separator())
-        windowMenu.addItem(withTitle: "Bring All to Front", action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
-        main.addItem(submenu: windowMenu, title: "Window")
-        NSApp.windowsMenu = windowMenu
-
-        return main
-    }
 }
 
 extension AppDelegate: NSWindowDelegate {
     func windowDidBecomeKey(_ notification: Notification) {
         window.makeFirstResponder(webView)
     }
-}
 
-private extension NSMenu {
-    func addItem(submenu: NSMenu, title: String) {
-        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-        item.submenu = submenu
-        addItem(item)
+    func windowDidEnterFullScreen(_ notification: Notification) {
+        if selfTest == nil { UserDefaults.standard.set(true, forKey: Self.fullScreenDefaultsKey) }
+        window.makeFirstResponder(webView)
+    }
+
+    func windowDidExitFullScreen(_ notification: Notification) {
+        if selfTest == nil { UserDefaults.standard.set(false, forKey: Self.fullScreenDefaultsKey) }
+        window.makeFirstResponder(webView)
     }
 }

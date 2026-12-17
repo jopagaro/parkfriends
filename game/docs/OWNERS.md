@@ -13,6 +13,7 @@ Route bugs to the OWNER of the file. Message format: first line = one-sentence s
 | src/art/characters.js, src/art/critters.js | a14cf04bbc24840aa (cast art) |
 | src/art/fx.js | a9bdbadbba14f6b1c (battle fx) |
 | src/core/audio.js | ac79758e4144c261f (audio) |
+| src/core/gamepad.js, src/core/touch.js | a1fba3412266f2b32 (gamepad/touch input) |
 | src/core/music.js | ad5cd41e001c8f0a9 (music) |
 | src/content/park*.js | aa8bfff733de5efe7 |
 | src/content/suburb*.js | a45bf300959c5a094 |

@@ -24,7 +24,7 @@ register(ITEMS, {
   },
   bonus_mall_smoothie: {
     name: 'Orange Whip Smoothie', kind: 'food', price: 34, pp: 25, target: 'ally',
-    desc: 'Tastes like an orange that went to college. Restores 25 PP.',
+    desc: 'Orange in color, orange in name, orange-adjacent in flavor. Restores 25 PP.',
   },
   bonus_mall_corndog: {
     name: 'Monarch Corn Dog', kind: 'food', price: 40, heal: 120, target: 'ally',
@@ -175,7 +175,7 @@ register(ENEMIES, {
       { w: 1, name: 'Ho Ho Hold On', text: '{user} said "Ho ho, hold on," and fixed his beard. Defense up!', kind: 'buff', stat: 'def', amount: 1, target: 'self' },
     ],
     drops: [{ item: 'feast', chance: 1.0 }, { item: 'gold_bowtie', chance: 0.25 }],
-    flavor: 'Mall Santa at the Galleria for 31 years. In July he lives in Seasonal Storage and eats tuna sandwiches. Beard: real. Belly: real. Rent: very real.',
+    flavor: 'Mall Santa at the Galleria for 31 years. In July he lives in Seasonal Storage and eats egg salad sandwiches. Beard: real. Belly: real. Rent: very real.',
     intro: 'Mall Santa cracked his knuckles. "The Annual Assessment of Niceness. Ho ho. Don\'t hold back, now."',
     defeat: '{user} sat back down on his throne, laughing. "Ho ho. Okay. That\'s my lunch break. That\'s my whole lunch break."',
     boss: true, bg: 'city', music: 'boss',
@@ -424,7 +424,7 @@ function flyer(where) {
   return function* (g) {
     yield g.say(null, ['A flyer, photocopied so many times the mall in the picture is mostly a rumor: "THE BELLWETHER GALLERIA — STILL OPEN! (MOSTLY!)"',
       `"FREE COURTESY SHUTTLE from ${typeof where === 'function' ? where() : where}. Ask for Merle." Underneath, in pen: "THERE IS ONLY MERLE."`,
-      'Tear-off tabs along the bottom list the shuttle times. Every tab says "WHENEVER." None have been torn off. Shelly takes one. Somewhere, Merle feels it.']);
+      'Tear-off tabs along the bottom list the shuttle times. Every tab says "WHENEVER." None have been torn off. Shelly takes one. It comes away very easily, like it had been hoping.']);
   };
 }
 function cityHints(m, where) {
@@ -534,7 +534,7 @@ defineMap('bonus_mall_court', {
     // food court regulars
     m.npc('bonus_mall_dad', 7, 13, { look: LOOKS.dad, dir: 'right', talk: rot('Food Court Dad', 'dad', [
       'I\'m waiting for my wife and daughter. They\'re in Claire\'s. Claire\'s closed in 2017. I\'m giving them a few more minutes.',
-      'My wife said "meet us by the escalators." There are four escalators. They each go a different direction depending on the time of day. I am not equipped for this.',
+      'They said "ten minutes." In mall time that\'s a fiscal quarter. Gene and I have a system now. I point. He nods. Corn dog.',
       g => done(g.state) ? 'Santa came through here, laughing. He gave me a coupon for a free photo with Santa. It expires in December. I\'ll be here.' : 'This chair has a dip in it shaped exactly like me. I didn\'t put it there. Somebody before me did. I think about him a lot.',
     ]) });
     m.npc('bonus_mall_pigeon', 12, 13, { ...critter('pigeon'), dir: 'left', wander: 2, talk: function* (g) {
@@ -553,7 +553,7 @@ defineMap('bonus_mall_court', {
           'Shelly fished out a handful. Mostly pennies. One arcade token. One Canadian quarter. A note: "I wish this mall would never close." Dated 2008.']);
         g.coins(57);
         yield g.say(null, 'Shelly got 57 coins. The park\'s economy runs on other people\'s wishes. So does this one, apparently.');
-        yield* chime(g, 'spike', 'Wishing fountains are a pyramid scheme. The fountain is the only one that ever comes out ahead.');
+        yield* chime(g, 'spike', 'Fifty-seven coins of other people\'s wishes. At last, a fountain with a return policy.');
       } else {
         yield g.say(null, g.random(['The fountain burbles on for nobody. Somebody has thrown a wish in since you were here. It\'s a button.',
           '"PLEASE DO NOT WISH IN THE FOUNTAIN." — Galleria Management. The sign is covered in pennies. People wished on the sign.']));
@@ -564,7 +564,7 @@ defineMap('bonus_mall_court', {
     sayc(m, 28, 10, 'A planter. The fern in it is plastic. The plastic fern has died somehow.');
     // directory
     signc(m, 18, 22, 'GALLERIA DIRECTORY. A red dot: "YOU ARE HERE." Someone has added in pen: "(STILL)." Half the stores have a strip of tape over them. The tape has its own store listing now.', 'noticeboard');
-    sayc(m, 19, 22, 'DIRECTORY, cont.: "EAST WING: Escalators to Concourse 2. Escalators run TOWARD the Grand Court in the A.M. and AWAY from it in the P.M." Somebody has written: "WHICH WAY IS THE GRAND COURT FROM AN ESCALATOR, GARY."');
+    sayc(m, 19, 22, 'DIRECTORY, cont.: "EAST WING: Escalators to Concourse 2. Escalators run TOWARD the Grand Court in the A.M. and AWAY from it in the P.M." Somebody has written: "TOWARD IT FROM WHERE."');
 
     // ---------- STORES (east) ----------
     // anchor store: Bellwether Mercantile & Sons (closed)
@@ -587,7 +587,7 @@ defineMap('bonus_mall_court', {
           yield g.say('Marguerite', '...Did you want the candle?');
           yield g.say('Shelly', 'No. I have the memories.');
         },
-        'We have a candle called "Galleria, 1994." It smells like Cinnabon and carpet glue and being eleven. People cry. People cry a lot in here.',
+        'We have a candle called "Galleria, 1994." It smells like Cinnabon and carpet glue and being eleven. It comes with a complimentary tissue. Corporate made us start charging for the tissue.',
         'I don\'t sell candles to the mall walkers. They light them in the corridor and walk through the smoke to "open the lungs." Dolores made that up.',
         g => done(g.state) ? 'You fought Santa? Did he smell like peppermint and diesel? He always smells like peppermint and diesel. I\'ve been trying to make that candle for years.' : 'Santa\'s up in Seasonal Storage. All year. He comes down for Gene\'s corn dogs and to sit on the massage chair. We all pretend not to notice. It\'s a mall thing.',
       ]) });
@@ -630,7 +630,7 @@ defineMap('bonus_mall_court', {
       'Hi. I\'m Barnaby. I\'m 34. I\'m not lost. I just came to Customer Service because it\'s the only place in here with good lighting, and they keep announcing me.',
       'My parents dropped me off here in 1998 while they went to Sears. Not like that. They came back. I just always come back here, too. To wait.',
       function* (g) {
-        if (done(g.state)) { yield g.say('Barnaby', 'Santa said I could still sit on his lap if I wanted. I said no thank you. Then I said maybe. Then I said no. It\'s fine. We\'re both adults.'); return; }
+        if (done(g.state)) { yield g.say('Barnaby', 'Santa asked me what I wanted for Christmas. Nobody\'s asked me that since 1998. I panicked and said "good lighting." He wrote it down.'); return; }
         yield g.say('Barnaby', 'If you see my parents, tell them I\'m at Customer Service. They\'re in Florida. They\'re fine.');
         yield g.say('Shelly', 'My mother\'s in Florida.');
         yield g.say('Barnaby', 'Does she know Carol and Dennis?');
@@ -736,7 +736,7 @@ defineMap('bonus_mall_court', {
     counter(m, 33, 11, 2, say(null, 'EAR PIERCING & MORE. A sign on the glass: "BACK AFTER LUNCH." The sign is laminated. Laminated signs are a commitment. Nobody is coming back.'), { color: '#e8a0c0' });
     D(m, 'flowerpot', 32, 11); D(m, 'flowerpot', 35, 11);
     P(m, 'cart', 37, 13, {});
-    sayc(m, 37, 13, 'A shopping cart. Malls don\'t have shopping carts. Nobody knows how it got in. It\'s been here since 2015. Clint has named it Reginald. Reginald is doing great.');
+    sayc(m, 37, 13, 'A shopping cart. Malls don\'t have shopping carts. Nobody knows how it got in. It\'s been here since 2015. Clint has named it Reginald, and logs it in the incident binder every morning: "REGINALD — PRESENT."');
     for (const [x, y] of [[17, 20], [27, 20], [31, 13], [39, 9], [12, 20], [31, 27]]) P(m, 'lamp', x, y, {});
     // customer service waiting area + lost & found
     P(m, 'sofa', 4, 20, { color: '#6a7a9a' }); P(m, 'sofa', 8, 20, { color: '#6a7a9a' });
@@ -750,7 +750,7 @@ defineMap('bonus_mall_court', {
         'Shelly pressed the feed button. The pet is full now. It looks at Shelly with tremendous gratitude, in about nine pixels.']);
     });
     folk(m, 'bonus_mall_stroller', 12, 27, 'Renata', { look: { skin: 'b', hair: '#3a2a1a', hairStyle: 'bun', shirt: '#4a9a9a', pants: '#3a3a5a' }, dir: 'left', wander: 2 }, [
-      'My son walks now. I still bring the stroller. I put the bags in it. I put my feelings in it. It\'s a very good stroller.',
+      'My son walks now. I still bring the stroller. It holds the bags, the coats, and my last nerve. It\'s a very good stroller.',
       'We come here because it\'s air-conditioned and nobody looks at you. My therapist calls that "avoidance." I call it "the Galleria." We\'re both right. Mine has pretzels.',
     ]);
     P(m, 'bench', 6, 28, {}); P(m, 'bin', 8, 28, {});
@@ -783,7 +783,7 @@ defineMap('bonus_mall_court', {
       for (const x of doors) PA(m, ['door_in'], x, 31, { color: '#8a8aa0', solid: false });
       m.check(x0, 30, say(null, text), { w });
     };
-    front([3, 6], [], '#e870a0', 2, 6, 'CLAIRE\'S. Closed 2017. Through the glass, a single earring stand is still turning, slowly. Nobody is turning it. A man in the food court is still waiting for his family to come out.');
+    front([3, 6], [], '#e870a0', 2, 6, 'CLAIRE\'S. Closed 2017. Through the glass, a single earring stand is still turning, slowly. Nobody is turning it. It is the last employee.');
     front([12], [10], '#5a7ae8', 8, 6, 'SPENSER\'S NOVELTIES — "EVERYTHING MUST GLOW." The lava lamps in the window are still on. Still lava-ing. They will be lava-ing long after the rest of us.');
     front([15, 19], [17], '#6a6a7a', 14, 7, 'GALLERIA CINEMA 2. (Cinema 1 became a Spirit of the Season.) NOW SHOWING: the same movie from 2009. The projectionist says it\'s "getting better."');
     front([25, 28], [30], '#a888d8', 24, 8, 'MATTRESS KINGDOM. A man is asleep on the display bed in the window. He has a name tag. He works here. He has been Employee of the Month since 2014.');
@@ -793,7 +793,7 @@ defineMap('bonus_mall_court', {
     (folk(m, 'bonus_mall_benchsitter', 15, 25, 'Marvella', { look: { skin: 'd', hair: '#d8d8d8', hairStyle: 'bun', shirt: '#c85a8a', pants: '#3a3a5a' }, dir: 'down' }, [
       'I\'m not shopping. I\'m sitting. The Galleria has the best benches in the city. I\'ve tried them all. This one is the champion. Don\'t tell the others.',
       'Forty years on this bench. I\'ve watched the Striders go by maybe two hundred thousand times. I have never once seen them arrive anywhere.',
-      g => done(g.state) ? 'Santa sat with me this morning. Didn\'t say a word. Shared his tuna sandwich. Best bench day I\'ve had since 1991.' : 'You look like you need to sit down. Not here. This is my bench. But somewhere. You should sit somewhere.',
+      g => done(g.state) ? 'Santa sat with me this morning. Didn\'t say a word. Shared his egg salad sandwich. Best bench day I\'ve had since 1991.' : 'You look like you need to sit down. Not here. This is my bench. But somewhere. You should sit somewhere.',
     ])).y += 2;
     // coin ride: Rudy the Reindeer
     PS(m, ['reindeer', 'arcade'], 16, 28, {});
@@ -809,13 +809,13 @@ defineMap('bonus_mall_court', {
     // vending pair by the phone corner
     PS(m, ['vending'], 38, 20, { color: '#e84a52' }); PS(m, ['vending'], 40, 20, { color: '#f2c43a' });
     m.check(38, 20, say(null, 'A soda machine with one flavor left: "CREAM SODA (DIET) (CAFFEINE-FREE) (CLEAR)." It\'s basically a cold idea of a soda.'));
-    m.check(40, 20, say(null, 'A snack machine. Every slot holds the same thing: a single sleeve of crackers, each priced differently. Nobody knows why. Nobody has asked.'));
+    m.check(40, 20, say(null, 'A snack machine. Every slot holds the same sleeve of crackers, priced anywhere from 75¢ to $4. Cornelius says the $4 ones are "the good batch."'));
     // east hall: bench row under the anchor store, events board, second vending machine
     P(m, 'planter', 32, 8, {}); P(m, 'bench', 34, 8, {}); P(m, 'bench', 36, 8, {}); P(m, 'planter', 38, 8, {});
     sayc(m, 34, 8, 'Two benches facing the old anchor store, like an audience. The show ended in 2016. Nobody told the benches.', { w: 3 });
     signc(m, 37, 17, 'GALLERIA EVENTS BOARD. "THIS WEEK: Mall Walking (daily, 6 A.M.). Santa (daily, all day). Fountain (always)." Someone has added: "BARNABY (CUSTOMER SERVICE, ALSO ALWAYS)."', 'noticeboard');
     PS(m, ['vending'], 39, 12, { color: '#4ac87a' });
-    m.check(39, 12, say(null, 'A gumball machine the size of a vending machine. One gumball left. It has been the last gumball since 2015. People leave it alone out of respect.'));
+    m.check(39, 12, say(null, 'A gumball machine the size of a vending machine, holding one gumball. Sticky notes on the glass: "DIBS — JAYDEN." "NO — BROOKE." Under those, in Clint\'s handwriting: "PLEASE."'));
     // janitor + bucket
     P(m, 'bucket', 31, 17, {}); P(m, 'cone', 29, 17, {});
     folk(m, 'bonus_mall_janitor2', 30, 16, 'Delphine (Custodial)', { look: LOOKS.janitor, dir: 'left', wander: 1 }, [
@@ -969,7 +969,7 @@ defineMap('bonus_mall_wing', {
     for (const [x, y] of [[5, 28], [12, 33]]) P(m, 'lamp', x, y, {});
     D(m, 'plant', 1, 33); D(m, 'plant', 16, 33);
     m.npc('bonus_mall_mannequin_npc', 15, 32, { look: { skin: 'a', hair: '#f6f0e2', hairStyle: 'bald', shirt: '#f2c43a', pants: '#3ab8a8' }, dir: 'up', face: false, talk: say(null,
-      'A mannequin, facing the wall. It is wearing a "SUMMER BLOWOUT" sash. It is posed as though it just remembered something embarrassing from 2006.') });
+      'A mannequin in a "SUMMER BLOWOUT" sash, pointing at the escalators with total confidence. It is pointing the wrong way. It has been pointing the wrong way since 2006.') });
 
     // ================= B — mezzanine =================
     m.npc('bonus_mall_dwayne', 14, 17, { look: LOOKS.janitor, wander: 2, talk: function* (g) {
@@ -985,7 +985,7 @@ defineMap('bonus_mall_wing', {
       ]));
     } });
     P(m, 'bucket', 16, 16, {}); P(m, 'cone', 17, 16, {});
-    sayc(m, 17, 16, 'A "CAUTION: WET FLOOR" cone. The floor is completely dry. The cone has been here since 2017. The cone is the floor now.');
+    sayc(m, 17, 16, 'A "CAUTION: WET FLOOR" cone. The floor is completely dry. The cone has been here since 2017. At this point it is warning you about the past.');
     // KidZone
     signc(m, 20, 15, 'GALLERIA KIDZONE — "WHERE KIDS ARE KIDS!" Below: "PARENTS, PLEASE STAY WITH YOUR KIDS." Below that, in Dwayne\'s handwriting: "OR WITH ME, I GUESS."');
     P(m, 'slide', 22, 17, {}); D(m, 'hopscotch', 25, 17);
@@ -1071,7 +1071,7 @@ defineMap('bonus_mall_wing', {
     ]);
     // landing furniture
     P(m, 'planter', 19, 10, {}); P(m, 'planter', 24, 10, {}); P(m, 'bench', 21, 11, {});
-    counter(m, 28, 10, 2, say(null, 'SHADE STATION — a sunglasses kiosk. Indoors. Under a skylight. The sunglasses are all still here. That\'s on the Galleria, really, not the sunglasses.'), { color: '#f2c43a' });
+    counter(m, 28, 10, 2, say(null, 'SHADE STATION — a sunglasses kiosk, indoors. Its banner says "IT\'S ALWAYS SUNNY AT THE GALLERIA!" The skylight above it has been tarped since 2015.'), { color: '#f2c43a' });
     P(m, 'lamp', 30, 10, {}); P(m, 'lamp', 36, 10, {});
     P(m, 'bench', 37, 11, {}); P(m, 'planter', 44, 10, {}); D(m, 'plant', 46, 11);
     folk(m, 'bonus_mall_guard2', 34, 7, 'Thelonious (Security, Upper Level)', { look: LOOKS.guard, dir: 'down' }, [
@@ -1130,7 +1130,7 @@ const KIOSK = [
   'Hey! Hey. Quick question. Do you have hands? Okay. Doesn\'t matter. Come here. Let me see your hands. This is SoftGlide. It\'s a hand cream from the Dead Sea.',
   'You\'re coming back! People don\'t come back! Okay. Okay. Forget the cream. I can see you\'re a phone person. Do you have a phone? Is it in a case? Is the case GOOD enough?',
   'Third time! You know what that means? Nothing. It means nothing. But between us — this mop. The WonderMop. It mops. Then it mops AGAIN. On the way back.',
-  'Okay, I\'m going to be real with you. I don\'t own the kiosk. I rent the kiosk. I rent it from a man named Victor. Different Victor. Everybody\'s got a Victor.',
+  'Okay, I\'m going to be real with you. I don\'t own the kiosk. I rent the kiosk. From a man named Victor. He comes by on the first of the month in a windbreaker and calls it "the unit."',
   'You know what I really sell? Hope. In a little jar. It\'s also the hand cream. It\'s the same jar. But the hope is in there.',
   'I used to have a store. A whole store. "Brent\'s." Just Brent\'s. People asked "Brent\'s what?" and I\'d say "Exactly." That was the pitch. That was the whole pitch.',
   'Do you ever think a kiosk is just a store that lost its walls? I think about it a lot. I think the walls are out there. Doing fine. Without me.',
@@ -1148,7 +1148,7 @@ function* kiosk(g) {
     if (ok) {
       g.set('bonus.mall.kioskGift');
       yield g.say('Brent (Kiosk)', 'That\'s not the cream. That\'s shell polish. I don\'t know why I have it. I think I ordered it for exactly this moment. I think I knew.');
-      yield* chime(g, 'spike', 'He sold you something you need by not selling it to you. That man is either a genius or he\'s been in this mall too long. ...Both. It\'s both.');
+      yield* chime(g, 'spike', 'He closed the sale by refusing to make it. That\'s showmanship. I once won a ribbon by refusing to look at the judge.');
     }
   }
   if (i === KIOSK.length - 1 && done(g.state)) yield g.say('Brent (Kiosk)', 'Santa bought a jar of SoftGlide. Said his hands get dry from all the waving. I cried a little. In a business way.');
@@ -1339,7 +1339,7 @@ defineMap('bonus_mall_upper', {
     // RadioShed shelves + TV
     P(m, 'shelf', 22, 4, { w: 2, dx: -8, seed: 61 }); P(m, 'shelf', 25, 4, { w: 2, dx: -8, seed: 67 });
     P(m, 'tv', 26, 7, {});
-    sayc(m, 26, 7, 'A display TV showing the RadioShed logo as a screensaver. It has been on so long the logo is burned into the glass. The TV is the logo now.');
+    sayc(m, 26, 7, 'A display TV showing the RadioShed logo as a screensaver. It has been on so long the logo is burned into the glass. Orville counts this as advertising.');
     // closed shoe store between RadioShed and the kiosk
     P(m, 'shelf', 29, 4, { w: 2, dx: -8, goods: false });
     P(m, 'window', 29, 3, { curtain: '#a89878' }); P(m, 'window', 32, 3, { curtain: '#a89878' });
@@ -1412,7 +1412,7 @@ function* santa(g) {
   }
   if (!g.flag('bonus.mall.metSanta')) {
     g.set('bonus.mall.metSanta');
-    yield g.say('Mall Santa', ['Ho ho... oh! Oh, goodness. Visitors. Hang on. Let me put the sandwich down. It\'s tuna. I apologize for the tuna.',
+    yield g.say('Mall Santa', ['Ho ho... oh! Oh, goodness. Visitors. Hang on. Let me put the sandwich down. It\'s egg salad. I apologize for the egg salad.',
       'Welcome to Santa\'s Village. It\'s July, in here. It\'s always July, in here. I\'m Frank. I\'m Santa. Off-season, I\'m mostly Frank.',
       'Thirty-one years at the Galleria. I\'ve had ninety thousand kids on this knee. Then the kids stopped coming. Then the stores stopped. Then it was just me and the reindeer. The reindeer are plywood.']);
     yield* chime(g, 'pip', 'Ninety thousand kids. That\'s a market, Frank. You had a MARKET. ...Sorry. I\'m sorry. That\'s just how I process grief.');
@@ -1545,7 +1545,7 @@ defineMap('bonus_mall_santa', {
     for (const [x, y] of [[15, 4], [16, 4], [17, 4]]) P(m, 'crate', x, y, {});
     sayc(m, 16, 4, 'Wrapped boxes stacked to the ceiling. Every tag says "TO: A GOOD KID. FROM: SANTA." They\'re empty. He wraps them anyway. "It\'s about the wrapping," he says.');
     P(m, 'fridge', 21, 4, {});
-    sayc(m, 21, 4, 'Santa\'s mini-fridge. Inside: fourteen tuna sandwiches, labeled by day of the week. Monday through Sunday. Twice. A note: "FRANK — PLEASE EAT A VEGETABLE — DOLORES."');
+    sayc(m, 21, 4, 'Santa\'s mini-fridge. Inside: fourteen egg salad sandwiches, labeled by day of the week. Monday through Sunday. Twice. A note: "FRANK — PLEASE EAT A VEGETABLE — DOLORES."');
     P(m, 'table', 16, 13, {}); D(m, 'papers', 16, 13, { dy: -8 });
     sayc(m, 16, 13, 'Tamsin\'s gift-wrap station. Tape, scissors, a phone with 4% battery, and a stack of paper printed with tiny Santas holding tiny gift-wrap printed with tiny Santas.');
     D(m, 'balloons', 6, 4, { colors: ['#e84a52', '#f6f0e2'] });
@@ -1562,7 +1562,7 @@ defineMap('bonus_mall_santa', {
     m.onEnter(function* (g) {
       if (!g.flag('bonus.mall.santaSeen')) {
         g.set('bonus.mall.santaSeen');
-        yield g.say(null, ['Santa\'s Village. Fake snow (a bedsheet), plywood reindeer, a velvet throne, and the smell of a tuna sandwich.',
+        yield g.say(null, ['Santa\'s Village. Fake snow (a bedsheet), plywood reindeer, a velvet throne, and the smell of an egg salad sandwich.',
           'On the throne, in full red suit, a large man is reading the newspaper. It is July. It is July in here, anyway.']);
         yield g.toast('★ ' + 'Talk to Mall Santa.');
       }

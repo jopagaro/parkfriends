@@ -26,7 +26,7 @@ register(SKILLS, {
   },
   slowwisdom: {
     who: 'shelly', name: 'Slow Wisdom', pp: 8, target: 'allAllies', kind: 'buff', stat: 'def', amount: 1,
-    text: '{user} said something slow and wise. Everyone felt sturdier.', anim: 'buff',
+    text: '{user} said, very slowly, "Fountains come and go." Everyone felt more solid.', anim: 'buff',
     desc: 'Party DEF up.',
   },
   grudge: {
@@ -68,7 +68,7 @@ register(SKILLS, {
   },
   snackrun: {
     who: 'hazel', name: 'Snack Run', pp: 6, target: 'ally', kind: 'heal', power: 0.4, pct: true, field: true,
-    text: '{user} sprinted off and came back with a snack for {target}!', anim: 'heal',
+    text: '{user} sprinted off and back with a snack for {target}. She ate one on the way.', anim: 'heal',
     desc: 'Heal an ally a good amount.',
   },
   acornstorm: {
@@ -106,7 +106,7 @@ register(SKILLS, {
   },
   prickleguard: {
     who: 'spike', name: 'Prickle Guard', pp: 6, target: 'self', kind: 'counter', power: 0.8,
-    text: '{user} bristled. Anyone who touches him is going to regret it.', anim: 'buff',
+    text: '{user} bristled. "Look, don\'t touch. This is a show coat."', anim: 'buff',
     desc: 'Counterattack when hit for a few turns.',
   },
   showstopper: {
@@ -165,7 +165,7 @@ register(SKILLS, {
   },
   wingbuffet: {
     who: 'quack', name: 'Wing Buffet', pp: 6, target: 'allEnemies', kind: 'damage', power: 1.15,
-    text: '{user} flapped furiously! It was mostly wind and feathers, but it worked!', anim: 'wave',
+    text: '{user} flapped as hard as a scared duck can flap, which is very hard!', anim: 'wave',
     desc: 'Flap at every enemy.',
   },
   paddle: {

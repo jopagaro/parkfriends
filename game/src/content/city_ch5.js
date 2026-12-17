@@ -91,6 +91,14 @@ const rot = (who, key, list) => function* (g) {
   yield g.say(who, val(g, list[i]));
 };
 // party member line, only if they're here
+// a lower neighbouring roof dropped into a VOID gap: brick parapet, tar top, solid, decor via fn.
+// Only paints when the rect and a 1-tile margin are all VOID, so it can never cover a walkable roof or plank.
+function lowRoof(m, x, y, w, h, fn) {
+  for (let j = y - 1; j <= y + h; j++) for (let i = x - 1; i <= x + w; i++) if (m.get(i, j) !== T.VOID) return false;
+  m.rect(T.BRICK, x, y, w, h); m.rect(T.ROAD, x + 1, y + 1, w - 2, h - 2); m.solid(x, y, w, h);
+  fn?.();
+  return true;
+}
 function* chime(g, id, text) { if (g.inParty(id)) yield g.say(g.name(id), text); }
 
 
@@ -189,43 +197,45 @@ const PLAIN_PIGEON = () => critter('pigeon');
 const RACCOON = () => ({ enemyArt: 'raccoon' });
 
 // ============================================================== chapter logic
+// [flag, short label (several stamps listed), full how-to-get-there (the last stamp)]
+// the pause menu shows three lines of objective, so the multi-stamp list stays compact
 const STAMPS = [
-  ['ch5.stampUnion', 'Pigeon Union (Big Sal, rooftops)'],
-  ['ch5.stampNotary', 'Notary (old subway station, past Earl)'],
-  ['ch5.stampRaccoon', 'Raccoons (Trashley, City Hall 3F)'],
+  ['ch5.stampUnion', 'Union: Big Sal, roofs via the west-alley fire escape', 'Pigeon Union. Big Sal is on the rooftops: take the fire escape in the west alley'],
+  ['ch5.stampNotary', 'Notary: Bellwether Sq. subway, past Earl', 'the Subway Notary. Take the subway stairs in Bellwether Square; the old station is past Earl'],
+  ['ch5.stampRaccoon', 'Raccoons: City Hall 3F', 'the Raccoons. Mayor Trashley is at City Hall, 3F'],
 ];
 // the quorum members still missing, with where to find them
-const QUORUM = [['roof.dot', 'Dot', 'water tower'], ['roof.lou', 'Lou', 'north-roof coop'], ['roof.frankie', 'Frankie', 'antenna']];
+const QUORUM = [['roof.dot', 'Dot', 'water tower', 'tower'], ['roof.lou', 'Lou', 'north-roof coop (far NW)', 'NW coop'], ['roof.frankie', 'Frankie', 'antenna', 'antenna']];
 const stampCount = g => STAMPS.filter(([f]) => g.flag(f)).length;
 const allStamps = g => stampCount(g) === 3;
 const quorum = g => ['roof.dot', 'roof.lou', 'roof.frankie'].filter(f => g.flag(f)).length;
 
 function objectiveText(g) {
   if (g.flag('ch5.done')) return 'Head west through the city to the Lumen construction site.';
-  if (g.flag('ch5.permit')) return 'Show the permit to Officer Grumble at the police precinct.';
+  if (g.flag('ch5.permit')) return 'Show the permit to Officer Grumble at the police precinct (east of City Hall).';
   if (g.flag('ch5.form')) {
     const need = STAMPS.filter(([f]) => !g.flag(f));
     if (!need.length) return 'All three stamps! Bring Form 27B/6 back to Window One at City Hall.';
     const and = l => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`);
     const left = QUORUM.filter(([f]) => !g.flag(f));
     const last = need.length === 1;
+    // the quorum stragglers always come with where they are
     const union = () => {
-      if (!g.flag('roof.metSal')) return STAMPS[0][1];
-      if (!left.length) return last ? 'Pigeon Union. Quorum ready: see Big Sal at the Union Hall' : 'Pigeon Union (quorum ready: see Sal)';
-      // as the last stamp there's room to say where each straggler is; otherwise just the names
-      return last ? `Pigeon Union. Big Sal still needs ${and(left.map(([, n, w]) => `${n} (${w})`))}`
-        : `Pigeon Union (Sal needs ${and(left.map(([, n]) => n))})`;
+      if (!g.flag('roof.metSal')) return null;
+      if (!left.length) return last ? 'Pigeon Union. Quorum ready: see Big Sal at the Union Hall' : 'Union: quorum ready, see Sal';
+      return last ? `Pigeon Union. Big Sal still needs ${and(left.map(([, n, w]) => `${n} at the ${w}`))}`
+        : `Union: Sal needs ${left.map(([, n, , s]) => `${n} (${s})`).join(', ')}`;
     };
-    const parts = need.map(([f, t]) => (f === 'ch5.stampUnion' ? union() : t));
-    return last ? `Last stamp: ${parts[0]}.` : `Stamps for 27B/6: ${parts.join('; ')}.`;
+    const parts = need.map(([f, short, long]) => (f === 'ch5.stampUnion' && union()) || (last ? long : short));
+    return last ? `Last stamp: ${parts[0]}.` : `${need.length} stamps to go. ${parts.join('. ')}.`;
   }
   if (g.flag('ch5.gotTicket4')) return 'Bring ticket number four to Window One at City Hall.';
-  if (g.flag('ch5.needTicket4')) return 'Find ticket number four. Try the lost and found at the police precinct.';
+  if (g.flag('ch5.needTicket4')) return 'Find ticket number four. Try the lost and found at the police precinct (east of City Hall).';
   if (g.flag('ch5.askedFour')) return 'Ask Mr. Pell, at the front of the City Hall line, about ticket number four.';
   if (g.flag('ch5.ticket') && (g.flag('ch5.metClerk') || g.flag('ch5.metGrumble'))) return 'Window One is stuck on "Now serving: 4." Ask the clerk what happened to number four.';
   if (g.flag('ch5.metClerk')) return 'Take a number from the machine in the City Hall lobby.';
-  if (g.flag('ch5.metGrumble')) return 'Get a construction permit at City Hall.';
-  return 'Talk to Officer Grumble at the police precinct.';
+  if (g.flag('ch5.metGrumble')) return 'Get a construction permit at City Hall (north side of Bellwether Square).';
+  return 'Talk to Officer Grumble at the police precinct (blue POLICE building, east of City Hall).';
 }
 function* objective(g) { if (g.flag('ch5.started')) yield g.objective(objectiveText(g)); }
 
@@ -236,8 +246,9 @@ function* ch5Intro(g) {
   yield g.say('Hazel', "Then we go WEST. Now. Immediately. Why are we standing still. Why is anyone ever standing still.");
   yield g.say('Pip', ["Small snag. There's a guard. Officer Grumble.", "Cop by day, Lumen security by night. I tried to sell him a Mystery Bag once. He read the entire bag. Both sides."]);
   yield g.say('Spike', "A man who reads bags. Formidable.");
+  yield g.say('Pip', "Trashley says City Hall. City Hall is a LINE. Lines are for people with time. Let's try the guard first.");
   yield g.say('Shelly', "Then we will go and ask him. Nicely.");
-  yield g.say('Pip', "He works out of the police precinct, downtown. Bring your nicest face. Spike, bring somebody else's.");
+  yield g.say('Pip', "He works out of the police precinct, just east of City Hall. Bring your nicest face. Spike, bring somebody else's.");
   yield* objective(g);
 }
 function* maybeIntro(g) {
@@ -1188,7 +1199,7 @@ defineMap('city_police', {
       ["We got a call: 'The ground is humming.' I went out. The ground was humming.", 'I wrote it down. That\'s all you can do with some things. Write them down.'],
       ["Grumble and I came up together. Academy class of '12.", "He used to laugh. Ha. Once. In 2014. I was there. It was beautiful."],
     ]) });
-    m.npc('dibs', 15, 10, { look: LOOK.rookie, wander: 2, talk: tri('Officer Dibs', ["Rookie. First week. Gotta say, I expected more car chases.", 'So far: one goose, two gnomes, and a hamster who tried to sell me a bag.'], ["Rookie Dibs! Are you the turtle with the PERMIT? Everyone's talking about you!", "Sarge says you're 'the most organized thing to happen to this city since the city.'"], ['Grumble took a personal day. He told me to "hold down the fort."', "I've been holding it. With both hands. Nothing's happened. I'm SO proud."]) });
+    m.npc('dibs', 15, 10, { look: LOOK.rookie, wander: 2, talk: tri('Officer Dibs', ["Rookie. First week. Gotta say, I expected more car chases.", 'So far: one goose, two gnomes, and a hamster who tried to sell me a bag.'], ["Rookie Dibs! Are you the turtle doing the 27B/6? Everyone's talking about you!", "Sarge says if you pull it off you'll be 'the most organized thing to happen to this city since the city.'"], ['Grumble took a personal day. He told me to "hold down the fort."', "I've been holding it. With both hands. Nothing's happened. I'm SO proud."]) });
     P(m, 'fridge', 11, 4, { color: '#8a94a4' });
     m.check(11, 4, ex(['EVIDENCE LOCKER. Inside: a tiny crown (goose-sized), a picket sign reading GNOMES ARE PEOPLE TOO, and a Mystery Bag.', 'The Mystery Bag is labeled "DO NOT OPEN. WE OPENED IT. IT WAS JUST ANOTHER BAG."']));
     P(m, 'shelf', 18, 4, { w: 2, dx: -8, seed: 41 });
@@ -1571,6 +1582,28 @@ defineMap('city_rooftop', {
     m.rect(T.WOOD, 18, 12, 22, 2);
     P(m, 'sign', 17, 11);
     m.check(17, 11, ex(['THE LONG PLANK. Pigeons may fly. Everyone else: walk carefully and think about something nice.']));
+
+    // ---- the neighbours: lower tar roofs in the gaps, so the skyline isn't empty space (decor only, unreachable)
+    lowRoof(m, 20, 2, 8, 8, () => {
+      P(m, 'rug', 22, 5, { w: 2, h: 2, color: '#8ac8e8', dx: -8, solid: false });
+      P(m, 'crate', 25, 6, { stack: 2, solid: false }); P(m, 'laundryline', 21, 8, { w: 5, solid: false });
+    });
+    lowRoof(m, 30, 2, 8, 8, () => {
+      P(m, 'barrel', 32, 5, { solid: false }); P(m, 'barrel', 33, 5, { solid: false });
+      P(m, 'birdhouse', 36, 4, { solid: false }); P(m, 'flowerpot', 31, 7, { solid: false });
+    });
+    lowRoof(m, 19, 15, 9, 9, () => {
+      P(m, 'rug', 21, 18, { w: 3, h: 2, color: '#8ac8e8', dx: -8, solid: false });
+      P(m, 'pipes', 25, 18, { solid: false }); P(m, 'laundryline', 21, 21, { w: 5, solid: false });
+    });
+    lowRoof(m, 30, 16, 8, 8, () => {
+      P(m, 'crate', 32, 18, { solid: false }); P(m, 'barrel', 35, 18, { solid: false });
+      P(m, 'rug', 32, 21, { w: 2, h: 2, color: '#8ac8e8', dx: -8, solid: false }); P(m, 'flowerpot', 36, 21, { solid: false });
+    });
+    lowRoof(m, 3, 24, 5, 5, () => { P(m, 'crate', 5, 26, { solid: false }); });
+    lowRoof(m, 12, 24, 5, 5, () => { P(m, 'flowerpot', 13, 26, { solid: false }); P(m, 'barrel', 15, 26, { solid: false }); });
+    lowRoof(m, 41, 24, 8, 3, () => { P(m, 'barrel', 43, 25, { solid: false }); P(m, 'crate', 46, 25, { solid: false }); });
+    lowRoof(m, 53, 24, 8, 3, () => { P(m, 'pipes', 56, 25, { solid: false }); });
   },
 });
 

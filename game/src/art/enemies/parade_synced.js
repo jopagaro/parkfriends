@@ -164,40 +164,41 @@ const SYNCBIG_C = {
   ...SKIN, ...GLASSY,
   h: '#6e4230', H: '#4a2c24',                 // combover strands
   R: '#d84850', r: '#9c2c3c',                 // the one item of clothing
-  M: '#b4b2c8', m: '#6c6888',                 // laser pointer
-  Z: '#ff5a5a', z: '#ffb0a0',                 // laser dot + beam
+  M: '#c4c2d4', m: '#6c6888', N: '#3e3c50',   // laser pointer: silver / gunmetal / lens
+  Z: '#ff3c48', z: '#ffd0d6',                 // laser beam + dot, pale-pink hot core
 };
 
+// Arm raised up and FORWARD, clear of the face; pointer aimed at the sky.
 const SYNCBIG_OW_A = pad([
-  '...............z..',
-  '...............Z..',
-  '...............M..',
-  '.....hhhhh....sMs.',
-  '...hhssshhh...sMS.',
-  '..hhssssssh...sss.',
-  '..hsssoooos...sss.',
-  '..sSssowEEo...sss.',
-  '..sSsssooos...sss.',
-  '..ssssssssso..sss.',
-  '...sssoooooo.ssS..',
-  '....ssswwwsossSS..',
-  '....SSSSSSsssSS...',
-  '...ssRssssssss....',
-  '..sssRRsssssss....',
-  '..ssoRRssssssss...',
-  '..ssoRRsssssssss..',
-  '..sssRsssssssssS..',
-  '..sssssssssssSSS..',
-  '...SSSSSSSSSSSS...',
-  '...###########....',
-  '...###########....',
-  '....sssss.sSS.....',
-  '...ssssss.sSSS....',
-], 18);
+  '....................Z',
+  '...................M.',
+  '................sss..',
+  '.....hhhhh......ssS..',
+  '...hhssshhh.....ssS..',
+  '..hhssssssh......sS..',
+  '..hsssoooos......sS..',
+  '..sSssowEEo......sS..',
+  '..sSsssooos......sS..',
+  '..ssssssssso.....sS..',
+  '...sssoooooo....ssS..',
+  '....ssswwwsoo..ssS...',
+  '....SSSSSSsssssSS....',
+  '...ssRssssssssSS.....',
+  '..sssRRsssssss.......',
+  '..ssoRRssssssss......',
+  '..ssoRRsssssssss.....',
+  '..sssRsssssssssS.....',
+  '..sssssssssssSSS.....',
+  '...SSSSSSSSSSSS......',
+  '...###########.......',
+  '...###########.......',
+  '....sssss.sSS........',
+  '...ssssss.sSSS.......',
+], 21);
 const SYNCBIG_OW_B = lift(patch(SYNCBIG_OW_A, {
-  0: '..............z...',
-  22: '....sssSSS........',
-  23: '...ssss..sSSS.....',
+  0: '...................Z.',
+  22: '....sssSSS...........',
+  23: '...ssss..sSSS........',
 }), 2);
 
 // Left half (pointer arm hangs) and right half (arm raised, torso side bare).
@@ -300,45 +301,50 @@ const SYNCBIG_TIE = [
   '.......RRr........',
   '........r.........',
 ];
-// Raised right arm, laser pointer aimed at the sky: one tiny red dot.
+// Raised right arm gripping a silver laser pointer angled outward; the beam
+// (red, pale-pink hot core) runs from its lens to a little red dot.
 const SYNCBIG_ARM = [
-  '....z....',
-  '....z....',
-  '....Z....',
-  '....M....',
-  '...sMss..',
-  '..ssmsSs.',
-  '..sosoSS.',
-  '..ssssSS.',
-  '..sssssS.',
-  '...ssssS.',
-  '...ssssS.',
-  '...ssssS.',
-  '...ssssSS',
-  '..sssssSS',
-  '..sssssSS',
-  '..sssssSS',
-  '..sssssSS',
-  '..sssssSS',
-  '..sssssSS',
-  '..sssssSS',
-  '.ssssssSS',
-  '.ssssssSS',
-  'sssssssS.',
-  'sssssssS.',
-  'ossssssS.',
-  '.osssssS.',
-  '..ossSS..',
-]
+  '.................Z.',
+  '................ZzZ',
+  '................ZZ.',
+  '...............Z...',
+  '..............z....',
+  '.............z.....',
+  '............Z......',
+  '..........MN.......',
+  '.........Mm........',
+  '........Mm.........',
+  '.......Mm..........',
+  '......Mm...........',
+  '..sssMmS...........',
+  '.ssssssSS..........',
+  '.sooooosS..........',
+  '.ssssssSS..........',
+  '.soooossS..........',
+  '.ssssssSS..........',
+  '..ssssSS...........',
+  '..sssssS...........',
+  '..sssssSS..........',
+  '..sssssSS..........',
+  '.ssssssSS..........',
+  '.ssssssSS..........',
+  'sssssssS...........',
+  'sssssssS...........',
+  'ossssssS...........',
+  '.osssssS...........',
+  '..ossSS............',
+];
 const SYNCBIG_BATTLE = (() => {
   let body = rim(join(SYNCBIG_L, SYNCBIG_R), { s: 'S', h: 'H' }, 2);
   body = layers(body, [
     [SYNCBIG_COMB, 10, 4],
     [SYNCBIG_FACE, 10, 8],
     [SYNCBIG_TIE, 12, 21],
-    [SYNCBIG_ARM, 33, 0],
   ]);
-  return body;
+  // Two rows of sky and room on the right for the beam (56 tall keeps the
+  // parade encounter at 2x scale in battle).
+  body = pad(['', '', ...body], 54);
+  return stamp(body, SYNCBIG_ARM, 35, 0);
 })();
 
 export const PARADE_SYNCED = {

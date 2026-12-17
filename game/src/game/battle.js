@@ -27,6 +27,8 @@ const musReady = import('../core/music.js').then(m => { MUSIC = m.MUSIC || {}; }
 // Optional battle FX library: drawFx(g, name, t, x, y, opts), fxFor(anim) -> name | {name, dur}
 let FX = null;
 const fxReady = import('../art/fx.js').then(m => { FX = m; }).catch(() => {});
+let CRIT = null; // critter art, for Friend Book entries flagged critter: true (quest friends)
+import('../art/critters.js').then(m => { CRIT = m; }).catch(() => {});
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -761,7 +763,7 @@ class BattleScene {
   async partyAct(a) {
     const f = a.actor;
     if (await this.statusBlocks(f)) return;
-    if (a.type === 'defend') { await this.say(`${f.name} is on guard.`, { hold: 0.35 }); return; }
+    if (a.type === 'defend') { await this.say(`${f.name} braced for whatever this is.`, { hold: 0.35 }); return; }
     if (a.type === 'bash') return this.doBash(f, a.target);
     if (a.type === 'skill') return this.doSkill(f, SKILLS[a.skill], a.target);
     if (a.type === 'item') return this.doItem(f, ITEMS[a.item], a.target);
@@ -772,12 +774,12 @@ class BattleScene {
   async statusBlocks(f) {
     if (f.st.dozing) {
       if (Math.random() < 0.35) { delete f.st.dozing; await this.say(`${nameOf(f, true)} woke up!`); return false; }
-      await this.say(`${nameOf(f, true)} is dozing. ${pick(['Zzz...', 'Snore.', 'Mumbling about acorns.'])}`, { hold: 0.4 });
+      await this.say(`${nameOf(f, true)} is dozing. ${pick(['Zzz...', 'Muttering "five more minutes."', 'Mumbling about acorns.'])}`, { hold: 0.4 });
       return true;
     }
     if (f.st.distracted && Math.random() < 0.5) {
       const what = f.side === 'party' ? pick(['a butterfly', 'a very interesting leaf', 'a smell', 'a cloud shaped like a sandwich', 'their own reflection'])
-        : pick(['a butterfly', 'its phone', 'a shiny thing', 'a noise']);
+        : pick(['a butterfly', 'its phone', 'a bottle cap of possible value', 'a noise it decided was about it']);
       await this.say(`${nameOf(f, true)} got distracted by ${what}.`);
       return true;
     }
@@ -811,7 +813,7 @@ class BattleScene {
     const verb = (f.side === 'party' && { shelly: 'bonked', hazel: 'swatted at', spike: 'booped', pip: 'nibbled', quack: 'flapped at' }[f.id]) || 'went after';
     if (f.st.weird && Math.random() < 0.4) {
       t = pick(this.liveParty()) || t;
-      await this.say(`${f.name} is feeling weird... and ${verb} ${t === f ? 'themself' : t.name}!`);
+      await this.say(`${f.name} is feeling weird... and ${verb} ${t === f ? (SELF[f.id] || 'themself') : t.name}!`);
       return this.dealToParty(f, t, Math.max(1, Math.round(this.calcDamage(f, t, 0.5))));
     }
     await this.say(`${f.name} ${verb} ${nameOf(t)}!`, { hold: 0.2 });
@@ -1285,7 +1287,14 @@ class BattleScene {
     this.palCD = 3;
     const pf = { side: 'pal', name: pal.name };
     let spr = null;
-    try { spr = ART?.battleSprite ? ART.battleSprite(pal.art || id) : null; } catch { spr = null; }
+    try {
+      if (pal.critter && CRIT?.critterSprite) {
+        const cs = CRIT.critterSprite(pal.art || id), src = cs.frames[0];
+        const c = makeCanvas(src.width * 2, src.height * 2), cx = c.getContext('2d');
+        cx.imageSmoothingEnabled = false; cx.drawImage(src, 0, 0, c.width, c.height);
+        spr = { canvas: c, w: c.width, h: c.height };
+      } else spr = ART?.battleSprite ? ART.battleSprite(pal.art || id) : null;
+    } catch { spr = null; }
     this.palShow = { spr, t: 0, name: pal.name };
     await this.say(`${f.name} called ${pal.name}!`, { hold: 0.35 });
     await this.wait(0.35);
@@ -1319,7 +1328,8 @@ class BattleScene {
   async enemyAct(e) {
     if (await this.statusBlocks(e)) return;
     const d = e.def;
-    let moves = (d.moves || []).filter(m => !m.pp || e.pp >= m.pp);
+    // `charged` moves only happen as the follow-up to a 'charge' (telegraph) move
+    let moves = (d.moves || []).filter(m => !m.charged && (!m.pp || e.pp >= m.pp));
     // summons: at most 2 per caller, and never past 3 on the field
     // (an encounter may also cap total summons for the whole battle with maxCalls)
     if (moves.some(m => m.kind === 'call') && ((e.calls || 0) >= 2 || this.liveEnemies().length >= 3 ||
@@ -1337,6 +1347,8 @@ class BattleScene {
     if (!moves.length) moves = [{ w: 1, name: 'Attack', text: '{user} lunged at {target}!', kind: 'damage', power: 1, target: 'one' }];
     let tot = moves.reduce((a, m) => a + (m.w || 1), 0), r = Math.random() * tot, mv = moves[0];
     for (const m of moves) { r -= (m.w || 1); if (r <= 0) { mv = m; break; } }
+    // a telegraphed move from last turn goes off now, no matter what
+    if (e.charge) { const cm = (d.moves || []).find(m => m.name === e.charge); e.charge = null; if (cm) mv = cm; }
     if (mv.pp) e.pp -= mv.pp;
     const live = this.liveParty();
     if (!live.length) return;
@@ -1431,6 +1443,12 @@ class BattleScene {
           ne.x = ne.tx; ne.y = ne.ty;
           await this.say(`${nameOf(ne, true)} showed up!`, { append: true, hold: 0.3 });
         } else await this.say('...but nobody came.', { append: true, hold: 0.3 });
+        break;
+      }
+      case 'charge': { // telegraph: the named move fires on this enemy's next turn
+        e.charge = mv.then; e.shake = 0.6;
+        const c = this.enemyCenter(e); this.fx('buff', c.x, c.y);
+        await this.wait(0.3);
         break;
       }
       case 'nothing': default: await this.wait(0.2); break;
@@ -1567,7 +1585,7 @@ class BattleScene {
     const have = ids.filter(id => st.pals?.[id]).length;
     for (const ms of PAL_MILESTONES || []) {
       if (!ms.auto || have < ms.count || st.flag(ms.flag)) continue;
-      if (ms.reward && !st.give(ms.reward, 1)) {
+      if (ms.reward && !st.give(ms.reward, ms.qty || 1)) {
         await this.say('(The Friend Book has a present for you, but the bag is full. Make some room and win another fight!)', { waitA: true });
         continue;
       }
@@ -1575,7 +1593,11 @@ class BattleScene {
       if (ms.title) st.set('friends.title', ms.title);
       sfx.friend?.();
       await this.say(`FRIEND BOOK: ${ms.text || `${ms.count} friends!`}`, { waitA: true });
-      if (ms.reward) { sfx.item?.(); await this.say(`Got the ${ITEMS[ms.reward]?.name || ms.reward}!${ms.title ? ` (New title: ${ms.title})` : ''}`, { waitA: true }); }
+      if (ms.reward) {
+        const nm = ITEMS[ms.reward]?.name || ms.reward, q = ms.qty || 1;
+        sfx.item?.();
+        await this.say(`Got ${q > 1 ? `${q} ${nm}${/s$/.test(nm) ? '' : 's'}` : `the ${nm}`}!${ms.title ? ` (New title: ${ms.title})` : ''}`, { waitA: true });
+      }
     }
   }
 
@@ -1590,6 +1612,9 @@ class BattleScene {
 
   // ------------------------------------------------------------------ update
   update(dt) {
+    // headless balance runs only: window.__battleTurbo = N steps the battle N times per frame
+    const turbo = typeof window !== 'undefined' && window.__battleTurbo | 0;
+    if (turbo > 1 && !this._turbo) { this._turbo = true; try { for (let i = 0; i < turbo; i++) this.update(dt); } finally { this._turbo = false; } return; }
     this.t += dt;
     this.bg.update(dt);
     if (this.fade > 0 && !this.fadeDir) this.fade = Math.max(0, this.fade - dt / 0.35);

@@ -326,7 +326,7 @@ defineMap('lumen_lobby', {
     // ---- Earl the custodian, mopping a slow circuit
     P(m, 'bucket', 14, 13, {}); m.solid(14, 13, 1, 1);
     worker(m, 'lumen_earl', 15, 12, {
-      look: LOOK.janitor, name: 'Earl', wander: 3, dir: 'down',
+      look: LOOK.janitor, name: 'Earl', wander: 1, dir: 'down',
       lines: [['Thirty-one years mopping this lobby. Floor\'s never been cleaner. Floor\'s never been dirtier. It\'s the same floor.'],
         ['Every morning there\'s a little dirt by the fountain. No footprints. Just dirt.', 'Like the ground came up in the night to see how we were doing.']],
       post7: 'Mr. Lumen tracked mud through here last night. First time in thirty years. I didn\'t mop it right away. Felt rude.',

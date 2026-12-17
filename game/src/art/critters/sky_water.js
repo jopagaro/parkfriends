@@ -98,22 +98,24 @@ const CROW_B = patch(CROW_A, {
 // ------------------------------------------------------------------ sparrow
 const SPARROW_C = { N: '#b8804a', n: '#7e5030', G: '#c8c4d0', W: '#f6ead2', K: '#4a3a3a', F: '#c8906a' };
 const SPARROW_A = [
-  '....NNN..',
-  '...NNGkK.',
-  '..NNNGG..',
-  'NNNnNWWW.',
-  '.nNNnWWW.',
-  '..nnnWW..',
-  '....F.F..',
+  '.....NNN...',
+  '....NNNNN..',
+  '....nnkGKK.',
+  'n..NNGGGW..',
+  'nNNnNNNWWW.',
+  '.NnNNnNWWW.',
+  '..nnnnnWW..',
+  '....F.F....',
 ];
 const SPARROW_B = [
-  '.........',
-  '....NNN..',
-  '...NNGkK.',
-  'NNNNNGGW.',
-  '.nNNnWWW.',
-  '..nnnWW..',
-  '....FF...',
+  '.....NNN...',
+  '....NNNNN..',
+  '....nnkGKK.',
+  '...NNGGGW..',
+  'nNNnNNNWWW.',
+  'nNnNNnNWWW.',
+  '..nnnnnWW..',
+  '....F.F....',
 ];
 
 // ------------------------------------------------------------------ seagull

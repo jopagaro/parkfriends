@@ -84,7 +84,7 @@ function* pipTalk(g) {
   yield g.say(null, 'Clang. The storm drain in the alley swallows one hamster and two municipal employees.');
   yield* chime(g, 'hazel', "They took him! He SAW Quack! He's our only witness and he's being AUDITED!");
   yield g.say('Shelly', ['Hm.', 'Then we go down.']);
-  yield* chime(g, 'spike', "Into a storm drain. In this economy. Fine. Lead on.");
+  yield* chime(g, 'spike', "Into a storm drain. I have been brushed by professionals. ...Fine. Lead on.");
   yield g.objective('Follow the raccoons into the storm drain in the alley beside Gus\'s Corner Store.');
 }
 
@@ -414,7 +414,7 @@ defineMap('city', {
       3: ["Frank's Franks! Two for five! I'm Teddy. I'm the hot dog. Frank's on vacation. Frank's always on vacation.", "People think it's a costume. It's more of a calling."],
       4: ["A raccoon tried to eat me yesterday. Just a little. I respect it. That's the job.", 'Also I got a parking ticket. I was walking. The meter lady said I was "parked emotionally."'],
       5: ['I got promoted! Now I\'m the hot dog AND the bun. (He gestures. The costume has not changed.) It\'s a mindset.'],
-      6: ["A duck flew over this morning and looked at me for a really long time. I've never felt so seen. Or so... edible."],
+      6: ["Your duck just looked at me for a really long time. I've never felt so seen. Or so... edible."],
       8: ["I'm marching in the parade! As a hot dog! Next to the gnomes! They have dental now. I don't. Hot dogs don't get dental. It's fine."],
     }) });
     // meter enforcement
@@ -441,6 +441,7 @@ defineMap('city', {
     m.npc('bankguy', 94, 15, { look: LOOK.commuter4, dir: 'left', talk: lines('Man Waiting For The 14', {
       3: ['I\'ve been waiting for the 14 bus since 2019.', "Not continuously. I go home at night. I'm not crazy. I'm committed."],
       5: ["The 14 came! It was full. I waved. It waved back. Progress."],
+      6: ["I hear the 14 has been taking passengers. Turtles, mostly. It drives right past me. I think it can tell how much I need it."],
       8: ['The 14 is running a parade route today. Which means it\'s not coming. Which means I can finally relax.'],
     }) });
     m.npc('pp_pigeon', 53, 9, { ...pigeon, wander: 2, talk: rotate('Pigeon', 'pp_pigeon', ['(The pigeon shows you its union card. Rooftop Flock Local 212. Dues current through March. The photo is of a different pigeon. You decide not to bring it up.)', '(It is on break. It is lying flat on the grass with its eyes closed, like a man who has just been told the meeting could have been an email.)']) });
@@ -546,6 +547,7 @@ defineMap('city', {
     m.npc('preacher', 49, 41, { look: { ...LOOK.preacher, beard: 'full' }, dir: 'down', talk: lines('Prophet Of The 14 Bus', {
       3: ['THE 14 IS COMING. I have SEEN it. In a dream. It was on time.', 'Repent! Have your exact change ready!'],
       5: ['IT CAME. The 14 CAME. Nobody believed me. It was full. It did not stop. BUT IT CAME.'],
+      6: ['A TURTLE has ridden the 14. A TURTLE. The prophecy said "the meek shall ride first." I assumed it meant me. I am not meek enough. I am working on it.'],
       8: ['The 14 has been rerouted for the parade. This was foretold. Not by me. By the city website.'],
     }) });
     m.npc('pretzel', 29, 54, { look: { ...LOOK.vendor, apron: true, beard: 'stache' }, dir: 'down', talk: function* (g) {
@@ -758,6 +760,47 @@ defineMap('city', {
       vonda: function* (g) { if (g.inParty('spike') && st(g.state) < 8) yield g.say('Spike', "She ticketed me in 2019. At Best In Show. I was ON A PEDESTAL. 'Unauthorized elevation.' We don't speak."); },
       rhonda: function* (g) { if (st(g.state) < 8) yield* chime(g, 'hazel', 'A parade? With everybody? Even the pigeons? ...Even STEVEN could march. If Steven had legs. He does not. He is an acorn.'); },
     };
+    // ===================== Council Express (one-way ladder up from the Drain Hall plaza, after Ch4)
+    P(m, 'manhole', 37, 34, { solid: false });
+    m.spawn('fromExpress', 37, 33, 'up');
+    m.check(37, 34, function* (g) {
+      if (!g.flag('ch4.done')) yield g.say(null, 'A manhole cover stamped "COUNCIL EXPRESS — RESERVED." It is bolted from below. Somebody down there takes reservations very seriously.');
+      else yield g.say(null, ['The Council Express. It only goes up.', 'Stenciled on the cover: "FOR THE TRIP DOWN, PLEASE USE THE REGULAR DRAIN, LIKE A REGULAR CITIZEN."']);
+    });
+
+    // ===================== Route 14 (after Ch5: the bus everyone said was a myth runs a shuttle loop)
+    const STOPS = [['West side (Lumen site gate)', 'bus14_west'], ['City Hall', 'bus14_hall'], ['Lumen Tower', 'bus14_lumen']];
+    const busLook = { skin: 'b', hair: '#3a2a1a', hairStyle: 'short', shirt: '#4a6ab8', pants: '#2a3a5a', hat: 'cap', hatColor: '#2a3a6a', beard: 'stache' };
+    const busOn = s => s.flag('ch5.done') && !s.flag('ch8.done');
+    const busDriver = here => function* (g) {
+      if (!g.flag('city.bus14.met')) {
+        g.set('city.bus14.met');
+        yield g.say('Route 14 Driver', ["Route 14. Yes, it exists. No, I don't want to talk about it.", 'The fare is free. The city forgot to set one. Nobody noticed, because nobody believed in the bus.']);
+        yield* chime(g, 'pip', 'Free? FREE? Shelly, that is a business opportunity bleeding out on the sidewalk.');
+      } else {
+        yield g.say('Route 14 Driver', g.random([
+          "Same driver at every stop. Don't ask how. I asked once. Dispatch just said \"that's the 14.\"",
+          'Eleven years on this route. You are my first passengers. The previous record was zero, held by everybody.',
+          "There's a guy at the stop on 2nd Street who's been waiting for me since 2019. I can't stop for him. If I stop, he'll have nothing left to wait for.",
+          'Please keep your shells, tails and quills inside the bus at all times.',
+        ]));
+      }
+      const opts = STOPS.filter(([, sp]) => sp !== here);
+      const i = yield g.ask('Route 14 Driver', 'Where to?', [...opts.map(([t]) => t), 'Stay here']);
+      if (typeof i !== 'number' || i < 0 || i >= opts.length) return yield g.say('Route 14 Driver', "Suit yourself. I'll be here. Probably. Nobody can say for sure. That's the 14.");
+      yield g.say(null, '(The 14 pulls away from the curb at the speed of a rumor.)');
+      yield g.warp('city', opts[i][1]);
+    };
+    const stop = (id, sp, [sx, sy], [dx, dy, ddir], [px, py, pdir]) => {
+      P(m, 'sign', sx, sy, { color: '#4a6ab8', face: '#fffbe8' });
+      m.check(sx, sy, sign('BUS STOP — ROUTE 14. The schedule just says "SOMETIMES." Below it, in marker: "IT\'S REAL. — A TURTLE."'));
+      m.npc(id, dx, dy, { look: busLook, dir: ddir, when: busOn, talk: busDriver(sp) });
+      m.spawn(sp, px, py, pdir);
+    };
+    stop('bus14_w', 'bus14_west', [4, 14], [3, 15, 'down'], [3, 16, 'up']);
+    stop('bus14_h', 'bus14_hall', [44, 35], [43, 35, 'up'], [43, 34, 'down']);
+    stop('bus14_l', 'bus14_lumen', [82, 54], [83, 54, 'down'], [83, 55, 'up']);
+
     for (const n of m.npcs) if (CHIMES[n.id] && n.talk) { const base = n.talk, extra = CHIMES[n.id]; n.talk = function* (g) { yield* base(g); yield* extra(g); }; }
 
     // (city_ch5.js attaches via extendMap('city', ...); cityHooks is kept for anyone who prefers it)

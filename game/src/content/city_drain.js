@@ -230,7 +230,7 @@ function* bossScene(g) {
   yield g.say('Pip', 'Noted. Emotionally.');
   g.set('ch4.trashleyBeaten');
   g.set('ch4.done');
-  yield g.objective('Get Form 27B/6 at City Hall (north side of Bellwether Square, downtown).');
+  yield g.objective('Climb back up to the street. The Council Express ladder, on the north wall of the Drain Hall plaza, goes straight to City Hall.');
   yield g.cameraFollow({ speed: 120 });
 }
 
@@ -279,6 +279,16 @@ defineMap('city_drain', {
     m.spawn('pipeIn', 45, 28, 'down');
     m.spawn('pipeOut', 44, 22, 'up');
     m.warp(24, 1, 1, 1, 'city', 'fromDrain');
+    // Council Express: one-way ladder from the plaza to the City Hall forecourt (after Ch4)
+    P(m, 'ladder_wall', 32, 24, { h: 1, solid: false });
+    const xw = m.warp(32, 25, 1, 1, 'city', 'fromExpress');
+    xw.when = postDone;
+    xw.blocked = function* (g) { yield g.say('Express Attendant', ['Council Express. Council members only.', 'You are not council. I can tell. You have the posture of someone who has never seconded anything.']); };
+    npc(m, 'd_express', 33, 26, RAC(), 'Express Attendant', {
+      3: ['This ladder goes straight up to City Hall. Council members only. It is the only perk. The dental plan is a raccoon named Phil who looks at your teeth.'],
+      4: ['You\'re basically council now. Go on up. Mind the rung near the top. It\'s a fork.', 'It comes out right in front of City Hall. The humans think it\'s a manhole. It is. It is ALSO an express.'],
+      8: ['Parade day. Everyone is taking the Express. I have never been so busy. I have also never been so needed. I am going to cry on the ladder.'],
+    });
     ex(m, 23, 2, 'A ladder up to the street. Somewhere above, a bus goes by and the whole drain says "hm."');
     const hall = P(m, 'building', 24, 30, { w: 8, floors: 2, color: '#7a6a5a', roof: '#5a566e', sign: 'DRAIN HALL', awning: '#3a7a5a', ac: false, seed: 41 });
     if (hall && hall.p.door) m.door(hall, 'city_drainhall', 'entrance');

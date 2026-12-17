@@ -46,24 +46,18 @@ const LUNCH_NOTE = [
 const LUNCH_B = pad(LUNCH_NOTE.concat(swap(LUNCH_A, { 10: 'AAAAAAAoAAAABB' }).slice(0, 14), ['..LL......LL..', '..LL......LL..', '..LL......LL..']));
 
 // ------------------------------------------------------------ frisbee (Disco; tilted disc, rim band below)
-const FRIS_A = [
-  '.....BBBBBB.....',
-  '...BBAAAAAABB...',
-  '.BAAwwAAAAAAAAB.',
-  'BAwABBBBBBBBAAAB',
-  'BAABAAAAAAAABAAB',
-  'BAABAAkAAkAABAAB',
-  'BAABAAAooAAABAAB',
-  'BAAABBBBBBBBAAAB',
-  '.BBAAAAAAAAAABB.',
-  'CCCBBBBBBBBBBCCC',
+const FRIS_DISC = [
+  '....AAAAAAAA....',
+  '.AAAABBBBBBAAAA.',
+  'AAABAAkAAkAABAAB',
+  'AAABAAAooAAABABB',
+  'AAAABBBBBBBBAABB',
+  'BBBBBBBBBBBBBBBC',
   '.CCCCCCCCCCCCCC.',
-  '...CCCCCCCCCC...',
-  '.....LL..LL.....',
-  '.....LL..LL.....',
 ];
-// B: wobble (top leans right) + legs shuffle
-const FRIS_B = swap(shiftRows(FRIS_A, 0, 3, 1), { 13: '....LL....LL....' });
+const FRIS_A = [...FRIS_DISC, '....L......L....', '....L......L....', '...LL.....LL....'];
+// B: little hop (disc 1px higher) + legs shuffle
+const FRIS_B = [...FRIS_DISC, '....L......L....', '....L.......L...', '...L........L...', '..LL........LL..'];
 
 // ------------------------------------------------------------ keys (Car Keys; ring head)
 const KEYS_A = [
@@ -197,7 +191,7 @@ export const OBJECTS_HARD = {
     ow: [pad(LUNCH_A), LUNCH_B],
   },
   frisbee: {
-    colors: { A: '#ff9ad0', B: '#e05aa0', C: '#9a2a6a', L: LEGS },
+    colors: { A: '#f478bc', B: '#c8408e', C: '#86205e', L: LEGS },
     ow: [FRIS_A, FRIS_B],
   },
   keys: {

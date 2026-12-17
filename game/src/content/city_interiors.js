@@ -483,7 +483,7 @@ register(ITEMS, {
   // thrift
   city_reading_glasses: { name: 'Reading Glasses', kind: 'gear', price: 220, stats: { off: 10, def: 3 }, who: ['shelly'],
     desc: 'OFF +10, DEF +3. Shelly only. She can finally read the fine print. It\'s worse than she thought.' },
-  city_slinky: { name: 'Vintage Slinky', kind: 'gear', price: 230, stats: { off: 10, luck: 4 }, who: ['pip'],
+  city_slinky: { name: 'Vintage Stair Spring', kind: 'gear', price: 230, stats: { off: 10, luck: 4 }, who: ['pip'],
     desc: 'OFF +10, LUCK +4. Pip only. Goes down stairs. Pip goes with it.' },
   city_cardigan: { name: 'Grandpa Cardigan', kind: 'charm', price: 140, stats: { def: 7, luck: 2 },
     desc: 'DEF +7, LUCK +2. Embroidered "LOU." Still warm, somehow.' },

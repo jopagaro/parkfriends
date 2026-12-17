@@ -1065,7 +1065,7 @@ export const CAST_SAMPLES = [
   ['pigtails', { hairStyle: 'pigtails', hair: '#c84a2a', shirt: P.teal1, kid: true, dress: P.purple1 }],
   ['curly', { hairStyle: 'curly', hair: '#5a3a2a', shirt: P.orange1, pants: '#4a4a6a', skin: 'c' }],
   ['buzz', { hairStyle: 'buzz', hair: '#3a2a1a', shirt: '#6a7a4a', pants: '#4a4a3a', skin: 'b' }],
-  ['swoop', { hairStyle: 'swoop', hair: '#2a2a3a', shirt: '#2a2a3a', pants: '#2a2a3a', skin: 'd' }],
+  ['swoop', { hairStyle: 'swoop', hair: '#2a2a3a', shirt: '#5a4a8a', pants: '#2a2a3a', skin: 'd' }],
   ['glasses', { hairStyle: 'short', hair: '#e8b048', shirt: '#f4f4f8', glasses: true, accent: P.red1, accentStyle: 'tie' }],
   ['shades', { hairStyle: 'swoop', hair: '#8a4a2a', shirt: P.red1, pants: '#3a3a5a', glasses: 'sun' }],
   ['full beard', { hairStyle: 'short', hair: '#7a4a2a', beard: 'full', shirt: '#b8483a', pants: '#3a3a5a', hat: 'beanie', hatColor: '#3a6a4a' }],

@@ -272,23 +272,22 @@ function* quackScene(g) {
   yield g.walk('rex', [[12, 17], [12, 9]]);
   yield g.face('rex', 'right');
   yield g.emote('rex', '?');
-  yield g.say('Foreman Rex', ['Did...', 'Did the floor just say please?']);
-  yield g.say('Foreman Rex', ['I heard it from the trailer. Through the floor. Through my BOOTS.', '...It\'s the groundbreaking. Tomorrow. They timed it with the Bellwether Day parade. Crowds. Cameras. A gold shovel.',
+  yield g.say('Foreman Rex', ['Did... did the floor just say please? I heard it from the trailer. Through the floor. Through my BOOTS.', '...It\'s the groundbreaking. Tomorrow. They timed it with the Bellwether Day parade. Crowds. Cameras. A gold shovel.',
     'Mr. Lumen takes the first scoop himself, on the hill by the Old Oak. Then we roll in. All of it. The whole park.']);
   yield* line(g, 'hazel', 'The OAK hill?! That\'s — there are acorns there that I haven\'t even NAMED yet —');
   yield g.say('Foreman Rex', ['Victor\'s at Lumen HQ tonight. Downtown, the tall glass one. He practices the speech on the top floor.', 'He practices it to the elevator.']);
   yield g.say('Shelly', 'Then we will go and talk to him.');
-  yield g.say('Foreman Rex', ['He doesn\'t see turtles without an appointment. He doesn\'t see anybody without an appointment.', 'Here. My site pass. Gets you in the lobby. The photo\'s of me. Hold it at an angle.']);
+  yield g.say('Foreman Rex', 'He doesn\'t see turtles without an appointment. Here, my site pass. Gets you in the lobby. The photo\'s of me. Hold it at an angle.');
   if (!g.has('site_pass')) yield g.give('site_pass');
-  yield g.say('Foreman Rex', ['And I\'m calling a Wildlife Delay. The whole site. Paid.', 'Corporate is going to lose its mind. That\'s fine. They\'ve got spares.']);
+  yield g.say('Foreman Rex', 'And I\'m calling a Wildlife Delay. Whole site. Paid. Corporate is going to lose its mind. That\'s fine. They\'ve got spares.');
   yield g.say('Quack', ['Shelly...', 'Can I come? I\'m scared of the city. And towers. And most shovels.', 'But I\'m more scared of hiding behind a heron forever.']);
   yield g.say('Shelly', 'Come on, then. We\'ll be scared over there. Together.');
   yield g.join('quack', 17);
   g.set('ch6.quackFound');
   yield g.say('Quack', ['I know some things. Bandages. Humming.', 'Things feel better when I hum. That\'s not science.']);
-  yield* line(g, 'hazel', 'Welcome to the party. We have one rule. The rule is Steven. Don\'t eat Steven.');
+  yield* line(g, 'hazel', 'Welcome BACK to the party. New rule since you left: the rule is Steven. Don\'t eat Steven.');
   yield g.say('Quack', 'I would never eat a friend.');
-  yield* line(g, 'hazel', '...I like her.');
+  yield* line(g, 'spike', '...I like her.');
   g.set('ch6.done');
   yield g.say(null, ['Rex heads off to call corporate.', 'Behind the racks, the dust bunnies settle into the corners one by one, like they heard it too.']);
   // soft reload of the room: Rex and the (now gated) dust bunnies are gone, nobody gets ambushed mid-reunion
@@ -370,7 +369,7 @@ defineMap('construction_warehouse', {
     // dust bunnies in the side aisles; they settle down for good once the park speaks
     siteFoes(m, [['dustbunny', 3, 7, 'construction_wh_dust'], ['tape', 7, 11, 'construction_wh_tape'],
       ['dustbunny', 24, 7, 'construction_bunnies'], ['dustbunny', 20, 11, 'construction_wh_dust'],
-      ['hardhat', 13, 14, 'construction_wh_hat', 2], ['cone', 24, 15, 'construction_wh_cone', 2]], { when: s => !s.flag('ch6.quackScene') });
+      ['hardhat', 10, 11, 'construction_wh_hat', 2], ['cone', 24, 15, 'construction_wh_cone', 2]], { when: s => !s.flag('ch6.quackScene') });
     m.spawn('entrance', 14, 18, 'up');
     m.warp(14, 19, 1, 1, 'construction', 'fromWarehouse');
     m.start(14, 18, 'up');

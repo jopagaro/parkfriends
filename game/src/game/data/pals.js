@@ -92,16 +92,87 @@ register(PALS, {
     desc: 'Rooftop Flock Local 212, on approved leave. Dues current. Will remind you, often, that it is on its fifteen.',
     assist: { name: 'Solidarity', text: '{pal} cooed "Solidarity forever." The party felt stronger. Offense up!', kind: 'buff', stat: 'off', amount: 1, target: 'allAllies' },
   },
+  // ---- wave 3: suburb onward ----
+  // quest friends (content/sidequests.js grants them; no enemy). critter: true = portrait from art/critters.js
+  cat: {
+    name: 'Orange Cat', art: 'cat_orange', critter: true,
+    desc: 'Has four families and four names. Answers to none of them. Chose you anyway, which is the highest honor a cat can give.',
+    assist: { name: 'Zoomies', text: '{pal} got the zoomies and ran straight through {target}. Twice. For no reason.', kind: 'damage', power: 45, target: 'enemy' },
+  },
+  balloon: {
+    name: 'Red Balloon', art: 'balloon', critter: true,
+    desc: 'Got away from a birthday party and saw half the city before you caught up. Still a little worried-looking. That is just its face.',
+    assist: { name: 'Drift By', text: '{pal} drifted slowly past. Every enemy turned to watch. Nobody can ignore a balloon.', kind: 'status', status: 'distracted', chance: 0.65, target: 'allEnemies' },
+  },
+  hoaflyer: {
+    name: 'HOA Flyer', art: 'hoaflyer',
+    desc: 'Was a Homeowners Association notice. Now a free agent. Still has opinions about your lawn. Laminated, so the opinions are permanent.',
+    assist: { name: 'Strongly Worded Notice', text: '{pal} slid a strongly worded notice under every enemy\'s door. They all felt judged. Offense down!', kind: 'status', status: 'embarrassed', chance: 0.55, target: 'allEnemies' },
+  },
+  sprinkler: {
+    name: 'HOA Sprinkler', art: 'sprinkler',
+    desc: 'Retired from the lawn program. Comes on at 5:40 a.m. on a schedule nobody set. Means well. Is always a little damp.',
+    assist: { name: 'Cool Mist', text: '{pal} sprayed a fine, refreshing mist over the party. Everyone felt like a well-kept lawn.', kind: 'heal', power: 22, target: 'allAllies' },
+  },
+  leafblower: {
+    name: 'Leaf Blower', art: 'leafblower',
+    desc: 'Finally attended. Blows leaves, crumbs, and the occasional bad mood away. Loud about it. So loud.',
+    assist: { name: 'Leaf Storm', text: '{pal} roared to life and blew a whole autumn at the enemies!', kind: 'damage', power: 22, target: 'allEnemies' },
+  },
+  meter: {
+    name: 'Parking Meter', art: 'meter',
+    desc: 'Expired, but not finished. Gives exact change to people it likes. You are people it likes. It has told you this. Twice.',
+    assist: { name: 'Spare Change', text: '{pal} jingled and paid out a little something to everyone. Time added!', kind: 'pp', power: 9, target: 'allAllies' },
+  },
+  skater: {
+    name: 'Skater Teen', art: 'skater',
+    desc: 'Thinks you are "lowkey cool." Will deny this in public. Knows a guy. The guy is also a teen.',
+    assist: { name: 'Kickflip', text: '{pal} kickflipped right into {target}. Nailed it. Mostly.', kind: 'damage', power: 40, target: 'enemy' },
+  },
+  tape: {
+    name: 'Caution Tape', art: 'tape',
+    desc: 'Used to keep people out. Now keeps an eye on you instead. In emergencies it gives very long, very yellow hugs.',
+    assist: { name: 'Safety Perimeter', text: '{pal} roped off the whole party. Nobody was getting through that. Defense up!', kind: 'buff', stat: 'def', amount: 1, target: 'allAllies' },
+  },
+  jackhammer: {
+    name: 'Jackhammer', art: 'jackhammer',
+    desc: 'No longer runaway. Now just enthusiastic. Please hold it with two hands. Please.',
+    assist: { name: 'Break Ground', text: '{pal} broke ground right under {target}. {target} lost its footing completely!', kind: 'damage', power: 55, target: 'enemy' },
+  },
+  poster: {
+    name: 'Motivational Poster', art: 'poster',
+    desc: 'HANG IN THERE. It says this to you every morning. Unlike at the office, it actually means it now.',
+    assist: { name: 'Believe In Yourself', text: '{pal} unrolled itself over the party. A kitten. A branch. Everyone believed. Offense up!', kind: 'buff', stat: 'off', amount: 1, target: 'allAllies' },
+  },
+  printer: {
+    name: 'Printer', art: 'printer',
+    desc: 'Was possessed. Now it is just a printer, which is honestly worse. Has agreed to jam only for enemies.',
+    assist: { name: 'PC LOAD LETTER', text: '{pal} printed four hundred pages of nothing. The enemies stopped to read them.', kind: 'status', status: 'distracted', chance: 0.55, target: 'allEnemies' },
+  },
+  capsule: {
+    name: 'Time Capsule', art: 'capsule',
+    desc: 'Buried in 1987 by Ms. Ortega\'s fifth grade. Contains a slap bracelet, a cassette, and a letter addressed to "The Future." Hi!',
+    assist: { name: 'Mixtape', text: '{pal} played a cassette from 1987. Everyone felt young and fine.', kind: 'heal', power: 50, target: 'allAllies' },
+  },
+  tendril: {
+    name: 'Root Tendril', art: 'tendril',
+    desc: 'A little piece of the Heartroot that wanted to see the world. So far it has mostly seen shoes. It loves shoes.',
+    assist: { name: 'Shoelace Knot', text: '{pal} quietly tied all the enemies\' shoelaces together. Nobody could swing properly. Offense down!', kind: 'debuff', stat: 'off', amount: 1, target: 'allEnemies' },
+  },
 });
 
 // Friend Book milestones, in the format menus.js reads (count/label|reward/flag/who).
 // 5/10/15 are Prof. Glimm's Friendology sidequest (content/sidequests.js hands them out).
-// The full-book prize has `auto: true`: battle.js grants it after the next won battle once every
+// Tiers with `auto: true` (20, 25 and the full book): battle.js grants it after the next won battle once every
 // entry in PALS is a friend (count is a getter because content files register more PALS later).
 export const PAL_MILESTONES = [
   { count: 5, label: 'Gourmet snacks', flag: 'sq.friend.5', who: 'Prof. Glimm' },
   { count: 10, reward: 'friendship_bracelet', flag: 'sq.friend.10', who: 'Prof. Glimm' },
   { count: 15, reward: 'sq_friendology_phd', flag: 'sq.friend.15', who: 'Prof. Glimm' },
+  { count: 20, reward: 'friend_pin', flag: 'friends.20', who: 'the Friend Book', auto: true, title: 'Friend Collector',
+    text: 'Twenty friends! The Friend Book made you a pin. It is shaped like a heart. It is a little crooked. Everything the Friend Book makes is.' },
+  { count: 25, reward: 'potluck', qty: 3, label: '3 Potluck Casseroles', flag: 'friends.25', who: 'the Friend Book', auto: true, title: 'Neighborhood Legend',
+    text: 'Twenty-five friends! Everyone in the Friend Book brought a dish. Nobody coordinated. It is all casserole. It is great casserole.' },
   { get count() { return Object.keys(PALS).length; }, reward: 'everybody_scarf', flag: 'friends.all', who: 'the Friend Book',
     auto: true, title: 'Friend to All',
     text: 'Every page of the Friend Book is full! Everyone in it knitted one row of a scarf. It is lumpy in places. It is the best scarf.' },

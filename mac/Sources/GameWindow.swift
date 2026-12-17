@@ -5,7 +5,9 @@ import WebKit
 @MainActor
 final class GameWindow: NSWindow {
     static let defaultContentSize = NSSize(width: 1280, height: 720)
-    static let minimumContentSize = NSSize(width: 640, height: 360)
+    /// 16:9. At 405pt tall the game still picks a 2x pixel scale on non-retina displays and fills
+    /// the window; below ~400pt it drops to 1x with black borders (retina is 3x either way).
+    static let minimumContentSize = NSSize(width: 720, height: 405)
 
     convenience init() {
         self.init(contentRect: NSRect(origin: .zero, size: Self.defaultContentSize),
