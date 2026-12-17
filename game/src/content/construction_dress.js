@@ -42,7 +42,7 @@ export function dressConstruction(m) {
       'Mini digger. He let me have it. I didn\'t know what to do with winning. I gave him a tomato.') });
   m.npc('theo', 16, 16, { look: worker({ kid: false, hair: '#e8c868', hatColor: '#f2f2f2', shirt: '#5ab0d0', backpack: '#e84a52' }), dir: 'down', wander: 3,
     talk: talkBy('Theo (New Guy)', ['Hi!! First day! Bernie gave me a hat and said "go do construction."', 'I\'ve been walking in a circle for an hour. It\'s a very professional circle.'],
-      'Second day! Paid Wildlife Delay! Is construction always like this?? I LOVE construction!',
+      ['Second day! Paid Wildlife Delay! Is construction always like this??', 'I told my mom I build towers now. I have built zero towers. I have been paid to look at a duck.'],
       'I\'m on garden crew now. I still don\'t know what I\'m doing, but now it\'s growing.') });
   m.npc('crow_nw', 18, 17, { critter: 'crow', dir: 'left', wander: 2,
     talk: function* (g) { yield* say(g, g.random(['A crow. It is holding a bolt. It will not be giving you the bolt.', 'The crow looks at your hard hat. Then at its own head. It seems to be making a decision about hats.'])); } });
@@ -63,11 +63,11 @@ export function dressConstruction(m) {
   P(m, ['dirtpile'], 48, 7, { seed: 17 });
   m.npc('kenji', 46, 9, { look: worker({ skin: 'b', hair: '#1a1a1a', glasses: true, hatColor: '#f4f4f0', shirt: '#c8b890' }), dir: 'right',
     talk: talkBy('Kenji (Survey)', ['This dirt pile was nine feet tall this morning. Now it\'s nine feet two inches.', 'Ola thinks someone\'s adding dirt. I think the dirt is adding itself. Nobody likes my theory.'],
-      'The pile shrank after the duck came out. Ola won\'t talk about it.',
+      'The pile shrank two inches the second the duck came out. Like it had been holding its breath. Ola won\'t talk about it. Ola is holding hers.',
       'The pile\'s gone. They used it for the garden. I miss it. Ola says that\'s normal. Ola misses it more.') });
   m.npc('ola', 50, 9, { look: worker({ skin: 'c', hair: '#2a1a14', hairStyle: 'bun', hatColor: '#f4f4f0', shirt: '#c8b890' }), dir: 'left',
     talk: talkBy('Ola (Survey)', ['Kenji thinks the dirt is growing. Dirt doesn\'t grow. Things grow IN dirt.', '...I\'ve started measuring it twice.'],
-      'I\'m not talking about the pile.',
+      ['I\'m not talking about the pile.', '...Two inches. I measured it with Kenji\'s tape while he was at lunch. I put the tape back exactly how he leaves it. He can never know.'],
       'I made a little sign where the pile used to be. HERE LIES THE PILE. Bernie laminated it.') });
   P(m, ['umbrellatable', 'cafetable'], 40, 11, { color: '#3a6ab8' });
   m.npc('preston', 38, 11, { look: { skin: 'a', hair: '#8a5a3a', hairStyle: 'short', shirt: '#2a2a3a', pants: '#2a2a3a', coat: true, hat: 'hardhat', hatColor: '#f4f4f0', ...VEST }, dir: 'right',
@@ -132,8 +132,8 @@ export function dressConstruction(m) {
   m.npc('nadia', 8, 35, { look: worker({ skin: 'd', hair: '#a83a2a', hairStyle: 'long', hatColor: '#4ab84a', shirt: '#7a4a9a' }), dir: 'left',
     talk: talkBy('Nadia', ['Sully\'s been asleep since the 10:15. Deb says the 10:15 is a break. Sully says the 10:15 is a lifestyle.', 'I\'m eating his pudding. It\'s in the contract. It isn\'t.'],
       'Paid delay. I brought a book. It\'s about a lighthouse keeper who never leaves his lighthouse. Reminds me of Lou.',
-      'Garden lunches are better. Everything tastes like you grew it. Even the stuff from the truck.') });
-  m.npc('sparrow_w', 11, 33, { critter: 'sparrow', dir: 'left', wander: 2, talk: function* (g) { yield* say(g, 'A sparrow, hopping around the picnic table for crumbs. It hops like it\'s late for something.'); } });
+      'Sully naps in the bean rows now. I still eat his pudding. Same crime. Much nicer view.') });
+  m.npc('sparrow_w', 11, 33, { critter: 'sparrow', dir: 'left', wander: 2, talk: function* (g) { yield* say(g, 'A sparrow working the picnic table for crumbs, seat by seat, like a waiter who has stopped expecting tips.'); } });
   P(m, ['crate'], 3, 43, { stack: 2 }); P(m, ['crate'], 11, 43); P(m, ['pallet'], 11, 44);
   P(m, ['toolbox'], 6, 45, { color: '#3a7ae0' });
   chk(m, 6, 45, 'A toolbox full of wrenches, each one labeled with a name: DEB. DEB. DEB. DEB. DEB. "not deb (gary)".');
@@ -195,7 +195,7 @@ export function dressConstruction(m) {
     talk: talkBy('Gus (Asst. Foreman)', ['Rex has been in that trailer thirty-one hours. I\'m the assistant foreman. I\'ve been assisting by standing out here.', 'It\'s an important job. If I go in, then who\'s out here? Nobody. That\'s who.'],
       'Rex came out and called a paid Wildlife Delay. Then he went back in and slept. I\'m still assisting. The trailer\'s never been safer.',
       'Rex runs the raised beds. I run the small raised beds. I\'m the assistant raised-bed foreman. I\'ve never been prouder.') });
-  m.npc('sparrow_se', 60, 49, { critter: 'sparrow', dir: 'right', wander: 2, talk: function* (g) { yield* say(g, 'A sparrow sitting on a cone. It looks very official up there.'); } });
+  m.npc('sparrow_se', 60, 49, { critter: 'sparrow', dir: 'right', wander: 2, talk: function* (g) { yield* say(g, 'A sparrow standing on top of a traffic cone, directing nobody. It is doing a better job than the cone.'); } });
 
   // ================================================================ check-in yard extras
   P(m, ['planter'], 60, 17); P(m, ['planter'], 66, 17);
@@ -267,6 +267,36 @@ export function dressConstruction(m) {
       'Garden crew comes through muddy every day. It\'s good mud now. You can tell. Good mud smells like after it rains.') });
   m.npc('chipmunk_w', 10, 37, { critter: 'chipmunk', dir: 'right', wander: 2,
     talk: function* (g) { yield* say(g, 'A chipmunk is drinking from the boot-wash runoff. It looks up at you like you caught it doing something.'); } });
+
+  // ================================================================ south-centre: the mud pit and the cone man
+  P(m, ['cart'], 25, 38);
+  chk(m, 25, 38, ['A wheelbarrow, stuck in the mud up to its axle.', 'Someone has hung a tag on the handle: "IT LIVES HERE NOW. DO NOT ATTEMPT."']);
+  P(m, ['conestack'], 34, 37); P(m, ['cone'], 32, 39); P(m, ['cone'], 34, 40);
+  m.npc('cyrus', 33, 38, { look: worker({ skin: 'b', hair: '#4a3a2a', hairStyle: 'short', beard: 'stache', hatColor: '#ff8a1e', shirt: '#e8762a' }), dir: 'left', wander: 1,
+    talk: talkBy('Cyrus (Cones)', ['Cones. Every morning I put them out, every night I bring them in. Forty-two cones.', 'Most people put cones where the danger is. I put them where they look right. The danger can come to the cones.'],
+      'Wildlife Delay. I put six cones in a circle around the frog. Nobody asked me to. I just knew where they went.',
+      'No more danger on site. I still put the cones out. Now they mark where the sunflowers go. The cones are thrilled. You can tell. They\'re more orange.') });
+
+  // ================================================================ by the haul road: the timekeeper
+  P(m, ['umbrellatable', 'table'], 41, 36, { color: '#f2c230' });
+  P(m, ['sign'], 39, 35, { face: '#fff2b0' });
+  chk(m, 39, 35, 'TIME CLOCK. PUNCH IN. PUNCH OUT. DO NOT PUNCH THE TIME CLOCK. (We know it was you, Bo.)');
+  m.npc('greta', 40, 37, { look: worker({ skin: 'a', hair: '#e8c868', hairStyle: 'ponytail', glasses: true, hatColor: '#f4f4f0', shirt: '#6a5a8a' }), dir: 'right',
+    talk: talkBy('Greta (Timekeeper)', ['I keep the time sheets. Rex: thirty-one hours. Lou: since Tuesday, technically airborne. Sully: asleep, but on the clock.', 'Dennis has been in orientation for three weeks. Orientation is paid. Dennis is my highest earner.'],
+      'Paid Wildlife Delay. Everybody\'s on the clock and nobody\'s working. Payroll is going to think I made it up. I wish I\'d made it up. It\'s beautiful.',
+      'Garden hours. I don\'t clock anybody in now. I just write down who looked happy. It\'s a longer list than you\'d think.') });
+
+  // ================================================================ east: the chair guard
+  P(m, ['chair'], 62, 35, { color: '#8a8ea0' });
+  chk(m, 62, 35, 'One folding chair, borrowed from the four hundred in storage. Benny says it\'s "for a test."');
+  m.npc('benny', 63, 35, { look: { skin: 'c', hair: '#2a1a14', hairStyle: 'buzz', hat: 'police', hatColor: '#2a3a6a', shirt: '#3a4a7a', pants: '#2a2a3a', accent: '#e8c040', accentStyle: 'badge' }, dir: 'down',
+    talk: talkBy('Benny (Security)', ['I guard the storage trailer. Four hundred folding chairs for the groundbreaking.', 'Nobody has ever tried to steal a chair. I\'d like someone to try. Just one chair. I\'ve been training.'],
+      'Groundbreaking\'s off, so now I\'m guarding four hundred chairs from nothing. Same as before, but now it\'s official.',
+      'They gave the chairs to the garden. Now I guard people sitting in them. It\'s much harder. They keep offering me tomatoes.') });
+
+  // ================================================================ west: the site dog
+  m.npc('rivets', 15, 29, { critter: 'dog_small', dir: 'left', wander: 2,
+    talk: function* (g) { yield* say(g, g.flag('ch8.done') ? 'Rivets, the site dog, is digging in a garden bed. For once, everyone is fine with it. He seems a little disappointed.' : 'Rivets, the site dog. His tiny vest says SECURITY. Today he has secured one sandwich, from Ronnie.'); } });
 
   // ================================================================ scatter: pebbles and weeds on open soil
   scatter(m, 3, 4, 26, 15, 34, [['rock', { size: 0.45 }], ['rock', { size: 0.6 }], 'tuft', 'pebbles'], 3);

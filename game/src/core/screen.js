@@ -32,7 +32,11 @@ function resize() {
   screen.fb.width = W; screen.fb.height = H;
   screen.g.imageSmoothingEnabled = false;
   const cw = W * scale, ch = H * scale;
-  screen.canvas.width = cw; screen.canvas.height = ch;
+  // The visible canvas stays at the LOW internal resolution; CSS (image-rendering: pixelated in
+  // index.html) does the integer upscale in the compositor. A full-res backing canvas meant a
+  // ~5-6M-pixel blit every frame on a retina MacBook (the main GPU/heat cost); now present() is 1:1.
+  screen.canvas.width = W; screen.canvas.height = H;
+  screen.canvas.style.imageRendering = 'pixelated';
   screen.canvas.style.width = (cw / dpr) + 'px';
   screen.canvas.style.height = (ch / dpr) + 'px';
   screen.canvas.style.left = Math.floor((window.innerWidth - cw / dpr) / 2) + 'px';
@@ -47,5 +51,6 @@ export function onResize(fn) { resizeListeners.push(fn); }
 export function present() {
   const { ctx, fb, canvas } = screen;
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(fb, 0, 0, canvas.width, canvas.height);
+  if (canvas.width === fb.width && canvas.height === fb.height) ctx.drawImage(fb, 0, 0);
+  else ctx.drawImage(fb, 0, 0, canvas.width, canvas.height);   // tools that size the canvas themselves
 }

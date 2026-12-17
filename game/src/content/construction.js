@@ -95,14 +95,14 @@ function* marisol(g) {
     yield g.objective('Watch the Safety Orientation video in the white trailer.');
     return;
   }
-  if (st === 1) { yield g.say(S, g.flag('ch6.oriented') ? 'Hats. Bernie\'s got the hats.' : 'Trailer. Video. Lizard. In that order.'); return; }
+  if (st === 1) { yield g.say(S, g.flag('ch6.oriented') ? 'Hats. Bernie\'s got the hats. She has a hat for every head on this site, plus four spares in case somebody grows one.' : 'Trailer. Video. Lizard. In that order.'); return; }
   const lines = {
     2: ['Hats on. Have a safe day. Statistically, you will.', 'If you\'re looking for the foreman, Rex is in the site office, southeast corner. Thirty-one hours on shift. Approach him like a bear that has been awake for thirty-one hours.'],
     3: 'You got Rex to sit down? Rex doesn\'t sit. He out-stared a pickup truck once. The truck blinked first. I was there. I still don\'t know how.',
     4: ['Wildlife Delay. Whole site, paid. I\'m still in the booth. Nobody told the booth.', 'Good luck downtown. Lumen HQ is the tall one that looks like it\'s judging the other buildings.'],
     5: 'A black car came through without stopping. I waved my clipboard at it. It did not care about the clipboard. Nobody has ever not cared about the clipboard.',
     6: 'They\'re turning the lot into a garden. I keep the booth. Now I check in tomatoes. Name, company, reason for visit. "Tomato." "Tomato." "To be delicious." Approved.',
-    7: 'Parade went right past the gate. I waved. With the clipboard. Everybody waved back. Best shift of my life.',
+    7: ['Parade went right past the gate. I waved the clipboard. Nine hundred people waved back.', 'Nobody has ever waved back at the clipboard. I had to sit on the stool for a while.'],
   };
   yield g.say(S, lines[st]);
 }
@@ -118,10 +118,10 @@ function* phil(g) {
   }
   const lines = {
     2: ['SLOW.', 'Go on through. Slowly. Like the sign says.', '...You were already doing that. You might be the first person who ever did what the sign says.'],
-    3: 'SLOW. Heard you put Rex down for a nap. Respect. Slowly.',
+    3: 'SLOW. Heard you got Rex to sit down. Fourteen years I\'ve worked here. I didn\'t know he bent in the middle.',
     4: 'Wildlife Delay. Both sides of the sign say SLOW now. I took a marker to the STOP side. Felt good. Felt like a crime.',
     5: 'Guy in a suit walked right past the sign. I showed him STOP. He looked at it like it was a suggestion. ...Is it? Has it always been? I need to sit down.',
-    6: 'I\'m the flagger for the garden now. Mostly I hold up SLOW for bees. Bees are great at it.',
+    6: 'I\'m the flagger for the garden now. Bees ignore the sign completely. The snails, though. The snails have never once let me down.',
     7: 'I held SLOW for the whole parade. Every float went slow. I\'ve never felt so listened to.',
   };
   yield g.say(S, lines[st]);
@@ -218,7 +218,7 @@ function* rosa(g) {
     1: ['The drum has to keep turning. If it stops, it sets.', 'I haven\'t let it stop in six years. That\'s true of a lot of things.'],
     3: ['The drum has to keep turning. If it stops, it sets.', 'I haven\'t let it stop in six years. That\'s true of a lot of things.'],
     4: 'Rex said go home. Drum\'s still turning. Where\'s home? Home is where the drum is.',
-    5: 'Ground\'s been shaking all morning. The drum likes it. I don\'t.',
+    5: ['Ground\'s been shaking all morning. The drum loves it. Spins smoother than it has in years.', 'I\'m not telling it the ground is scared. Let it have one good day.'],
     6: 'Pouring garden paths now. Curvy ones. Paths that go nowhere in particular. The drum has never been happier. I think. It\'s a drum.',
     7: 'I let the drum stop. Last night. Just to see. ...It was fine. I was fine. We\'re both fine.',
   };
@@ -234,7 +234,7 @@ function* pat(g) {
     return;
   }
   const lines = {
-    4: 'It stopped moving. The second that duck came out of the warehouse. Like it had been waiting for something and the something happened.',
+    4: ['It stopped moving. The second that duck walked out of the warehouse.', 'Half an inch a day for two weeks, then nothing. Like a dog that just heard the car pull into the driveway.'],
     5: 'It\'s moving again. Downward. That\'s not a direction ground is supposed to choose.',
     6: 'A quarter inch a day now. Toward the garden. I\'ve decided to find that sweet.',
     7: 'It moved an inch during the parade. Toward the music. I wrote down "dancing." I\'m keeping it.',
@@ -278,7 +278,7 @@ function* hector(g) {
   const lines = {
     4: 'There was a duck in Warehouse B this whole time? I thought the crane was quacking. I booked a whole appointment about it. ...I\'m keeping the appointment. It\'s been a long week.',
     5: 'Big shake an hour ago. Knocked my sandwich right off the bucket. Five second rule doesn\'t apply when the ground does it. That\'s just the ground taking it back.',
-    6: 'I\'m in charge of mulch now. I\'m a mulch guy. My dad would be proud. My dad was a mulch guy.',
+    6: ['I\'m in charge of mulch now. My dad was a mulch guy. His dad was a mulch guy.', 'We don\'t talk about Uncle Ray. Uncle Ray went into gravel.'],
     7: 'Mulch float in the parade. Just a truck full of mulch. People cheered. People cheer for mulch if you let them.',
   };
   yield g.say(S, lines[st]);
@@ -286,8 +286,8 @@ function* hector(g) {
 
 function* kev(g) {
   const st = stage(g), S = 'Kev (The Lunch Box)';
-  if (st >= 6) yield g.say(S, 'Garden crew eats twice as much as construction crew. Something about growing things. Makes you hungry for the future.');
-  else if (st >= 4) yield g.say(S, 'Wildlife Delay means everybody\'s just... standing around eating. Best day I\'ve ever had. Business-wise.');
+  if (st >= 6) yield g.say(S, ['Garden crew shows up muddy to the elbows and orders salads. From a FOOD TRUCK.', 'I had to learn what arugula is. It\'s a leaf that went to college.']);
+  else if (st >= 4) yield g.say(S, ['Paid Wildlife Delay. Forty people, nothing to do and one food truck. I sold out of calzones by ten.', 'At eleven a man bought the menu board. Not the food. The board. He said he wanted something to read.']);
   else yield g.say(S, ['The Lunch Box! Rolling since 2009!', 'Well. Parked since 2011. The engine\'s fine. I just like it here.']);
   yield g.shop('construction_foodtruck');
 }
@@ -306,7 +306,7 @@ function* pigeon(g) {
     yield g.say(S, ['Coo.', 'Sal sent me. Rooftop Flock Local 212 has a reciprocal agreement with the Operating Engineers.', 'I observe. They tell us when it\'s lunch. Everybody wins. Mostly us.']);
     if (!g.has('stamp_union')) yield g.say(S, 'You don\'t have our stamp? Coo. Bold. Very bold of you to be standing here.');
   } else if (st <= 5) yield g.say(S, ['Coo. Sal says good work.', 'Sal never says good work. He said it to me to say to you. That\'s how you know he means it.']);
-  else yield g.say(S, 'Coo. The garden has worms now. Local 212 is very interested in the garden. We\'re in talks.');
+  else yield g.say(S, ['Coo. The garden has worms now.', 'Local 212 has opened negotiations with the garden. Our opening position is "all the worms." It\'s a strong position. We may come down to "most of the worms."']);
 }
 
 // ------------------------------------------------------------------ the map
@@ -405,7 +405,7 @@ defineMap('construction', {
     P(m, ['cone'], 59, 19); P(m, ['cone'], 61, 19); P(m, ['cone'], 66, 19);
     P(m, ['bin', 'trashcan'], 70, 27);
     P(m, ['dumpster'], 58, 14);
-    m.check(58, 14, function* (g) { yield g.say(null, 'A dumpster full of orientation pamphlets. Unread. Every single one is still folded.'); });
+    m.check(58, 14, function* (g) { yield g.say(null, ['A dumpster full of orientation pamphlets, every one still folded.', 'Except one, which has been unfolded, read, highlighted and folded back very carefully. There is a little D on it.']); });
     // Bernie after orientation, out in the yard with her signs
     m.npc('bernie', 63, 31, { look: LOOK.bernie, dir: 'down', talk: bernieOut, when: s => s.flag('ch6.hardhats') });
     // flagger Phil + the boom gate in the divider gap (x=57, y=22..24)

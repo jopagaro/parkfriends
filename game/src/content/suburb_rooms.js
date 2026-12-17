@@ -145,7 +145,7 @@ function* plumbTalk(g) {
     yield* aside(g, 'spike', "Professor. Water the lavender. Don't let the gnomes do it. They over-water out of solidarity.");
   } else if (s === 4) {
     yield g.say('Professor Plumb', [
-      "A goose. With a crown. Sealing a gate.",
+      "A goose. With a crown. Sealing a gate. I fed that goose for six years and he never once said thank you. In hindsight, that was the first sign of royalty.",
       "The park copies what it sees, Shelly. And it has seen a great many people put on hats and tell other people where they can't go.",
     ]);
   } else if (s === 5) {
@@ -201,6 +201,15 @@ defineMap('suburb_lab', {
     P(m, 'labmachine', 3, 12, { seed: 9, small: true });
     P(m, 'plant', 20, 12);
     P(m, 'watercooler', 7, 12);
+    P(m, 'printer', 7, 5);
+    m.check(7, 5, function* (g) { yield g.say(null, 'A printer, connected to the Rootphone, printing readouts. Page after page: "ow." "ow." "ow." She has been three-hole-punching them. There are four binders.'); });
+    m.npc('labmouse', 18, 9, { critter: 'mouse', wander: 2, talk: function* (g) {
+      yield g.say('Lab Mouse', st(g) >= 9 ? "The ground says \"hm\" now. I've moved my bed closer to the hole. It's like a heater, but for feelings." : "I'm not an experiment. I just live here. I pay rent in crumbs. She has never once collected.");
+    } });
+    m.npc('protoduck', 6, 9, { critter: 'rubberduck', dir: 'right', talk: function* (g) {
+      yield g.say(null, 'A rubber duck with a label: QUACK (PROTOTYPE). You press it. It squeaks. It sounds a lot like "good morning."');
+      yield g.say(SH, '...It is not a very good likeness. Keep it anyway.');
+    } });
     rug(m, 9, 8, 5, 3, '#7a5aa8');
 
     m.onEnter(labCutscene);
@@ -249,7 +258,7 @@ defineMap('suburb_lab', {
       yield g.say(null, 'Her computer. 214 unread emails. 211 are from the Green Shire HOA. Subject lines: "Re: Gnomes." "Re: Re: Gnomes." "URGENT: Lavender Odor Complaint (Doug)."');
     });
     m.check(19, 6, function* (g) {
-      yield g.say(null, 'A camp cot with a lavender blanket. A label on the frame reads: COT. Another, smaller: "(so I can find it)."');
+      yield g.say(null, 'A camp cot with a lavender blanket. A label on the frame reads: COT. Another, smaller: "(so I can find it)." A third, in shakier handwriting: "found it."');
       if (st(g) >= 3) yield g.say(null, 'There is a Professor-shaped dent in it now. She found it.');
     }, { h: 2 });
     m.check(2, 10, cycle('suburb.labFridge', [
@@ -262,8 +271,8 @@ defineMap('suburb_lab', {
     }, { w: 2 });
     m.check(19, 11, function* (g) { yield g.say(null, 'A bin of empty hand cream tubes, each one rolled up from the bottom with surgical precision.'); });
     m.check(3, 12, function* (g) { yield g.say(null, 'THE BACKUP ROOTPHONE. It is a toaster with a funnel taped to it. It has never worked either, but in a different way.'); });
-    m.check(7, 12, function* (g) { yield g.say(null, 'A water cooler. The jug is full of tea. It is cold. It has been cold for nine days, which is how she likes it.'); });
-    m.check(20, 2, function* (g) { yield g.say(null, 'A pot of lavender. Of course.'); });
+    m.check(7, 12, function* (g) { yield g.say(null, 'A water cooler full of iced tea. A sign: PLEASE DO NOT TELL THE HOA THIS IS A TEA COOLER. Taped beneath it, already: a citation from the HOA.'); });
+    m.check(20, 2, function* (g) { yield g.say(null, 'A pot of lavender. She grows her own now, "to cut out the middleman." The middleman is the hand cream company. They sent a card. It says WE MISS YOU.'); });
     m.check(20, 12, function* (g) { yield g.say(null, 'A fern. A label: "FERN (CONTROL GROUP)." It looks very calm. It has never been asked anything.'); });
   },
 });
@@ -354,9 +363,9 @@ defineMap('suburb_spike', {
       yield* aside(g, 'spike', 'It was the exit. I was looking at the exit. It\'s called composure.');
     });
     m.check(9, 1, function* (g) { yield g.say(null, 'A cross-stitch: "HOME IS WHERE THE QUILLS ARE." There are a few actual quills in the cushion underneath it.'); });
-    m.check(10, 1, function* (g) { yield g.say(null, 'Through the other window: the purple house, across the way, faintly glowing at the edges.'); });
+    m.check(10, 1, function* (g) { yield g.say(null, 'Through the other window: the purple house. Spike\'s nose prints are on the glass at exactly the height of "vigilant." Gloria has stopped cleaning them. She says they\'re his work.'); });
     m.check(11, 2, function* (g) { yield g.say(null, 'A TV with a VCR blinking 12:00. On top: a tape labeled "EXHIBITION 2017 (FINALS) (DO NOT TAPE OVER) (GLORIA)."'); });
-    m.check(13, 2, function* (g) { yield g.say(null, 'A pot on the stove: mealworm soup. Spike\'s. It smells like dignity and a little like mealworms.'); });
+    m.check(13, 2, function* (g) { yield g.say(null, 'A pot of mealworm soup on low. Gloria makes it every Sunday. Spike eats one spoonful, sighs like a man who has seen Paris, and leaves the room.'); });
     m.check(14, 2, function* (g) { yield g.say(null, 'On the fridge: a calendar. Every square says "walk Spike." Every square is crossed out with "Spike declined."'); });
     m.check(11, 5, function* (g) { yield g.say(null, 'A green sofa. There\'s a hedgehog-shaped dent at one end, exactly in the middle of the best cushion.'); }, { w: 2 });
     m.check(4, 7, function* (g) {
@@ -474,7 +483,7 @@ defineMap('suburb_hoa', {
     m.rect(T.TILE, 17, 2, 6, 12);
     m.rect(T.VOID, 16, 2, 1, 5); m.rect(T.VOID, 16, 9, 1, 5);
     // front office
-    left(m, 'counter', 2, 3, { w: 4 });
+    left(m, 'counter', 2, 3, { w: 4, dy: 3 });
     P(m, 'register', 5, 3);
     wallDecor(m, 'window', 7);
     P(m, ['noticeboard', 'sign'], 9, 2);
@@ -488,6 +497,19 @@ defineMap('suburb_hoa', {
     P(m, 'table', 14, 12, { color: '#c8b890' });
     P(m, 'plant', 1, 13); P(m, 'plant', 15, 13, { seed: 2 });
     P(m, 'plant', 1, 5, { seed: 5 });
+    m.npc('glen', 5, 6, { look: { skin: 'a', hair: '#8a7a6a', hairStyle: 'short', shirt: '#c8a86a', pants: '#5a5a6a', accent: '#8a6a4a', accentStyle: 'vest' }, dir: 'up',
+      talk: function* (g) {
+        const s = st(g);
+        if (s <= 3) yield g.say('Glen', [
+          "Glen. I'm Gary's brother. Of \"Gary's Stuff.\" You may have seen the box. Gary's in Arizona. Gary doesn't want any of it. Gary is at peace.",
+          "I'm here to file a complaint about the garage sale anyway. On principle. I'm in line. Marjorie says complaints can't be filed until the meeting ends. The meeting is about mailboxes. I'm not even in the meeting.",
+        ]);
+        else if (s <= 8) yield g.say('Glen', "I went to the garage sale. I bought back Gary's lamp. Pam gave me a discount. I mailed it to Arizona. Gary mailed it back. We're doing this now. It's the most we've talked in years.");
+        else yield g.say('Glen', "Gary called. He's coming for the parade. He's going to walk right past the box and not say a word. That's how Garys heal.");
+      } });
+    m.npc('bylaw', 6, 8, { critter: 'poodle', wander: 1, talk: function* (g) {
+      yield g.say(null, st(g) >= 9 ? "Edna's poodle, Bylaw. The meeting is over. He has no idea what to do with himself. He keeps sitting on the agenda." : "Edna's poodle, Bylaw. He's been at the meeting all nine days. He has voted twice, both times for snacks. Both motions failed. He has not lost faith in the process.");
+    } });
     rug(m, 8, 10, 5, 2, '#4a6a8a');
     // back room
     P(m, ['pipes', 'labmachine'], 19, 4);
@@ -504,7 +526,7 @@ defineMap('suburb_hoa', {
     m.npc('valveguard2', 16, 8, { enemyArt: 'sprinkler', dir: 'left', when: guard, talk: guardTalk });
     // after the fight they sulk in the corner
     m.npc('sulk1', 22, 9, { enemyArt: 'sprinkler', dir: 'left', when: s => !guard(s), solid: true,
-      talk: function* (g) { yield g.say('HOA Sprinkler', g.flag('suburb.valveOff') ? '...drip. (It is reflecting on its bylaws.)' : 'HSST. WE ARE REFLECTING. DO NOT DISTURB THE REFLECTION.'); } });
+      talk: function* (g) { yield g.say('HOA Sprinkler', g.flag('suburb.valveOff') ? '...drip. (It is reflecting on its bylaws. One drip per bylaw. It has reached \u00a73.2 and is having a hard time.)' : 'HSST. WE ARE REFLECTING. DO NOT DISTURB THE REFLECTION.'); } });
     m.npc('sulk2', 22, 10, { enemyArt: 'sprinkler', dir: 'left', when: s => !guard(s), solid: true,
       talk: function* (g) { yield g.say('HOA Sprinkler', '...we only wanted the lawns to be nice. hsss.'); } });
     m.npc('flyer', 19, 8, { enemyArt: 'hoaflyer', dir: 'right', wander: 1, when: s => !s.flag('suburb.valveOff'),
@@ -541,8 +563,8 @@ defineMap('suburb_hoa', {
     m.check(19, 4, valveCheck, { w: 3 });
     m.check(21, 2, function* (g) { yield g.say(null, 'IRRIGATION CONTROL PANEL. Every zone light is red. One light is labeled "THE PURPLE HOUSE" and it is blinking much faster than the others.'); });
     m.check(21, 11, function* (g) { yield g.say(null, 'Spare sprinkler heads in labeled bins: ROTARY, IMPACT, OSCILLATING, and one bin labeled ANGRY.'); }, { w: 2 });
-    m.check(17, 12, function* (g) { yield g.say(null, 'A mop bucket. The water in it is perfectly level and slightly judgmental.'); });
-    m.check(1, 5, function* (g) { yield g.say(null, 'A ficus. Its leaves have been trimmed to exactly the same length. It looks tired.'); });
+    m.check(17, 12, function* (g) { yield g.say(null, 'A mop bucket with a laminated sign: THIS BUCKET IS NOT A POOL. Somebody in Green Shire needed to be told. You can tell by the lamination.'); });
+    m.check(1, 5, function* (g) { yield g.say(null, 'A ficus with a tag on its pot: APPROVED, 1994. Every leaf has been trimmed to regulation length. It has not been allowed to grow since 1994. It has opinions about that.'); });
     m.check(1, 13, function* (g) { yield g.say(null, 'A potted palm with a tiny sign: "DECORATIVE (NOT A GNOME)."'); });
   },
 });
@@ -590,6 +612,13 @@ defineMap('suburb_feldman', {
     P(m, 'piano', 13, 2);
     P(m, 'plant', 1, 4, { seed: 7 });
     P(m, 'chair', 5, 9, { color: '#8a6a9a' });
+    P(m, 'table', 2, 6, { color: '#c8a070' });
+    m.check(2, 6, function* (g) { yield g.say(null, 'A card table of sorted puzzle pieces: eleven piles of beige, labeled BEIGE, BEIGE (WARM), BEIGE (SAD), BEIGE (HAROLD). The last pile is empty. Ruth won\'t explain.'); });
+    m.npc('mrbuttons', 12, 7, { critter: 'cat', dir: 'left', when: s => s.flag('suburb.foundButtons') && !s.flag('suburb.buttonsReward'),
+      talk: function* (g) {
+        yield g.say(null, 'Mr. Buttons is supervising the jigsaw. He has placed one piece himself. It was the wrong piece. Nobody has told him. Nobody is going to.');
+        yield* aside(g, 'spike', 'Finally. Someone in this neighborhood with real stage presence.');
+      } });
     P(m, 'table', 7, 5, { color: '#a87a4a' });
     P(m, 'table', 9, 5, { color: '#a87a4a' });
     P(m, 'plant', 14, 5);
@@ -616,7 +645,7 @@ defineMap('suburb_feldman', {
     m.check(13, 2, function* (g) { yield g.say(null, 'Ruth\'s piano. Every key has a sticky note naming it. Some are wrong on purpose, "to keep Harold sharp."'); }, { w: 2 });
     m.check(13, 8, function* (g) {
       if (!g.flag('suburb.foundButtons')) {
-        yield g.say(null, 'A laundry basket of warm towels. In the middle of the towels: a large orange cat, asleep, with the expression of someone who has never been lost in his life.');
+        yield g.say(null, 'A laundry basket of warm towels. In the middle of the towels: a large gray cat, asleep, with the expression of someone who has never been lost in his life.');
         yield g.say(null, 'The collar tag says: MR. BUTTONS. IF FOUND, HE KNOWS.');
         g.set('suburb.foundButtons');
         yield g.say('Harold', "Oh, him. He's not ours. He's been in there four days. We didn't want to make it weird.");
@@ -624,7 +653,8 @@ defineMap('suburb_feldman', {
         yield g.say(SH, "He doesn't look lost.");
         yield g.say(null, 'Mr. Buttons opened one eye, confirmed that he was found, and closed it again.');
       } else {
-        yield g.say(null, 'Mr. Buttons is still asleep in the towels. He knows he\'s been found. He does not care to discuss it.');
+        if (g.flag('suburb.buttonsReward')) yield g.say(null, 'The basket is empty except for a cat-shaped dent and one gray hair, arranged, somehow, smugly.');
+        else yield g.say(null, 'A warm, cat-shaped dent in the towels. Mr. Buttons has climbed out to supervise. He knows he\'s been found. He does not care to discuss it.');
       }
     });
     m.check(12, 9, function* (g) { yield g.say(null, 'A bowl of cat food. The Feldmans don\'t have a cat. Ruth started leaving it out four days ago, "for the draft."'); });
@@ -682,6 +712,9 @@ defineMap('suburb_doug', {
     P(m, 'chair', 12, 7, { color: '#7a5a3a' });
     P(m, 'plant', 1, 8);
     rug(m, 6, 6, 3, 2, '#6aa85a');
+    m.npc('mulch', 8, 4, { critter: 'dog_small', wander: 1, talk: function* (g) {
+      yield g.say(null, st(g) >= 9 ? 'Mulch. Doug finally let him onto the lawn. He stood in the exact middle for an hour, overwhelmed, and came back in.' : 'A small brown dog named Mulch. He is not allowed on the lawn. He has made his peace with that. He has not.');
+    } });
 
     m.npc('linda', 5, 5, { look: LOOK.linda, dir: 'left', talk: lindaTalk });
 
@@ -689,7 +722,7 @@ defineMap('suburb_doug', {
       yield g.say(null, 'A ham and cheese sandwich on a plate, under a dome of plastic wrap. A note: FOR DOUG. MARCH.');
       yield* aside(g, 'spike', 'Even I wouldn\'t. And I have eaten a beetle on a dare. A dare from myself.');
     });
-    m.check(6, 1, function* (g) { yield g.say(null, 'A framed photo: "Lawn, Spring 2021."'); });
+    m.check(6, 1, function* (g) { yield g.say(null, 'A framed photo: "Lawn, Spring 2021." It is a photo of grass. It has been professionally matted. It is the only professionally matted thing in the house.'); });
     m.check(7, 2, function* (g) { yield g.say(null, 'Books: "The Lawn Within." "2.5 Inches: A Life." A framed photo on the shelf: "Lawn, Spring 2021 (from the other side)." And a trophy: LAWN OF THE YEAR. Every year. They stopped engraving the year.'); });
     m.check(12, 4, function* (g) { yield g.say(null, 'A potted plant with a ruler stuck in the soil, marked at 2.5 inches in red pen. The plant is 2.5 inches. It knows.'); });
     m.check(6, 5, function* (g) { yield g.say(null, 'A bin full of grass clippings. Not the kitchen trash. Doug brings these inside "to keep them safe."'); });
@@ -701,7 +734,7 @@ defineMap('suburb_doug', {
     m.check(10, 5, function* (g) {
       yield g.say(null, 'LAWN HEIGHT, DAILY. A single flat line at exactly 2.5 inches, every day since 2009. One spike in July 2014, labeled: "VACATION (NEVER AGAIN)."');
     });
-    m.check(11, 2, function* (g) { yield g.say(null, 'The TV is tuned to a channel that only shows weather. Specifically, rainfall. Doug likes to know.'); });
+    m.check(11, 2, function* (g) { yield g.say(null, 'The Weather Channel, sound off. Doug watches the rainfall map the way other men watch sports. He has a favorite cloud. Linda won\'t say which.'); });
     m.check(1, 2, function* (g) { yield g.say(null, 'Kitchen counter. A row of grass seed samples in labeled jars. One jar is labeled "DO NOT. (DOUG.)"'); }, { w: 3 });
     m.check(4, 2, function* (g) { yield g.say(null, 'A pot of soup Linda keeps warm "in case." It\'s been in case since March. It\'s very good soup.'); });
     m.check(5, 2, function* (g) { yield g.say(null, 'On the fridge: the framed citation. "HOA VIOLATION 22-G: EXCESSIVE COMPLIANCE." Doug added a gold star to it.'); });
@@ -759,7 +792,7 @@ function* noraTalk(g) {
 }
 const DAD_LINES = [
   "--yeah. Let's circle back on that. ...Brad, we've circled back four times. It's a circle. We're in a circle.",
-  "Can everyone see my screen? ...Can anyone see my screen?",
+  "Can everyone see my screen? ...Brad, that's not my screen, that's my face. I'm leaning in. I'm sharing my face.",
   "I think you're on mute, Brad. ...Brad. You're on mute. You've been on mute since Thursday.",
   "(He mouths at you: \"one second.\" He has been mouthing \"one second\" for nine days.)",
   "Sorry, a turtle just walked into my living room. ...No, Brad, it's not a metaphor. Write that down. Not a metaphor.",
@@ -792,6 +825,9 @@ defineMap('suburb_nguyen', {
     P(m, 'sofa', 4, 8, { color: '#8a7ab8' });
     P(m, 'plant', 12, 8, { seed: 6 });
     rug(m, 8, 6, 3, 2, '#e8b84a');
+    m.npc('witness', 3, 7, { critter: 'ladybug', wander: 1, talk: function* (g) {
+      yield g.say(null, 'A ladybug in a matchbox with the lid off. A card: "EXHIBIT E. WITNESS. SAW THE TRUCK." Nora says it won\'t talk. Nora says that\'s its right.');
+    } });
 
     m.npc('nora', 5, 5, { look: LOOK.nora, dir: 'left', talk: noraTalk });
     m.npc('dad', 10, 4, { look: LOOK.nguyen, dir: 'up', talk: dadTalk });
@@ -968,6 +1004,6 @@ defineMap('suburb_gnome_hq', {
     m.check(6, 7, function* (g) { yield g.say(null, 'Folding chairs, set out for the general meeting. Each has a tiny name card. One says "MANAGEMENT (IF THEY COME)."'); }, { w: 7, h: 2 });
     m.check(1, 11, function* (g) { yield g.say(null, 'A glowing mushroom in a pot. Gnancy grows them for lighting. "The electric bill was anti-labor."'); });
     m.check(16, 11, function* (g) { yield g.say(null, 'Another glowing mushroom. Someone has given it a tiny red hat. It is an honorary member.'); });
-    m.check(1, 3, function* (g) { yield g.say(null, 'A potted plant. Gnomes take very good care of it. It is the only thing in here that has ever been asked how it\'s doing.'); });
+    m.check(1, 3, function* (g) { yield g.say(null, 'A potted plant wearing a tiny union pin. It joined in 1974. It has never been to a meeting, but its dues are current. Gnancy checks.'); });
   },
 });

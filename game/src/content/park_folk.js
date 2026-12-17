@@ -157,6 +157,7 @@ const L = {
   reggie: { ...LOOK.fisher, beard: 'full' },
   saffron: { ...LOOK.yoga, hat: 'headphones', hatColor: '#a8e0d0' },
   rowan: { ...LOOK.guitar, beard: 'goatee' },
+  hollis: { hairStyle: 'swoop', hair: '#3a2a1a', shirt: '#e8e0c8', pants: '#5a4a6a', glasses: true, scarf: '#c84a4a', skin: 'c', beard: 'goatee' },
 };
 
 // ============================================================ dialogue tables
@@ -169,7 +170,8 @@ const PELL = {
   2: ["A goose stopped me at the fountain and asked for my papers. I gave him my bread. He accepted the bread as papers.",
     "My friend here was furious. That was HIS bread. He hasn't looked at me since. Thirty years, and I gave his bread to a monarchy."],
   3: "Went downtown for the first time in four years. Back in twenty minutes. A raccoon tried to tax my sandwich. I paid. I didn't want to make it a thing.",
-  4: "Afternoons I stand in line at City Hall. Since 1997. Mornings are for my friend here. A man needs a routine, and a pigeon, and a line.",
+  4: ["Afternoons I stand in line at City Hall. Since 1997. I've forgotten what for. If they ever call my number I'll have to make something up on the spot.",
+    "Mornings are for my friend here. A man needs a pigeon and a line. Not necessarily in that order."],
   5: "Paper says Lumen's breaking ground tomorrow. During the parade. They'll want this bench. They can have it when I'm done with it. I'll be done with it in about thirty years.",
   6: ["Lumen. Victor Lumen? Skinny kid with a tape measure, about thirty years back. Landscape fella.",
     "He designed this bench. Measured my knees for it. Fits perfect.", "...Never told him. You'd think in thirty years I'd have told him."],
@@ -179,6 +181,7 @@ const PELL = {
 };
 const PELL_DOUG = {   // after "Bread": he knows it's Doug
   0: "Doug and I are working on small talk. I said, \"Nice weather.\" He said, \"Coo.\" I think we agree about the weather.",
+  1: "Took Doug for a walk. Well. I walked. Doug flew ahead, landed, and waited. Then flew back to see what was taking so long. Thirty years and he's still surprised how slow I am. So am I.",
   2: ["Doug got stopped at the goose checkpoint. They asked his name. He said \"Doug.\"",
     "First time he's told anyone but me. I had to sit down. The goose waved him through. Good goose."],
   3: "Doug's been going downtown. He's got friends there. A whole life. Thirty years I thought I was his whole life. ...Good for Doug.",
@@ -213,7 +216,8 @@ const JO = {
   2: conv(['Jo', "The geese put a checkpoint on my loop. I show ID every lap. I'm on lap nine. They know me. They still check."],
     ['ME', 'Happy Saturday?'],
     ['Jo', "Honestly? I don't know anymore. A goose took my watch. It's a royal watch now. It tells royal time. It's always \"now.\""]),
-  3: "Gate's open! I ran to downtown and back. Found a new loop. It's mostly running away from raccoons. Incredible cardio. Terrible neighborhood. Lovely raccoons.",
+  3: conv(['ME', 'Happy Thursday.'], ['Jo', "It's Monday."], ['ME', '...Which one.'], ['Jo', "THAT'S the spirit!"],
+    ['Jo', "Gate's open, so I've got a downtown loop now. It's mostly running away from raccoons. They're not chasing me. I just feel like they could. Best cardio of my life."]),
   4: "A pigeon in a hard hat handed me a petition. A vending machine stamped it. Then it sold me a soda. Then it stamped the soda. I think I'm a notary now?",
   5: conv(['ME', 'Happy... day before the parade.'], ['Jo', "YES! That's RIGHT! You got one!"], ['ME', "I've been practicing."]),
   6: "Jogged past the Lumen tower. A man in a suit asked if I'd considered \"jogging more efficiently.\" I'm still thinking about it. Angrily. In laps.",
@@ -286,7 +290,7 @@ const NUGGET = {
   3: "Rock wants to go to the city. I said no. He's too small. He said \"I'm a rock.\" I said that's what I mean.",
   5: "Rock was listening to the ground. Rock says the ground is scared. ...Rock doesn't say anything. But he looked scared. For a rock.",
   7: "Rock is very quiet today. ...He's always quiet. But it's a different quiet.",
-  8: "Rock is five now! ...No. He's four. I'm five. We had a party. He didn't eat any cake. More for me.",
+  8: "I'm five now! Rock's still four. He'll always be four. ...My brother says rocks are a million years old. I'm not telling Rock. He's not ready.",
 };
 const KENZIE = {
   0: ["(She's typing very fast.)", "Sorry. Posting. There's a turtle talking to me. ...Hold on. I have to post that too."],
@@ -297,7 +301,7 @@ const KENZIE = {
   5: "Everyone's posting about the parade tomorrow. And the groundbreaking. Nobody's posting about the ground. Like, what does the ground think? ...I'm posting that.",
   6: "I applied for a Lumen internship. The form asked my \"synergy level.\" I put \"medium.\" They called me in. I said no. I just wanted to know what medium synergy gets you.",
   7: "My phone died. I don't know what to do with my hands. Is this what the park looks like? It's... kind of nice? I don't like that it's nice.",
-  8: "I'm not posting the parade. I'm just watching it. With my eyes. Live. Like a raccoon. ...It's actually incredible.",
+  8: "I'm not posting the parade. I'm just watching it. With my eyes. In real time. No filter. ...Honestly? The resolution on this is unbelievable.",
 };
 const LORNA = {
   0: "Tucker, OFF the... fine. Stay on it. Hi. I'm a parent. Of one of them. I don't know which one anymore. They all yell \"Mom.\"",
@@ -350,7 +354,7 @@ const STANLEY = {
   0: "Balloons! Get your balloons! Everybody buys red. The other colors are for display. They know what they did.",
   1: "The sprinklers in Green Shire popped three of my balloons. For \"unauthorized ornamentation.\" Forty years a balloon man. Never been called ornamentation.",
   2: "The geese tried to tax my balloons. I said they're full of air. They taxed the air. I paid them in air. They accepted. Geese don't check.",
-  3: "City folks are coming through again. A raccoon bought a balloon, tied it to a trash can and floated it down the drain. Said it was \"for morale.\" Respect.",
+  3: "City folks are back. A raccoon bought a balloon and asked for a receipt \"for the municipal budget.\" Line item: MORALE. Forty years, I've never been a line item. I feel important.",
   4: "The pigeon union says my balloons are a \"low-flying hazard.\" I've been negotiating. We're at one balloon per pigeon per day. They drive a hard bargain. With their feet.",
   5: "Tomorrow's the parade! Biggest day of the year for balloons. Also a groundbreaking. Biggest day of the year for... holes, I guess. I don't like a hole. You can't sell a hole.",
   6: "Lumen wants five hundred balloons for the groundbreaking. Silver. With the logo. I said I only do red. They offered double. I said I only do red. I don't know where this spine came from.",
@@ -361,7 +365,7 @@ const STANLEY = {
 const PEGGY = {
   0: "Morning, hon! The ducks usually line up first thing. This morning? Nobody. I've got forty bread rolls and no ducks. You want a bread roll? You want forty?",
   1: "Gnomes came through on their way north. Bought every cookie I had. Called them \"strike snacks.\" Tipped in buttons. I've got a jar of buttons now. I'm rich in a very specific way.",
-  2: "The geese call me \"Royal Purveyor\" now. They pay in pond coins. Pond coins are just coins from the pond. Money's money, hon.",
+  2: "The geese made me Royal Purveyor. They pay in coins out of the fountain, so I'm being paid in other people's wishes, hon. I've got eleven wishes for a pony in my apron. I don't know what to do with them.",
   3: "City folks again! A raccoon paid for a hot dog with the receipt for a hot dog. I took it. He seemed very sure of himself.",
   4: "Pigeons from the union came by for dues money. I said I'm not in the union. They said everyone's in the union eventually. I gave them a pretzel. Now I'm in the union.",
   5: "Parade tomorrow! And they're digging up the park the same day? No. You don't dig up a park. Who digs up a park? ...Hot dog? On the house. I'm upset.",
@@ -416,7 +420,8 @@ const BURT = {
   },
   1: "Pond's too quiet in the mornings. I've started saying \"good morning\" to myself at 6:15. I'm not very convincing.",
   2: "The geese declared the pond Royal Water. I've been demoted to Royal Damp. I live in a log. I've always been damp. It's just paperwork now.",
-  3: "If you're going to the city, Shelly, bring a sweater. All those tall buildings. Wind's got nowhere to go but you.",
+  3: ["Going to the city, Shelly? I went once. 1994. Got as far as the storm drain, had a lovely chat with a rat, came home.",
+    "That's the trip. I still talk about it. ...I'm talking about it now. Bring a sweater."],
   5: function* (g) {
     if (g.inParty('quack')) {
       yield g.say('Burt', ["QUACK.", "...You came back.", "...Good morning. It's the afternoon. I don't care. Good morning."]);
@@ -433,7 +438,7 @@ const BURT = {
 const REGGIE = {
   0: ["Fishing. Not catching. Fishing. There's a difference, and the difference is the whole point.",
     "Pond's been strange since last night. Little rings on the water. No wind. Like something's tapping the bottom from underneath."],
-  1: "Caught a boot. Rubber, size nine. Threw it back. It's somebody's home now. Probably.",
+  1: "Caught a boot. Rubber, size nine. Last week I caught the left one. At this rate the pond's going to dress me by spring. I'm hoping for a hat.",
   2: "Got my fishing license from a goose. Costs one fish. I haven't caught a fish in eleven years. I'm an outlaw now. Feels good. Feels young.",
   3: "Caught a fish! First in eleven years! ...It was wearing a tiny crown. I threw it back. Didn't want to start anything.",
   4: "The pigeon union wants me to declare my worms. As \"undocumented labor.\" I said they're worms. They said that's what management always says.",
@@ -510,6 +515,8 @@ const NORM = {
 // ---- Anika & Felix, geology students, about each other
 const ANIKA = {
   0: conv(['Anika', "We're studying for a geology exam. Felix says the ground's humming because of \"tectonic stress.\""], ['Felix', "It's tectonic stress."], ['Anika', "Felix, it's humming a TUNE."]),
+  1: conv(['Anika', 'The gnomes up north are on strike, and Felix crossed the picket line to get a soil sample.'], ['Felix', 'It was very good soil.'],
+    ['Anika', 'They chanted at you, Felix.'], ['Felix', '...They had really good rhythm, though.']),
   2: conv(['Anika', "Exam's postponed. The geese sealed the gate and our professor's stuck in the city. We've been studying for nine days. Felix learned ukulele."], ['Felix', "It's a geology ukulele."]),
   3: conv(['Anika', "Felix is writing his thesis on the raccoon government."], ['Felix', 'They live in a drain. Drains are underground. Underground is geology.'], ['Anika', "That's not how geology works."]),
   5: conv(['Anika', "We took a soil sample near the oak. It's WARM. Soil isn't warm. Felix put it in his pocket."], ['Felix', 'For science.'], ['Anika', 'Your pocket is warm now, Felix.'], ['Felix', '...For science.']),
@@ -520,7 +527,8 @@ const FELIX = {
   0: conv(['Felix', 'Anika thinks the ground is \"sad.\" That is not a geologic term.'], ['Anika', 'It should be.']),
   1: conv(['Felix', "The sprinklers in Green Shire are spraying in perfect hexagons. Anika says that's a \"cry for help.\""], ['Anika', "It's a cry for help, Felix."], ['Felix', "It's a sprinkler, Anika."]),
   2: conv(['Felix', 'A goose asked for my student ID. I showed it. He kept it.'], ['Anika', 'He laminated it.'], ['Felix', 'It looks really good laminated, actually.']),
-  3: conv(['Felix', 'Anika thinks I should stop calling drains \"geology.\"'], ['Anika', 'I do.'], ['Felix', "She's going to cite me one day. She'll see."]),
+  3: conv(['Felix', 'The raccoons granted me an interview. Tuesday. In a storm drain.'], ['Anika', 'Felix.'], ['Felix', "It's FIELD WORK, Anika."],
+    ['Anika', "It's a DRAIN, Felix."], ['Felix', 'A drain is just a field that went underground to think.']),
   5: conv(['Felix', "My pocket is still warm. I think the soil is... alive? Is that geology?"], ['Anika', "That's biology, Felix."], ['Felix', "Ugh. Biology."]),
   7: conv(['Felix', "I don't like the quiet. Rocks are quiet. The ground's not supposed to be a rock."], ['Anika', "...That's the smartest thing you've ever said."]),
   8: conv(['Felix', 'Eleven pages. Anika wrote four words. Same grade.'], ['Anika', "It's not about length, Felix."], ['Felix', "In geology it's ALWAYS about length."]),
@@ -528,21 +536,28 @@ const FELIX = {
 // ---- the centre lawn: a picnic, a kite, frisbee
 const CORALIE = {
   0: "Family picnic! We brought sandwiches. The ants came. Then the ants LEFT. Ants don't leave a picnic. Something's off with the ground today, I'm telling you.",
+  1: "We tried a picnic up in Green Shire. The sprinklers came on mid-sandwich and cited us for \"unpermitted lunch.\" Pepper kept eating. She says it's soup now.",
   2: "The geese inspected our sandwiches. Took the crusts as \"tribute.\" Pepper was thrilled. She's been trying to get rid of crusts her whole life.",
-  3: "Pepper wants to have our next picnic in the city. On the roof of the bus station. With the pigeons. I said we'll see. That means no. She knows it means no.",
+  3: "Pepper wants our next picnic on the roof of the bus station. With the pigeons. I said \"we'll see.\" She said \"we'll see\" means no. She's six. She's not wrong. I need a new phrase.",
   5: "Last picnic before the big dig, they say. I don't believe it. I packed an extra sandwich, out of spite.",
   7: "Even the ants are quiet today. They came, they sat with us, and they didn't take anything. That's somehow worse.",
   8: "Parade picnic! Pepper made the sandwiches. They are mostly jam. Some of them are entirely jam. That's a jam sandwich without the sandwich. It's fine.",
 };
 const PEPPER = {
-  0: "I'm going to eat this whole sandwich in one bite. Watch. ...(It's not going well.)",
-  2: "A goose took my crusts! I didn't even have to ask! I love the King!",
-  5: "If they dig up the park, where do the ants go? Mom says \"somewhere nice.\" Mom says that about everything.",
-  8: "I made jam! I made jam everywhere! On the sandwiches too!",
+  0: "I'm going to eat this whole sandwich in one bite. Watch. ...(It's not going well. She's fully committed, though. You have to respect it.)",
+  1: "I'm practicing the one-bite sandwich on crackers. Mom says crackers don't count. Mom keeps making up new rules right when I'm winning.",
+  2: "A goose took my crusts! Now my sandwich is SMALLER! I'm so close to one bite! Long live the King!",
+  3: "I DID IT! ONE BITE! ...Mom cut the sandwich down to the size of a stamp first. It still counts. I asked Rock. Rock says it counts.",
+  5: function* (g) {
+    yield g.say('Pepper', "If they dig up the park, where do the ants go? Mom says \"somewhere nice.\" She said that about the hamster that escaped from the school, too. I think she just says it.");
+    if (g.inParty('pip')) yield g.say('Pip', "(quietly) It IS somewhere nice, kid. It's got vents.");
+  },
+  8: "I made a parade sandwich! It's so big it needs its own float! I'm going to eat it in one bite. After the parade. I need to be in a good place.",
 };
 const WREN = {
   0: ["My kite's stuck in that tree. This is my backup kite. I have five. They all end up in a tree.",
     "Mom says lost kites go somewhere. All of them, together. I hope they're having fun down there."],
+  1: "The gnomes borrowed my kite for the strike. They flew it over Green Shire with WE WANT DENTAL on it. It came back with a thank-you note. And a toothbrush.",
   2: "The geese said kites are \"airspace violations.\" I said it's a kite. They said that's what an airspace violation would say.",
   3: "My kite got stuck AGAIN. That tree has four of mine now. It's not a tree anymore. It's a collector.",
   5: "My kite keeps pulling toward the oak. Not with the wind. Against it. Like it wants to go look.",
@@ -551,13 +566,15 @@ const WREN = {
 };
 const TESS = {
   0: "Frisbee! Amos, catch! ...ADMIRAL, NOT YOU! He doesn't catch them. He just eats them. We're on frisbee nine.",
+  1: "Admiral got a citation from the Green Shire HOA for barking \"outside approved hours.\" He's never been to Green Shire. Apparently his bark has. It's a big bark.",
   2: "A goose confiscated our frisbee. He's using it as a royal plate. I'd be mad, but honestly it really suits him.",
   3: "We got the frisbee back! The goose left a note: \"sorry about the plate.\" It's in goose. Amos translated. Amos doesn't speak goose. Amos just guesses really confidently.",
   5: "We're throwing the frisbee over the parade tomorrow! Admiral's going to catch it in the middle! He's never caught one! Tomorrow's the day! I can feel it!",
   8: "ADMIRAL CAUGHT IT. In front of the WHOLE PARADE. Then he ate it. But he CAUGHT it first.",
 };
 const AMOS = {
-  0: "Tess throws like a goose. Like an angry goose. With a grudge.",
+  0: "(He's doing play-by-play into a juice box.) Tess winds up... she throws... and the frisbee is in a tree, folks. Admiral is looking at the tree. The tree is looking at Admiral. Back to you, Amos. Thanks, Amos.",
+  1: "Breaking news, folks: the gnomes up north are on strike. Tess says that's not sports. They're walking in a circle holding signs. That's laps. That's a relay. I'm covering it.",
   2: "I can speak goose now. Mostly I just say \"HONK\" in different voices. It's going great. One of them bowed at me.",
   3: "The goose note says \"sorry about the plate.\" I think. It might say \"I am the plate.\" Goose is hard.",
   5: "Admiral's been training all night. He's in the zone. He's eaten six practice frisbees. He's so ready.",
@@ -571,8 +588,9 @@ const ADMIRAL = {
 const MAISIE = {
   0: ["I brought peas for the ducks! Grandma says bread's bad for ducks. Peas are good. Peas are a duck's broccoli.",
     "The white one always comes first. ...She's not here today. The others are eating really slow. Like they're waiting for her."],
+  1: "Grandma says peas are good for ducks AND gnomes. I gave a gnome on strike a pea. He put it in the strike fund. It's a very small fund. It's mostly that pea.",
   2: "The geese made a rule: all peas go to the Crown. I gave them one pea. They made it a whole ceremony. With a trumpet. The trumpet was a goose.",
-  3: "I'm saving my peas. If the white duck comes back, she gets ALL of them.",
+  3: "I'm saving my peas for the white duck. They're in a jar with QUACK written on it. Grandma tried to cook them. I had to put up a sign.",
   5: "Still saving my peas. They're kind of old now. They're more like rocks. She can have the rocks.",
   6: function* (g) {
     if (g.inParty('quack')) {
@@ -582,30 +600,36 @@ const MAISIE = {
     }
     yield g.say('Maisie', "I'm still saving my peas.");
   },
-  8: "All the ducks came back! I ran out of peas in four minutes! I'm going to need SO many more peas.",
+  8: "All the ducks came back! I ran out of peas in four minutes! Grandma buys peas in bulk now. The man at the store asked if we have a lot of ducks. She said \"yes\" like it was normal. It IS normal.",
 };
 // ---- the east lawn soccer game (the geese annex the field during Ch3)
 const IKE = {
   0: "We're playing soccer. The ball went in the pond, so we're using a rubber duck. It squeaks when you score. It's WAY better.",
+  1: "The rubber duck has a fan club now. It's mostly me. We meet after the game and just squeeze it. That's the whole meeting. Attendance is excellent.",
   2: "The geese took the field. AND the duck. They said it's a \"royal duck\" now. It's a RUBBER duck. It's not even a real duck. Don't tell them.",
   3: "We got the field back! And the duck! The duck has a little crown on now. It squeaks in a royal way.",
   5: "Last game before the parade. Score's a hundred and four to... also a hundred and four. Nobody's keeping track. The duck is keeping track. The duck knows.",
-  8: "Final score: everybody! We all won! The duck squeaked for like a whole minute straight!",
+  8: "We retired the duck. It's riding in the parade on Tucker's cardboard turtle, squeaking at every corner. It gave us everything. Now it gets to just be a duck.",
 };
 const JUNO = {
   0: "I'm goalie. I've let in forty goals. The duck is very slippery. It squeaks right before it goes in, like it's sorry.",
+  1: "Forty-one goals let in. My coach says I'm \"consistent.\" I don't have a coach. I say it to myself in the mirror. It helps.",
   3: "I saved one! ONE! The duck squeaked at me. I think it was proud. I think it was proud of ME.",
+  5: "Last game before the parade. A hundred and four goals let in, but I TOUCHED three of them. Touching is the first step to saving. I read that somewhere. I wrote it somewhere.",
   8: "I'm goalie for the parade! There's no goal. I'm just standing here. Defending the parade. Nothing gets past me. Nothing's trying.",
 };
 const RUDY = {
   0: "Score is forty to zero. Nobody knows who's winning. We stopped having teams in the first half.",
+  1: "I made a scoreboard out of a pizza box. ME: 40. EVERYONE: 0. Ike says I can't be my own team. I'm my own team AND the ref. I'm very fair to me.",
   3: "We have teams again. It's me versus everyone. I'm winning. I'm the only one who thinks so.",
-  8: "I scored the winning goal. Everybody scored the winning goal. We all took turns.",
+  5: "Last game before the parade. I'm not keeping score. ...I'm keeping score in my head. In my head, I'm losing. That has never happened in my head before.",
+  8: "Final standings: me, first. Everybody else, also first. I did the math four times. It's the most confusing trophy I've ever won.",
 };
 // ---- more folk
 const KWAME = {
   0: "Morning! My running watch says I'm in the middle of the pond. GPS has been weird since last night. It says the whole park is moving. Slowly. In and out. Like breathing.",
-  2: "Goose checkpoint on my route. I show them a \"Royal Jogging Pass\" I made from a cereal box. Works every time. Nobody's checking very hard.",
+  1: "GPS says the whole park shifted four inches north overnight. Toward Green Shire. Like it's leaning over to listen to the strike. I logged it as a hill workout.",
+  2: "Goose checkpoint on my route. I show them a Royal Jogging Pass I made from a cereal box. It still says FROSTED on it. They salute it. Every lap.",
   3: "Gate's open! I ran downtown. Got lapped by a raccoon carrying a whole pizza. I've never been so motivated in my life.",
   5: "They're closing my route tomorrow for the parade AND a groundbreaking. One of those I'm fine with.",
   7: "GPS says the park stopped moving. Stopped breathing. I keep shaking the watch. Come on. Come on, park.",
@@ -614,6 +638,7 @@ const KWAME = {
 const LIONEL = {
   0: ["I'm on vacation! I came to see the famous Bellwether fountain. ...That's the fountain? Oh. It's very. It's a fountain.",
     "I've taken ninety pictures of this statue. He's pointing at something. Nobody knows what. I'm going to stand where he's pointing and find out."],
+  1: "Day four of my vacation. I've seen the fountain sixty times. I've started giving tours of it. To other tourists. I'm not qualified. They tip anyway. I've made back the flight.",
   2: "I've been trapped in this park for nine days. The geese won't let anyone out. Honestly? Best vacation I've ever had. I've been knighted twice.",
   3: "Gate's open. I could go home. ...I extended my trip. I'm a regular now. The bench remembers me.",
   5: "I followed the statue's finger. Walked and walked. Ended up at the Old Oak. Stood there an hour. The ground hummed at me. I've never been hummed at. I'm moving here.",
@@ -641,9 +666,10 @@ const DUCHESS = {
 };
 const HOTDOG = {
   0: "(A person in a hot dog costume hands you a flyer: FRANKIE'S FRANKS — DOWNTOWN. Then points at the chained South Gate. Then does a very long shrug, for a hot dog.)",
+  1: "(The hot dog is carrying a picket sign: HOT DOGS FOR GNOME DENTAL. It is not a gnome. It is not on strike. It just loves a cause.)",
   2: "(The hot dog has been knighted by the geese. Sir Frank. It bows. Mustard everywhere.)",
   3: "(The gate's open. The hot dog is so happy it does a little dance. Its bun comes loose. It fixes the bun with enormous dignity.)",
-  5: "(The hot dog is rehearsing for the parade. It's very good. It has been preparing for this its whole life. You can tell.)",
+  5: "(The hot dog is rehearsing its parade wave. Elbow, elbow, wrist, wrist. It stops and looks at you, silently asking whether the wave says \"hot dog\" or \"dignified sausage.\" You nod. It nods. Both. Both was the goal.)",
   7: "(The hot dog is sitting on the grass with its bun in its hands. Even hot dogs need a minute.)",
   8: "(The hot dog is in full parade mode: tiny flag, extra mustard, a sash borrowed from a goose. It high-fives you. Its hand is a bun.)",
 };
@@ -654,7 +680,7 @@ const IGNATIUS = {
       "Quack didn't come by this morning. She always nods at me on her way past. Nine years of nodding.",
       "This morning I nodded at nobody. Felt foolish. Did it twice."]);
   },
-  1: "Green Shire sprinklers writing tickets? Back in '71 it was the hedges. They'd just grow over your car. Nobody wrote anything down. Simpler times.",
+  1: "Green Shire sprinklers writing tickets? In '71 it was the hedges. Park crooked and they'd grow right over your car. No ticket. You just didn't have a car anymore. Simpler times.",
   2: ["A goose king. We had a swan regent in 1958. Lasted one summer. Abdicated for love.",
     "A rowboat. That one, over on the west bank. The S.S. Maybe Tomorrow. Very nice rowboat. I'd have abdicated too."],
   3: "Old Ezekiel's statue? My grandfather said Ezekiel was pointing at the oak. \"Build around THAT,\" he said. So the city built around everything else instead.",
@@ -668,6 +694,7 @@ const IGNATIUS = {
 };
 const RUFUS = {
   0: ["I've been lost in these woods for three hours.", "They're four acres. I can see the path. I can see my car. I'm choosing to stay lost. It's the most relaxed I've been in years."],
+  1: "Somebody put a YOU ARE HERE map at the edge of the woods. Very presumptuous. I turned it around. Now it's YOU ARE SOMEWHERE. Much more honest.",
   2: "The geese tried to evict me from the woods. I said I'm lost. They said lost people have to register. I'm a registered lost person now. Very official.",
   3: "I could go downtown now. The gate's open. But then I'd be found. Have you been found lately? It's a lot.",
   5: "The trees are leaning. All of them. Toward the oak. I'm lost, but I know exactly where everything else wants to go.",
@@ -677,6 +704,7 @@ const RUFUS = {
 const OSGOOD = {
   0: ["Metal detecting. Forty-one bottle caps, two keys and a wedding ring so far. Gave the ring back. Kept the caps. I trade them to a fella by the pond.",
     "Since last night the detector beeps at everything. Grass. Dirt. Nothing. Like the whole park's full of something it doesn't have a word for."],
+  1: "Found a little red pointy hat in the hedge. Gnome-sized. A note inside: BACK AFTER DENTAL. I'm keeping it safe for him. Lost things like to be held onto by somebody.",
   2: "The geese made me Royal Treasurer, on account of the caps. I'm in charge of the Crown's bottle caps now. There are nine. I've counted them eleven times.",
   3: "Found a raccoon tax token. They mint their own money now. It's a flattened can. It's worth one (1) trash.",
   5: "Swept the ground by the oak and the needle went all the way over. Then the detector got warm. Then it made a sound that wasn't a beep. I put it down. I'm not picking it back up.",
@@ -694,6 +722,73 @@ const SNAIL = {
   0: '(A snail is crossing the path. It started this morning. It will be done by Thursday. You step around it respectfully.)',
   3: '(The snail is still crossing the path. It has made real progress. You can tell, because it is visibly prouder.)',
   8: '(The snail has made it to the other side. It looks back at the path. It has never been so proud of anything.)',
+};
+// ---- Hollis, cloud critic (the open lawn west of the statue). Reviews the sky; the sky is the plot.
+const HOLLIS = {
+  0: ["(He's lying on a blanket, flat on his back, writing in a little notebook.)",
+    "Cloud critic. Somebody has to. That one's trying to be a rabbit. We've all seen a rabbit. Two stars.",
+    "That one's just a cloud. No concept. Honest, though. Three and a half."],
+  1: "Green Shire's sprinklers made a cloud yesterday. Artificial. Hexagonal. No soul. It drifted over the picket line and rained on a sign until DENTAL said DENIAL. One star. I'm writing a letter.",
+  2: "A goose asked me to review a cloud shaped like the King. It was not shaped like the King. I gave it five stars. I've compromised my integrity, but I've kept my ankles.",
+  3: "The city sends its clouds over now. Gray, in a hurry, no eye contact. One looked like a raccoon carrying a smaller raccoon. Four stars. Strong narrative.",
+  4: "There's a cloud over City Hall that hasn't moved in three days. It's waiting for a stamp. I gave it two stars and a pamphlet about Form 27B/6.",
+  5: "Every cloud today looks like a shovel. I don't make the clouds. I just review them. ...Zero stars, all of them. I'm sorry, sky. You know I don't enjoy this.",
+  6: "The Lumen tower has its own clouds now. Square ones. A man in a suit asked me to review them. I said those aren't clouds, they're a logo that got lost.",
+  7: "No clouds today. Not one. The sky is holding still like everybody else. I wrote a review of nothing. It's nine pages. It's my best work. I hate it.",
+  8: ["That one. Over the oak. Look. It's a duck. White. Blue at the tips of the wings.",
+    "...Five stars. Five stars. I'm not crying. I'm a critic. We're just very moved, professionally."],
+};
+// ---- a mole (north-east of the fountain ring; non-solid). The only one who's been down there.
+const MOLE = {
+  0: "(A mole pokes its head out of the lawn. It lives closer to the hum than anybody. It has the face of someone whose upstairs neighbors have been moving furniture for a week. It goes back under.)",
+  2: "(The mole surfaces wearing a tiny paper crown. The geese have made it Royal Undersecretary. It did not want to be an undersecretary. It wanted to be left alone. Under.)",
+  5: "(The mole surfaces, looks south-west toward the construction site for a long moment, then pulls the hole shut over itself like a blanket.)",
+  7: "(The mole is up, which moles never are. The tunnels have gone too quiet to sleep in. It sits next to its hole like someone locked out of their own house.)",
+  8: "(The mole pops up wearing a tiny hard hat it found somewhere. It nods at you, one digger to another, and goes back to work. The work is mostly napping.)",
+};
+// ---- a parrot (east lawn, by the woods): an escaped pet that repeats whatever the park has been shouting
+const PARROT = {
+  0: ["(A green parrot. Nobody knows whose. It has been living in the park since spring, picking things up.)",
+    '"HAPPY TUESDAY!" (It pauses, like it\'s been here before.) "IT\'S WEDNESDAY!"'],
+  1: '"HONK IF YOU SUPPORT DENTAL! HONK IF YOU SUPPORT DENTAL!" (The parrot has clearly been up to the picket line. It has opinions on dental now.)',
+  2: '"LONG LIVE THE GOOSE!" (It looks left. It looks right. Then, in a whisper:) "...is he gone?"',
+  3: '"TRASH TAX! TRASH TAX! RECEIPT, PLEASE!" (A raccoon must have come through. The parrot sounds like it paid.)',
+  4: '"IN TRIPLICATE! NEXT WINDOW! IN TRIPLICATE!" (The parrot has been to City Hall. It looks tired in a way birds usually don\'t.)',
+  5: '"BREAKING GROUND! BREAKING GROUND!" (Then, much quieter, in a voice that isn\'t anybody\'s:) "...ow."',
+  6: '"SYNERGY! CIRCLE BACK! LEVERAGE!" (The parrot shudders, fluffs every feather it has, and eats a seed to get the taste out.)',
+  7: '(The parrot is silent. Nobody in the park has said anything for days, so it has nothing to repeat. It watches your mouth, hopefully.)',
+  8: '"GOOD MORNING! GOOD MORNING! GOOD MORNING!" (It\'s the afternoon. The parrot does not care. Neither does anybody else.)',
+};
+// ---- a sheet of homework, blowing around the east lawn (Anika & Felix's class)
+const HOMEWORK = {
+  0: '(A sheet of homework, tumbling across the grass. GEOLOGY 101, Q4: "Why might the ground make a sound?" Answer: "tectonic stress." Crossed out, in different handwriting: "it\'s SAD, Felix.")',
+  2: '(The homework has been stamped APPROVED BY THE CROWN. A goose has graded it. It got a honk out of ten.)',
+  5: '(The homework. Under Q4, in a third handwriting nobody in the class will own up to, very small: "ow.")',
+  8: '(The homework, graded. Q4: "it\'s okay now." Full marks. In red pen: "See me. In a good way.")',
+};
+// ---- a teddy bear on sentry duty (south-east lawn)
+const TEDDY = {
+  0: ['(A teddy bear, propped up facing the path. A tag on its paw: PLEASE WATCH THE PARK WHILE I\'M AT SCHOOL. — T.)', '(It is doing an excellent job. Nothing has gotten past it.)'],
+  2: '(The teddy bear has been issued a tiny royal sash: WARDEN OF THE SOUTH LAWN. It has not left its post once. The geese respect that in a bear.)',
+  5: '(The teddy bear has tipped forward, face to the grass. Someone propped it back up. It has tipped forward again. It\'s listening.)',
+  7: '(The teddy bear is still at its post. It looks exhausted. It\'s been a very long shift for something made of fluff.)',
+  8: ['(The tag has a new line, in crayon: THANK YOU FOR WATCHING THE PARK. YOU CAN COME HOME NOW. — TUCKER)', '(The bear hasn\'t moved. It wants to see the parade first.)'],
+};
+// ---- an earthworm by the flamingo, west of the Old Oak
+const EARTHWORM = {
+  0: '(An earthworm surfaces. It has been living right on top of the hum for a week, like an apartment over a nightclub. It would like to speak to whoever manages the ground.)',
+  7: '(The earthworm surfaces. It got the quiet it asked for. It looks deeply uncomfortable about it.)',
+  8: '(The earthworm is stretched out in the sun, completely relaxed, like a very small noodle on vacation.)',
+};
+// ---- the lawn flamingo that fled Green Shire (examinable prop, west of the Old Oak)
+const FLAMINGO = {
+  0: ['A plastic lawn flamingo, standing alone by the edge of the woods. A tag on its leg: PROPERTY OF 14 GREEN SHIRE LANE.',
+    'Nobody saw it arrive. It has the look of something that walked a long way to stand somewhere nobody mows.'],
+  1: ['The flamingo. A notice has been stapled to its leg: HOA VIOLATION #4471 — UNAPPROVED ORNAMENT, UNAPPROVED PINK.', 'It has been served. It is not going back.'],
+  2: 'The flamingo has been granted royal asylum. A goose has tied a tiny sash on it. Technically it is a bird. The Crown has decided that counts.',
+  3: 'The flamingo. Somebody from downtown has tucked a pamphlet under its foot: KNOW YOUR RIGHTS AS A LAWN ORNAMENT.',
+  5: "The flamingo is leaning toward the Old Oak, very slightly. It's plastic. It shouldn't be able to do that. Nobody has touched it.",
+  8: ['The flamingo. A letter is tucked under its foot, on HOA letterhead: "ALL IS FORGIVEN. YOU MAY RETURN TO YOUR LAWN."', 'The flamingo has not moved. It lives here now.'],
 };
 
 // ============================================================ build
@@ -836,6 +931,10 @@ function folk(K) {
     talk: narr({ 3: "(A pigeon is walking slow circles around the fountain. It isn't looking for anything. It's patrolling. Old habits from the monarchy.)",
       8: '(The pigeon has stopped patrolling. It is sitting on the edge of the fountain with its eyes closed, letting the spray land on it. Off duty.)' }) });
 
+  // ---- the open lawn between the koi puddle and the statue: the cloud critic, on a blanket
+  K.deco('picnicblanket', 66, 46, { color: '#e8c84a' });
+  s('pf_hollis', 66, 46, L.hollis, 'up', 'Hollis', HOLLIS);
+
   // ---- dog walker #2, north of the statue
   s('pf_gwen', 84, 46, L.gwen, 'right', 'Gwen', GWEN);
   K.npc('pf_duchess', 85, 46, { critter: 'poodle', dir: 'left', talk: narr(DUCHESS) });
@@ -886,7 +985,7 @@ function critters(K) {
   c('pf_squirrel_se', 84, 59, 'squirrel', { 0: '(A squirrel is sitting very still on a root, listening to the ground. When it notices you, it pretends to be looking for an acorn.)', 8: '(The squirrel is doing laps. Just running laps around a tree. Pure joy. No acorns involved.)' }, { wander: 2 });
   c('pf_squirrel_nw', 24, 7, 'squirrel', { 0: '(A squirrel is keeping an eye on Ignatius from a polite distance. They have an arrangement. Neither of them will say what it is.)' }, { wander: 1 });
   c('pf_duck_land', 35, 11, 'duck', { 0: '(A duck waddles toward the dock, stops, waddles back, and stops again. It has forgotten what it came for. It decides it came for this.)' }, { wander: 1 });
-  c('pf_squirrel_ranger', 52, 20, 'squirrel', { 0: "(A squirrel is reading the ranger station sign. Its lips are moving.)", 2: '(The squirrel is reading a royal notice. It looks unimpressed. It has seen governments come and go. Mostly go.)' }, { wander: 1 });
+  c('pf_squirrel_ranger', 52, 20, 'squirrel', { 0: "(A squirrel is reading the ranger station sign. Its lips are moving. It gets to \"Ranger off duty: also BEV\" and has to sit down for a second.)", 2: '(The squirrel is reading a royal notice. It looks unimpressed. It has seen governments come and go. Mostly go.)' }, { wander: 1 });
   c('pf_cat_s', 74, 67, 'cat', { 0: '(A black cat crosses your path. It stops, reconsiders, and politely crosses back. No hard feelings.)' });
   c('pf_chipmunk', 34, 57, 'chipmunk', { 0: '(A chipmunk with both cheeks completely full. It tries to say hello. It cannot. It nods instead. It is a very full nod.)' }, { wander: 1 });
 
@@ -921,6 +1020,12 @@ function critters(K) {
   c('pf_beaver', 74, 10, 'beaver', { 0: '(A beaver is looking at the creek with professional interest. It has plans for this creek. It is not ready to share them.)', 2: '(The beaver has been appointed Royal Engineer. It has built the geese a small dam. The geese do not know what it is for. Neither does the beaver. It looks great.)' });
   c('pf_mouse', 22, 66, 'mouse', '(A field mouse, carrying one seed with both hands, very carefully, like it\'s carrying something important across a busy street.)', { clear: true, wander: 1 });
   c('pf_ladybug', 55, 6, 'ladybug', '(A ladybug, climbing a sunflower stalk. It is a very tall stalk. It is a very small bug. It is not discouraged.)', { solid: false });
+  // ---- the quiet corners: something to find in every screen
+  c('pf_mole', 78, 15, 'mole', MOLE, { solid: false });                       // NE of the fountain ring (non-solid)
+  c('pf_parrot', 90, 23, 'parrot', PARROT, { dir: 'left' });                  // east lawn, by the woods
+  c('pf_homework', 87, 25, 'homework', HOMEWORK, { solid: false, wander: 1 });
+  c('pf_teddy', 79, 61, 'teddy', TEDDY, { dir: 'down' });                     // south-east lawn
+  c('pf_earthworm', 5, 42, 'earthworm', EARTHWORM, { solid: false });          // west of the Old Oak
 }
 
 // ============================================================ hand-placed decor clusters
@@ -1017,6 +1122,15 @@ function clusters(K) {
   K.trailSign = first('sign', { color: '#8a6a4a' }, [[85, 12], [85, 11], [85, 13], [84, 14], [83, 14], [84, 9], [85, 10]]);
   // ---- between the toolshed path and the meadow
   D('leafpile', 31, 58, { color: '#e8963a' }); S('stump', 33, 59, {}, [1, 1, 1, 1]); D('mushroom', 30, 57, { color: '#e84a52' });
+  // ---- west of the Old Oak, by the treeline: the flamingo that fled Green Shire
+  K.flamingo = S('flamingo', 6, 40, {}, [0, 0, 0, 0]);
+  D('daisies', 7, 41, { seed: 3 }); D('flowers', 4, 38, { seed: 2, colors: pal[0] }); S('bush', 4, 44, { seed: 5, flowers: '#f07a9a' }, [0, 0, 0, 0]);
+  // ---- the cloud critic's lawn (between the koi puddle and the statue)
+  bed(62, 44, 1); bed(70, 47, 2); D('daisies', 64, 48, { seed: 4 }); S('bush', 61, 48, { seed: 2, size: 0.85 }, [1, 1, 1, 1]);
+  // ---- east lawn by the woods (parrot + homework)
+  bed(88, 26, 0); S('stump', 92, 25, {}, [1, 1, 1, 1]); D('mushroom', 93, 25, { color: '#f2d24a' });
+  // ---- south-east lawn (the teddy bear's post)
+  D('flowers', 80, 62, { seed: 5, colors: pal[2] }); D('clover', 77, 61, { seed: 1 });
 }
 
 // ============================================================ the woods: fill the dark-green patches with trees
@@ -1154,7 +1268,7 @@ function examinables(K) {
     0: 'PICNIC AREA. Please clean up after yourselves. The ants are volunteers.',
     2: 'PICNIC AREA. A royal notice: ROYAL BANQUET GROUNDS. TRIBUTE (SANDWICHES) ACCEPTED DAILY. CRUSTS PREFERRED.',
     3: 'PICNIC AREA. Please clean up after yourselves. Someone has added: "the raccoons also volunteer. they are less helpful."',
-    8: 'PICNIC AREA. Please clean up after yourselves. The ants say thank you for the parade crumbs.',
+    8: ['PICNIC AREA. Please clean up after yourselves.', 'Underneath, in extremely small handwriting: "or don\'t. it\'s a holiday. — the ants"'],
   });
   ex(45, 67, {
     0: ['SOUTH GATE → DOWNTOWN BELLWETHER.', 'A printed notice is taped over it: CLOSED FOR ROADWORK — LUMEN DEVELOPMENT CORP. BUILDING A BETTER TOMORROW, TODAY!',
@@ -1184,7 +1298,7 @@ function examinables(K) {
     0: "The swings. They creak in a friendly way. One of them has a name tag: RESERVED FOR TUCKER (KING).",
     2: "The swings. A royal notice is tied to one: CROWN PROPERTY. Someone has tied a second notice under it: \"NO IT ISN'T. — TUCKER (KING)\"",
     3: "The swings. According to Bri, they are lava now. They look like swings. That's what lava would want you to think.",
-    8: 'The swings, swinging all on their own in the breeze. It looks like the park is having fun.',
+    8: 'The swings are swinging all on their own. There is no breeze. Today, for once, nobody finds that spooky. The park is just having a go.',
   }, { w: 3 });
   ex(89, 31, {
     0: "The slide. It is, according to Bri, lava. You touch it. It's warm. ...It's the sun. Probably.",
@@ -1210,7 +1324,7 @@ function examinables(K) {
   ex(37, 62, {
     0: "A trash can by the south gate. Inside: a flyer for FRANKIE'S FRANKS, DOWNTOWN. Someone has drawn a little mustard smile on the hot dog.",
     5: "A trash can. Inside: a flyer for LUMEN BELLWETHER HEIGHTS, GROUNDBREAKING TOMORROW. Someone has carefully torn it into the shape of a tree.",
-    8: 'A trash can. Empty. The trash can has the day off. It is parade day.',
+    8: 'A trash can. Inside: a parade program. Every float is circled once, except one, circled six times: "TURTLE (CARDBOARD)."',
   });
   // ---- the flagpole
   ex(56, 13, {
@@ -1229,7 +1343,7 @@ function examinables(K) {
   at(K.birdbath, {
     0: 'A birdbath. A sparrow is bathing in it with the dignity of a duchess.',
     2: 'A birdbath. A royal notice: RESERVED FOR ROYAL BATHING. A sparrow is bathing in it anyway. Anarchy.',
-    7: 'A birdbath. The water is perfectly, eerily still.',
+    7: 'A birdbath. The water is perfectly still. A sparrow stands on the rim, waiting for one ripple before it gets in, like it needs permission.',
   });
   at(K.birdhouse, {
     0: 'A birdhouse on a post. A sign over the hole: VACANCY. Somebody inside has crossed it out and written NO.',
@@ -1251,6 +1365,7 @@ function examinables(K) {
     8: 'Rock. He is still four. He looks like he had a nice parade.',
   });
   at(K.easel, PAINTING);
+  at(K.flamingo, FLAMINGO);
   at(K.gardenbed, {
     0: "Ranger Bev's vegetable garden. The zucchini are enormous. A label says: \"I DIDN'T DO ANYTHING. — BEV.\" It looks like Bev is a little scared of the zucchini.",
     2: "Ranger Bev's garden. A royal notice: ROYAL VEGETABLES. The zucchini are bigger. Bev has stopped labeling anything.",

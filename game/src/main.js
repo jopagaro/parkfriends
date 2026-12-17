@@ -93,7 +93,7 @@ function reportLoopError(e, scene) {
   console.error(`scene "${scene?.name || '?'}" threw:`, e);
 }
 
-let acc = 0, last = 0, lastFrameAt = 0;
+let acc = 0, last = 0, lastFrameAt = 0, drawnOnce = false;
 function frame(maxSteps = 5) {
   const now = performance.now() / 1000;
   lastFrameAt = now;
@@ -112,6 +112,10 @@ function frame(maxSteps = 5) {
     acc -= STEP; steps++;
   }
   if (steps === maxSteps) acc = 0;
+  // Nothing simulated -> nothing changed: skip the redraw. On 120Hz (ProMotion) displays rAF fires twice
+  // per 60Hz step, so this halves the GPU work.
+  if (steps === 0 && drawnOnce) return;
+  drawnOnce = true;
   const g = screen.g;
   g.fillStyle = '#000'; g.fillRect(0, 0, screen.W, screen.H);
   try { drawScenes(g); } catch (e) { reportLoopError(e, game.top()); g.globalAlpha = 1; }

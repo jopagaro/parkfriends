@@ -75,7 +75,7 @@ function drawStatic() {
     const samples = [['37', '#fffdf4'], ['120', '#9bdc6e'], ['5', '#f07a6a'], ['+12', '#b8ccff'], ['MISS', '#dcdae6'], ['999', '#fff09a']];
     [0.05, 0.15, 0.3, 0.5, 0.75, 0.9].forEach((t, i) => {
       const [s, c] = samples[i % samples.length];
-      numberPop(g, s, 40 + i * 140, y0 + 36, t, c);
+      numberPop(g, s, 40 + i * 140, y0 + 36, t, c, { big: s === '999' || s === '120' });
       drawText(g, `t=${t}`, 20 + i * 140, y0 + 4, '#9aa');
       const so = shakeOffset(t, 4);
       drawText(g, `shake ${so.x},${so.y}`, 70 + i * 140, y0 + 44, '#9aa');

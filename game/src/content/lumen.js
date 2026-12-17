@@ -28,7 +28,12 @@ defineMap('lumen_lobby', {
     for (const x of [2, 5, 20, 23]) window_(m, x, 2);
     elevatorBank(m, 'lumen_lobby', 10, 2, 6);
     m.spawn('elevator', 12, 4, 'down');
-    m.check(17, 2, function* (g) {
+    // the directory stands on the floor (17,3); three world clocks hang on the wall above x17-19
+    PA(m, ['sign'], 17, 3, { color: '#5a6a9a', face: '#f4f0e0' }); m.solid(17, 3, 1, 1);
+    for (const [tx, dx] of [[17, 1], [18, -1], [18, 13]]) P(m, 'city_clock', tx, 2, { dx, solid: false });
+    P(m, 'city_poster', 8, 2, { kind: 'sign', big: true, frame: '#c8a040', solid: false });     // mission statement
+    P(m, 'city_poster', 22, 2, { kind: 'photo', big: true, frame: '#c8a040', dx: -8, solid: false }); // founder portrait
+    m.check(17, 3, function* (g) {
       yield g.say(null, ['BUILDING DIRECTORY',
         '30 — Executive Suite\n12 — Synergy Lab · Compliance · Server Room\n7 — Wellness · Nourish™ Cafeteria · Town Hall · HR',
         '4 — Open Office ("The Hive")\nL — Lobby · Badge Photos · Reception\nB — (no button)']);
@@ -51,6 +56,14 @@ defineMap('lumen_lobby', {
     }, { w: 2 });
     plant(m, 1, 4); plant(m, 24, 4);
     plant(m, 9, 3); plant(m, 16, 3);
+    // a corporate-values banner in the empty corner left of the elevators
+    P(m, 'lumen_banner', 2, 4, { text: 'SYNERGY', solid: false }); m.solid(2, 4, 1, 1);
+    m.check(2, 4, function* (g) {
+      yield g.say(null, post8(g.state)
+        ? 'The SYNERGY banner. Someone has clipped a seed packet to the pole. The banner looks, for the first time, like it is for something.'
+        : ['A chrome pole flying a banner that just says SYNERGY.',
+          'The Brand Guidelines say it must be displayed "proudly, but not so proudly it implies the other values matter less." There are no other banners.']);
+    });
     worker(m, 'lumen_elevwait', 7, 4, {
       look: LOOK.worker4, name: 'Accounts Payable', dir: 'up',
       lines: [['I pressed the button. Then I pressed it again, harder, so it knows I\'m serious.', 'It knows. It\'s taking its time on purpose. It\'s seen every floor. Nothing impresses it.'],
@@ -99,13 +112,13 @@ defineMap('lumen_lobby', {
       talk: function* (g) {
         const s = g.state;
         if (post8(s)) yield g.say('Doug', ['Mr. Lumen came through here this morning with dirt on his knees. Said "good morning, Doug."',
-          'Eleven years. First time he\'s used my name. I had to go sit in my car for a bit.']);
+          'I\'ve said "good morning, Mr. Lumen" every day since the carpet was a different beige. First time it ever came back the other way. I had to go sit in my car for a bit.']);
         else if (post7(s)) yield g.say('Doug', ['Mr. Lumen took the private elevator down. The private elevator only goes one place.',
           'I\'m not supposed to say where. It\'s the construction site. I\'m bad at secrets. That\'s why they gave me the turnstile.']);
         else if (s.flag('lumen.daleBeaten')) yield g.say('Doug', 'Dale walked out ten minutes ago without his lanyard. Never seen his neck before. It\'s a normal neck.');
         else yield g.say('Doug', g.random([
-          ['Beep. Welcome to Lumen. You are now part of something.', 'I don\'t know what. Nobody\'s told me. I\'ve been part of it for eleven years.'],
-          ['Turnstile tip: walk through like you mean it. If you hesitate it can smell it.'],
+          ['Beep. Welcome to Lumen. You are now part of something.', 'I don\'t know what. Nobody\'s told me. I\'ve been part of it since the carpet was a different beige.'],
+          ['Turnstile tip: don\'t make eye contact with it. It went through a reorg last spring. It\'s still processing.'],
           ['The badge photo is an elbow? Huh. Mine is the ceiling. Marcus says the ceiling "really popped."'],
           ['There\'s a pigeon in the park named Doug. Same as me. A man feeds him every morning. Thirty years.', 'Nobody\'s fed me in thirty years. I pack a lunch. It\'s a good lunch.'],
         ]));
@@ -276,7 +289,7 @@ defineMap('lumen_lobby', {
     worker(m, 'lumen_caller', 20, 16, {
       look: LOOK.skyler, name: 'Exec On A Call', wander: 2, dir: 'left',
       lines: [['—no, Craig, I said "circle BACK," not "circle UP." Circling up is a whole different shape.', '—Hold on, there\'s a turtle. —No. A real one. —She\'s nodding at me, Craig.'],
-        ['—Craig. Craig. Craig, you\'re on mute. Craig, I can see your mouth moving. Craig. Craaaig.']],
+        ['—Craig, can we take this offline? ...We ARE offline? Okay. Then can we take it online, and then offline again? I need it to feel taken.']],
       post7: '—Craig, the groundbreaking is "under review." No, I don\'t know who\'s reviewing it. A duck, possibly. I\'m not joking, Craig.',
       post8: '—Craig, we\'re a garden company now. Yes, it\'s a pivot. No, I don\'t know what a trowel is. Look it up, Craig. Look it up and tell me. Please.',
     });
@@ -330,7 +343,7 @@ defineMap('lumen_lobby', {
         yield g.say(null, 'The Lumen Development Corp lobby smells like new carpet, cold air, and a candle called "Ambition."');
         yield g.say('Shelly', ['The groundbreaking is tomorrow. At the parade.', 'So. Today.']);
         if (s.party.includes('quack')) yield g.say('Quack', '...It\'s so clean in here.');
-        yield g.say('Hazel', ['Today. Okay. Okay okay okay. Infiltration. Hazel\'s Infiltration Rules:',
+        yield g.say('Hazel', ['Today?! TODAY. Fine. Great. Infiltration. Hazel\'s Infiltration Rules:',
           'One: act natural. Two: what is natural. Three: I have fourteen acorns in my cheeks, that\'s not natural, I\'m going to keep them there.']);
         yield g.say('Spike', 'I once got into the Westminster green room by walking in like I owned it. Which I did. In spirit.');
         yield g.say('Pip', ['Leave it to me. I know business. I\'m in business.', 'Rule one of business: find the front desk and say "I\'m here for the thing."']);
@@ -356,7 +369,7 @@ function* brendaTalk(g) {
   if (s.flag('lumen.badge')) {
     return yield g.say('Brenda', g.random([
       ['Welcome aboard! Orientation is on 4. Then the All-Hands on 7. Then you will have been here a full day.', 'That\'s how it starts. Then it\'s nine years.'],
-      ['Elevators are straight back! If the elevator asks how your day is going, it\'s a survey. Answer "great."'],
+      ['Elevators are straight back! If the elevator asks how your day is going, it\'s a pulse survey. Say "great."', 'Last month somebody said "fine" and got invited to a listening session. He\'s still in it. We slide sandwiches under the door.'],
       ['You\'re doing amazing. That\'s not a compliment, it\'s a policy. But I mean it anyway.'],
     ]));
   }

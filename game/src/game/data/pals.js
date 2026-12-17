@@ -93,3 +93,16 @@ register(PALS, {
     assist: { name: 'Solidarity', text: '{pal} cooed "Solidarity forever." The party felt stronger. Offense up!', kind: 'buff', stat: 'off', amount: 1, target: 'allAllies' },
   },
 });
+
+// Friend Book milestones, in the format menus.js reads (count/label|reward/flag/who).
+// 5/10/15 are Prof. Glimm's Friendology sidequest (content/sidequests.js hands them out).
+// The full-book prize has `auto: true`: battle.js grants it after the next won battle once every
+// entry in PALS is a friend (count is a getter because content files register more PALS later).
+export const PAL_MILESTONES = [
+  { count: 5, label: 'Gourmet snacks', flag: 'sq.friend.5', who: 'Prof. Glimm' },
+  { count: 10, reward: 'friendship_bracelet', flag: 'sq.friend.10', who: 'Prof. Glimm' },
+  { count: 15, reward: 'sq_friendology_phd', flag: 'sq.friend.15', who: 'Prof. Glimm' },
+  { get count() { return Object.keys(PALS).length; }, reward: 'everybody_scarf', flag: 'friends.all', who: 'the Friend Book',
+    auto: true, title: 'Friend to All',
+    text: 'Every page of the Friend Book is full! Everyone in it knitted one row of a scarf. It is lumpy in places. It is the best scarf.' },
+];

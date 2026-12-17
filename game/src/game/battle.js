@@ -18,6 +18,7 @@ import { drawWindow, drawCursor, F, Menu } from '../art/ui.js';
 import { makeBattleBG } from '../art/battlebg.js';
 import { partySprite } from '../art/characters.js';
 import { SKILLS, ITEMS, ENEMIES, PALS, ENCOUNTERS } from './data/registry.js';
+import { PAL_MILESTONES } from './data/pals.js';
 
 // Optional modules owned by other agents: load defensively.
 let ART = null, MUSIC = {};
@@ -555,7 +556,7 @@ class BattleScene {
     if (this.enemies.some(e => e.def.boss) && !this.liveEnemies().some(e => e.def.boss)) {
       const rest = this.liveEnemies();
       if (rest.length) {
-        for (const e of rest) e.dying = 0.001;
+        for (const e of rest) { e.dying = 0.001; const c = this.enemyCenter(e); this.bigFx('calm', c.x, c.y, { side: 'enemy', ...this.boxOf(e) }); }
         await this.say(rest.length === 1 ? `${nameOf(rest[0], true)} lost interest and went home.` : 'Everyone else lost interest and went home.');
         for (const e of rest) { e.gone = true; this.pool.exp += e.def.exp || 0; this.pool.coins += e.def.coins || 0; }
       }
@@ -831,6 +832,7 @@ class BattleScene {
     if (t.gone || t.befriended) return 0;
     t.hp = Math.max(0, t.hp - dmg);
     t.flashT = 0.18; t.shake = 0.3;
+    t.hitT = 0.001; t.hitAmt = opts.anim === 'smash' ? 6 : 3;
     const c = this.enemyCenter(t);
     this.fx(opts.anim || 'hit', c.x, c.y);
     this.pop(c.x, t.y - 2, dmg);
@@ -1120,6 +1122,7 @@ class BattleScene {
       await this.say(t.def.calmText || `${nameOf(t, true)} calmed down.`, { waitA: true });
       t.dying = 0.001; t.calm = true;
       this.fx('heart', this.enemyCenter(t).x, this.enemyCenter(t).y);
+      this.bigFx('calm', this.enemyCenter(t).x, this.enemyCenter(t).y, { side: 'enemy', ...this.boxOf(t) });
       sfx.friend?.();
       await this.wait(1.2);
       t.gone = true; t.hp = 0;
@@ -1488,7 +1491,7 @@ class BattleScene {
         for (const ev of evs) {
           if (MUSIC.levelup) playMusic(MUSIC.levelup, true); else sfx.levelup?.();
           if (!f.out) f.hpD = Math.min(f.hpD + ev.gains.hp, f.m.hp);
-          this.fx('buff', this.cardCenter(f).x, this.cardCenter(f).y);
+          { const c = this.cardCenter(f); if (!this.bigFx('levelUp', c.x, c.y, { side: 'party', ...this.boxOf(f) })) this.fx('buff', c.x, c.y); }
           f.raise = 10;
           await this.say(`${f.name}'s level went up to ${ev.lv}!`, { waitA: true });
           const g = ev.gains;
@@ -1509,6 +1512,27 @@ class BattleScene {
       if (!it) continue;
       if (this.state.give(d.item, 1)) { sfx.item?.(); await this.say(`${nameOf(d.from, true)} dropped something! Got the ${it.name}.`, { waitA: true }); }
       else await this.say(`${nameOf(d.from, true)} dropped the ${it.name}... but the bag is full.`, { waitA: true });
+    }
+    await this.friendMilestones();
+  }
+
+  // Friend Book prizes marked `auto` in data/pals.js (the full-book prize). Checked after every won
+  // battle, so one that couldn't be handed over (full bag, or a friend added by a script) is simply
+  // claimed after the next win. Prof. Glimm hands out the other tiers herself.
+  async friendMilestones() {
+    const st = this.state, ids = Object.keys(PALS);
+    const have = ids.filter(id => st.pals?.[id]).length;
+    for (const ms of PAL_MILESTONES || []) {
+      if (!ms.auto || have < ms.count || st.flag(ms.flag)) continue;
+      if (ms.reward && !st.give(ms.reward, 1)) {
+        await this.say('(The Friend Book has a present for you, but the bag is full. Make some room and win another fight!)', { waitA: true });
+        continue;
+      }
+      st.set(ms.flag);
+      if (ms.title) st.set('friends.title', ms.title);
+      sfx.friend?.();
+      await this.say(`FRIEND BOOK: ${ms.text || `${ms.count} friends!`}`, { waitA: true });
+      if (ms.reward) { sfx.item?.(); await this.say(`Got the ${ITEMS[ms.reward]?.name || ms.reward}!${ms.title ? ` (New title: ${ms.title})` : ''}`, { waitA: true }); }
     }
   }
 
@@ -1566,6 +1590,7 @@ class BattleScene {
     for (const e of this.enemies) {
       if (e.flashT > 0) e.flashT -= dt;
       if (e.shake > 0) e.shake = Math.max(0, e.shake - dt);
+      if (e.hitT > 0) { e.hitT += dt; if (e.hitT > 0.3) e.hitT = 0; }
       if (e.lunge > 0) e.lunge = Math.max(0, e.lunge - dt);
       if (e.appear > 0) { e.appear -= dt; e.alpha = clamp(1 - e.appear / 0.5, 0, 1); }
       if (e.dying > 0) e.dying += dt;
@@ -1672,14 +1697,19 @@ class BattleScene {
       const bob = Math.sin(this.t * 2.2 + e.phase) * 2;
       const breath = Math.sin(this.t * 2.2 + e.phase + 1) * 0.02;
       let x = e.x, y = e.y + bob;
-      if (e.shake > 0) x += Math.round(Math.sin(e.shake * 60) * 3);
+      // hit recoil (fx.js) with a white flash; plain shake if fx.js isn't there
+      let hitFlash = false;
+      if (e.hitT > 0 && FX?.recoil) { const r = FX.recoil(e.hitT / 0.3, e.hitAmt || 3); x += r.dx; y += r.dy; hitFlash = r.flash; }
+      else if (e.shake > 0) x += Math.round(Math.sin(e.shake * 60) * 3);
       if (e.lunge > 0) y += Math.sin((0.25 - e.lunge) / 0.25 * Math.PI) * 6;
       let alpha = e.alpha;
       if (e.dying > 0 && !e.calm) alpha *= clamp(1 - e.dying / 0.55, 0, 1);
       if (e.calm) alpha *= clamp(1 - e.dying / 1.2, 0, 1);
+      let hsx = 1, hsy = 1;
       if (e.friend > 0) {
-        // happy hops until it leaves, then a gentle fade
-        y -= Math.abs(Math.sin(e.friend * 7)) * 6;
+        // happy hops (squash & stretch about the feet) until it leaves, then a gentle fade
+        if (FX?.hop) { const hp = FX.hop((e.friend % 0.6) / 0.6, 10); hsx = hp.sx; hsy = hp.sy; y += hp.dy; }
+        else y -= Math.abs(Math.sin(e.friend * 7)) * 6;
         if (e.leaveT > 0) alpha *= clamp(1 - e.leaveT / 0.65, 0, 1);
       }
       if (alpha <= 0) continue;
@@ -1688,11 +1718,14 @@ class BattleScene {
       g.globalAlpha = 0.25 * alpha; g.fillStyle = '#0e0c1c';
       g.beginPath(); g.ellipse(Math.round(x + w / 2), Math.round(e.y + e.spr.h * sc + 4), w * 0.35, 3, 0, 0, Math.PI * 2); g.fill();
       g.globalAlpha = alpha;
-      const img = e.flashT > 0 && Math.floor(e.flashT * 30) % 2 === 0 ? e.white : e.spr.canvas;
+      const img = hitFlash || (!FX?.recoil && e.flashT > 0 && Math.floor(e.flashT * 30) % 2 === 0) ? e.white : e.spr.canvas;
       if (e.dying > 0 && !e.calm) {
         // poof: squash upward into sparkles
         const k = clamp(e.dying / 0.55, 0, 1);
         g.drawImage(img, Math.round(x - k * w * 0.1), Math.round(y + (e.spr.h * sc - h) - k * 6), Math.round(w * (1 + k * 0.2)), Math.round(h * (1 - k * 0.3)));
+      } else if (hsx !== 1 || hsy !== 1) {
+        const hw = Math.round(w * hsx), hh = Math.round(h * hsy);
+        g.drawImage(img, Math.round(x + (w - hw) / 2), Math.round(y + e.spr.h * sc - hh), hw, hh);
       } else g.drawImage(img, Math.round(x), Math.round(y + (e.spr.h * sc - h)), w, h);
       g.globalAlpha = 1;
       // status tags

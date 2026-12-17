@@ -545,10 +545,10 @@ const mystery = {
       'r4 o5 e8 f+8 g8 a8 b8 > c8', 'o5 b2 r2', 'o5 a4 f4 c4 r4', 'o5 d+2 f+4 r4',
       'r2 o5 e4. d+8', 'o5 e2 r2', 'r2 o5 b4. a+8', 'o5 b2 r4 g8 e8',
       'r4 o5 f8 a8 > c4 < b4', 'o5 a2 r2', 'r4 o5 f+8 d+8 < b8 a8 g8 f+8', 'o4 d+2 r2',
-    ), { duty: 0.125, vol: 0.44, vib: 1.4, gate: 0.9 }),
-    harm(rep(8, 'o6 e16 r16 r8 r4 o6 d+16 r16 r8 r4 | o6 e16 r16 r8 r4 o6 f16 r16 r8 r4'), { duty: 0.25, vol: 0.14, gate: 0.4, decay: 0.05 }),
-    bass(part(4, [[myChart, B.sneak]], BV), { vol: 0.58, gate: 0.4 }),
-    kit(drums(16, { main: 'v8k8 r8 v4h8 r8 v8k8 r8 v4h8 v4h8' }), { vol: 0.36 }),
+    ), { duty: 0.125, vol: 0.52, vib: 1.4, gate: 0.9 }),
+    harm(rep(8, 'o6 e16 r16 r8 r4 o6 d+16 r16 r8 r4 | o6 e16 r16 r8 r4 o6 f16 r16 r8 r4'), { duty: 0.25, vol: 0.18, gate: 0.4, decay: 0.05 }),
+    bass(part(4, [[myChart, B.sneak]], BV), { vol: 0.66, gate: 0.4 }),
+    kit(drums(16, { main: 'v8k8 r8 v4h8 r8 v8k8 r8 v4h8 v4h8' }), { vol: 0.42 }),
   ],
 };
 
@@ -953,13 +953,13 @@ const comedy = {
       'o5 g8 r8 b-8 r8 > d8 r8 r4', 'o6 c+8 r8 d4 r2',
       'o5 f8 r8 d8 r8 o4 b-8 r8 r8 b-16 b-16', 'o4 a8 r8 b-8 r8 a8 r8 g8 r8',
       'o4 f8 r8 e8 r8 d4 r4', 'r2 o4 e16 r16 f16 r16 g+8 r8',
-    ), { duty: 0.5, vol: 0.46, vib: 0, gate: 0.3, decay: 0.06 }),
-    harm(part(4, [[comedyChart, comedyPlink]], harmVoice(57)), { duty: 0.25, vol: 0.2, gate: 0.3, decay: 0.05 }),
-    bass(part(4, [[comedyChart, comedyTiptoe]], BV), { vol: 0.6, gate: 0.3 }),
+    ), { duty: 0.5, vol: 0.54, vib: 0, gate: 0.3, decay: 0.06 }),
+    harm(part(4, [[comedyChart, comedyPlink]], harmVoice(57)), { duty: 0.25, vol: 0.24, gate: 0.3, decay: 0.05 }),
+    bass(part(4, [[comedyChart, comedyTiptoe]], BV), { vol: 0.66, gate: 0.3 }),
     kit(drums(16, {
       main: 'v6k8 r8 v4h8 r8 v5k8 r8 v4h8 r8',
       fill: 'v6k8 r8 v4h8 r8 v8t16 v7t16 v6t16 v5t16 r4',
-    }), { vol: 0.34 }),
+    }), { vol: 0.4 }),
   ],
 };
 
@@ -1019,11 +1019,70 @@ const credits = {
   ],
 };
 
+// ---- HOME: cosy houses and apartments — slippers, a sofa, a kettle (F major) ----------------
+// The little "I'm home" motif is C-A-F (bars 1, 5, 9 and the cadence in bar 16).
+const homeChart = {
+  A: 'F | Am7 | Bb | C7 | F | F7 | Bb Bbm6 | F C7',
+  A2: 'F | Am7 | Bb | C7 | Dm7 | G7 | Gm7 C7 | F',
+  B: 'Bb | Bb | Am7 | Dm7 | Gm7 | C7 | Am7 D7 | Gm7 C7',
+};
+const homeMel = bars(
+  'o5 c4 < a8 f8 r8 f8 g8 a8', 'o5 c4 e4 d8 c8 < a4', 'o4 b-4 > d8 f8 a4 g8 f8', 'o5 e4 g4 c2',
+  'o5 c4 < a8 f8 r8 f8 g8 a8', 'o5 c4 e-8 d8 c4 < a4', 'o5 d4 f4 d-4 f4', 'o5 c4 < a4 b-4 g4',
+  'o5 f4 c8 < a8 r8 a8 b-8 > c8', 'o5 e4 g4 e8 c8 < a4', 'o5 d4 f8 a8 > c4 < b-8 a8', 'o5 g2 b-4 g4',
+  'o5 f4. e8 d4 c4', 'o4 b4 > d4 f4 d4', 'o5 d4 < b-4 > c4 e4', 'o5 c4 < a4 f2',
+  'o5 d8 f8 r8 f8 g8 f8 d4', 'o5 b-4 a8 g8 f4 r4', 'o5 c8 e8 r8 e8 g8 e8 c4', 'o5 a4 g8 f8 d4 r4',
+  'o5 b-8 a8 g8 f8 d8 f8 g8 a8', 'o6 c16 c16 c16 c16 c2.', 'o5 c4 e4 f+4 a4', 'o5 g4 b-4 e4 g4', // bar 22: the kettle
+);
+const homeSecs = fn => [[homeChart.A, fn], [homeChart.A2, fn], [homeChart.B, fn]];
+const home = {
+  tempo: 88, loop: true, meter: 4, ch: [
+    lead(homeMel, { wave: 'tri', vol: 0.56, vib: 1, gate: 0.9 }),
+    harm(part(4, homeSecs(H.arp(0.5, [0, 2, 1, 2, 3, 2, 1, 2])), harmVoice(57)), { duty: 0.5, vol: 0.17, gate: 0.7, decay: 0.15 }),
+    bass(part(4, homeSecs(B.halves), BV), { vol: 0.5, gate: 0.8 }),
+    kit(drums(24, { main: 'v5k4 v2h8 v3h8 v4s4 v2h8 v3h8' }), { vol: 0.3 }),
+  ],
+};
+
+// ---- CAFE: cosy little city businesses — lazy swung coffee-shop lounge with a shop bell (Eb) ---
+const cafeChart = {
+  A: 'Ebmaj7 | Cm7 | Fm7 | Bb7 | Ebmaj7 | Ab7 | Gm7 C7 | Fm7 Bb7',
+  A2: 'Ebmaj7 | Cm7 | Fm7 | Bb7 | Gm7 | C7 | Fm7 Bb7 | Ebmaj7',
+  B: 'Abmaj7 | Db7 | Gm7 | C7 | Fm7 | Bb7 | Ebmaj7 | Bb7',
+};
+const cafeM = {
+  1: 'o5 g4 b-6 g12 d4 e-4', 2: 'o5 r6 c12 e-6 g12 b-4 g4', 3: 'o5 a-4 c6 e-12 f4 r4', 4: 'o5 d2 r6 b-12 a-6 f12',
+  6: 'o5 c4 e-6 g-12 f4 e-4', 7: 'o5 d6 f12 b-4 e6 g12 b-4', 8: 'o5 a-6 g12 f6 e-12 d4 r4',
+  10: 'o5 r6 c12 e-6 g12 b-6 > c12 d4', 11: 'o6 c4 < a-6 f12 e-4 c4', 12: 'o5 d4 f6 a-12 b-2',
+  13: 'o5 b-4. a8 g4 f4', 14: 'o5 e2 g4 b-4', 15: 'o5 a-4 c4 d6 f12 a-4', 16: 'o5 g2. r4',
+  17: 'o5 c6 e-12 g6 > c12 < b-4 g4', 18: 'o5 f2 a-4 b4', 19: 'o5 b-6 a12 g6 f12 d4 r4', 20: 'o5 e6 f12 g6 b-12 > c4 < b-4',
+  21: 'o5 a-4. g8 f4 c4', 22: 'o5 d4 f4 a-4 f4', 23: 'o5 e-2 r6 b-12 g6 e-12', 24: 'o5 f4 r4 a-6 f12 d4',
+};
+const cafeMel = bars(...[1, 2, 3, 4, 1, 6, 7, 8, 1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24].map(i => cafeM[i]));
+// "chick" comp: 3rd on beat 2, 7th on beat 4, like a lazy guitarist
+const cafeComp = (t, s) => { const g3 = t[1], g7 = t.length > 4 ? t[3] : t[2]; return s === 4 ? [[null, 1], [g3, 1], [null, 1], [g7, 1]] : [[null, 1], [g3, 1]]; };
+const cafeSecs = (a, b) => [[cafeChart.A, a], [cafeChart.A2, a], [cafeChart.B, b]];
+// the shop-door bell ("ding-dong") in the gaps at the end of each phrase
+const cafeBell = bars(rep(7, 'r1'), 'r2. o6 b-16 g8.', rep(7, 'r1'), 'r2. o6 b-16 g8.', rep(7, 'r1'), 'r4 o6 b-16 g8. r2');
+const cafe = {
+  tempo: 104, loop: true, meter: 4, ch: [
+    lead(cafeMel, { duty: 0.5, vol: 0.44, vib: 0.7, gate: 0.88 }),
+    harm(part(4, cafeSecs(cafeComp, cafeComp), harmVoice(55)), { duty: 0.25, vol: 0.17, gate: 0.55, decay: 0.08 }),
+    { wave: 'sine', vol: 0.12, gate: 0.8, decay: 0.2, mml: part(4, cafeSecs(H.arp(0.5, [0, 1, 2, 3, 2, 1, 2, 3]), H.arp(0.5, [0, 1, 2, 3, 2, 1, 2, 3])), harmVoice(60)) }, // rhodes
+    bass(part(4, cafeSecs(B.halves, B.walk), BV), { vol: 0.55, gate: 0.8 }),
+    { wave: 'pulse', duty: 0.125, vol: 0.18, gate: 0.95, decay: 0.12, mml: cafeBell },
+    kit(drums(24, {
+      main: 'v7k6 v3h12 v6s6 v3h12 v5h6 v3h12 v6s6 v4h12',
+      fill: 'v7k6 v3h12 v6s6 v3h12 v6s6 v6s12 v7s6 v8s12',
+    }), { vol: 0.3 }),
+  ],
+};
+
 export const MUSIC = {
   title, park, suburb, city, construction, office, underground, interior, shop,
   battle, boss, final, victory, levelup, friend, sad, parade, gameover, mystery,
   goose, lab, drain, cityhall, subway, rooftop, minigolf, mall, credits,
-  mom, heartroot, gnomes, hq, danger, comedy, night,
+  mom, heartroot, gnomes, hq, danger, comedy, night, home, cafe,
 };
 
 export const TRACK_FOR_MAP_DEFAULT = {
@@ -1031,4 +1090,5 @@ export const TRACK_FOR_MAP_DEFAULT = {
   office: 'office', underground: 'underground', interior: 'interior',
   lab: 'lab', drain: 'drain', cityhall: 'cityhall', subway: 'subway', rooftop: 'rooftop',
   minigolf: 'minigolf', mall: 'mall', heartroot: 'heartroot', hq: 'hq', goose: 'goose', night: 'night',
+  home: 'home', cafe: 'cafe',
 };

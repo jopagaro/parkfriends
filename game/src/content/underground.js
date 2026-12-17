@@ -193,7 +193,7 @@ defineMap('under_entry', {
     crystal(m, 18, 21, 1); crystal(m, 19, 22, 2, false);
     P(m, ['puddle'], 22, 23, { size: 1, solid: false });
     critter(m, 'bat_entry', 27, 21, 'bat', 'Bat', ['Squeak. (I\'ve been hanging upside down in this cave for six years. Your whole party is upside down. I\'m just saying.)']);
-    critter(m, 'mouse_entry', 16, 23, 'mouse', 'Cave Mouse', (g) => g.flag('ch8.excavator') ? 'The big rumbling stopped! I can hear myself chew again!' : 'Every time the drill goes, all my cheese falls off the shelf. I don\'t have a shelf. It\'s a metaphor. I do have cheese.', { wander: 2 });
+    critter(m, 'mouse_entry', 16, 23, 'mouse', 'Cave Mouse', (g) => g.flag('ch8.excavator') ? 'The rumbling stopped. First quiet night since Tuesday. I didn\'t know what to do with it. I just lay there. I think that was sleep.' : 'Every time the drill goes, all my cheese falls off the shelf. I don\'t have a shelf. It\'s a metaphor. I do have cheese.', { wander: 2 });
     wallDecor(m, 12, 0.18);
 
     m.onEnter(function* (g) {
@@ -387,11 +387,11 @@ defineMap('under_roots', {
     m.enemy('worm', 50, 24, { wander: 3 });
 
     // cave life in every chamber
-    critter(m, 'bat_roots', 9, 7, 'bat', 'Doris', ['Squeak. Doris. Bat. I hang here. The string-tangle roots are my bedroom. Please keep it down, I work nights.', 'Squeak. (If you\'re looking for the HUM, it\'s not in my bedroom. My bedroom just snores.)'], { wander: 0 });
+    critter(m, 'bat_roots', 9, 7, 'bat', 'Doris', ['Squeak. Doris. Bat. I hang here. The string-tangle roots are my bedroom. Please keep it down, I work nights.', 'Squeak. (If you\'re looking for the HUM, that\'s not it. That\'s my roommate snoring. His name is Gerald. Not that Gerald. We get that a lot.)'], { wander: 0 });
     critter(m, 'worm_roots', 13, 22, 'worm', 'Wesley', (g) => g.flag('under.knotOpen') ? 'The big knot opened? Huh. I\'ve been trying to get through there since Tuesday. I just went around. Through the dirt. Like a worm.' : 'You\'re choosing a tunnel? I never choose. I just eat forward. Whatever\'s in front of me, that\'s my tunnel.', { wander: 2 });
-    critter(m, 'mouse_roots', 7, 43, 'mouse', 'Pip-Squeak', ['Are you the Pip? THE Pip? From the news? I\'m your biggest fan. I\'m also your smallest fan. I\'m a mouse.'], { after: function* (g) { yield g.say(I, 'I have fans. Underground. This is the best day of my career.'); } });
+    critter(m, 'mouse_roots', 7, 43, 'mouse', 'Pip-Squeak', ['Are you the Pip? THE Pip? From the news? I\'m your biggest fan. I\'m also your smallest fan. I\'m a mouse.'], { after: function* (g) { yield g.say(I, 'I have fans. Underground. I\'m big in caves.'); } });
     critter(m, 'snail_roots', 41, 38, 'snail', 'Sheldon', ['Snail. Sheldon. Been crossing this cave since 2009. Halfway now. Don\'t rush me.'], { after: function* (g) { yield g.say(S, '...Take your time.'); yield g.say('Sheldon', 'Finally. Somebody gets it.'); } });
-    critter(m, 'owl_roots', 63, 11, 'owl', 'Owl', ['Hoo. Who. Hoo is that hummingbird? He keeps saying he\'s a "vibe." Nobody\'s a vibe. Hoo would say that.']);
+    critter(m, 'owl_roots', 63, 11, 'owl', 'Owl', ['Hoo. That hummingbird keeps telling everyone he\'s a "vibe." I\'ve been an owl for thirty years. I have never once been a vibe. I\'ve been a presence.']);
     // hub landmark: an old lantern post with a sign
     P(m, ['lamp'], 29, 21, { lit: true });
     thing(m, ['sign'], 30, 21, function* (g) {
@@ -1253,8 +1253,10 @@ defineMap('under_heart', {
       yield g.say(null, 'A little pile of things left for the Heartroot: acorns, a bottle cap, a marble, a dog biscuit, a drawing of a tree in crayon. Animals have been leaving gifts down here for a long time.');
       yield g.say(H, '...Somebody left an acorn. A good one. They didn\'t even name it. ...That\'s so generous.');
     });
+    critter(m, 'owl_heart', 7, 18, 'owl', 'Old Owl', (g) => g.flag('ch8.theow') ? 'Hoo. Listen to it now. It\'s humming in a major key. I\'ve been down here two hundred years and I\'ve never heard it in a major key.' : 'Hoo. I\'ve lived down here since the oak was an acorn. It used to hum lullabies. Lately it hums like someone pacing a hallway at 3 AM.', { wander: 0 });
+    critter(m, 'mouse_heart', 33, 18, 'mouse', 'Pilgrim Mouse', ['I walked here from the Lost & Found to leave a crumb at the big root. It\'s a tradition. I started it this morning. Tradition has to start somewhere.'], { wander: 1 });
     critter(m, 'moth_heart', 13, 25, 'butterfly_big', 'Cave Moth', ['...the light... the big root... it\'s the biggest lamp I have ever seen. I could look at it forever. I might.'], { wander: 2 });
-    critter(m, 'bat_heart', 27, 25, 'bat', 'Bat', (g) => g.flag('ch8.theow') ? 'Squeak. (It\'s humming a different song now. It\'s a happy one. I can tell because I\'m a bat. We have the best ears.)' : 'Squeak. (Be gentle with it. It\'s been crying in a frequency only bats and roots can hear. Bats have been crying too. Out of sympathy.)');
+    critter(m, 'bat_heart', 27, 25, 'bat', 'Bat', (g) => g.flag('ch8.theow') ? 'Squeak. (It\'s humming a different song now. Major key. You can\'t hear it, it\'s a frequency thing. Trust me. It\'s a banger.)' : 'Squeak. (Be gentle with it. It\'s been crying in a frequency only bats and roots can hear. Bats have been crying too. Out of sympathy.)');
     P(m, ['root'], 17, 29, { w: 2, seed: 3, solid: false }); P(m, ['root'], 21, 29, { w: 2, seed: 9, solid: false });
     crystal(m, 18, 31, 0); crystal(m, 22, 32, 1);
     wallDecor(m, 52, 0.22, ['crystal', 'root', 'shroom', 'stalag', 'pebble', 'crystal']);

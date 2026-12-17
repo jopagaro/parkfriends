@@ -103,9 +103,10 @@ defineMap('lumen_lab', {
       post8: "Less dirt on the thirtieth floor carpet these days. Mr. Lumen's outside more. I... miss it a little. I've started tracking some in myself.",
     });
     worker(m, 'lumen_lab_waiter', 2, 5, {
-      look: LOOK.worker4, name: 'Associate', dir: 'up',
-      lines: [["I pressed the elevator button eight minutes ago. I won't press it again. It knows what it did."],
-        ["Is the elevator coming? Don't answer. I'm practicing patience. It's in my development plan."]],
+      look: LOOK.worker4, name: 'Deck Associate', dir: 'up',
+      lines: [["I build the slides for the thirtieth floor. Not the words. Someone else does the words. A third guy makes the words smaller.",
+        "My best work is slide fourteen of the Bellwether deck: a stock-photo family laughing at a salad. I found that salad. It took me a week."],
+        ["Elevator's slow. I'm presenting on 30. They said \"bring the deck.\" Nobody said which deck. I brought all of them. They're the same deck in different fonts."]],
       post8: "A guy passed me on the stairs this morning going UP. Wheezing. Wouldn't take a granola bar. Said he was \"doing it properly.\"",
     });
     worker(m, 'lumen_stairguy_12', 1, 4, {
@@ -165,8 +166,9 @@ defineMap('lumen_lab', {
       post8: ["I asked the park if it wanted to be backed up. Professor Plumb lent me a Rootphone.", "The park said \"no thank you.\" Very polite. I'm respecting its wishes."],
     });
     worker(m, 'lumen_sysadmin', 1, 15, {
-      look: LOOK.worker1, name: 'Sysadmin', dir: 'right',
-      lines: [["Zzz... have you tried... turning it off... zzz... and on..."], ["Zzz... the root password... is... zzz... root..."]],
+      look: LOOK.worker1, name: 'Sysadmin (On Call)', dir: 'right',
+      lines: [["(He is asleep on a pile of spare keyboards. His pager is taped to his forehead.)", "Zzz... ticket closed... resolution... user was a goose... zzz..."],
+        ["Zzz... everybody's password... is their dog's name... and every dog... is named Password1... zzz..."]],
       post8: "Zzz... it was a tree... zzz... the whole network... it was a tree the whole time...",
     });
     m.check(11, 9, function* (g) {
@@ -182,7 +184,7 @@ defineMap('lumen_lab', {
         post7: "New model: predicts whether Victor comes back. It keeps outputting a picture of a tree. I didn't train it on trees. I didn't train it on pictures.",
         post8: ["I'm modeling root networks now. Turns out the whole neighborhood is one organism.", "My manager asked for a slide. I sent him a leaf."] },
       { id: 'lumen_tyler', name: 'Growth Hacker', look: LOOK.worker1,
-        lines: [["I'm a growth hacker. I hack growth.", "Last quarter I grew the newsletter 400% by subscribing everyone who has ever walked past the building. Including a dog. He opens every email."]],
+        lines: [["Growth hacker. My OKR is \"up.\" Not up what. Just up. Every Friday I chart it, and it's always up, because I make the chart.", "Last quarter I grew the newsletter 400% by subscribing everyone who has ever walked past the building. Including a dog. He opens every email."]],
         post8: "Growth hacking's different now. I planted a tomato. It's growing. I didn't hack it at all. I'm scared of how good it feels." },
     ], 1);
     pod(m, 24, 3, [
@@ -230,7 +232,7 @@ defineMap('lumen_lab', {
       ['lumen_po', 21, 8, 'left', 'Product Owner', LOOK.worker2,
         ["The ticket says \"Remove root (big).\" Estimated at three points.", "I think it might be more than three points. I think it might be all the points."]],
       ['lumen_eng', 19, 7, 'down', 'Engineer', LOOK.nikhil,
-        ["I've asked what \"the root\" is three times. Nobody has told me.", "They say it \"blocks the critical path.\" I said, literally? They said yes. Literally."]],
+        ["I asked what \"the root\" is. They added me to a channel called #root-sync. Two hundred people. No messages. Everyone's waiting for someone else to say it first.", "They say it \"blocks the critical path.\" I said, literally? They said yes. Literally."]],
       ['lumen_carl', 19, 9, 'up', 'Carl', LOOK.gary,
         ["(Carl's legs are shaking.)", "I'm fine. I'm totally fine. I'm the last one standing. I mean everybody's standing. I mean I'll be the last one. I have to be."]],
     ];
@@ -257,7 +259,7 @@ defineMap('lumen_lab', {
       look: LOOK.brett, name: 'Chief Synergy Officer', wander: 2,
       lines: [["Synergy is when one plus one equals three. I've been asked to produce the third one by Friday."],
         ["I synergize. I align. I leverage. On weekends I fish. Just regular fishing. It's the only thing I do that isn't a metaphor."],
-        ["Welcome to the Synergy Lab! Everything here is a lab. The couch is a lab. That plant is a lab. I am, in some sense, a lab."]],
+        ["My business card says CHIEF SYNERGY OFFICER on the front, and CHIEF SYNERGY OFFICER on the back. Front and back, fully aligned. That's the job, really."]],
       post7: "Victor's gone dark. In a company this size, a founder going dark creates a vacuum. I'm filling it with synergy. It's not working. It just makes the vacuum feel aligned.",
       post8: "Synergy is when a turtle, a squirrel, a hedgehog, a hamster and a duck walk into a skyscraper and fix it. I've been asked to produce a slide about it. I'm just going to put a picture of you.",
     });
@@ -294,7 +296,7 @@ defineMap('lumen_lab', {
     worker(m, 'lumen_comp1', 12, 14, {
       look: LOOK.worker1, name: 'Compliance Associate', dir: 'right',
       lines: ["Compliance. I check that people have checked things.", "Somebody checks me. I've never met them. I assume it's Dale. It might be a box."],
-      mid: { when: s => s.flag('lumen.daleBeaten'), text: "Dale walked out without his lanyard. I've never seen his neck. It's a normal neck. It's unsettling how normal it is." },
+      mid: { when: s => s.flag('lumen.daleBeaten'), text: "Dale left his lanyard on the desk. Without a lanyard he's technically a visitor, so I signed him out. He thanked me. Very formally. I think he'd been waiting years for someone to sign him out." },
       post8: "New initiative: we make sure the frogs in the lobby fountain are happy. They are. They comply completely. Best department I've ever worked in.",
     });
     m.present(13, 15, 'lumen_ergo_cushion', 'lumen.present.ergo');
@@ -392,7 +394,7 @@ defineMap('lumen_lab', {
       s.set('lumen.labArrive');
       yield g.wait(0.3);
       yield g.say(null, 'Floor 12 smells like whiteboard markers and a server that has been running since before any of you were born. Except Shelly.');
-      if (inParty(s, 'spike')) yield g.say('Spike', 'A "Synergy Lab." I once competed in a show held in a converted lab. The lighting was unforgivable. I won anyway.');
+      if (inParty(s, 'spike')) yield g.say('Spike', 'A "Synergy Lab." I once shared a green room with a poodle who called herself "a brand." She won Best in Show. I have never fully recovered.');
       if (inParty(s, 'pip')) yield g.say('Pip', 'Look at all these beanbags. This is where the ideas happen. I can feel my business growing just standing here. It\'s growing sideways.');
       yield g.say('Shelly', 'Compliance is at the far end. Dale is there.');
       yield g.objective('Find Dale\'s office in Compliance (southeast corner of Floor 12).');
@@ -428,7 +430,7 @@ function* daleBoss(g) {
   }
   if (inParty(s, 'quack')) {
     yield g.say('Dale', ['Item five. Duck.', '(Dale flips several pages. He flips them back.)', 'Your paperwork is... fine, actually. It\'s very neat. Thank you. Nobody ever...thank you.']);
-    yield g.say('Quack', 'I-I like forms. They tell you what to do. When you don\'t know what to do.');
+    yield g.say('Quack', 'I like forms. They tell you what to do. When you don\'t know what to do.');
     yield g.say('Dale', '...Yes. Exactly. That is exactly what they are for.');
     yield g.wait(0.4);
   }
@@ -533,7 +535,7 @@ defineMap('lumen_exec', {
     PA(m, ['table'], 4, 15, { color: '#5a3a2a', mug: true });
     m.solid(3, 15, 3, 1);
     m.check(3, 15, function* (g) {
-      yield g.say(null, 'The boardroom table. In the middle, a speakerphone shaped like a starfish. On it, a printed agenda. Item 1: "Finishing." Item 2: "Afterwards?" Item 2 has a question mark nobody can explain.');
+      yield g.say(null, ['The boardroom table. A speakerphone shaped like a starfish. A printed agenda. Item 1: "Finishing." Item 2: "Afterwards?" Item 3: "Lunch (pending Item 2)."', 'The board has never once made it to lunch.']);
     }, { w: 3 });
     const board = [
       ['lumen_ex_cfo', 2, 15, 'right', 'CFO', LOOK.worker4,
@@ -665,7 +667,7 @@ defineMap('lumen_exec', {
     }, { w: 4 });
     PA(m, ['sofa'], 21, 15, { dx: 8, color: '#2e4a3a', pillow: '#c8a040' });
     m.solid(21, 15, 2, 1);
-    m.check(21, 15, function* (g) { yield g.say(null, 'A green leather couch nobody has ever sat on. There\'s still a plastic tag on one arm: "DO NOT REMOVE UNDER PENALTY OF LAW." Nobody has dared.'); }, { w: 2 });
+    m.check(21, 15, function* (g) { yield g.say(null, 'A green leather couch. A brass card on the arm: "EXECUTIVE SEATING (CEREMONIAL)." Nobody has ever felt senior enough to sit on it. That includes the man who bought it.'); }, { w: 2 });
     PA(m, ['table'], 17, 16, { color: '#7a4a30', mug: false });
     m.solid(16, 16, 3, 1);
     m.check(16, 16, function* (g) {
@@ -919,7 +921,7 @@ function* victorScene(g) {
   g.refresh();
   yield g.wait(0.4);
   // party reactions
-  if (inParty(s, 'hazel')) yield g.say('Hazel', ['He\'s going down there. He\'s going DOWN there. Okay. Okay okay okay.', 'So we follow him. We follow a man down a hole. That\'s a normal sentence. I\'ve said worse sentences. I said one this morning.']);
+  if (inParty(s, 'hazel')) yield g.say('Hazel', ['He\'s going down there. He\'s going DOWN there. In a SUIT.', 'So we follow him. We follow a man down a hole. That\'s a normal sentence. I\'ve said worse sentences. I said one this morning.']);
   if (inParty(s, 'spike')) yield g.say('Spike', 'That is the saddest model I have ever seen. And I have been to dog shows where the dogs are mostly hair.');
   if (inParty(s, 'pip')) yield g.say('Pip', 'I\'m going to be honest. I still kind of want the model.');
   if (inParty(s, 'quack')) yield g.say('Quack', ['The drill shaft. That\'s where it all— I don\'t want to go back there.', '...We\'re going back there, aren\'t we.']);

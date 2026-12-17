@@ -17,7 +17,7 @@ const RESIST = {
   p_bev: { stop: true, line: ['Ranger hat. Wide brim. The hum bounced right off. These hats are regulation for a reason.', 'I\'m setting up a towel station back here for when this is over. Go find whatever\'s making that hum. Follow the chanting. It gets louder. It gets worse.'] },
   p_cart_lemon: { line: ['Shh! Get down! ...Oh. You\'re animals. Animals are fine. It only gets people.', 'I hid behind the cart. Carts are signal-proof. Also lemonade-proof, it turns out. I drank the whole stock. I\'m vibrating.'] },
   p_cart_corn: { line: ['Psst. Down here. Behind the corn.', 'The second the humming started I got behind the cart. Kettle corn is very loud when you eat it. Couldn\'t hear a thing. I\'ve eaten nine bags.'] },
-  p_cart_pretzel: { line: ['Oh thank goodness. Something with pants. Well. Fur. Close enough.', 'Mr. Okonkwo from the bakery walked past me eight times saying "low-hanging fruit." He was not wearing ANYTHING. I\'ve bought bread from that man for twenty years.'] },
+  p_cart_pretzel: { line: ['Oh thank goodness. Something with pants. Well. Fur. Close enough.', 'Mr. Okonkwo from the bakery walked past me eight times saying "per my last email." He has never sent an email. He doesn\'t own a computer. He owns a bread.'] },
   p_cart_snow: { line: ['I climbed in the snow-cone cooler. Cold, but signal-proof. I can\'t feel my legs, which, honestly, is the least strange thing happening today.'] },
   p_fan11: { stop: true, line: ['I had my hearing aid turned off. Didn\'t hear a thing.', 'I looked up from my crossword and the whole town had forgotten its trousers. At my age, you\'ve seen it all. Today I saw it all at once.'] },
   p_pell: { stop: true, line: ['I was asleep. On this bench. I sleep through everything. I slept through 1977.', 'Doug kept watch. Doug says it was "a lot."'] },
@@ -49,7 +49,7 @@ function wrapNpcs(b) {
 }
 
 // ---------------------------------------------------------------- map dressing
-const CHANTS = ['ALIGNMENT.', 'CIRCLE BACK.', 'LET\'S TAKE THIS OFFLINE.', 'PER MY LAST EMAIL.', 'LEVERAGE.', 'MOVE THE NEEDLE.', 'SYNERGY.', 'BANDWIDTH.', 'LOW-HANGING FRUIT.', 'DEEP DIVE.', 'WIN-WIN.', 'QUICK SYNC.', 'BOIL THE OCEAN.', 'PARKING LOT THAT.', 'ACTION ITEM.', 'TOUCH BASE.'];
+const CHANTS = ['ALIGNMENT.', 'CIRCLE BACK.', 'LET\'S TAKE THIS OFFLINE.', 'PER MY LAST EMAIL.', 'LEVERAGE.', 'MOVE THE NEEDLE.', 'SYNERGY.', 'BANDWIDTH.', 'KEY LEARNINGS.', 'DEEP DIVE.', 'WIN-WIN.', 'QUICK SYNC.', 'BOIL THE OCEAN.', 'PARKING LOT THAT.', 'ACTION ITEM.', 'NET-NET.'];
 const ASIDES = [
   [H, 'They\'re just... going in a circle. A very small circle. Like a squirrel who lost an acorn, but sadder.'],
   [K, 'I\'ve seen dogs do that before a nap. This is not before a nap.'],
@@ -64,15 +64,15 @@ const FOES = [ // [x, y, encounter]
   [45, 12, 'parade_synced_big'], [68, 9, 'parade_synced_big'],
 ];
 const SNAP = [
-  'Why am I holding a quarterly report. Why am I NAKED.',
+  'Why do I have a pie chart. I don\'t have a job. I\'m retired. I\'m SO retired.',
   'I was at brunch. I was at BRUNCH. And then a hum. And then... leverage.',
   'Please don\'t look at me. I\'m going to move to a different town. I\'m going to move to Florida.',
   'I said "circle back" to my own grandmother. She circled back. She\'s still circling. Somebody should go get her.',
-  'I have a towel now. I\'m never taking it off. I\'m going to be buried in this towel.',
-  'Did I... "touch base" with you? I\'m so sorry. I don\'t even work in an office. I\'m a florist.',
+  'I\'m never taking this towel off. I\'m wearing it to my daughter\'s wedding. She doesn\'t know yet.',
+  'Did I... "loop you in"? I\'m so sorry. I don\'t even work in an office. I\'m a florist.',
   'Thanks. Weird question: where are my pants? ...Weird follow-up: where are EVERYONE\'S pants?',
   'I reply-all\'d the whole parade. With my mouth. I\'m so ashamed.',
-  'I was wearing only a tie. ONLY a tie. My kids are going to hear about this at school. From other kids. Whose parents were ALSO only wearing ties.',
+  'I was wearing only a lanyard. Like Dale. I have never once wanted to be like Dale.',
   'I scheduled a quick sync with a pigeon. He accepted. He was there before me. He had notes.',
 ];
 
@@ -149,7 +149,7 @@ export function* synergyArrive(g) {
   yield g.say(K, 'Hazel. We\'re all naked. We\'re animals.');
   yield g.say(H, '...Oh, thank goodness. Wait. Are WE— no. Fur. We have fur. Okay. Okay okay.');
   yield g.say(I, 'Business opportunity. Towels. Huge markup. Nobody look at me, I\'m doing math.');
-  yield g.say(Q, 'That hum... it\'s like the Rootphone, but backwards. The park says "ow." This one says "per my last email."');
+  yield g.say(Q, 'The park says "ow." This one says... "per my last email."');
   yield g.say(S, '...Somebody did this to them.');
   yield g.say(null, 'The bunting is gone. In its place, all the way down the route: gray banners with a smiling logo. WELCOME TO LUMEN TOWNSHIP.');
   yield g.objective('Bellwether has been "aligned." Follow the hum east along the parade route and find its source.');
@@ -198,10 +198,10 @@ function* snapOut(g) {
   yield g.say(null, 'Victor drapes the towel over Dale\'s shoulders. Dale looks down. Dale looks up. Dale looks at the entire town of Bellwether looking at Dale.');
   yield g.say('Dale', 'Victor. The town was operating in silos. I just wanted everyone... aligned.');
   yield g.say('Victor Lumen', 'They WERE aligned, Dale. They were aligned on having a parade.');
-  yield g.say('Dale', '...I\'ve prepared an apology deck.');
+  yield g.say('Dale', '...Could we schedule a quick sync about what just happened?');
   yield g.say('Victor Lumen', 'No.');
-  yield g.say('Dale', 'Slide one is just a towel.');
-  yield g.say('Victor Lumen', '...Fine. Slide one.');
+  yield g.say('Dale', '...A slow sync?');
+  yield g.say('Victor Lumen', 'Put your towel on properly, Dale.');
   yield g.say(I, 'Shelly. Full disclosure. I sold eleven towels during that fight. I\'m donating the money. To towels.');
   yield g.say(Q, '...It\'s quiet now. The good kind.');
   yield g.say(S, '...Yes.');
@@ -212,13 +212,15 @@ function* snapOut(g) {
   yield g.fade('in', 0.9);
   yield g.say(null, 'Ten minutes later. Everybody in Bellwether is wearing a towel, or two, or, in Mr. Pell\'s case, six. Nobody talks about it. Everybody talks about it.');
   yield g.say(null, 'The gray banners are coming down. Under them, the bunting was there the whole time: red and cream, blue and gold.');
+  yield g.say(null, 'Over Lumen\'s groundbreaking sign, somebody has taped a note: "RESCHEDULED: NEVER. COME TO THE PARADE INSTEAD."');
   yield g.say('Mayor Pruitt', 'Ahem. Bellwether. As your mayor, I want to say: that happened.');
   yield g.say('Mayor Pruitt', '...Let\'s never put it in the minutes.');
+  yield g.say('Mayor Trashley', 'Too late! It\'s in the minutes! It\'s ALL of the minutes!');
   yield g.say(null, 'The crowd laughs. Somebody laughs too hard and has to sit down. The marching band picks their instruments back up.');
-  yield g.say('Drummer', 'From the top! ONE, TWO, ONE TWO THREE FOUR!');
   g.music && g.music('parade');
   yield g.say(H, 'Everybody came. EVERYBODY came. In towels, but they came!');
-  yield g.say(K, 'Even the vending machine. Somebody unplugged it and carried it here. It was the only one of us dressed for it.');
+  yield g.say(K, 'Even the vending machine. It\'s the only one here who didn\'t need a towel. It\'s being very smug about it.');
+  yield g.say(I, 'I\'m going to talk to every single person. I\'m going to sell at least four Mystery Bags. The mystery is: they\'re empty. The mystery is the bag.');
   yield g.say(Q, '...Shelly?');
   yield g.say(S, 'Yes, Quack?');
   yield g.say(Q, 'Nothing. I just like saying your name. Out loud. With everybody here.');

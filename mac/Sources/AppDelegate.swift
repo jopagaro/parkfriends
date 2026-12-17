@@ -42,6 +42,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         if let test = SelfTest.fromCommandLine(app: self) {
             selfTest = test
             onFirstLoad = { test.start() }
+            // A self-test run quits itself a few seconds after boot. Say so in the title bar, so
+            // nobody mistakes it for a playable copy that "crashed" when it closes.
+            window.title = "Park Friends (self-test, closes automatically)"
         }
         loadGame()
     }

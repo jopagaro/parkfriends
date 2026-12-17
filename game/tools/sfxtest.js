@@ -133,11 +133,23 @@ async function analyzeMusic(seconds = 6) {
   log('analyzed', songNames.length, 'songs');
   return out;
 }
+// click audit: envelope-probe renders (every source = constant 1.0), list one-sample gain steps
+async function clickAudit(thr = 0.005) {
+  const P = { probe: true, jump: thr }, rows = [], out = {};
+  const run = async (k, f, sec) => { const r = await renderOffline(f, sec, 44100, 0.5, P); if (r.clicks.length) out[k] = r.clicks.slice(0, 5); rows.push(`<tr><td>${k}</td><td class="${r.clicks.length ? 'warn' : 'ok'}">${r.clicks.length}</td><td>${r.clicks.slice(0, 3).map(c => c.join('s/')).join(', ')}</td></tr>`); };
+  for (const name of Object.keys(sfx)) await run('sfx.' + name, () => sfx[name](), 2.5);
+  await run('talk spam', at => { for (let i = 0; i < 60; i++) at(i * 0.03, () => sfx.talk([0.62, 1, 1.45, 1.75][(i / 6 | 0) % 4])); }, 2.2);
+  for (const name of songNames) await run('music.' + name, () => playMusic(ALL_SONGS[name], true), 5);
+  $('analysis').innerHTML = `<table><tr><th>click audit (step &gt; ${thr})</th><th>steps</th><th>first (time/size)</th></tr>${rows.join('')}</table>`;
+  log('click audit:', Object.keys(out).length ? Object.keys(out).length + ' with steps' : 'clean');
+  return out;
+}
 $('anSfx').onclick = analyzeSfx;
 $('anMus').onclick = () => analyzeMusic();
 
 // live stats -----------------------------------------------------------------
 setInterval(() => { $('stats').textContent = JSON.stringify({ ...audioStats(), current: songNames.find(n => ALL_SONGS[n] === audio.current) ?? null }, null, 1); }, 250);
 
-window.__sfxtest = { analyzeSfx, analyzeMusic, songs: ALL_SONGS, fire, speak, audioStats };
+$('anClk').onclick = () => clickAudit();
+window.__sfxtest = { clickAudit, analyzeSfx, analyzeMusic, songs: ALL_SONGS, fire, speak, audioStats };
 log('bench ready');

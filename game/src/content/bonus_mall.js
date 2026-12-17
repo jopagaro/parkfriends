@@ -4,7 +4,7 @@
 //   bonus_mall_upper  — Concourse 2: the kiosk guy, the mall-walker gang (race or fight)
 //   bonus_mall_santa  — Santa's Village (Seasonal Storage): Mall Santa, off-season. Friendly fight.
 // City entrance: the Galleria Courtesy Shuttle stop, placed via extendMap('city') on a free sidewalk tile.
-import { defineMap, extendMap } from '../world/map.js';
+import { defineMap, extendMap, buildMap } from '../world/map.js';
 import { T, isSolidTerrain } from '../art/terrain.js';
 import { register, ITEMS, ENEMIES, ENCOUNTERS, SHOPS } from '../game/data/registry.js';
 import { has, P, PA, PS, critter, LOOKS } from './bonus_common.js';
@@ -354,6 +354,83 @@ extendMap('city', m => {
     look: { skin: 'a', hair: '#d8d8d8', hairStyle: 'bald', shirt: '#3a8ac8', pants: '#c8b890', hat: 'cap', hatColor: '#3a5aa8' },
     when: s => s.flag('ch5.done'), talk: shuttleRide,
   });
+  // ---- discoverability (after ch5.done): Merle's flyer by the park gate + a Strider on her Outdoor Day
+  STOP_WHERE = describeStop(m, x, y, stage <= 2 && has('busstop'));
+  cityHints(m, STOP_WHERE);
+});
+
+// ---- "where is the shuttle?" in words, from the stop's real tile: nearest city landmark + side of town
+let STOP_WHERE = null;
+const CITY_MARKS = [['fromSubway', 'the subway stairs'], ['fromCityHall', 'City Hall'], ['fromPolice', 'the police station'],
+  ['fromThrift', 'the thrift store'], ['fromHospital', 'the hospital'], ['fromLaundromat', 'the laundromat'], ['fromCafe', 'the café'],
+  ['fromStore', 'the corner store'], ['fromLumen', 'the Lumen tower'], ['fromPark', 'the park gate']];
+function describeStop(m, x, y, shelter) {
+  let best = null, bd = Infinity;
+  for (const [sp, label] of CITY_MARKS) {
+    const p = m.spawnPoints[sp]; if (!p) continue;
+    const d = Math.hypot(p.x / TS - x, p.y / TS - y);
+    if (d < bd) { bd = d; best = label; }
+  }
+  const ns = y < m.h * 0.38 ? 'north' : y > m.h * 0.62 ? 'south' : '', ew = x < m.w * 0.3 ? 'west' : x > m.w * 0.7 ? 'east' : '';
+  const side = ns || ew ? `the ${ns}${ns && ew ? '-' : ''}${ew} side of downtown` : 'the middle of downtown';
+  return `${shelter ? 'the blue bus shelter' : 'the shuttle sign'} on ${side}${best && bd < 22 ? `, by ${best}` : ''}`;
+}
+// lazily, from other maps (the park flyer): build the city once so the hook computes the real spot
+function stopWhere() {
+  if (!STOP_WHERE) { try { buildMap('city'); } catch (e) { /* fall through */ } }
+  return STOP_WHERE || 'the blue bus shelter downtown';
+}
+// nearest tile to (tx,ty) whose 3x3 neighbourhood is empty, so a sign / standing NPC never pinches a path
+function freeNear(m, tx, ty, r, okTerrain) {
+  const bad = occupancy(m), W = m.w, H = m.h;
+  const free = (i, j) => i > 0 && j > 0 && i < W - 1 && j < H - 1 && !bad[j * W + i] && okTerrain(m.get(i, j));
+  let best = null, bs = Infinity;
+  for (let y = Math.max(1, ty - r); y <= Math.min(H - 2, ty + r); y++) for (let x = Math.max(1, tx - r); x <= Math.min(W - 2, tx + r); x++) {
+    let ok = true;
+    for (let j = -1; j <= 1 && ok; j++) for (let i = -1; i <= 1 && ok; i++) if (!free(x + i, y + j)) ok = false;
+    if (!ok) continue;
+    const sc = Math.hypot(x - tx, y - ty);
+    if (sc < bs) { bs = sc; best = [x, y]; }
+  }
+  return best;
+}
+const open5 = s => s.flag('ch5.done');
+const softGround = t => !isSolidTerrain(t) && t !== T.VOID && t !== T.ROAD && t !== T.CROSSWALK && t !== T.WATER && t !== T.DEEP;
+function flyer(where) {
+  return function* (g) {
+    yield g.say(null, ['A flyer, photocopied so many times the mall in the picture is mostly a rumor: "THE BELLWETHER GALLERIA — STILL OPEN! (MOSTLY!)"',
+      `"FREE COURTESY SHUTTLE from ${typeof where === 'function' ? where() : where}. Ask for Merle." Underneath, in pen: "THERE IS ONLY MERLE."`,
+      'Tear-off tabs along the bottom list the shuttle times. Every tab says "WHENEVER." None have been torn off. Shelly takes one. Somewhere, Merle feels it.']);
+  };
+}
+function cityHints(m, where) {
+  // 1) Merle's flyer on a noticeboard just inside the park gate (everyone walks past it)
+  const pk = m.spawnPoints.fromPark;
+  const fp = pk && freeNear(m, Math.floor(pk.x / TS) + 3, Math.floor(pk.y / TS) + 5, 9, WALKABLE);
+  if (fp) {
+    P(m, 'noticeboard', fp[0], fp[1], { when: open5 }) || P(m, 'sign', fp[0], fp[1], { when: open5 });
+    m.check(fp[0], fp[1], flyer(where), { when: open5 });
+  }
+  // 2) Philippa, a Strider on her mandatory Outdoor Day, loitering in the City Hall forecourt (the main plaza)
+  const ch = m.spawnPoints.fromCityHall;
+  const np = ch && freeNear(m, Math.floor(ch.x / TS) - 6, Math.floor(ch.y / TS) + 2, 10, WALKABLE);
+  if (np) m.npc('bonus_mall_philippa', np[0], np[1], {
+    look: { ...LOOKS.mallwalker2, shirt: '#e8c040', pants: '#4a5a8a', hat: 'cap', hatColor: '#f6f0e2' }, dir: 'down', when: open5,
+    talk: rot('Philippa (Strider, Outdoor Day)', 'philippa', [
+      ['Outdoor Day. Dolores makes every Strider take one a year, "for perspective." There\'s no carpet out here. No soft rock. Just weather, and nobody in charge of it.',
+        `If you want a real walk, the Galleria\'s running the courtesy shuttle again. It leaves from ${where}. Ask for Merle. There is only Merle.`],
+      'Out here people just walk wherever they want. No lanes. No formation. A man passed me on the LEFT. Before ten! I said nothing. I\'m saving it for Dolores.',
+      'Four more hours of Outdoor Day. Then I\'m on that shuttle, and it\'s twelve laps of the Grand Court to get the sky out of my system.',
+    ]),
+  });
+}
+// the park's south gate gets a copy of the flyer too (it's where you head when you're heading downtown)
+extendMap('park', m => {
+  const c = m.spawnPoints.fromCity; if (!c) return;
+  const fp = freeNear(m, Math.floor(c.x / TS) + 6, Math.floor(c.y / TS) - 2, 9, softGround);
+  if (!fp) return;
+  P(m, 'noticeboard', fp[0], fp[1], { when: open5 }) || P(m, 'sign', fp[0], fp[1], { when: open5 });
+  m.check(fp[0], fp[1], flyer(stopWhere), { when: open5 });
 });
 
 // ===================================================================== MAP 1 — COURT

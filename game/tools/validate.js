@@ -140,6 +140,9 @@ const hint = (id, pool) => { const s = L.suggest(String(id), pool); return s.len
 
 // ------------------------------------------------------------------ flag bookkeeping
 const SETS = new Map(), READS = new Map(), DYNSET = [];
+// audit recorder (tools/validate_audit.js): what scripts give/battle/shop/say, and from where
+const AUD = { cur: null, battles: [], gives: [], shops: [], music: [], warps: [], text: new Map(), itemUse: new Map() };
+const audRec = (list, o) => { if (AUD.cur) list.push({ ...AUD.cur, ...o }); };
 const addLoc = (M, k, loc) => { if (!M.has(k)) M.set(k, new Set()); if (loc) M.get(k).add(loc); };
 
 // ------------------------------------------------------------------ data checks
@@ -217,7 +220,10 @@ const CTX = { file: () => 'unknown', loc: () => null, label: () => '?' };
 const VALUED = new Set();
 for (const p of [...(await listDir('src/content/'))]) { const t = await text(p); if (t) for (const m of t.matchAll(/\.set\(\s*['"`]([^'"`$]+)['"`]\s*,\s*(?!true\b)/g)) VALUED.add(m[1]); }
 const STATE_A = makeState(false, CTX), STATE_B = makeState(true, CTX);
-function checkItem(id, ctx, verb) { if (!ITEMS[id]) dyn('error', ctx, 'item', id, `${verb}('${id}'): unknown item${hint(id, Object.keys(ITEMS))}`); }
+function checkItem(id, ctx, verb) {
+  if (verb !== 'give' && typeof id === 'string') { if (!AUD.itemUse.has(id)) AUD.itemUse.set(id, new Set()); if (AUD.itemUse.get(id).size < 6) AUD.itemUse.get(id).add(`${verb} in ${ctx.label()}`); }
+  if (!ITEMS[id]) dyn('error', ctx, 'item', id, `${verb}('${id}'): unknown item${hint(id, Object.keys(ITEMS))}`);
+}
 const STATIC_KEYS = new Set();
 function dyn(sev, ctx, kind, id, msg) {
   const f = ctx.file();
@@ -259,6 +265,8 @@ for (const id of Object.keys(MAPS)) {
 // ------------------------------------------------------------------ per-map checks
 say('checking maps…');
 const SUMMARY = [];
+const REACH = {}; // mapId -> { W: Walk, union: reachable cells from any spawn }
+const SOFTLOCK = []; // spawns with no walkable exit; resolved after the smoke runs (a reachable script may g.warp out)
 const PRESENT_FLAGS = new Map(); // flag -> [where]
 const SCRIPTWARPS = {}; // mapId -> Set('to:spawn')
 const ACTOR_IDS = m => new Set([...m.npcs.map(n => n.id), ...Object.keys(MEMBERS), ...PARTY_IDS, 'player', 'leader', '_pal', ...m.enemies.map(e => e.id)]);
@@ -370,6 +378,7 @@ for (const [id, m] of Object.entries(BUILT)) {
 
   // ---------------------------------------------------------------- reachability
   const W1 = new L.Walk(m, optCol), W2 = new L.Walk(m, pesCol);
+  REACH[id] = { W: W1 };
   const staticNpcs = m.npcs.filter(n => !n.when && !n.wander && n.solid !== false);
   const W3 = new L.Walk(m, optCol, staticNpcs);
   const selfDest = w => w.spawn ? m.spawnPoints[w.spawn] : (typeof w.tx === 'number' ? { x: w.tx * 16 + 8, y: w.ty * 16 + 14 } : null);
@@ -398,7 +407,7 @@ for (const [id, m] of Object.entries(BUILT)) {
     for (let i = 0; i < union.length; i++) if (seen[i]) union[i] = 1;
     let any = false;
     for (const w of exits) { if (W1.reachWarp(seen, w)) any = true; else unreachFrom.get(w).push(sn); }
-    if (exits.length && !any) E(f, 'reach', `spawn '${id}:${sn}' at ${L.tileOf(s.x, s.y)} cannot reach ANY exit warp (soft-lock unless a script warps out); reachable area ${(seen.count * 4 / 256) | 0} tiles`);
+    if (exits.length && !any) SOFTLOCK.push({ id, sn, f, seen, k, m, exits, W: W1, msg: `spawn '${id}:${sn}' at ${L.tileOf(s.x, s.y)} cannot reach ANY exit warp (soft-lock unless a script warps out); reachable area ${(seen.count * 4 / 256) | 0} tiles` });
     // NPC blocking (static, non-wandering, unconditional NPCs)
     if (staticNpcs.length) {
       const k3 = W3.snap(s.x, s.y, 6);
@@ -427,6 +436,7 @@ for (const [id, m] of Object.entries(BUILT)) {
       if (!okP) I(f, 'reach', `${lbl} reachable only once a conditional (when) prop is hidden`);
     }
   }
+  REACH[id].union = union;
   if (!exits.length) I(mf, 'reach', `map '${id}' has no warps out (relies on scripts)`);
   // NPC talk / presents / checks / triggers reachability (union over spawns)
   for (const n of m.npcs) {
@@ -474,8 +484,9 @@ for (const [id, m] of Object.entries(BUILT)) {
     const r = SUMMARY[SUMMARY.length - 1]; r.walk = walk;
     r.dens = walk ? +(100 * (m.props.length + m.checks.length) / walk).toFixed(1) : 0;
     r.npcd = walk ? +(1000 * m.npcs.filter(n => !n.kind).length / walk).toFixed(1) : 0;
-    if (walk >= 600 && r.dens < 5) W(mf, 'barren', `map '${id}' looks barren: ${m.props.length} props + ${m.checks.length} checks over ${walk} walkable tiles (${r.dens}/100 tiles; aim for 5+)`);
-    if (walk >= 600 && r.npcd < 5) W(mf, 'barren', `map '${id}' has few NPCs: ${r.npcs} over ${walk} walkable tiles (${r.npcd}/1000 tiles; aim for 6+)`);
+    const devMap = /^dev|^test|^_/.test(id);
+    if (walk >= 600 && r.dens < 5 && !devMap) W(mf, 'barren', `map '${id}' looks barren: ${m.props.length} props + ${m.checks.length} checks over ${walk} walkable tiles (${r.dens}/100 tiles; aim for 5+)`);
+    if (walk >= 600 && r.npcd < 5 && !devMap) W(mf, 'barren', `map '${id}' has few NPCs: ${r.npcs} over ${walk} walkable tiles (${r.npcd}/1000 tiles; aim for 6+)`);
     // big empty stretches: reachable 12x8-tile windows with no prop/npc/check/enemy inside
     const occ = new Uint8Array(m.w * m.h);
     const mark = (px, py) => { const tx = Math.floor(px / 16), ty = Math.floor(py / 16); if (tx >= 0 && ty >= 0 && tx < m.w && ty < m.h) occ[ty * m.w + tx] = 1; };
@@ -567,12 +578,12 @@ function mockG(st, ctx, variant) {
   const api = {
     get state() { return st; },
     get game() { return { state: st, overworld: L.ABSORB, scenes: [], push() {}, pop() {}, top() {} }; },
-    say(sp, tx, o) { if (tx === undefined) { tx = sp; sp = null; } sayChk(sp, tx); },
-    text(t) { sayChk(null, t); },
+    say(sp, tx, o) { if (tx === undefined) { tx = sp; sp = null; } sayChk(sp, tx); audText(ctx, tx); },
+    text(t) { sayChk(null, t); audText(ctx, t); },
     ask(a, b, c) {
       let tx, ch; if (Array.isArray(c)) { tx = b; ch = c; } else { tx = a; ch = b; }
       if (!Array.isArray(ch) || !ch.length) { dyn('error', ctx, 'ask', '', `ask(): choices is not a non-empty array (${JSON.stringify(ch)?.slice(0, 60)})`); return 0; }
-      sayChk(Array.isArray(c) ? a : null, tx);
+      sayChk(Array.isArray(c) ? a : null, tx); audText(ctx, tx);
       for (const x of ch) if (typeof x !== 'string') dyn('warn', ctx, 'ask', '', `ask(): non-string choice ${String(x)}`);
       return variant.askLast ? ch.length - 1 : Math.min(variant.askIdx || 0, ch.length - 1);
     },
@@ -591,25 +602,29 @@ function mockG(st, ctx, variant) {
       else if (spec && typeof spec === 'object') { if (spec.encounter && !ENCOUNTERS[spec.encounter]) dyn('error', ctx, 'battle', spec.encounter, `battle({encounter:'${spec.encounter}'}): unknown`); for (const e of spec.enemies || []) if (!ENEMIES[e]) dyn('error', ctx, 'battle', e, `battle({enemies}): unknown enemy '${e}'`); }
       else dyn('error', ctx, 'battle', '', `battle(${String(spec)}): bad spec`);
       if (o?.music && !MUSIC_OK(o.music)) dyn('warn', ctx, 'music', o.music, `battle(..., {music:'${o.music}'}): no such track`);
+      { const enc = typeof spec === 'string' ? spec : spec?.encounter;
+        const ens = typeof spec === 'string' ? (ENCOUNTERS[spec]?.enemies || [spec]) : Array.isArray(spec) ? spec : (spec?.enemies || ENCOUNTERS[spec?.encounter]?.enemies || []);
+        audRec(AUD.battles, { enemies: ens, enc, map: ctx.cur?.id }); }
       return variant.battle || 'win';
     },
-    give(id, n = 1) { checkItem(id, ctx, 'give'); try { st.give(id, n); } catch {} return true; },
+    give(id, n = 1) { checkItem(id, ctx, 'give'); audRec(AUD.gives, { id, map: ctx.cur?.id }); try { st.give(id, n); } catch {} return true; },
     join(id, lv) { if (!MEMBERS[id]) dyn('error', ctx, 'join', id, `join('${id}'): unknown member${hint(id, Object.keys(MEMBERS))}`); else { try { st.addMember(id, lv || 1); } catch (e) { dyn('error', ctx, 'join', id, `join('${id}', ${lv}) throws in addMember: ${e.message}`); } } },
     leave() {},
     learn(mid, sk) { if (!MEMBERS[mid]) dyn('error', ctx, 'learn', mid, `learn('${mid}'): unknown member`); if (!SKILLS[sk]) dyn('error', ctx, 'learn', sk, `learn(..,'${sk}'): unknown skill${hint(sk, Object.keys(SKILLS))}`); },
     warp(map, a, b) {
       if (!MAPS[map]) { dyn(regionPending(map) ? 'warn' : 'error', ctx, 'warp', map, `warp('${map}'): map does not exist${regionPending(map) ? ` (${guessRegion(map)} not loaded yet)` : hint(map, Object.keys(MAPS))}`); return; }
       (SCRIPTWARPS[ctx.home] ||= new Set()).add(`${map}:${typeof a === 'string' ? a : ''}`);
+      if (ctx.cur?.id === ctx.home) audRec(AUD.warps, { to: map, spawn: typeof a === 'string' ? a : `(${a},${b})` });
       const tm = BUILT[map];
       if (tm && typeof a === 'string' && !tm.spawnPoints[a]) dyn('error', ctx, 'warp', map + ':' + a, `warp('${map}','${a}'): spawn not defined (has: ${Object.keys(tm.spawnPoints).join(', ')})`);
       if (tm && typeof a === 'number' && !(a >= 0 && b >= 0 && a < tm.w && b < tm.h)) dyn('error', ctx, 'warp', map, `warp('${map}', ${a}, ${b}): out of bounds (${tm.w}x${tm.h})`);
       if (tm) ctx.cur = tm;
     },
-    shop(id) { if (!SHOPS[id]) dyn('error', ctx, 'shop', id, `shop('${id}'): unknown shop${hint(id, Object.keys(SHOPS))}`); },
+    shop(id) { audRec(AUD.shops, { id, map: ctx.cur?.id }); if (!SHOPS[id]) dyn('error', ctx, 'shop', id, `shop('${id}'): unknown shop${hint(id, Object.keys(SHOPS))}`); },
     chapter(n, t) { if (typeof n !== 'number') dyn('warn', ctx, 'chapter', '', `chapter(${JSON.stringify(n)}): n not a number`); if (typeof t !== 'string') dyn('warn', ctx, 'chapter', '', `chapter(${n}): missing title`); st.chapter = n; },
     objective(t) { const b = L.badText(t); if (b) dyn('warn', ctx, 'objective', '', `objective(): ${b}`); st.objective = t; },
     toast(t) { const b = L.badText(t); if (b) dyn('warn', ctx, 'toast', '', `toast(): ${b}`); },
-    music(n) { if (!MUSIC_OK(n)) dyn('warn', ctx, 'music', n, `music('${n}'): no such track (MUSIC: ${Object.keys(MUSIC).join(',')})`); },
+    music(n) { audRec(AUD.music, { id: n, map: ctx.cur?.id }); if (!MUSIC_OK(n)) dyn('warn', ctx, 'music', n, `music('${n}'): no such track (MUSIC: ${Object.keys(MUSIC).join(',')})`); },
     sfx(n) { if (!SFX_NAMES.includes(n)) dyn('warn', ctx, 'sfx', n, `sfx('${n}'): no such sound${hint(n, SFX_NAMES)}`); },
     flag: n => st.flag(n),
     set: (n, v = true) => { if (typeof n !== 'string' || !n) dyn('error', ctx, 'set', '', `set(${String(n)}): bad flag name`); st.set(n, v); },
@@ -634,9 +649,19 @@ function mockG(st, ctx, variant) {
 }
 const VARIANTS = [];
 for (const late of [false, true]) for (const k of [0, 1, 2, 3, 4, 5, 'last']) VARIANTS.push({ late, askLast: k === 'last', askIdx: k === 'last' ? 0 : k });
-function smoke(fn, mapObj, file, label) {
+function audText(ctx, tx) {
+  const c = AUD.cur; if (!c || c.okind !== 'npc' || ctx.cur?.id !== c.home) return;
+  for (const t of Array.isArray(tx) ? tx : [tx]) {
+    if (typeof t !== 'string') continue;
+    const k = t.replace(/\s+/g, ' ').trim(); if (k.length < 24) continue;
+    if (!AUD.text.has(k)) AUD.text.set(k, new Map());
+    AUD.text.get(k).set(`${c.home}|${c.obj?.id}`, { map: c.home, npc: c.obj?.id, file: c.file, tile: c.obj ? L.tileOf(c.obj.x, c.obj.y) : '', cond: !!c.obj?.when, phone: c.obj?.kind === 'phone' || /phone/i.test(c.obj?.id || '') });
+  }
+}
+function smoke(fn, mapObj, file, label, obj, okind) {
   if (!L.isGen(fn)) return;
   for (const v of VARIANTS) {
+    AUD.cur = { home: mapObj?.id, file, label, obj, okind, late: v.late };
     const st = v.late ? STATE_B : makeState(false, CTX);
     const vtag = (v.late ? ' [late-game flags]' : ' [new game]') + (v.askLast ? ' [last choice]' : v.askIdx ? ` [choice ${v.askIdx}]` : '');
     const ctx = { cur: mapObj, home: mapObj?.id, file: () => file, label: () => label, vlabel: () => label + vtag };
@@ -665,15 +690,38 @@ function smoke(fn, mapObj, file, label) {
   }
 }
 for (const [id, m] of Object.entries(BUILT)) {
-  for (const s of m.enterScripts) smoke(s, m, itemSrc(s, id), `onEnter of '${id}'`);
-  for (const n of m.npcs) if (n.talk) smoke(n.talk, m, itemSrc(n, id), `npc '${n.id}' talk @ ${where(m, n.x, n.y)}`);
-  for (const c of m.checks) if (c.script) smoke(c.script, m, itemSrc(c, id), `check @ ${where(m, c.x, c.y)}`);
-  for (const t of m.triggers) smoke(t.script, m, itemSrc(t, id), `trigger @ ${where(m, t.x, t.y)}`);
-  for (const w of m.warps) if (w.blocked) smoke(w.blocked, m, itemSrc(w, id), `blocked-script of warp → ${w.to} @ ${where(m, w.x, w.y)}`);
+  for (const s of m.enterScripts) smoke(s, m, itemSrc(s, id), `onEnter of '${id}'`, null, 'enter');
+  for (const n of m.npcs) if (n.talk) smoke(n.talk, m, itemSrc(n, id), `npc '${n.id}' talk @ ${where(m, n.x, n.y)}`, n, 'npc');
+  for (const c of m.checks) if (c.script) smoke(c.script, m, itemSrc(c, id), `check @ ${where(m, c.x, c.y)}`, c, 'check');
+  for (const t of m.triggers) smoke(t.script, m, itemSrc(t, id), `trigger @ ${where(m, t.x, t.y)}`, t, 'trigger');
+  for (const w of m.warps) if (w.blocked) smoke(w.blocked, m, itemSrc(w, id), `blocked-script of warp → ${w.to} @ ${where(m, w.x, w.y)}`, w, 'blocked');
 }
 for (const l of LOG) if (l.phase === 'smoke') W(L.fileOf(l.src), 'script', `console ${l.lvl} during smoke test: ${l.text.split('\n')[0].slice(0, 200)}`);
 if (LOOPS.length) I('various', 'script', `${LOOPS.length} script runs did not finish within 4000 yields with mocked answers (waiting loops?): ${LOOPS.slice(0, 8).map(x => x.label).join('; ')}`);
+AUD.cur = null;
 PHASE = 'post';
+// soft-lock spawns: fine if something reachable from the spawn runs a g.warp to another map
+// (in-map script warps, e.g. a crawl pipe to another spawn, extend the walkable area first)
+const objReachIn = (Wk, seen, r) => r.obj && (r.okind === 'npc' ? Wk.reachTalk(seen, r.obj) : r.okind === 'check' ? Wk.reachCheck(seen, r.obj) : r.okind === 'trigger' ? Wk.reachRect(seen, r.obj) : false);
+const objName = r => `${r.okind}${r.obj?.id ? ` '${r.obj.id}'` : ''} @ ${L.tileOf(r.obj.x, r.obj.y)}`;
+for (const sl of SOFTLOCK) {
+  let seen = sl.seen; const seeds = [sl.k], via = [];
+  for (let it = 0; it < 10; it++) {
+    let grew = false;
+    for (const r of AUD.warps) if (r.home === sl.id && r.to === sl.id && objReachIn(sl.W, seen, r)) {
+      const sp = sl.m.spawnPoints[r.spawn]; if (!sp) continue;
+      const k2 = sl.W.snap(sp.x, sp.y, 6); if (k2 >= 0 && !seen[k2]) { seeds.push(k2); via.push(`${objName(r)} → ${r.spawn}`); grew = true; }
+    }
+    if (!grew) break; seen = sl.W.flood(seeds);
+  }
+  const walkOut = sl.exits.find(w => sl.W.reachWarp(seen, w));
+  const out = AUD.warps.find(r => r.home === sl.id && r.to !== sl.id && objReachIn(sl.W, seen, r));
+  if (walkOut || out) {
+    I(sl.f, 'reach', `spawn '${sl.id}:${sl.sn}' has no walkable exit, but leaves by script: ${via.length ? via.join(', ') + (walkOut ? ` then walks to ${walkOut.to}:${walkOut.spawn}` : '') : ''}${out && !walkOut ? `${via.length ? ', then ' : ''}${objName(out)} warps to ${out.to}:${out.spawn}` : ''}`);
+    // per-warp "unreachable from spawn 'X' (reachable from others)" notes for this spawn are explained too
+    for (const i of ISSUES) if (i.cat === 'reach' && i.sev === 'warn' && i.msg.includes(`@ ${sl.id} tile`) && i.msg.endsWith(`unreachable from spawn(s) '${sl.sn}' (reachable from others)`)) { i.sev = 'info'; i.msg += ' — fine: that spawn leaves by script'; }
+  } else E(sl.f, 'reach', sl.msg);
+}
 
 // ------------------------------------------------------------------ world links (ARCHITECTURE.md table)
 say('checking world links…');
@@ -778,8 +826,24 @@ for (const r of SUMMARY.sort((a, b) => a.file.localeCompare(b.file) || a.id.loca
 // owner digest (docs/OWNERS.md)
 const OWNERS = [[/^content\/park/, 'aa8bfff733de5efe7 (park)'], [/^content\/suburb/, 'a45bf300959c5a094 (suburb)'], [/^content\/city_ch5/, 'a73adc5d37e7a8507 (city_ch5)'], [/^content\/city/, 'af139dd5faf2da5fe (city)'],
   [/^content\/construction/, 'ab62e1af964c350ee (construction)'], [/^content\/lumen/, 'aafb44c78d2480a35 (lumen)'], [/^content\/underground/, 'a2bcc145b8a1fb965 (underground)'], [/^content\/sidequests/, 'a605d730de6d70fdc (sidequests)'],
-  [/^content\/bonus/, 'a8536bc2059dd92f3 (bonus)'], [/^game\/data/, 'a502af911377cef60 (battle/data)'], [/^art\/enemies/, 'acb1c8746c41a88c3 (enemy art)'], [/^art\/characters/, 'a14cf04bbc24840aa (cast art)'], [/^content\/(dev|index)|^world|^game\/(script|boot|dialogue)/, 'a2c042b93e91ac69a (engine)'], [/./, 'main (lead)']];
+  [/^content\/bonus/, 'a8536bc2059dd92f3 (bonus)'], [/^game\/data|^game\/battle|^art\/battlebg/, 'a502af911377cef60 (battle/data)'], [/^art\/enemies/, 'acb1c8746c41a88c3 (enemy art)'], [/^art\/(characters|critters)/, 'a14cf04bbc24840aa (cast art)'],
+  [/^game\/(menus|worldmap)/, 'a5afff1152df3ae08 (menus)'], [/^art\/(props|_props)/, 'a248114148f633983 (props)'], [/^core\/music/, 'ad5cd41e001c8f0a9 (music)'], [/^core\/audio/, 'ac79758e4144c261f (audio)'],
+  [/^content\/(dev|index)|^world|^game\/(script|boot|dialogue)|^art\/(terrain|ui)|^core\/(screen|input|font)|^main/, 'a2c042b93e91ac69a (engine)'], [/^tools\/validate/, 'ab56d773d9a773124 (QA validator)'], [/./, 'main (lead)']];
 const ownerOf = f => OWNERS.find(([r]) => r.test(f))[1];
+// ------------------------------------------------------------------ audits (pals, items, shops, music, duplicate lines)
+let AUDIT = null;
+PHASE = 'audit';
+const logBefore = LOG.length;
+try {
+  const { runAudit } = await import('./validate_audit.js');
+  AUDIT = await runAudit({ BUILT, ITEMS, ENEMIES, PALS, SHOPS, ENCOUNTERS, MEMBERS, MUSIC, USES, SRCTEXT, AUD, REACH, SCRIPTWARPS, STATIC_WARPS, mapFile, itemSrc, regFile, ownerOf, L, GameState });
+} catch (e) { AUDIT = { summary: `== AUDIT SUMMARY ==\naudit crashed: ${e.message} (${L.srcFromStack(e.stack) || ''})\n`, full: '', own: {} }; }
+await new Promise(r => setTimeout(r, 30));
+const auditLog = LOG.slice(logBefore).filter(l => l.lvl !== 'warn').map(l => `console ${l.lvl} during audit: ${l.text.split('\n')[0].slice(0, 160)}`);
+if (auditLog.length) AUDIT.summary += uniqStr(auditLog).slice(0, 8).join('\n') + '\n';
+function uniqStr(a) { return [...new Set(a)]; }
+txt += '\n' + AUDIT.summary + (params.has('audit') ? AUDIT.full : '(add ?audit for the full audit tables and per-owner lists)\n');
+window.AUDIT = AUDIT;
 const own = {}; for (const i of ISSUES) if (i.sev !== 'info') { const o = ownerOf(i.file); own[o] ||= { error: 0, warn: 0 }; own[o][i.sev]++; }
 txt += '\n== BY OWNER (errors/warnings) ==\n' + Object.entries(own).sort((a, b) => b[1].error - a[1].error).map(([o, c]) => `${o}: ${c.error}E ${c.warn}W`).join('\n') + '\n';
 window.OWNER_OF = ownerOf;

@@ -23,6 +23,10 @@ let MUSIC = null;
 import('../core/music.js').then(m => { MUSIC = m.MUSIC || m.default || null; }).catch(() => {});
 let enemyArt = null;
 import('../art/enemies.js').then(m => { enemyArt = m; }).catch(() => {});
+let critterArt = null;
+import('../art/critters.js').then(m => { critterArt = m; }).catch(() => {});
+function critter(id) { try { return critterArt?.critterSprite?.(id) || null; } catch { return null; } }
+function enemyOw(id) { try { return enemyArt?.overworldSprite?.(id) || null; } catch { return null; } }
 
 const PARTY_ORDER = ['shelly', 'hazel', 'spike', 'pip', 'quack'];
 const WALK = ['a', 'pass', 'b', 'pass'];
@@ -408,6 +412,30 @@ function itemInfo(it) {
   return s;
 }
 
+// ------------------------------------------------------------------ controls hint
+// "[Z] OK  [X] Back  [C] Menu  [M] Map  [Shift] Run  [Arrows] Move" as little keycaps.
+const CONTROLS = [['Arrows', 'Move'], ['Z', 'OK / Talk'], ['X', 'Back'], ['C', 'Menu'], ['M', 'Map'], ['Shift', 'Run']];
+export function drawControls(g, y, o = {}) {
+  const W = screen.W;
+  const item = ([k, a], short) => textWidth(k) + 6 + 3 + textWidth(short ? a.split(' ')[0] : a);
+  let list = CONTROLS, short = false, gap = 8;
+  const total = (l, sh, gp) => l.reduce((s, c) => s + item(c, sh), 0) + gp * (l.length - 1);
+  if (total(list, short, gap) > W - 12) short = true;
+  if (total(list, short, gap) > W - 12) gap = 5;
+  if (total(list, short, gap) > W - 12) list = list.filter(([k]) => k !== 'M');
+  if (o.bar !== false) { g.fillStyle = 'rgba(20,24,40,0.55)'; g.fillRect(0, y - 3, W, 14); }
+  let x = Math.floor((W - total(list, short, gap)) / 2);
+  for (const c of list) {
+    const [k, a] = c, kw = textWidth(k) + 6;
+    g.fillStyle = '#2b1d3a'; g.fillRect(x, y - 2, kw, 11);
+    g.fillStyle = '#fbeec8'; g.fillRect(x + 1, y - 1, kw - 2, 8);
+    g.fillStyle = '#d8c89a'; g.fillRect(x + 1, y + 7, kw - 2, 1);
+    drawText(g, k, x + 3, y, '#2b1d3a');
+    drawText(g, short ? a.split(' ')[0] : a, x + kw + 3, y, '#ffffff', { shadow: '#2b1d3a' });
+    x += item(c, short) + gap;
+  }
+}
+
 // =================================================================== TITLE
 export class TitleScene {
   constructor(game = window.game) {
@@ -421,6 +449,12 @@ export class TitleScene {
     this.bg = null;
     this.sparkle = null;
     this.musicOn = false;
+    // ambient life: a pigeon on the path that flees the party, a rabbit behind
+    // the fence, butterflies over the flowers, birds crossing the sky
+    this.pigeon = { wx: 260, state: 'peck', t: 0, face: -1, fx: 0, fy: 0 };
+    this.rabbit = { wx: 150, t: 0, hop: 0, face: 1, wait: 2 };
+    this.flies = [{ x: 60, y: 0, ph: 0 }, { x: 250, y: 0, ph: 2.1 }];
+    this.birds = [{ x: -20, y: 46, v: 11, ph: 0 }, { x: -34, y: 52, v: 11, ph: 0.4 }, { x: -48, y: 44, v: 11, ph: 0.9 }];
   }
   onEnter() { this.musicOn = music('title'); }
   onResume() { if (!this.musicOn) this.musicOn = music('title'); }
@@ -441,7 +475,7 @@ export class TitleScene {
   // ---------------------------------------------------------- backdrop
   buildBackdrop() {
     const W = screen.W, H = screen.H, PW = 512;
-    const ground = H - 48;      // top of the grass strip
+    const ground = H - 52;      // top of the grass strip
     const bg = { W, H, PW, ground };
     // sky
     const sky = makeCanvas(W, ground);
@@ -546,9 +580,22 @@ export class TitleScene {
     const bg = this.bg;
     g.drawImage(bg.sky, 0, 0);
     this.drawStrip(g, bg.clouds, 4, 0.18);
+    // birds: tiny flapping v's
+    g.fillStyle = '#3a4a6a';
+    for (const b of this.birds) {
+      const x = Math.round(b.x), y = Math.round(b.y + Math.sin(b.ph * 1.3) * 2), up = Math.floor(b.ph * 5) % 2;
+      g.fillRect(x - 2, y - up, 2, 1); g.fillRect(x + 1, y - up, 2, 1); g.fillRect(x, y, 1, 1);
+    }
     this.drawStrip(g, bg.far, bg.ground - 64 - 10, 0.3);
     this.drawStrip(g, bg.near, bg.ground - 56, 0.55);
+    // rabbit, behind the fence
+    { const rb = this.rabbit, hopY = rb.hop > 0 ? Math.round(Math.abs(Math.sin(rb.hop * Math.PI * 3)) * 4) : 0;
+      this.drawSprite(g, critter('rabbit'), rb.hop > 0 ? 1 : 0, rb.wx - this.cam, bg.ground + 3 - hopY, rb.face < 0); }
     this.drawStrip(g, bg.groundImg, bg.ground, 1);
+    // pigeon on the path
+    { const pg = this.pigeon, spr = enemyOw('pigeon') || critter('crow');
+      if (pg.state === 'peck') this.drawSprite(g, spr, Math.floor(pg.t * 3) % 2 && pg.t > 0.5 ? 1 : 0, pg.wx - this.cam, bg.ground + bg.pathY + bg.pathH - 6, pg.face < 0);
+      else if (pg.state === 'fly') this.drawSprite(g, spr, Math.floor(pg.t * 12) % 2, pg.fx, bg.ground + bg.pathY + bg.pathH - 6 + pg.fy, false); }
     // the party, out for a walk (leader in front, i.e. rightmost)
     const feet = bg.ground + bg.pathY + bg.pathH - 3;
     const ids = PARTY_ORDER;
@@ -566,6 +613,45 @@ export class TitleScene {
       g.fillRect(x + 3, feet - 1, img.width - 6, 2);
       g.drawImage(img, x, feet - img.height - hop);
     });
+    // butterflies over the flowers
+    const fly = critter('butterfly_big');
+    for (const f of this.flies) {
+      const y = bg.ground + 6 + Math.round(Math.sin(f.ph * 2.2) * 5) - Math.round(Math.abs(Math.sin(f.ph * 0.5)) * 14);
+      if (fly) this.drawSprite(g, fly, Math.floor(f.ph * 8), f.x, y, false);
+      else { g.fillStyle = '#ffb4cc'; g.fillRect(Math.round(f.x), y, 2, 2); }
+    }
+  }
+
+  // ---------------------------------------------------------- ambient critters (cheap: a few blits)
+  updateAmbient(dt) {
+    const W = screen.W, cam = this.cam;
+    // pigeon: pecks on the path; takes off when the party gets close
+    const pg = this.pigeon;
+    pg.t += dt;
+    const psx = pg.wx - cam;
+    if (pg.state === 'peck') {
+      if (pg.t > 0.9 + (Math.floor(pg.wx) % 7) * 0.15) { pg.t = 0; pg.face = Math.random() < 0.5 ? -1 : 1; }
+      const lead = this.walkX + 16;
+      if (lead > psx - 30 && lead < psx + 6) { pg.state = 'fly'; pg.fx = psx; pg.fy = 0; pg.t = 0; pg.face = 1; sfx.blip?.(1.6); }
+      if (psx < -30) { pg.wx = cam + W + 40 + Math.random() * 160; }
+    } else if (pg.state === 'fly') {
+      pg.fx += dt * 70; pg.fy -= dt * (46 - pg.t * 10);
+      if (pg.fx > W + 30 || pg.fy < -200) { pg.state = 'gone'; pg.t = 0; }
+    } else if (pg.t > 4) { pg.state = 'peck'; pg.t = 0; pg.wx = cam + W + 30 + Math.random() * 120; }
+    // rabbit behind the fence: sits, then a few hops, sometimes turns around
+    const rb = this.rabbit;
+    rb.t += dt;
+    if (rb.hop > 0) { rb.hop -= dt; rb.wx += rb.face * dt * 38; }
+    else if (rb.t > rb.wait) { rb.t = 0; rb.wait = 1.5 + Math.random() * 2.5; rb.hop = 0.9; if (Math.random() < 0.35) rb.face = -rb.face; }
+    if (rb.wx - cam < -40) rb.wx = cam + W + 30 + Math.random() * 80;
+    // butterflies drift and bob
+    for (const f of this.flies) { f.ph += dt; f.x += dt * (6 + Math.sin(f.ph * 0.7) * 10); if (f.x > W + 10) f.x = -10; }
+    for (const b of this.birds) { b.x += dt * b.v; b.ph += dt; if (b.x > W + 60) b.x = -20 - Math.random() * 200; }
+  }
+  drawSprite(g, spr, frame, x, feetY, flip) {
+    if (!spr) return;
+    const img = (flip ? spr.flipped : spr.frames)[frame % spr.frames.length];
+    g.drawImage(img, Math.round(x - img.width / 2), Math.round(feetY - img.height));
   }
 
   // ---------------------------------------------------------- update/draw
@@ -575,6 +661,7 @@ export class TitleScene {
     this.cam += dt * 24;
     this.walkX += dt * 16;
     if (this.walkX - 4 * 22 > screen.W + 30) this.walkX = -30;
+    this.updateAmbient(dt);
     if (this.phase === 'intro') {
       const n = this.logo ? this.logo.park.letters.length + this.logo.friends.letters.length : 11;
       const k = Math.floor(this.t / 0.075);
@@ -608,7 +695,7 @@ export class TitleScene {
     const shown = this.phase === 'intro' ? Math.floor(this.t / 0.075) : all.length;
     const pos = all.map((l, i) => {
       const age = this.t - i * 0.075;
-      let dy = Math.round(Math.sin(this.t * 2.4 - i * 0.55) * 1.4);
+      let dy = Math.round(Math.sin(this.t * 2.4 - i * 0.55) * 1.2 + Math.sin(this.t * 1.1) * 1.5);
       if (age < 0.15) dy -= 3; // pop: one beat high, then land
       return [l.bx + l.x, l.by + dy];
     });
@@ -633,8 +720,9 @@ export class TitleScene {
       const y = Math.min(this.bg.ground - 24, R.bottom + 26);
       drawText(g, 'Press Z', Math.floor(screen.W / 2), y, '#fff7c0', { align: 'center', outline: '#2b1d3a' });
     }
-    // credit line
-    drawText(g, 'A Bellwether Park Production', Math.floor(screen.W / 2), screen.H - 11, '#ffffff', { align: 'center', shadow: '#2f5a3a' });
+    // credit line + controls bar (new players see the keys before they press anything)
+    drawText(g, 'A Bellwether Park Production', Math.floor(screen.W / 2), screen.H - 24, '#ffffff', { align: 'center', shadow: '#2f5a3a' });
+    drawControls(g, screen.H - 11);
     if (this.phase === 'menu') this.host.draw(g);
   }
 
@@ -1192,7 +1280,14 @@ class FriendsPanel {
     const { x, y, w, h, lw, rows } = this.rect();
     const got = this.ids.filter(id => st.pals[id]).length;
     drawWindow(g, x, y, w, h, { title: 'Friend Book' });
-    drawText(g, `${got}/${this.ids.length} friends`, x + w - 10, y + 5, f.dim, { align: 'right' });
+    const ms = nextMilestone(st, got);
+    let head = `${got}/${this.ids.length} friends`, hcol = f.dim;
+    if (ms?.ready) {
+      head += /friend book/i.test(ms.who || '') ? ' · all found! Prize after your next win' : ` · ${ms.count} reached! ${ms.who ? 'See ' + ms.who : 'Prize ready'}`;
+      hcol = f.hi;
+    } else if (ms?.next) head += ` · next prize at ${ms.count}`;
+    else if (ms?.all) { head += typeof st.flags?.['friends.title'] === 'string' ? ` · ${st.flags['friends.title']}` : ' · all prizes won!'; hcol = f.hi; }
+    drawText(g, ellipsize(head, w - 100), x + w - 10, y + 5, hcol, { align: 'right' });
     if (!this.ids.length) { drawText(g, 'No friends to list yet.', x + 14, y + 22, f.dim); return; }
     // list
     this.scroll = clamp(this.scroll, this.i - rows + 1, this.i);
@@ -1250,6 +1345,29 @@ function fillAssist(text, name) {
     const start = off === 0 || /[.!?]\s*$/.test(text.slice(0, off));
     return start ? 'The enemy' : 'the enemy';
   });
+}
+
+// ------------------------------------------------------------------ friend milestones
+// Hook for collection rewards. data/pals.js may export
+//   PAL_MILESTONES = [{ count: 5, label: 'Gourmet snacks', flag: 'sq.friend.5', who: 'Prof. Glimm' }, ...]
+// (flag set = prize claimed). Without it we fall back to Prof. Glimm's 5/10/15 sidequest.
+let palMod = null;
+import('./data/pals.js').then(m => { palMod = m; }).catch(() => {});
+export function friendMilestones() {
+  const custom = palMod?.PAL_MILESTONES;
+  if (Array.isArray(custom) && custom.length)
+    return custom.map(m => ({ count: m.count ?? m.n, label: m.label || m.name || ITEMS[m.reward]?.name || 'a prize', flag: m.flag, who: m.who }));
+  return [5, 10, 15].map(n => ({ count: n, label: 'a prize', flag: `sq.friend.${n}`, who: 'Prof. Glimm' }));
+}
+// -> {count, label, who, ready:true} (reached, unclaimed) | {count, ..., next:true} | {all:true} | null
+export function nextMilestone(st, got) {
+  const list = friendMilestones().filter(m => m.count > 0).sort((a, b) => a.count - b.count);
+  if (!list.length) return null;
+  const claimed = m => (m.flag ? !!st.flags?.[m.flag] : got >= m.count);
+  const ready = list.find(m => got >= m.count && !claimed(m));
+  if (ready) return { ...ready, ready: true };
+  const next = list.find(m => !claimed(m));
+  return next ? { ...next, next: true } : { all: true };
 }
 
 // ------------------------------------------------------------------ Settings

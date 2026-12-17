@@ -122,7 +122,7 @@ register(ENEMIES, {
       { w: 3, name: 'Royal Nibble', text: '{user} nibbled {target} with the authority of a crown made from a bottle cap!', kind: 'damage', power: 1.15, target: 'one' },
       { w: 2, name: 'Issue Decree', text: '{user} decreed that everyone was slower now. It was not legally binding. It worked anyway.', kind: 'debuff', stat: 'spd', amount: 1, target: 'all' },
       { w: 1, name: 'Summon Subject', text: '{user} squeaked for a subject. A Rat King (Regional) arrived. They are all kings down here.', kind: 'call', call: 'bonus_storm_ratking' },
-      { w: 1, name: 'Abdicate Briefly', text: '{user} abdicated for a moment, then took it back.', kind: 'nothing' },
+      { w: 1, name: 'Abdicate Briefly', text: '{user} abdicated in a moving speech, then took the crown back in a second, angrier speech.', kind: 'nothing' },
     ],
     drops: [{ item: 'gourmet', chance: 0.1 }, { item: 'energy', chance: 0.1 }],
     flavor: 'Rules over twelve rats and a tax dispute with the raccoons. The dispute is the more stable of the two.',
@@ -149,7 +149,7 @@ register(ENEMIES, {
     moves: [
       { w: 3, name: 'Clog', text: '{user} wrapped around {target} like it was a pipe it wanted to block!', kind: 'damage', power: 1.25, target: 'one' },
       { w: 2, name: 'Backflow', text: '{user} caused a backflow. Everyone got splashed with something historical.', kind: 'damage', power: 0.8, target: 'all' },
-      { w: 1, name: 'Deepen', text: '{user} put down deeper roots. Defense up.', kind: 'buff', stat: 'def', amount: 1, target: 'self' },
+      { w: 1, name: 'Deepen', text: '{user} put down deeper roots and started calling this "the old neighborhood." It was here first. It will not let you forget it. Defense up!', kind: 'buff', stat: 'def', amount: 1, target: 'self' },
     ],
     drops: [{ item: 'trailmix', chance: 0.2 }],
     flavor: 'A root from the Heartroot that got into the city plumbing in 1958 and has been "figuring things out" ever since.',
@@ -190,7 +190,7 @@ register(ENEMIES, {
     moves: [
       { w: 3, name: 'Slide Rule', text: '{user} hit {target} with a slide rule. It calculated the damage first!', kind: 'damage', power: 1.25, target: 'one' },
       { w: 2, name: 'Newsreel', text: '{user} played a newsreel about the Atomic Future. Everyone got homesick for a future that never came.', kind: 'status', status: 'homesick', chance: 0.4, target: 'all' },
-      { w: 1, name: 'Duck And Cover', text: '{user} ducked and covered. Defense up!', kind: 'buff', stat: 'def', amount: 1, target: 'self' },
+      { w: 1, name: 'Duck And Cover', text: '{user} ducked and covered, exactly as shown in a 1953 filmstrip narrated by a cartoon turtle. Shelly feels oddly responsible. Defense up!', kind: 'buff', stat: 'def', amount: 1, target: 'self' },
       { w: 1, name: 'Letter To 2003', text: '{user} read a letter addressed to the year 2003. It asked about flying cars. Nobody had the heart.', kind: 'nothing' },
     ],
     drops: [{ item: 'friendship_bracelet', chance: 0.08 }, { item: 'sundae', chance: 0.1 }],
@@ -219,7 +219,7 @@ register(ENEMIES, {
       { w: 3, name: 'Liturgical Slap', text: '{user} delivered a wing slap in Latin to {target}!', kind: 'damage', power: 1.3, target: 'one' },
       { w: 2, name: 'Sermon', text: '{user} delivered a sermon on patience. It went long. Everyone dozed.', kind: 'status', status: 'dozing', chance: 0.35, target: 'all' },
       { w: 2, name: 'Lesser Honk', text: '{user} honked a Lesser Honk, a respectful copy of the First. Defense down!', kind: 'debuff', stat: 'def', amount: 1, target: 'all' },
-      { w: 1, name: 'Tithe', text: '{user} took a small tithe of its own HP back.', kind: 'heal', power: 0.12, target: 'self' },
+      { w: 1, name: 'Tithe', text: '{user} passed the collection plate to itself, gave generously, and thanked itself warmly from the pulpit. HP restored!', kind: 'heal', power: 0.12, target: 'self' },
     ],
     drops: [{ item: 'feast', chance: 0.08 }, { item: 'lettuce', chance: 0.25 }],
     flavor: 'Ordained by the Order. Considers Grand Goose Gerald "a regrettable denomination."',
@@ -245,7 +245,7 @@ register(ENEMIES, {
     moves: [
       { w: 3, name: 'Old-School Peck', text: '{user} pecked {target} the way they did it in 1886!', kind: 'damage', power: 1.3, target: 'one' },
       { w: 2, name: 'Tell You About The Strike', text: '{user} told everyone about the Great Breadcrumb Strike. All of it. Everyone dozed off.', kind: 'status', status: 'dozing', chance: 0.4, target: 'all' },
-      { w: 1, name: 'Pension', text: '{user} drew on its pension. HP restored.', kind: 'heal', power: 0.15, target: 'self' },
+      { w: 1, name: 'Pension', text: '{user} drew on its pension, negotiated in 1911 and payable entirely in breadcrumbs. HP restored!', kind: 'heal', power: 0.15, target: 'self' },
       { w: 1, name: 'Solidarity (Original)', text: '{user} cooed "Solidarity" the way it was meant to be cooed. Allies\' offense up!', kind: 'buff', stat: 'off', amount: 1, target: 'allies' },
     ],
     drops: [{ item: 'gourmet', chance: 0.15 }, { item: 'sports_socks', chance: 0.05 }],
@@ -405,8 +405,156 @@ extendMap(HOST, m => {
     else yield g.say(null, 'The grate to the drain below the drain. The raccoon padlock has been removed. Someone has taped a note to it: "GOOD LUCK. — Accounts Receivable."');
   });
   bonusStormSpot = [HOST, x, y];
+  drainHints(m, x, y);
 });
 export let bonusStormSpot = null;   // [mapId, x, y] once the host has been built (debug aid)
+
+// ============================================================== DISCOVERABILITY (hints on other owners' maps)
+// Everything is occupancy-scanned at build time: a hint only lands on a free, reachable tile,
+// and only where blocking that tile leaves every other reachable tile reachable.
+function reachFrom(m, block = -1) {
+  const seen = new Uint8Array(m.w * m.h), q = [];
+  const starts = Object.values(m.spawnPoints || {});
+  if (m.startPos) starts.push(m.startPos);
+  for (const p of starts) {
+    const tx = Math.floor(p.x / 16), ty = Math.floor(p.y / 16), i = ty * m.w + tx;
+    if (m.inb(tx, ty) && i !== block && !seen[i] && walkable(m, tx, ty)) { seen[i] = 1; q.push(i); }
+  }
+  for (let h = 0; h < q.length; h++) {
+    const x = q[h] % m.w, y = (q[h] / m.w) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy, i = ny * m.w + nx;
+      if (!m.inb(nx, ny) || seen[i] || i === block || !walkable(m, nx, ny)) continue;
+      seen[i] = 1; q.push(i);
+    }
+  }
+  return { seen, n: q.length };
+}
+// a free, reachable tile near (px,py), talkable from below, that cuts no path when occupied
+function hintSpot(m, px, py, avoid = () => false, maxR = 12) {
+  const base = reachFrom(m);
+  if (!base.n) return null;
+  for (let r = 0; r <= maxR; r++)
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const x = px + dx, y = py + dy, i = y * m.w + x;
+      if (!m.inb(x, y + 1) || avoid(x, y) || !base.seen[i] || !base.seen[i + m.w] || !tileFree(m, x, y)) continue;
+      if (reachFrom(m, i).n !== base.n - 1) continue;
+      return [x, y];
+    }
+  return null;
+}
+// a wall tile sitting directly above reachable floor near (px,py), with nothing to examine on it yet
+function wallSpot(m, px, py, maxR = 6) {
+  const base = reachFrom(m);
+  if (!base.n) return null;
+  const over = (a, x0, y0, pad) => !(a.x + a.w <= x0 - pad || a.x >= x0 + 16 + pad || a.y + a.h <= y0 - pad || a.y >= y0 + 16 + pad);
+  for (let r = 0; r <= maxR; r++)
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const x = px + dx, y = py + dy;
+      if (!m.inb(x, y) || !m.inb(x, y + 1) || walkable(m, x, y) || !base.seen[(y + 1) * m.w + x]) continue;
+      const x0 = x * 16, y0 = y * 16;
+      if (m.checks.some(c => over(c, x0, y0, 0)) || m.warps.some(w => over(w, x0, y0, 16))) continue;
+      return [x, y];
+    }
+  return null;
+}
+const ch7 = g => g.flag('ch7.done');
+
+// The city's storm drain (the grate's host): a rumor rat and some council graffiti by the grate.
+function drainHints(m, gx, gy) {
+  const wall = wallSpot(m, gx, gy - 1, 6);
+  if (wall) m.check(wall[0], wall[1], function* (g) {
+    if (!ch7(g)) yield g.say(null, 'Graffiti, in neat raccoon claw: "WEST GRATE CLOSED UNTIL THE LUMEN BUSINESS IS SETTLED. — the Council." Under it, in pen: "what\'s down there". Under that, very small and very old: "HONK."');
+    else yield g.say(null, 'Council graffiti: "WEST GRATE CLOSED UNTIL THE LUMEN BUSINESS IS SETTLED." Someone has crossed out CLOSED and written NOT OUR JURISDICTION. Under it, very small: "HONK." It looks bigger than it used to.');
+  });
+  const spot = hintSpot(m, gx + 2, gy + 1, (x, y) => Math.abs(x - gx) + Math.abs(y - gy) < 2, 6);
+  if (!spot) return;
+  m.npc('storm_hint_marrow', spot[0], spot[1], {
+    ...RAT, dir: 'left',
+    talk: function* (g) {
+      if (done(g)) {
+        yield g.say('Marrow', 'Gristle sent word up. Says you woke the Original. Says Mom can have her flashlight back, it\'s "brighter down there now." I don\'t know what that means. I\'m choosing to find it lovely.');
+        return;
+      }
+      if (!ch7(g)) {
+        yield g.say('Marrow', [
+          'That grate goes to the drain below the drain. My cousin Gristle went down there to be a guide. Nobody hired him. He just started guiding, and nobody stopped him. That\'s how most jobs work, honestly.',
+          'Raccoons won\'t open it till the Lumen business is settled. Say it isn\'t in their jurisdiction. They say that about everything they\'re scared of.',
+        ]);
+        return;
+      }
+      yield g.say('Marrow', [
+        'Raccoons took the padlock off. Lumen business is settled, I guess. So the drain below the drain is open for business. Its business is mostly being a drain.',
+        'Gristle\'s down there. Tell him Mom wants her flashlight back. He knows the one.',
+      ]);
+    },
+  });
+}
+
+// Drain Hall: a records clerk who will not stop being asked about the grate, plus the notice.
+if (MAPS.city_drainhall) extendMap('city_drainhall', m => {
+  const spot = hintSpot(m, 24, 4, () => false, 10);
+  if (!spot) return;
+  const [x, y] = spot;
+  m.npc('storm_hint_clerk', x, y, {
+    ...RACCOON, dir: 'down',
+    talk: function* (g) {
+      if (done(g)) {
+        yield g.say('Deputy Clerk (Records)', 'You went under the grate. Phelps sent a postcard. It just says "THEY WOKE IT." Three words. Phelps has never used fewer than four hundred. We had it framed.');
+        return;
+      }
+      if (!ch7(g)) {
+        yield g.say('Deputy Clerk (Records)', [
+          'Deputy Clerk, Records. I keep the records. Most of the records are about the grate.',
+          'There\'s a grate in the west end of the storm drains that nobody is allowed to open. Not until the Lumen business is settled. Council vote, eleven to nothing. The hamster abstained.',
+          'What\'s under it is not in our jurisdiction. We know, because we sent an auditor down to check. He sends postcards. He sounds happy. That\'s the scary part.',
+        ]);
+        return;
+      }
+      yield g.say('Deputy Clerk (Records)', [
+        'The grate in the west end of the storm drains? The Lumen business is settled. So: go ahead. It\'s not in our jurisdiction.',
+        'It isn\'t in anybody\'s jurisdiction. That\'s the whole problem with it. And, if I\'m honest, the whole appeal.',
+        'If you see a raccoon named Phelps down there, tell him his parking spot has been reassigned. To the hamster.',
+      ]);
+    },
+  });
+  const note = hintSpot(m, x + 1, y, (tx, ty) => Math.abs(tx - x) + Math.abs(ty - y) < 1, 3);
+  if (!note) return;
+  P(m, 'sign', note[0], note[1], {});
+  m.check(note[0], note[1], function* (g) {
+    if (!ch7(g)) yield g.say(null, '"NOTICE: The west grate of the storm drains is CLOSED by order of the Council, pending the Lumen business. Please do not ask the Records Clerk about the grate." Underneath, in the Records Clerk\'s handwriting: "please ask me about the grate"');
+    else yield g.say(null, '"NOTICE (AMENDED): The west grate is OPEN. The Lumen business is settled. What lies below the grate is not in our jurisdiction. Proceed with caution, or with snacks." Someone has drawn a tiny goose in the corner. Nobody will admit to it.');
+  });
+});
+
+// The park: an old goose near the fountain who remembers the stories (after Ch7 only).
+if (MAPS.park) extendMap('park', m => {
+  const inR = (x, y, r) => x >= r[0] && y >= r[1] && x <= r[2] && y <= r[3];
+  const keepOut = [[55, 14, 77, 34], [44, 13, 47, 17], [46, 9, 54, 16]];   // fountain ring + ranger (park owner's story areas)
+  const avoid = (x, y) => keepOut.some(r => inR(x, y, r)) || m.get(x, y) === T.PATH || m.get(x, y + 1) === T.PATH;
+  const spot = hintSpot(m, 52, 22, avoid, 8);
+  if (!spot) return;
+  m.npc('storm_hint_oldgoose', spot[0], spot[1], {
+    ...critter('goose', LOOKS.janitor), dir: 'right',
+    when: s => !!s.flags['ch7.done'],
+    talk: function* (g) {
+      if (done(g)) {
+        yield g.say('Old Goose', [
+          'You found it. The First Honk. I felt it come up through the fountain. Every goose in this park stood up straight at the same moment.',
+          'Even Gerald. Especially Gerald. He has been telling everyone it was his idea.',
+        ]);
+        return;
+      }
+      yield g.say('Old Goose', [
+        '...Hm? A turtle. Fine. Sit. My grandmother used to talk about the First Honk. The one all the other honks are copies of.',
+        'She said it\'s still down there. Below the drains. Below the drains below the drains. She said every goose in this park is just quoting it.',
+        'Somebody ought to go and look. Not me. I am at the age where "down" is a direction I take very seriously.',
+      ]);
+    },
+  });
+});
 
 // ============================================================== MAP 1: ENTRY
 defineMap('bonus_storm_entry', {
@@ -536,7 +684,7 @@ defineMap('bonus_storm_entry', {
           'Oh thank goodness. People. Is this the break room? Dale said the break room was "down the hall and then down."',
           'I\'ve been going down for three weeks. Dale called it a \'synergy descent.\' I\'m pretty sure this is not the break room.',
           g.flag('ch7.done') ? 'Wait — Lumen\'s over? Dale\'s gone? ...Does that mean I don\'t have to fill out my timesheet? I\'ve been filling it out down here. In the dark. With a crayon.'
-            : 'Please don\'t tell Dale I\'m behind on my timesheet.',
+            : 'Please don\'t tell Dale I\'m behind on my timesheet. I don\'t know what to put. Is "descending" billable? Dale would say descending is a mindset.',
         ]);
       },
     });
@@ -573,6 +721,12 @@ defineMap('bonus_storm_entry', {
     deco(m, [[['papers'], 24, 18, { seed: 12 }], [['chair'], 22, 18], [['trash'], 15, 20, { seed: 8 }], [['puddle'], 29, 20, { size: 1.1 }],
       [['pebbles'], 7, 21, { seed: 4 }], [['crate'], 7, 17], [['leaves'], 18, 18, { seed: 3, color: '#7a6a4a' }], [['barrel'], 31, 17]]);
     PA(m, ['pebbles'], 8, 20, { seed: 9 });
+    // lower hall, east end (a dead-end nook: dressed along the edges, middle rows left open)
+    thing(m, ['pipes'], 28, 17, 'A pipe with a brass plate: "OVERFLOW — TO LEVEL A." There is no Level A. The pipe goes somewhere anyway. It does not want to talk about it.', { prop: { solid: false } });
+    thing(m, ['toolbox'], 31, 20, 'A toolbox stenciled CITY ENGINEER\'S OFFICE. Inside: a wrench, a pencil stub, and a 1931 union card for "Lou." Lou\'s listed hobbies: "pipes." Some people just know.');
+    thing(m, ['lostpile'], 26, 21, 'A heap of single gloves, single socks and single mittens. Down here everything arrives alone, and then, slowly, finds the others. It is honestly very moving, for a pile.', { prop: { variant: 4 } });
+    deco(m, [[['bucket'], 30, 18], [['pebbles'], 24, 21, { seed: 7 }], [['glowshroom'], 29, 21, { variant: 2 }], [['papers'], 30, 20, { seed: 16 }]]);
+    look(m, 31, 10, 'Crates stamped "PROPERTY OF LEVEL A — DO NOT OPEN." Phelps has opened them. They contain smaller crates, also stamped "LEVEL A." He has stopped opening crates.');
     critterNpc(m, 'storm_novice', 'pigeon', 4, 20, function* (g) {
       if (done(g)) { yield g.say('Novice Gil', 'Zzz... (He mumbles in his sleep: "...it woke... and I was on BREAK...")'); return; }
       yield g.say(null, 'A pigeon, fast asleep, wearing a tiny robe made from a coffee filter. A novice of the Order of the First Honk, on a break. A long break. The robe has a name tag: "GIL. NOVICE. DO NOT WAKE (MEDITATING)."');
@@ -628,7 +782,7 @@ function valve(m, x, y, key) {
       const msgs = [
         'CLUNK. Somewhere, a pipe changes its mind about something.',
         'CLUNK. The water in the channels drops an inch. A fish you did not know was there looks betrayed.',
-        'CLUNK. The pressure gauge by the entrance shudders hopefully.',
+        'CLUNK. Far above, every fountain in Bellwether hiccups at the same moment. A tourist gets it on video. Nobody believes them.',
       ];
       if (step + 1 < 4) { yield g.say(null, msgs[step]); return; }
       g.set('bonus.storm.locksOpen');
@@ -776,6 +930,17 @@ defineMap('bonus_storm_locks', {
     critterNpc(m, 'storm_possum', 'possum', 21, 20, 'A possum, playing dead. It has been playing dead for so long it has started taking notes on its own performance. The notes say "more limp."', { dir: 'left' });
     // bottom landing
     deco(m, [[['sandbags'], 14, 23, { solid: false }], [['sandbags'], 21, 23, { solid: false }]]);
+    // west landing: the shift clock and a lay member of indeterminate status
+    thing(m, ['pipes'], 9, 23, 'A punch clock bolted to a pipe. Four time cards: HAROLD, MARGE, TEDDY, LOU. Three are punched OUT, 1931. Harold\'s card says "BACK IN 5." The clock has been very understanding about it.', { prop: { solid: false } });
+    critterNpc(m, 'storm_rubberduck', 'rubberduck', 6, 23, 'A rubber duck, wedged against the wall. It washed down from a bathtub in 1986. The Order of the First Honk has spent forty years debating whether it counts as a member. It has never once disagreed with anyone, which makes it their best member.', { dir: 'right' });
+    deco(m, [[['crate'], 2, 22], [['pebbles'], 12, 23, { seed: 3 }]]);
+    // east bank: the sluice inspector, and Bev Jr.'s overflow filing
+    critterNpc(m, 'storm_beaver', 'beaver', 32, 7, [
+      'A beaver in a tiny hard hat, inspecting the sluice with a clipboard. Every note on the clipboard says "could be a dam." It has filled eleven clipboards.',
+      'The beaver taps a valve wheel, sucks its teeth, and writes "could be a dam." It is not a dam. It is never a dam. It lives in hope.',
+    ], { dir: 'left' });
+    thing(m, ['filing_cabinet', 'shelf'], 27, 21, 'Bev Jr.\'s filing cabinet. Three drawers: PAID, UNPAID, and THE MOON. PAID is empty. UNPAID is full. THE MOON is somehow fuller.');
+    deco(m, [[['papers'], 30, 22, { seed: 19 }], [['bucket'], 33, 17], [['barrel'], 33, 21]]);
 
     m.spawns([{ x: 2, y: 4, w: 14, h: 6 }, { x: 19, y: 4, w: 14, h: 6 }], [['bonus_storm_tendril', 3], ['bonus_storm_kite', 2], ['bonus_storm_glowworm', 2]], 4);
     m.spawns([{ x: 2, y: 13, w: 14, h: 8 }, { x: 19, y: 13, w: 14, h: 8 }], [['bonus_storm_capsule', 2], ['bonus_storm_auditor', 2], ['bonus_storm_kite', 2]], 4);
@@ -1016,6 +1181,13 @@ defineMap('bonus_storm_deep', {
     critterNpc(m, 'storm_worm', 'worm', 10, 20, 'An ordinary earthworm. Not giant. Down here, that makes it the weird one. It is aware. It is coping.');
     look(m, 1, 14, 'A hymn board nailed to the roots: "TODAY\'S HONKS: 1, 1, 1." It has said that since the Order was founded. Nobody has ever wanted different honks.');
     look(m, 34, 17, 'Graffiti in goose grease: "GERALD WAS HERE." Underneath, in a very different hand: "no he wasn\'t. — the Order." Underneath that: "he wishes."');
+    // east cavern: Pidge's retirement, and the pond's edge
+    thing(m, ['chalk'], 28, 12, 'Chalk lines on the cave floor: a shuffleboard court, drawn by Pidge. The pucks are bottle caps. The scoreboard reads PIDGE 4,112 — EVERYONE ELSE 0. Nobody else has played.');
+    deco(m, [
+      [['glowshroom'], 28, 10, { variant: 3 }], [['root'], 27, 9, { w: 2, seed: 11, solid: false, dx: -8 }], [['mushroom'], 25, 11],
+      [['pebbles'], 24, 13, { seed: 5 }], [['crystal'], 33, 13, { color: '#78c8e8' }], [['stalagmite'], 33, 11, { color: '#8a7a8a' }],
+      [['cattails', 'reeds'], 25, 15], [['reeds', 'cattails'], 30, 18], [['lilypad'], 28, 17], [['rock'], 24, 21, { size: 0.8 }], [['glowshroom'], 33, 20, { variant: 0 }],
+    ]);
     // the south corridor
     look(m, 16, 25, 'Scratched into the root wall: tally marks, and "ALMOST THERE," fourteen times. The handwriting gets more sarcastic as it goes down.');
     look(m, 19, 27, 'A tiny shrine in the wall: a single bread crumb under a glass dome. The label says "RELIC." The label is doing a lot of work.');
@@ -1182,7 +1354,7 @@ defineMap('bonus_storm_nest', {
             'It is older than the street the car would be on. The air smells like bread.',
           ]);
           if (geraldBeaten(g)) yield g.say(null, 'There is a family resemblance to Gerald. Around the eyes, mainly. Also the general sense of being in charge of you.');
-          yield g.say(null, 'It does not wake up. You get the feeling it would need a very good reason.');
+          yield g.say(null, 'It does not wake up. You get the feeling it would need a very good reason. You have met geese. There is only ever one very good reason, and it is bread.');
           return;
         }
         const r = yield g.ask('The Original Goose is asleep. Offer the Fossil Loaf?', ['Offer it', 'Let it sleep']);

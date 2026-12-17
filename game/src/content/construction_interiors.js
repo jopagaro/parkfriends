@@ -93,7 +93,7 @@ defineMap('construction_orientation', {
     P(m, ['tv'], 8, 3);
     m.check(8, 3, function* (g) {
       if (g.flag('ch6.oriented')) yield g.say(null, ['On the TV, Lumen Larry is explaining lifting again. "If you do not have legs, lift with your feelings!"', 'You realize you have started mouthing along.']);
-      else yield g.say(null, 'The TV is paused on a cartoon gecko giving a thumbs up. The thumbs up is very large.');
+      else yield g.say(null, ['The TV is paused on a cartoon gecko giving a thumbs up.', 'Somebody has put a sticky note over his face. It says "not now, Larry."']);
     });
     P(m, ['watercooler'], 1, 3);
     P(m, ['shelf'], 2, 3, { w: 2, color: '#d8d0c0' , dx: -8 });
@@ -369,7 +369,8 @@ defineMap('construction_warehouse', {
     m.npc('pigeon_rafters', 25, 8, { enemyArt: 'pigeon', dir: 'left', wander: 1, talk: function* (g) { yield g.say('Pigeon', ['Coo.', 'I\'ve been watching the duck for Sal. Nine days. Union rates. She hums at night. It\'s nice. Don\'t tell anybody I said it was nice.']); } });
     // dust bunnies in the side aisles; they settle down for good once the park speaks
     siteFoes(m, [['dustbunny', 3, 7, 'construction_wh_dust'], ['tape', 7, 11, 'construction_wh_tape'],
-      ['dustbunny', 24, 7, 'construction_bunnies'], ['dustbunny', 20, 11, 'construction_wh_dust']], { when: s => !s.flag('ch6.quackScene') });
+      ['dustbunny', 24, 7, 'construction_bunnies'], ['dustbunny', 20, 11, 'construction_wh_dust'],
+      ['hardhat', 13, 14, 'construction_wh_hat', 2], ['cone', 24, 15, 'construction_wh_cone', 2]], { when: s => !s.flag('ch6.quackScene') });
     m.spawn('entrance', 14, 18, 'up');
     m.warp(14, 19, 1, 1, 'construction', 'fromWarehouse');
     m.start(14, 18, 'up');

@@ -147,6 +147,8 @@ register(ENCOUNTERS, {
   construction_conehat: { enemies: ['cone', 'hardhat'], bg: 'construction' },
   construction_wh_dust: { enemies: ['dustbunny', 'dustbunny', 'tape'], bg: 'construction' },
   construction_wh_tape: { enemies: ['tape', 'dustbunny'], bg: 'construction' },
+  construction_wh_hat:  { enemies: ['hardhat', 'dustbunny'], bg: 'construction' },
+  construction_wh_cone: { enemies: ['cone', 'cone', 'tape'], bg: 'construction' },
 });
 
 // fixed foes: [enemyId, x, y, encounterId, wander]

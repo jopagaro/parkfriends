@@ -128,6 +128,9 @@ register(ITEMS, {
     desc: 'DEF +20, LUCK +5. "Hi! My name is: ______". Very official.' },
   root_charm: { name: 'Root Charm', kind: 'charm', stats: { def: 26, guts: 6, spd: 3 },
     desc: 'DEF +26, GUTS +6, SPD +3. A knot of glowing root. It hums when you\'re scared.' },
+  // Friend Book full-book prize (not sold anywhere)
+  everybody_scarf: { name: 'Everybody Scarf', kind: 'charm', stats: { off: 8, def: 22, spd: 8, guts: 8, luck: 12 },
+    desc: 'Big stats all around. Knitted from one thread of everyone in the Friend Book. Smells faintly of goose. Warm anyway.' },
 
   // ------------------------------------------------------------ key items
   steven: { name: 'Steven', kind: 'key', desc: 'Hazel\'s reserve acorn. Do not eat Steven. Do not throw Steven.' },

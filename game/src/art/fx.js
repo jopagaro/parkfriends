@@ -539,6 +539,25 @@ function cone(g, x, y) {
   poly(g, [[x + 3, y - 2], [x + 7, y - 2], [x + 2, y - 7]], C.y2);
 }
 
+// one-frame "impact frame": white disc with ink rim (the classic hit-flash beat)
+function impactFrame(g, x, y, r) { ellipse(g, x, y, r + 1, r + 1, INK); ellipse(g, x, y, r, r, C.white); }
+// brief full-screen flash (checker dither, so it reads as a flash without blinding)
+function screenFlash(g, o, c = C.white) {
+  const W = o.W || g.canvas.width, H = o.H || g.canvas.height;
+  g.fillStyle = dither(g, c); g.fillRect(0, 0, W, H);
+}
+// anime focus lines converging on x,y from off-screen; u = 0..1 (they retract as u grows)
+function focusLines(g, x, y, u, o, n = 14, sd = 0) {
+  if (u <= 0 || u >= 1) return;
+  // a ring of short streaks around the target (kept off the party cards below: no downward lines)
+  for (let i = 0; i < n; i++) {
+    const a = i / n * TAU + hash(i, 61, sd) * 0.35;
+    if (Math.sin(a) > 0.3) continue;
+    const r0 = 42 + hash(i, 62, sd) * 10 + eIn(u) * 50, r1 = r0 + 34 * (1 - u) + 4;
+    oline(g, x + Math.cos(a) * r0, y + Math.sin(a) * r0 * 0.7, x + Math.cos(a) * r1, y + Math.sin(a) * r1 * 0.7, C.white);
+  }
+}
+
 // ---------------------------------------------------------------- shared effect bodies
 function acornThrow(g, t, x, y, o, s = 1) {
   const [, h, sd] = dims(o);
@@ -647,6 +666,7 @@ export const FX = {
   hit: { dur: 0.35, draw(g, t, x, y, o) {
     const [w, h, sd] = dims(o);
     const R = Math.max(8, Math.min(15, Math.min(w, h) * 0.3));
+    if (t < 0.1) impactFrame(g, x, y, R * 0.7);
     impact(g, x, y, t, R, sd, o.color || C.y1);
     const u = seg(t, 0.15, 1);
     if (u > 0 && u < 1) for (let i = 0; i < 2; i++) {
@@ -657,12 +677,16 @@ export const FX = {
   bigHit: { dur: 0.6, draw(g, t, x, y, o) {
     const [w, h, sd] = dims(o);
     const R = Math.max(18, Math.min(30, Math.max(w, h) * 0.5)) * (o.scale || 1);
+    if (t < 0.07) { impactFrame(g, x, y, R * 0.9); return; }
+    focusLines(g, x, y, seg(t, 0.07, 0.4), o, 10, sd);
     comicBurst(g, t, x, y, R, sd, o.color || C.r1, o.text ?? null, 0.6);
   } },
   smash: { dur: 0.9, draw(g, t, x, y, o) {
     const [w, h, sd] = dims(o);
     const cyc = [C.r1, C.p1, C.b1, C.v1, C.o1];
     const c1 = cyc[((t * 0.9 * 15) | 0) % cyc.length];
+    if (t < 0.06) { screenFlash(g, o); impactFrame(g, x, y, Math.max(w, h) * 0.6); return; }
+    focusLines(g, x, y, seg(t, 0.06, 0.45), o, 16, sd);
     if (t < 0.12) { const r = 20 + t * 500; ellipse(g, x, y, r + 2, r * 0.7 + 2, INK, 4); ellipse(g, x, y, r, r * 0.7, C.white, 2); }
     comicBurst(g, seg(t, 0, 0.85), x, y, Math.max(26, Math.max(w, h) * 0.65), sd, c1, false, 0.9);
     const tu = seg(t, 0.08, 0.95);
@@ -1196,7 +1220,14 @@ export const FX = {
       }
     } else {
       const v = seg(t, 0.78, 1);
-      if (v < 0.25) bigHeart(g, x, cy, base * (1 - v * 4) * 1.1, o.color || C.p1);
+      if (v < 0.12) impactFrame(g, x, cy, base * 1.2);
+      else if (v < 0.25) bigHeart(g, x, cy, base * (1 - v * 4) * 1.1, o.color || C.p1);
+      if (v < 0.7) { const r = base + eOut(v / 0.7) * 34; ellipse(g, x, cy, r + 1, r * 0.8 + 1, INK, 3); ellipse(g, x, cy, r, r * 0.8, v < 0.3 ? C.white : C.p2, 1); }
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * TAU + 0.5, d = base * 0.4 + eOut(v) * 30;
+        if (v < 0.75) spr(g, ((t * 30 + i) | 0) % 2 ? 'sparkBig' : 'spark', x + Math.cos(a) * d, cy + Math.sin(a) * d * 0.8);
+      }
+      if (v > 0.05) text(g, o.label ?? '+1 friend!', x, cy - base - 12 - eOut(v) * 8, C.p2);
       for (let i = 0; i < 10; i++) {
         if (v > 0.8 && ((t * 40 | 0) + i) % 2) continue;
         const a = i / 10 * TAU, d = base * 0.6 + v * 40;
@@ -1215,9 +1246,49 @@ export const FX = {
       if (u < 0.35) cs.push([x, y, 12 * (1 - u / 0.35)]);
       cloud(g, cs, C.white, C.s3);
     }
+    if (t < 0.18) { const r = 6 + t / 0.18 * Math.max(w, h) * 0.7; ellipse(g, x, y, r + 1, r * 0.8 + 1, INK, 3); ellipse(g, x, y, r, r * 0.8, C.white, 1); }
     risers(g, t, x, y, o, ['spark', 'spark', 'heart3'], 10, w * 0.8, h * 0.8, 0.55, 0.4);
+    const nu = seg(t, 0.35, 1);
+    if (nu > 0 && nu < 1 && blink(t, 1.1, 0.85)) spr(g, 'note', x + w * 0.3 + Math.sin(nu * 8) * 3, y - h * 0.2 - nu * 24, { pal: { X: C.p2 } });
     const tu = seg(t, 0.08, 0.6);
     if (tu > 0 && tu < 1) text(g, o.text ?? 'poof!', x, y - h * 0.5 - 4 - tu * 6, C.white);
+  } },
+  // gentle "calmed down" beat: pastel rings, hearts drifting up, a relieved sigh
+  calm: { dur: 0.9, draw(g, t, x, y, o) {
+    const [w, h] = dims(o), RC = [C.p2, C.cream, C.t2];
+    for (let i = 0; i < 3; i++) {
+      const u = seg(t, i * 0.12, i * 0.12 + 0.5);
+      if (u <= 0 || u >= 1) continue;
+      const r = 6 + eOut(u) * Math.max(w, h) * 0.55;
+      dottedEllipse(g, x, y, r, r * 0.8, RC[i], u > 0.6 ? 2 : 1, i);
+    }
+    risers(g, t, x, y + h * 0.2, o, ['heart3', 'spark', 'heart'], 7, w * 0.7, h * 0.7, 0.35, 0.5);
+    const tu = seg(t, 0.15, 0.95);
+    if (tu > 0 && tu < 1 && blink(t, 0.9, 0.85)) text(g, o.text ?? 'phew~', x + w * 0.3, y - h * 0.45 - eOut(tu) * 6, C.p2);
+  } },
+  // level up on a party card: card flash, gold ring, star fountain, bouncy LEVEL UP!
+  levelUp: { dur: 1.1, draw(g, t, x, y, o) {
+    const [w, h, sd] = dims(o);
+    if (t < 0.3 && ((t * 1.1 * 24) | 0) % 2 === 0) {
+      const bw = Math.round(w + 6), bh = Math.round(h + 6), x0 = Math.round(x - bw / 2), y0 = Math.round(y - bh / 2);
+      for (const [c, d] of [[INK, 0], [C.y2, 1]]) {
+        rect(g, x0 + d, y0 + d, bw - 2 * d, 2, c); rect(g, x0 + d, y0 + bh - 2 - d, bw - 2 * d, 2, c);
+        rect(g, x0 + d, y0 + d, 2, bh - 2 * d, c); rect(g, x0 + bw - 2 - d, y0 + d, 2, bh - 2 * d, c);
+      }
+    }
+    const ru = seg(t, 0, 0.45);
+    if (ru < 1) { const r = 6 + eOut(ru) * (w * 0.6 + 12); ellipse(g, x, y, r + 1, r * 0.55 + 1, INK, 3); ellipse(g, x, y, r, r * 0.55, ru < 0.5 ? C.y2 : C.y1, 1); }
+    for (let i = 0; i < 10; i++) {
+      const u = seg(t, i * 0.03, i * 0.03 + 0.6);
+      if (u <= 0 || u >= 1 || (u > 0.8 && ((t * 40 | 0) + i) % 2)) continue;
+      const a = -PI / 2 + (hash(i, 1, sd) - 0.5) * 2.2, sp = 34 + hash(i, 2, sd) * 30;
+      spr(g, i % 3 ? 'star' : 'sparkBig', x + Math.cos(a) * sp * u, y + Math.sin(a) * sp * u + 50 * u * u, { pal: i % 2 ? null : { X: C.p2 } });
+    }
+    const tu = seg(t, 0.04, 0.95);
+    if (tu > 0 && tu < 1 && blink(t, 1.1, 0.86)) {
+      const tc = [C.y2, C.white, C.y1][((t * 20) | 0) % 3];
+      wavyText(g, o.text ?? 'LEVEL UP!', x, y - h * 0.5 - 8 - eBack(Math.min(1, tu * 4)) * 6, tc, t, 2, tu < 0.05 ? 1 : 2);
+    }
   } },
   listen: { dur: 2.6, draw(g, t, x, y, o) {
     const [w, h, sd] = dims(o), gy = y + h * 0.45;
@@ -1496,7 +1567,7 @@ export const FX_ALIAS = {
   slam: 'bigHit', big: 'bigHit', bighit: 'bigHit', buff: 'buffUp', up: 'buffUp', debuff: 'debuffDown', down: 'debuffDown',
   zap: 'chatter', wave: 'gust', multi: 'multiHit', star: 'spotlight', poison: 'stung', guard: 'shield',
   dozing: 'sleep', weird: 'confuse', embarrassed: 'embarrass', distracted: 'distract', befriend: 'befriendHeart',
-  friend: 'befriendHeart', calm: 'poof', pp: 'ppRestore', item: 'sparkle', coins: 'jackpot', roar: 'bossRoar',
+  friend: 'befriendHeart', calmed: 'calm', levelup: 'levelUp', lvup: 'levelUp', pp: 'ppRestore', item: 'sparkle', coins: 'jackpot', roar: 'bossRoar',
   decree: 'royalDecree', ticket: 'citation', paper: 'paperStorm', water: 'splash', stinkbomb: 'stink',
   bash: 'hit', attack: 'hit', damage: 'hit', counter: 'shield', crit: 'smash', heart: 'befriendHeart', status: 'chatter', defeat: 'poof',
 };
@@ -1608,6 +1679,24 @@ export function shakeOffset(t, amt = 3, cycles = 7) {
   return { x: Math.round(Math.sin(t * TAU * cycles) * a), y: Math.round(Math.cos(t * TAU * cycles * 1.3) * a * 0.5) };
 }
 
+// ---------------------------------------------------------------- sprite juice (for battle.js to apply)
+// recoil(t01, amt): knockback jitter for a sprite that just got hit. { dx, dy, flash }:
+// offset the sprite by dx,dy and, while flash is true (first ~2 frames), draw it as a white silhouette.
+export function recoil(t, amt = 3) {
+  t = clamp01(t);
+  const a = amt * (1 - t) * (1 - t);
+  return { dx: Math.round(Math.sin(t * TAU * 5) * a), dy: Math.round(-Math.abs(Math.sin(t * TAU * 2.5)) * a * 0.5), flash: t < 0.12 };
+}
+// hop(t01, height): happy cartoon hop (anticipation squash, stretch up, land squash, settle).
+// { sx, sy, dy }: scale the sprite about its FEET by sx,sy and lift it by dy (negative = up).
+export function hop(t, height = 10) {
+  t = clamp01(t);
+  if (t < 0.15) { const k = t / 0.15; return { sx: 1 + 0.14 * k, sy: 1 - 0.16 * k, dy: 0 }; }
+  if (t < 0.6) { const p = (t - 0.15) / 0.45; return { sx: 1 - 0.08 * (1 - p), sy: 1 + 0.12 * (1 - p), dy: -Math.round(Math.sin(p * PI) * height) }; }
+  if (t < 0.78) { const k = Math.sin((t - 0.6) / 0.18 * PI); return { sx: 1 + 0.12 * k, sy: 1 - 0.14 * k, dy: 0 }; }
+  return { sx: 1, sy: 1, dy: 0 };
+}
+
 // ---------------------------------------------------------------- damage numbers
 // Chunky 5x7 digits, ink outline, two-tone. Non-digit chars fall back to the UI font.
 const DIG = {
@@ -1643,7 +1732,7 @@ function digitCanvas(ch, color) {
 }
 // EarthBound-ish popping number: digits hop up in a ripple, settle, then blink out.
 // x,y = centre of the number; t = 0..1 over its lifetime (~0.9s feels right).
-export function numberPop(g, text, x, y, t, color = C.white) {
+export function numberPop(g, text, x, y, t, color = C.white, opts = {}) {
   const s = String(text);
   if (!s) return;
   t = clamp01(t);
@@ -1655,15 +1744,22 @@ export function numberPop(g, text, x, y, t, color = C.white) {
   let cx = Math.round(x - total / 2);
   g.save();
   g.imageSmoothingEnabled = false;
+  const sc = opts && opts.big ? 2 : 1;
+  cx = Math.round(x - (total * sc) / 2);
+  if (sc > 1 && t < 0.5) for (let i = 0; i < 4; i++) {
+    const a = i / 4 * TAU + 0.6, d = 6 + t * 40;
+    spr(g, ((t * 30 + i) | 0) % 2 ? 'star' : 'spark', x + Math.cos(a) * d * 1.4, y + Math.sin(a) * d * 0.7);
+  }
   gl.forEach(([ch, gw], i) => {
     const u = clamp01((t - i * 0.05) / 0.45);
     if (u > 0) {
-      const hop = u < 0.5 ? Math.sin(u / 0.5 * PI) * 10 : u < 0.8 ? Math.sin((u - 0.5) / 0.3 * PI) * 3 : 0;
-      const yy = Math.round(y - hop);
-      if (DIG[ch]) g.drawImage(digitCanvas(ch, color), cx - 1, yy - 4);
+      const hp = u < 0.5 ? Math.sin(u / 0.5 * PI) * 10 * sc : u < 0.8 ? Math.sin((u - 0.5) / 0.3 * PI) * 3 * sc : 0;
+      const yy = Math.round(y - hp);
+      if (DIG[ch]) g.drawImage(digitCanvas(ch, color), cx - sc, yy - 4 * sc, 7 * sc, 9 * sc);
+      else if (sc > 1) text(g, ch, cx + gw, yy, color, { s: 2, fixed: true });
       else drawText(g, ch, cx, yy - 3, color, { outline: INK });
     }
-    cx += gw + 1;
+    cx += (gw + 1) * sc;
   });
   g.restore();
 }
