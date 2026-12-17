@@ -57,7 +57,11 @@ export function transition(mid, { out = 0.25, inn = 0.25, color = '#000', hold =
             Promise.resolve(r).catch(e => console.error('transition mid failed', e)).then(() => { this.ready = true; });
           }
           if (this.ready && this.t >= hold) { this.phase = 2; this.t = 0; }
-        } else { game.fade = Math.max(0, 1 - this.t / inn); if (this.t >= inn) { game.fade = 0; game.pop(this); resolve(); } }
+        } else if (this.phase === 2) { game.fade = Math.max(0, 1 - this.t / inn); if (this.t >= inn) { game.fade = 0; this.phase = 3; } }
+        // phase 3: faded in. If mid() started a script that pushed scenes (a map's enter script saying
+        // something), wait under them without touching game.fade, and resolve once they're gone, so the
+        // caller of transition() still runs after the enter script, as before.
+        if (this.phase === 3 && game.top() === this) { game.pop(this); resolve(); }
       },
       draw() {},
     };
@@ -105,6 +109,13 @@ function frame(maxSteps = 5) {
     updateInput(STEP);
     game.time += STEP;
     const top = game.top();
+    // A transition buried under scenes that its own mid() started (an enter script's g.say / g.wait)
+    // keeps fading in, so that dialogue shows over the new map, not over black. Ticked before the top
+    // scene so a script's own g.fade() wins.
+    for (let i = game.scenes.length - 2; i >= 0; i--) {
+      const s = game.scenes[i];
+      if (s.name === 'transition' && s.ran && s.phase < 3) { try { s.update(STEP); } catch (e) { reportLoopError(e, s); } }
+    }
     // transitions sit on top and drive themselves; the scene below them does not update
     try { top?.update(STEP); }
     catch (e) { reportLoopError(e, top); }
