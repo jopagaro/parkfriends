@@ -85,7 +85,7 @@ register(ENEMIES, {
   },
   crewchief: {
     name: 'Pigeon Crew Chief', art: 'crewchief',
-    lv: 4, hp: 160, pp: 0, off: 14, def: 9, spd: 9, guts: 8, luck: 6,
+    lv: 4, hp: 140, pp: 0, off: 13, def: 9, spd: 9, guts: 8, luck: 6,
     exp: 210, coins: 80,
     moves: [
       { w: 4, name: 'Executive Peck', text: '{user} pecked {target} with management energy!', kind: 'damage', power: 1.2, target: 'one' },
@@ -780,7 +780,7 @@ register(ENEMIES, {
   },
   aligned_dale: {
     name: 'Dale, Fully Aligned', the: false, art: 'aligned_dale', artFallback: 'dale',
-    lv: 31, hp: 3500, pp: 40, off: 65, def: 52, spd: 38, guts: 18, luck: 10,
+    lv: 31, hp: 3200, pp: 40, off: 64, def: 52, spd: 38, guts: 18, luck: 10,
     exp: 6200, coins: 600,
     moves: [
       { w: 3, name: 'Break The Silos', text: '{user} broke the silos. {target} was standing in one.', kind: 'damage', power: 1.2, target: 'one' },
@@ -826,7 +826,7 @@ register(ENEMIES, {
 
 register(ENCOUNTERS, {
   // ── bosses ──
-  crewchief: { enemies: ['pigeon', 'crewchief'], bg: 'park', music: 'boss', boss: true, canRun: false },
+  crewchief: { maxCalls: 1, enemies: ['pigeon', 'crewchief'], bg: 'park', music: 'boss', boss: true, canRun: false },
   gerald: { enemies: ['royalguard', 'gerald', 'royalguard'], bg: 'park', music: 'boss', boss: true, canRun: false },
   gnorman: { enemies: ['gnome', 'gnorman'], bg: 'suburb', music: 'boss', boss: true, canRun: false },
   trashley: { enemies: ['raccoon', 'trashley'], bg: 'city', music: 'boss', boss: true, canRun: false },
