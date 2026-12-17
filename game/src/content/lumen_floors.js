@@ -571,7 +571,7 @@ defineMap('lumen_breakroom', {
     m.check(21, 15, function* (g) { yield g.say(null, 'A sign: "HR — please knock softly." Below it, smaller: "We hear everything. Everything."'); }, { w: 2 });
     PA(m, ['bookshelf'], 22, 16, {});
     m.solid(22, 16, 1, 1);
-    m.check(22, 16, function* (g) { yield g.say(null, 'HR\'s bookshelf: twelve binders labeled POLICY and one labeled "POLICY (FUN)." The fun one is empty.'); });
+    m.check(22, 16, function* (g) { yield g.say(null, 'HR\'s bookshelf: twelve binders labeled POLICY and one labeled "POLICY (FUN)." The fun one is the thickest. It is all waivers.'); });
     cabinets(m, 26, 16, 1);
     m.check(26, 16, function* (g) {
       yield g.say(null, ['A filing cabinet labeled FORMS. Inside: Form 27B/6, Form 27B/7 ("Re: 27B/6"), and a form for requesting more forms.',
@@ -769,7 +769,7 @@ function* allHands(g) {
     'Tomorrow we finish what we started. I\'m sorry it took so long.']);
   yield g.say(null, 'The screen goes dark. Nobody claps. Then everybody claps, in case somebody else was about to.');
   yield g.say('Dale', 'Item three: Q&A. There are no questions. Thank you.');
-  const q = yield g.ask('Raise a flipper?', ['Ask a question.', 'Stay quiet.']);
+  const q = yield g.ask('Raise a foot?', ['Ask a question.', 'Stay quiet.']);
   if (q === 0) {
     yield g.say('Shelly', ['Excuse me.', '...', 'Does the park want to be finished?']);
     yield g.say(null, 'Silence. Forty employees turn around in their chairs at the same time, very slowly, like sunflowers.');

@@ -206,7 +206,7 @@ export const FLOORS = [
 const MUZAK = [
   'The elevator plays a smooth-jazz cover of the Bellwether Day Parade march.',
   'The elevator plays a pan-flute version of a song about a rainstorm. It is not raining.',
-  'The elevator plays the hold music from Glenn\'s IT ticket. It has followed him here.',
+  'The elevator plays the hold music from Glenn\'s IT ticket. It has escaped.',
   'The elevator plays nothing. The silence is branded.',
   'A screen in the elevator shows the weather (indoor: 71 degrees, always) and a quote: "Build tomorrow, today." — V. Lumen',
 ];

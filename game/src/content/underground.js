@@ -171,8 +171,8 @@ defineMap('under_entry', {
     m.trigger(17, 14, 10, 1, function* (g) {
       yield g.say(Q, 'This is where I was. When the drill came through.');
       yield g.say(Q, 'It didn\'t sound like a machine. It sounded like the whole park went "oh."');
-      yield g.say(H, 'Quack. We\'re here now. All of us. Nobody\'s getting drilled.');
-      yield g.say(I, 'Nobody\'s getting drilled. I\'ve decided. I\'m a business partner, I\'m allowed to decide things.');
+      yield g.say(H, 'Quack. We\'re here now. All of us. Nobody\'s touching that root again.');
+      yield g.say(I, 'Nobody\'s touching it. I\'ve decided. I\'m a business partner, I\'m allowed to decide things.');
     }, { once: 'under.entryTalk' });
 
     // the drill came through here: lost things shaken loose from the Lost & Found
@@ -518,7 +518,7 @@ defineMap('under_lostfound', {
       yield g.say(K, 'About an afternoon.');
       yield g.say(H, 'It\'s FOREVER, Spike.');
       yield g.say(K, 'Hazel, you\'ve said "Gary" in every neighborhood we\'ve been to.');
-      yield g.say(H, 'Those were OTHER Garys! I\'ve been checking! Every acorn anybody called Gary, in every yard, on every street. None of them were him.');
+      yield g.say(H, 'Those were OTHER Garys! I\'ve been checking! Every Gary anybody mentioned, in every yard, on every street. None of them were him.');
       yield g.wait(0.8);
       yield g.say(null, 'Hazel holds Gary for a long moment. Nobody says anything. Even Pip.');
       yield g.say(H, '...I named Steven after the feeling of losing Gary. So I\'d hold on tighter.');
@@ -545,7 +545,7 @@ defineMap('under_lostfound', {
     const HEAPK = [['lostpile', { size: 0.9 }], ['crate', { stack: 2 }], ['umbrellatable', {}], ['barrel', {}], ['balloons', { colors: ['#e84a52', '#f2d24a', '#4a7ae8', '#ffffff'] }], ['lostpile', { size: 0.7 }], ['cart', {}], ['crate', {}], ['bicycle', { color: '#4a7ae8' }], ['lostpile', { size: 1 }]];
     heaps.forEach(([x, y], k) => { const [n, o] = HEAPK[k % HEAPK.length]; P(m, [n, 'lostpile'], x, y, { seed: k + 2, ...o }); });
     m.check(14, 33, function* (g) { yield g.say(null, 'A mountain of left mittens. Thousands of them. Every one is still warm, faintly, on the inside. Nobody can explain that.'); });
-    m.check(40, 35, function* (g) { yield g.say(null, 'Frisbees, stacked like dinner plates for a party of giants. Several are on the roof of somewhere in spirit.'); });
+    m.check(40, 35, function* (g) { yield g.say(null, 'Frisbees, stacked like dinner plates. Every one was last seen "on the roof." This is the roof now.'); });
     m.check(48, 14, function* (g) { yield g.say(null, 'A pile of single sunglasses lenses, a heap of umbrellas, and one complete rowboat. Nobody knows how the rowboat got down here. The rowboat isn\'t talking.'); });
     m.check(20, 36, function* (g) { yield g.say(null, 'A shoebox labeled RETAINERS. Spike reaches for it and Shelly gently moves his paw away.'); });
     m.check(47, 30, function* (g) { yield g.say(null, 'Balloons. Hundreds of them, pressed against the ceiling, all slightly deflated, all very patient.'); });
@@ -581,7 +581,7 @@ defineMap('under_lostfound', {
         else if (i === 1) {
           const lines = [];
           lines.push(g.flag('lf.mittens') ? 'Lefty and Righty: REUNITED. (I cried. Mittens can cry. It\'s just wool getting heavier.)' : 'Lefty, by the scarf rug, is missing a Righty. I hear one is hiding in the root tunnels, somewhere south.');
-          lines.push(g.flag('lf.kite') ? 'Skye the kite: STRINGED. Ready to fly.' : 'Skye, the kite by the east wall, lost her string. It\'ll be tangled in the roots somewhere. Kites always end up in trees, even underground.');
+          lines.push(g.flag('lf.kite') ? 'Skye the kite: RE-STRUNG. Ready to fly.' : 'Skye, the kite by the east wall, lost her string. It\'ll be tangled in the roots somewhere. Kites always end up in trees, even underground.');
           lines.push(g.flag('lf.buttons') ? 'Mr. Buttons: CHECKED OUT, in your care, pending delivery to owner. Don\'t lose him. He\'d just end up back here, and the paperwork is a nightmare.' : 'Mr. Buttons, the bear by the sandbox, wants to go home. Ask him nicely. He\'s from the seventies, he likes "nicely."');
           yield g.say('Mitts', lines);
           yield* checkClaims(g);
@@ -1341,7 +1341,6 @@ function* heartHeals(g) {
   yield g.say(H, 'I know who it is, Spike.');
   if (g.flag('lf.gary')) {
     yield g.wait(0.6);
-    yield g.say(H, '...I lost Gary. In 2019. I didn\'t mean to. I set him down for one second and the whole afternoon went by.');
     yield g.say(H, 'And I\'ve been holding on to Steven so tight ever since. So tight. So I\'d never lose anybody again.');
     yield g.wait(0.6);
     yield g.say(H, 'But you don\'t lose something if you give it to somebody. That\'s different. That\'s the opposite.');
@@ -1359,8 +1358,7 @@ function* heartHeals(g) {
   g.sfx && g.sfx('heal');
   yield g.flash();
   yield g.say(null, 'Gold light runs out of the Heartroot along every root at once — through the floor, through the walls, up, up, toward the surface.');
-  yield g.say(null, 'Up above, the Old Oak shivers. Every hedge in Green Shire stands up a little straighter. Every sprinkler stops mid-citation. The fountain\'s crack seals with a soft click.');
-  yield g.say(null, 'Geese stop honking. Pigeons stop picketing. Gnomes look at their picket signs and think about their lawns.');
+  yield g.say(null, 'Up above, the Old Oak shivers. Every hedge in Green Shire stands up a little straighter. Every sprinkler stops mid-citation. The fountain\'s crack seals with a soft click. Geese stop honking. Pigeons stop picketing. Gnomes look at their picket signs and think about their lawns.');
   yield g.say(PARK, '...oh.');
   yield g.say(PARK, '...thank you.');
   yield g.say(PARK, '...good morning.');

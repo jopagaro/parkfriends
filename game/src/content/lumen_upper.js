@@ -434,48 +434,54 @@ function* daleBoss(g) {
   if (!s.flag('lumen.labAccess') || s.flag('lumen.daleBeaten')) return;
   yield g.face('lumen_dale', 'left');
   yield g.emote('lumen_dale', '!');
-  yield g.say('Dale', ['Stop. Right there. On the tape.', '...There is tape on the floor. You are standing on the tape. Thank you.',
-    'I have been expecting you. I have prepared a binder.']);
-  yield g.say(null, 'Dale opens a three-inch binder. It has tabs. The tabs have tabs.');
-  yield g.say('Dale', ['Item one. Turtle. You are on the premises without a lanyard. Badges must be worn at chest height.',
-    'You do not have a chest height. You have a shell height. That is not in the handbook. You are, in a sense, outside the handbook.']);
-  yield g.say('Shelly', '...Yes.');
-  if (inParty(s, 'hazel')) {
-    yield g.say('Dale', 'Item two. Squirrel. Unauthorized acorn storage in a corporate plant. Four acorns. In the lobby ficus.');
-    yield g.say('Hazel', 'Their names are Gordon, Little Gordon, Pam, and Steven Two. Steven Two is NOT a replacement for Steven. Steven Two is his own acorn.');
-    yield g.say('Dale', 'Noted. Named. Still unauthorized.');
-  }
-  if (inParty(s, 'spike')) {
-    yield g.say('Dale', 'Item three. Hedgehog. Unapproved spikes. Each spike requires a Form 9-S. You have approximately five thousand spikes.');
-    yield g.say('Spike', 'Five thousand and twelve. If you\'re going to cite me, cite me correctly.');
-  }
-  if (inParty(s, 'pip')) {
-    yield g.say('Dale', ['Item four. Hamster.', '...', 'You are a hamster.']);
-    yield g.say('Pip', 'That\'s it? That\'s the whole item?');
-    yield g.say('Dale', 'It is a significant item.');
-  }
-  if (inParty(s, 'quack')) {
-    yield g.say('Dale', ['Item five. Duck.', '(Dale flips several pages. He flips them back.)', 'Your paperwork is... fine, actually. It\'s very neat. Thank you. Nobody ever...thank you.']);
-    yield g.say('Quack', 'I like forms. They tell you what to do. When you don\'t know what to do.');
-    yield g.say('Dale', '...Yes. Exactly. That is exactly what they are for.');
-    yield g.wait(0.4);
-  }
-  yield g.say('Dale', ['Item six. At the All-Hands, one of you asked a question. During Q&A.',
-    'Concerns must be submitted in writing, through the proper channel, which is me.']);
-  const c = yield g.ask('Dale', 'Do you have a concern to submit?', ['The park is hurt.', 'Ow.', 'No.']);
-  if (c === 0) {
-    yield g.say('Shelly', 'The park is hurt.');
-    yield g.say('Dale', 'Submitted. Received. ...Filed. In the folder. Thank you for your concern.');
-  } else if (c === 1) {
-    yield g.say('Shelly', 'Ow.');
-    yield g.say(null, 'Dale writes it down on an index card. He looks at it for a long moment.');
-    yield g.say('Dale', 'That is technically in writing now. Because I wrote it. Filed. In the folder.');
+  if (s.flag('lumen.daleBinder')) {
+    // retry after a loss: skip the full binder reading
+    yield g.say('Dale', ['You again. I have re-tabbed the binder.', 'Compliance policy 1.1. Again. Firmly.']);
   } else {
-    yield g.say('Shelly', 'No.');
-    yield g.say('Dale', 'Good. Good. No concerns. That is what I like to... that is what I always...');
+    yield g.say('Dale', ['Stop. Right there. On the tape.', '...There is tape on the floor. You are standing on the tape. Thank you.',
+      'I have been expecting you. I have prepared a binder.']);
+    yield g.say(null, 'Dale opens a three-inch binder. It has tabs. The tabs have tabs.');
+    yield g.say('Dale', ['Item one. Turtle. You are on the premises without a lanyard. Badges must be worn at chest height.',
+      'You do not have a chest height. You have a shell height. That is not in the handbook. You are, in a sense, outside the handbook.']);
+    yield g.say('Shelly', '...Yes.');
+    if (inParty(s, 'hazel')) {
+      yield g.say('Dale', 'Item two. Squirrel. Unauthorized acorn storage in a corporate plant. Four acorns. In the lobby ficus.');
+      yield g.say('Hazel', 'Their names are Gordon, Little Gordon, Pam, and Steven Two. Steven Two is NOT a replacement for Steven. Steven Two is his own acorn.');
+      yield g.say('Dale', 'Noted. Named. Still unauthorized.');
+    }
+    if (inParty(s, 'spike')) {
+      yield g.say('Dale', 'Item three. Hedgehog. Unapproved spikes. Each spike requires a Form 9-S. You have approximately five thousand spikes.');
+      yield g.say('Spike', 'Five thousand and twelve. If you\'re going to cite me, cite me correctly.');
+    }
+    if (inParty(s, 'pip')) {
+      yield g.say('Dale', ['Item four. Hamster.', '...', 'You are a hamster.']);
+      yield g.say('Pip', 'That\'s it? That\'s the whole item?');
+      yield g.say('Dale', 'It is a significant item.');
+    }
+    if (inParty(s, 'quack')) {
+      yield g.say('Dale', ['Item five. Duck.', '(Dale flips several pages. He flips them back.)', 'Your paperwork is... fine, actually. It\'s very neat. Thank you. Nobody ever... thank you.']);
+      yield g.say('Quack', 'I like forms. They tell you what to do. When you don\'t know what to do.');
+      yield g.say('Dale', '...Yes. Exactly. That is exactly what they are for.');
+      yield g.wait(0.4);
+    }
+    yield g.say('Dale', ['Item six. At the All-Hands, one of you asked a question. During Q&A.',
+      'Concerns must be submitted in writing, through the proper channel, which is me.']);
+    const c = yield g.ask('Dale', 'Do you have a concern to submit?', ['The park is hurt.', 'Ow.', 'No.']);
+    if (c === 0) {
+      yield g.say('Shelly', 'The park is hurt.');
+      yield g.say('Dale', 'Submitted. Received. ...Filed. In the folder. Thank you for your concern.');
+    } else if (c === 1) {
+      yield g.say('Shelly', 'Ow.');
+      yield g.say(null, 'Dale writes it down on an index card. He looks at it for a long moment.');
+      yield g.say('Dale', 'That is technically in writing now. Because I wrote it. Filed. In the folder.');
+    } else {
+      yield g.say('Shelly', 'No.');
+      yield g.say('Dale', 'Good. Good. No concerns. That is what I like to... that is what I always...');
+    }
+    yield g.say('Dale', ['Compliance policy 1.1 states that non-compliant parties are to be escorted from the premises.',
+      'Firmly. With a binder. I have a laminated card that says so.']);
+    s.set('lumen.daleBinder');
   }
-  yield g.say('Dale', ['Compliance policy 1.1 states that non-compliant parties are to be escorted from the premises.',
-    'Firmly. With a binder. I have a laminated card that says so.']);
   const r = yield Promise.resolve(g.battle('dale', { canRun: false })).catch(() => 'win');
   if (r === 'run') return;
   // ---- aftermath

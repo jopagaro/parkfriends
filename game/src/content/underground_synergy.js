@@ -29,6 +29,8 @@ const TOWEL_COLORS = ['#f4f2ec', '#8ac8f0', '#f2c230', '#e86a6a', '#7ad07a', '#f
 
 let hooked = false;
 function wrapNpcs(b) {
+  // festive balloons go away while the town is aligned
+  for (const p of b.props) if (p.name === 'balloons' && !p.when) p.when = cleared;
   let k = 0;
   for (const n of b.npcs) {
     if (n.synergy || n.kind === 'phone' || n.kind === 'present' || !n.look) continue;
@@ -218,12 +220,12 @@ function* snapOut(g) {
   yield g.say('Mayor Trashley', 'Too late! It\'s in the minutes! It\'s ALL of the minutes!');
   yield g.say(null, 'The crowd laughs. Somebody laughs too hard and has to sit down. The marching band picks their instruments back up.');
   g.music && g.music('parade');
-  yield g.say(H, 'Everybody came. EVERYBODY came. In towels, but they came!');
+  yield g.say(H, 'Everybody showed up. EVERYBODY. In towels, but they showed up!');
   yield g.say(K, 'Even the vending machine. It\'s the only one here who didn\'t need a towel. It\'s being very smug about it.');
-  yield g.say(I, 'I\'m going to talk to every single person. I\'m going to sell at least four Mystery Bags. The mystery is: they\'re empty. The mystery is the bag.');
   yield g.say(Q, '...Shelly?');
   yield g.say(S, 'Yes, Quack?');
   yield g.say(Q, 'Nothing. I just like saying your name. Out loud. With everybody here.');
+  if (g.has && g.has('under_buttons')) yield g.say(Q, 'Oh! And Shelly. Mr. Buttons. Professor Plumb is by the arch.');
   yield g.objective('Enjoy the parade. Talk to everyone. Head to the bandstand at the east end when you\'re ready.');
 }
 
@@ -231,6 +233,6 @@ function* snapOut(g) {
 export function* synergyAmbience(g) {
   if (cleared(g.state)) return;
   const ow = g.game?.overworld;
-  if (ow?.map) ow.map.tint = 'rgba(70,80,120,0.20)';
+  if (ow?.map) ow.map.tint = 'rgba(70,80,120,0.32)';
   g.music && g.music('mystery'); g.music && g.music('danger');
 }

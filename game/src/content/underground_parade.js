@@ -41,7 +41,7 @@ defineMap('parade', {
       P(m, ['flagpole', 'parade_flag', 'sign'], x, 18, { colors: TOWN_FLAG[((x >> 3) + 1) & 1], when: cleared });
       // the Synergy Signal's version (until it's switched off)
       P(m, ['lumen_banner', 'flagpole'], x, 1, { text: ['SYNERGY', 'ALIGN', 'LEVERAGE', 'Q4'][(x >> 3) & 3], colors: LUMEN, when: s => !cleared(s) });
-      P(m, ['lumen_banner', 'flagpole'], x, 18, { text: ['OFFLINE', 'SYNERGY', 'BANDWIDTH', 'ALIGN'][(x >> 3) & 3], colors: LUMEN, when: s => !cleared(s) });
+      P(m, ['lumen_banner', 'flagpole'], x === 76 ? x : x - 1, 18, { text: ['OFFLINE', 'SYNERGY', 'BANDWIDTH', 'ALIGN'][(x >> 3) & 3], colors: LUMEN, when: s => !cleared(s) });
     }
     for (let x = 8; x < 128; x += 8) {
       P(m, ['streetlight', 'lamp'], x, 1, { lit: true });
@@ -372,7 +372,7 @@ defineMap('parade', {
           g.take('under_buttons');
           yield g.say(null, 'Professor Penelope Plumb, PhD, hugs a corduroy bear in the middle of the Bellwether Day parade, and does not care at all who sees.');
           yield g.say('Professor Plumb', 'Thank you. Thank you. I built a machine that lets the ground talk, and I never once thought to ask it where he went.');
-          yield g.say('Professor Plumb', 'Here — my old Rootphone prototype tuning crystals. I don\'t need them anymore. I\'ve got my bear.');
+          yield g.say('Professor Plumb', 'Here. I packed a picnic for the ducks this morning, out of habit. Forty years of habit. Please take it. Quack, you count.');
           yield g.give('feast');
           return;
         }
@@ -479,8 +479,8 @@ defineMap('parade', {
       talk: function* (g) {
         yield g.say('Victor Lumen', 'Shelly. Everyone. Welcome to the float. Mind the tomatoes. They\'re very young.');
         yield g.say('Victor Lumen', 'Bellwether Heights is cancelled. Bellwether Heights Community Garden is not. Two hundred plots. No foundations. Nothing that will crack when the ground moves.');
-        yield g.say('Victor Lumen', 'And the new fountain — fountain number five — I\'m building it around the roots. On purpose. If it cracks, it cracks. That\'ll just mean the park is stretching.');
-        yield g.say(S, 'Fountain number five... I\'ll be there.');
+        yield g.say('Victor Lumen', 'And the next fountain — I\'m building it around the roots. On purpose. If it cracks, it cracks. That\'ll just mean the park is stretching.');
+        yield g.say(S, 'The next fountain... I\'ll be there.');
         yield g.say('Victor Lumen', 'I\'d be honored. You\'ve seen all the others. Tell me which one was best. Honestly.');
         yield g.say(S, '...The one in 1893. With the horses.');
         yield g.say('Victor Lumen', 'Ha! Yes. Yes. Me too.');
@@ -620,7 +620,7 @@ defineMap('parade', {
         yield g.wait(0.3);
         yield g.chapter('Epilogue', 'Bellwether Day');
         g.state.chapter = 9;
-        yield g.say(null, 'One week later.');
+        yield g.say(null, 'The next morning.');
         if (!cleared(g.state)) { yield* synergyAmbience(g); yield* synergyArrive(g); return; }
         yield g.say(null, 'The Bellwether Day Parade goes on. Lumen\'s groundbreaking ceremony does not. Somebody has taped a note over the ceremony sign: "RESCHEDULED: NEVER. COME TO THE PARADE INSTEAD."');
         yield g.say(H, 'Everybody came. EVERYBODY came. Look at all of them!');
@@ -662,12 +662,12 @@ const CREDIT_CARDS = [
   ['STARRING', 'SHELLY — a box turtle, 62. Has seen five fountains now. Listens slowly. Listens well.'],
   ['HAZEL — a gray squirrel. Names every acorn. Planted the most important one.', 'SPIKE — a hedgehog. Three-time Best In Show. Cares a lot. No longer secretly.'],
   ['PIP — a hamster. Business owner. Every bad idea definitely worked. (Most of them.)', 'QUACK — a white duck with blue wingtips. Saw it happen. Was brave anyway. Said good morning.'],
-  ['And introducing STEVEN, as himself.', '(Now a sapling. Doing great. Tickles.)', 'With GARY, the first Gary, who was found.'],
+  g => ['And introducing STEVEN, as himself.', '(Now a sapling. Doing great. Tickles.)', g.flag('lf.gary') ? 'With GARY, the first Gary, who was found.' : 'With GARY, the first Gary. Still out there. Hopefully on top of a pile.'],
   ['FEATURING', 'Grand Goose Gerald (Sovereign of the Fountain, Emeritus) — Big Sal and Rooftop Flock Local 212 — Gnorman and Gnome Local 9 (now with dental).'],
   ['Mayor Trashley and the Raccoon Municipal Government — Officer Grumble (day off) — Foreman Rex (asleep) — Dale (Fully Aligned, briefly; Community Joy, again).', 'Professor Penelope Plumb and Mr. Buttons — Victor Lumen, landscape architect, again — Ranger Bev, who wrote it all down.'],
   ['THE LOST & FOUND', 'Mitts, Lefty and Righty, Skye, Disco, Gloria, Car Keys, Shades, Homework, and 4,118,203 others. Still waiting. Less lonely.'],
   ['UNDERGROUND', 'Mackenzie (intern) and Deborah (mushroom) — Dirk Molesworth (realtor) — Linda (worm) — Hector (a vibe) — Clarence (has never seen any of this, and is doing great).'],
-  ['AND INTRODUCING', 'The Town of Bellwether, as itself, in towels. Four hundred and twelve towels. Ranger Bev wrote it all down.'],
+  ['ALSO STARRING', 'The Town of Bellwether, as itself, in towels. Four hundred and twelve towels. Mr. Pell had six.'],
   ['WITH', 'Mom, calling from Florida, who never once asked about the plot.'],
   ['AND', 'The Park, who was only ever trying to say "ow."'],
   ['Thank you for listening.'],
@@ -693,7 +693,8 @@ function* credits(g) {
     const nx = Math.min(110, 9 + Math.round((k + 1) * 101 / CREDIT_CARDS.length));
     yield g.walk('player', [[nx, 11]], { speed: 55 });
     x = nx;
-    yield g.say(null, CREDIT_CARDS[k]);
+    const card = CREDIT_CARDS[k];
+    yield g.say(null, typeof card === 'function' ? card(g) : card);
   }
   yield g.fade('out', 1.5);
   blackOn(g);
