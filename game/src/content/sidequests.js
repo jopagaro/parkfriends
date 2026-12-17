@@ -1170,8 +1170,11 @@ function regionOf(id) {
   return null;
 }
 function addAmbient(m, mapId, region) {
-  const pool = AMBIENT[region];
+  let pool = AMBIENT[region];
   if (!pool) return;
+  // side maps of a region (rooftops, subways...) only get critters; townsfolk stay on the main streets
+  if (mapId !== region && region !== 'under' && region !== 'lumen') pool = pool.filter(e => e[1] && !e[1].look);
+  if (!pool.length) return;
   const A0 = analyse(m);
   if (A0.walk < 300) return;                    // interiors and tiny rooms: leave them to their owners
   const real = m.npcs.filter(n => !n.kind && !/^_/.test(n.id)).length;

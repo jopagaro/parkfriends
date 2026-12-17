@@ -141,6 +141,28 @@ function fadeIn(game, dur) {
   });
 }
 
+// Menu whose right-aligned text sits at each COLUMN's right edge (ui.js Menu puts it at
+// the window's right edge, which collides in 2-column lists).
+class ColMenu extends Menu {
+  draw(g, active = true) {
+    const { w, h, cw } = this.size();
+    const f = F();
+    if (this.window) drawWindow(g, this.x, this.y, w, h, { title: this.title });
+    for (let k = 0; k < this.items.length; k++) {
+      const r = Math.floor(k / this.cols), c = k % this.cols;
+      if (r < this.scroll || r >= this.scroll + this.maxRows) continue;
+      const it = this.items[k];
+      const tx = this.x + 14 + c * cw, ty = this.y + 7 + (r - this.scroll) * this.rowH;
+      drawText(g, it.label, tx, ty, it.disabled ? f.dim : (it.color || f.text));
+      if (it.right) drawText(g, it.right, this.x + 6 + (c + 1) * cw - 4, ty, f.dim, { align: 'right' });
+      if (k === this.i && active) drawCursor(g, tx - 10, ty);
+      else if (k === this.i) drawText(g, '▶', tx - 10, ty, f.dim);
+    }
+    if (this.scroll > 0) drawText(g, '↑', this.x + w - 10, this.y + 3, f.dim);
+    if (this.scroll + this.maxRows < this.rows) drawText(g, '↓', this.x + w - 10, this.y + h - 12, f.dim);
+  }
+}
+
 // ------------------------------------------------------------------ fighters
 function placeholderSprite(id) {
   const c = makeCanvas(40, 40), g = c.getContext('2d');
@@ -553,6 +575,7 @@ class BattleScene {
       f.lastCmd = c;
       const label = cmds[c].label;
       if (label === 'Bash') {
+        this.windows = [];
         const t = await this.pickTarget('enemy', f);
         if (t?.abort) return t;
         if (!t) continue;
@@ -573,6 +596,7 @@ class BattleScene {
       if (label.startsWith('Pal')) return { type: 'pal', actor: f };
       if (label === 'Defend') return { type: 'defend', actor: f };
       if (label === 'Check') {
+        this.windows = [];
         const t = await this.pickTarget('enemy', f);
         if (t?.abort) return t;
         if (!t) continue;
@@ -600,7 +624,7 @@ class BattleScene {
     });
     const W = screen.W;
     const colW = Math.floor((W - 30) / 2);
-    const sm = new Menu(items, { cols: 2, x: 8, y: 50, colW, w: colW * 2 + 14, maxRows: 4 });
+    const sm = new ColMenu(items, { cols: 2, x: 8, y: 50, colW, w: colW * 2 + 14, maxRows: 4 });
     sm.onMove = () => {};
     for (;;) {
       this.windows = [cm, sm, { draw: g => this.drawHelp(g, `${SKILLS[ids[sm.i]]?.desc || ''}  (${f.name}: ${f.m.pp} PP)`, sm) }];
@@ -610,6 +634,7 @@ class BattleScene {
       const sk = SKILLS[ids[c]];
       const side = sk.target === 'enemy' ? 'enemy' : sk.target === 'ally' ? (sk.kind === 'revive' ? 'allyOut' : 'ally') : sk.target;
       if (side === 'allyOut' && !this.party.some(p => p.out)) { sfx.buzz?.(); await this.flashNote('Nobody needs that right now.'); continue; }
+      this.windows = side === 'enemy' ? [] : [cm];
       const t = await this.pickTarget(side, f);
       if (t?.abort) return t;
       if (!t) continue;
@@ -620,10 +645,10 @@ class BattleScene {
   async pickItem(f, cm) {
     const entries = this.state.bag.filter(b => ITEMS[b.id] && ['food', 'battle', 'snack'].includes(ITEMS[b.id].kind));
     if (!entries.length) { sfx.buzz?.(); await this.flashNote('There\'s nothing useful in the bag.'); return null; }
-    const items = entries.map(b => ({ label: ITEMS[b.id].name, right: '×' + b.n }));
+    const items = entries.map(b => ({ label: ITEMS[b.id].name, right: 'x' + b.n }));
     const W = screen.W;
     const colW = Math.floor((W - 30) / 2);
-    const im = new Menu(items, { cols: 2, x: 8, y: 50, colW, w: colW * 2 + 14, maxRows: 4 });
+    const im = new ColMenu(items, { cols: 2, x: 8, y: 50, colW, w: colW * 2 + 14, maxRows: 4 });
     for (;;) {
       this.windows = [cm, im, { draw: g => this.drawHelp(g, ITEMS[entries[im.i]?.id]?.desc, im) }];
       const c = await this.menu(im);
@@ -633,6 +658,7 @@ class BattleScene {
       let side = it.target || (it.kind === 'food' ? 'ally' : 'enemy');
       if (it.revive) side = 'allyOut';
       if (side === 'allyOut' && !this.party.some(p => p.out)) { sfx.buzz?.(); await this.flashNote('Nobody needs that right now.'); continue; }
+      this.windows = side === 'enemy' ? [] : [cm];
       const t = await this.pickTarget(side, f);
       if (t?.abort) return t;
       if (!t) continue;
@@ -1591,11 +1617,11 @@ class BattleScene {
         const c = this.enemyCenter(e);
         const yy = Math.round(e.y - 12 + Math.sin(this.t * 8) * 2);
         drawText(g, '▼', Math.round(c.x - 2), yy, '#f2d24a', { outline: '#2b1d3a' });
-        const nm = e.name;
-        const tw = textWidth(nm) + 12;
-        const bx = clamp(Math.round(c.x - tw / 2), 4, screen.W - tw - 4);
-        drawWindow(g, bx, Math.max(52, Math.round(e.y + e.spr.h * e.sc + 6)), tw, 17);
-        drawText(g, nm, bx + 6, Math.max(52, Math.round(e.y + e.spr.h * e.sc + 6)) + 5, F().text);
+        const nm = nameOf(e, true);
+        const tw = textWidth(nm) + 16;
+        const bx = Math.round((screen.W - tw) / 2);
+        drawWindow(g, bx, 8, tw, 19);
+        drawText(g, nm, bx + 8, 14, F().text);
       }
     }
   }

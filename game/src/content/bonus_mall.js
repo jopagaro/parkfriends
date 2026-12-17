@@ -195,21 +195,30 @@ register(ENCOUNTERS, {
 const F = (s, k) => s.flag(k);
 const done = s => s.flag('bonus.mall.done');
 // mall interior band: brick terrain (solid), wallface props across (w tiles at a time)
-function band(m, x, y, w, style = 'wallpaper', gaps = []) {
+// stores = [[x0, x1, color], ...] recolors the wall over a storefront
+function band(m, x, y, w, style = 'wallpaper', gaps = [], stores = []) {
   for (let i = x; i < x + w; i++) {
     if (gaps.includes(i)) continue;
     m.set(T.BRICK, i, y); m.set(T.BRICK, i, y + 1); m.solid(i, y, 1, 2);
   }
   if (has('wallface')) {
+    const colorAt = i => { for (const [a, b, c] of stores) if (i >= a && i <= b) return c; return null; };
     let i = x;
     while (i < x + w) {
       if (gaps.includes(i)) { i++; continue; }
-      let n = 0; while (i + n < x + w && n < 4 && !gaps.includes(i + n)) n++;
-      m.prop('wallface', i, y + 1, { w: n, style, dx: -8, solid: false });
+      const c = colorAt(i);
+      let n = 0; while (i + n < x + w && n < 4 && !gaps.includes(i + n) && colorAt(i + n) === c) n++;
+      m.prop('wallface', i, y + 1, c ? { w: n, style, color: c, dx: -8, solid: false } : { w: n, style, dx: -8, solid: false });
       i += n;
     }
   }
 }
+// decorative prop that never blocks
+const D = (m, n, x, y, o = {}) => P(m, n, x, y, { ...o, solid: false });
+// rug: its art is anchored top-left at the tile's bottom-centre, so shift to cover tiles (x..x+w-1, y..y+h-1)
+const rug = (m, x, y, w, h, color) => P(m, 'rug', x, y - 1, { w, h, color, dx: -8, solid: false });
+// a shopper/critter NPC with a rotating line list
+const folk = (m, id, x, y, who, look, list, o = {}) => m.npc(id, x, y, { ...look, ...o, talk: rot(who, id, list) });
 // a counter that is solid even if the prop is missing; with a check that runs `talk`
 function counter(m, x, y, w, talk, o = {}) {
   PA(m, ['counter'], x, y, { w, dx: -8, ...o });
@@ -226,6 +235,7 @@ function rot(name, key, list) {
     const i = (g.flag(k) || 0) % list.length;
     g.state.set(k, i + 1);
     const t = list[i];
+    if (typeof t === 'function' && t.constructor.name === 'GeneratorFunction') { yield* t(g); return; }
     yield g.say(name, typeof t === 'function' ? t(g) : t);
   };
 }
@@ -301,6 +311,11 @@ function* shuttleRide(g) {
   if (r !== 0) { yield g.say('Lou', 'Take your time. Mall\'s not going anywhere. That\'s kind of the whole problem with it.'); return; }
   yield g.fade('out', 0.4);
   yield g.say(null, 'The shuttle putters across six lanes and an empty parking lot the size of a small county...');
+  const cart = ['The cart says you\'re carrying a lot. Emotionally. Also the hedgehog.',
+    'Cart\'s quiet today. That means it likes you. It only talks when it\'s nervous.',
+    'The cart was a golf cart first. It still dreams about the back nine.'];
+  if (g.state.pal === 'bonus_ogoose') cart.push('Cart says the goose is heavy. I told the cart we don\'t say that about guests.');
+  yield g.say('Lou', g.state.pal === 'bonus_ogoose' && g.chance(0.5) ? cart[3] : g.random(cart));
   yield g.warp('bonus_mall_court', 'entrance');
   yield g.fade('in', 0.4);
 }
@@ -329,7 +344,7 @@ const ANNOUNCE = [
 ];
 
 defineMap('bonus_mall_court', {
-  name: 'Bellwether Galleria — Grand Court', w: 46, h: 33, music: 'city', ground: T.TILE,
+  name: 'Bellwether Galleria — Grand Court', w: 46, h: 33, music: 'mall', ground: T.TILE,
   build(m) {
     m.fill(T.VOID);
     // main hall
@@ -398,7 +413,7 @@ defineMap('bonus_mall_court', {
       g => done(g.state) ? 'Santa came through here, laughing. He gave me a coupon for a free photo with Santa. It expires in December. I\'ll be here.' : 'This chair has a dip in it shaped exactly like me. I didn\'t put it there. Somebody before me did. I think about him a lot.',
     ]) });
     m.npc('bonus_mall_pigeon', 12, 13, { ...critter('pigeon'), dir: 'left', wander: 2, talk: function* (g) {
-      yield g.say('Food Court Pigeon', 'coo. (Got in through the loading dock in 2015. Never left. The pretzels here are the best in the city. Don\'t tell the Union.)');
+      yield g.say('Food Court Pigeon', 'coo. (Got in through the loading dock in 2015. Never left. Calls the pretzel girl "Bread." Don\'t tell the Union.)');
       yield* chime(g, 'hazel', 'A pigeon. Indoors. On purpose. That is the most unhinged thing I\'ve seen all year and I had an acorn stolen by a gang.');
     } });
     // food-court pests (wild): pretzels + sample trays
@@ -441,7 +456,12 @@ defineMap('bonus_mall_court', {
     counter(m, 26, 5, 3, null, { color: '#b878c8' });
     m.npc('bonus_mall_marguerite', 27, 7, { look: { skin: 'c', hair: '#5a2a3a', hairStyle: 'long', shirt: '#b878c8', pants: '#3a2a4a', accent: '#f2c43a', accentStyle: 'badge' }, dir: 'down',
       talk: rot('Marguerite', 'marguerite', [
-        'Welcome to Scents of Place. Every candle smells like a place. "Lighthouse." "Grandma\'s Den." "Airport Hilton, 6 A.M." That one is our bestseller.',
+        function* (g) {
+          yield g.say('Marguerite', 'Welcome to Scents of Place. Every candle smells like a place. "Lighthouse." "Grandma\'s Den." "Airport Hilton, 6 A.M." That one is our bestseller.');
+          yield g.say('Shelly', 'My Uncle Morris was a lighthouse. Six years.');
+          yield g.say('Marguerite', '...Did you want the candle?');
+          yield g.say('Shelly', 'No. I have the memories.');
+        },
         'We have a candle called "Galleria, 1994." It smells like Cinnabon and carpet glue and being eleven. People cry. People cry a lot in here.',
         'I don\'t sell candles to the mall walkers. They light them in the corridor and walk through the smoke to "open the lungs." Doris made that up.',
         g => done(g.state) ? 'You fought Santa? Did he smell like peppermint and diesel? He always smells like peppermint and diesel. I\'ve been trying to make that candle for years.' : 'Santa\'s up in Seasonal Storage. All year. He comes down for Gene\'s corn dogs and to sit on the massage chair. We all pretend not to notice. It\'s a mall thing.',
@@ -472,7 +492,7 @@ defineMap('bonus_mall_court', {
       g.coins(-2);
       yield g.shake(0.6, 1);
       g.heal();
-      yield g.say(null, 'The chair massaged one specific vertebra with incredible focus for three minutes. Everyone feels completely restored. HP and PP are full.');
+      yield g.say(null, 'The chair massaged one specific vertebra with incredible focus for three minutes. The chair will remember you. HP and PP are full.');
     });
     // bench, phone
     m.bench(31, 23);
@@ -484,13 +504,20 @@ defineMap('bonus_mall_court', {
     m.npc('bonus_mall_tyler', 8, 25, { look: { skin: 'a', hair: '#8a5a3a', shirt: '#f2c43a', pants: '#4a6aa0', hat: 'cap', hatColor: '#e84a52' }, dir: 'down', talk: rot('Tyler', 'tyler', [
       'Hi. I\'m Tyler. I\'m 34. I\'m not lost. I just came to Customer Service because it\'s the only place in here with good lighting, and they keep announcing me.',
       'My parents dropped me off here in 1998 while they went to Sears. Not like that. They came back. I just always come back here, too. To wait.',
-      g => done(g.state) ? 'Santa said I could still sit on his lap if I wanted. I said no thank you. Then I said maybe. Then I said no. It\'s fine. We\'re both adults.' : 'If you see my parents, tell them I\'m at Customer Service. They\'re in Florida. They\'re fine.',
+      function* (g) {
+        if (done(g.state)) { yield g.say('Tyler', 'Santa said I could still sit on his lap if I wanted. I said no thank you. Then I said maybe. Then I said no. It\'s fine. We\'re both adults.'); return; }
+        yield g.say('Tyler', 'If you see my parents, tell them I\'m at Customer Service. They\'re in Florida. They\'re fine.');
+        yield g.say('Shelly', 'My mother\'s in Florida.');
+        yield g.say('Tyler', 'Does she know Carol and Dennis?');
+        yield g.say('Shelly', '...Florida is big.');
+        yield g.say('Tyler', 'That\'s what everybody keeps telling me.');
+      },
     ]) });
     // security guard by the doors
     m.npc('bonus_mall_ron', 25, 27, { look: LOOKS.guard, dir: 'left', talk: function* (g) {
       if (!g.flag('bonus.mall.visited')) {
         g.set('bonus.mall.visited');
-        yield g.say('Ron (Mall Security)', ['Whoa. Customers. Live ones. Okay. Okay okay okay. Welcome to the Bellwether Galleria.',
+        yield g.say('Ron (Mall Security)', ['Whoa. Customers. Live ones. Hang on. (He tucks in his shirt. Untucks it. Tucks it back in.) Welcome to the Bellwether Galleria.',
           'Food court\'s to your left. Stores are to your right, the ones that are still stores. East Wing\'s through there. Escalators are... look, just read the directory.',
           'I\'m legally required to tell you: the Mall Walkers have right of way. I\'m not legally required. Doris told me to tell you.']);
         yield g.objective('Explore the Galleria. Something seasonal is up on Concourse 2.');
@@ -499,7 +526,8 @@ defineMap('bonus_mall_court', {
       } else {
         yield g.say('Ron (Mall Security)', g.random(['Anything weird, you come find me. I\'ll be here. Writing it down. In the incident binder. It\'s a big binder.',
           'Do I chase shoplifters? There\'s nothing to lift. I chase the balloons, mostly. They get up by the skylight and I just watch them, for hours.',
-          'My cousin Grumble works security too. Downtown. He hates it. I love it. Quiet. Nothing happens here, ever. Except all of this.']));
+          ['My cousin Grumble works security too. Downtown. He hates it. I love it. Quiet. Nothing happens here, ever. Except all of this.',
+            'He keeps asking for one day where nothing weird happens. I told him, come to the mall. Nothing happens here so hard it gets weird.']]));
       }
     } });
     m.npc('bonus_mall_lorraine', 33, 15, { look: LOOKS.mallwalker2, wander: 5, talk: rot('Lorraine (Strider, Probationary)', 'lorraine', [
@@ -513,7 +541,7 @@ defineMap('bonus_mall_court', {
         g.set('bonus.mall.firstEnter');
         yield g.say(null, ['Bellwether Galleria. Three stories of skylights, one story of stores, and the smell of a pretzel that has been baking since 1987.',
           'Somewhere, soft rock is playing. It is coming from everywhere and nowhere. It is coming from the ceiling.']);
-        yield* chime(g, 'quack', 'I came here once with Professor Plumb. She bought a sweater. It was the only sweater in the store. They were so happy.');
+        yield* chime(g, 'quack', 'Professor Plumb bought a sweater here. The last one. ...Everyone clapped.');
         if (!g.state.objective || !String(g.state.objective).includes('Galleria')) yield g.objective('Explore the Galleria. Talk to Ron by the doors.');
       } else {
         yield g.toast(g.random(ANNOUNCE));
@@ -558,7 +586,13 @@ function* panel(g) {
   yield g.say(null, [`ESCALATOR SCHEDULE PANEL. A dial with four settings. It is currently set to: ${MODE_NAMES[md]}.`,
     'A strip of masking tape below it reads: "DO NOT TOUCH — GARY."']);
   const r = yield g.ask('Turn the dial?', ['Weekday A.M.', 'Weekday P.M.', 'Sunday Hours', 'Black Friday', 'Leave it'], { cancelIndex: 4 });
-  if (r === 4 || r === md) { if (r === md) yield g.say(null, 'Shelly turned the dial all the way around, back to where it was. Somewhere, Gary felt it.'); return; }
+  if (r === 4 || r === md) {
+    if (r === md) {
+      yield g.say(null, 'Shelly turned the dial all the way around, back to where it was. Somewhere, Gary felt it.');
+      yield* chime(g, 'hazel', 'Gary? ...Different Gary. Okay. There are a lot of Garys. I\'m fine.');
+    }
+    return;
+  }
   g.set('bonus.mall.esc', r);
   yield g.shake(0.3, 1);
   yield g.say(null, [
@@ -571,7 +605,7 @@ function* panel(g) {
 }
 
 defineMap('bonus_mall_wing', {
-  name: 'Galleria — East Wing (Escalators)', w: 48, h: 36, music: 'city', ground: T.VOID,
+  name: 'Galleria — East Wing (Escalators)', w: 48, h: 36, music: 'mall', ground: T.VOID,
   build(m) {
     m.fill(T.VOID);
     // --- islands
@@ -737,7 +771,7 @@ function* walkersBeaten(g, how) {
 }
 
 defineMap('bonus_mall_upper', {
-  name: 'Galleria — Concourse 2', w: 54, h: 24, music: 'city', ground: T.VOID,
+  name: 'Galleria — Concourse 2', w: 54, h: 24, music: 'mall', ground: T.VOID,
   build(m) {
     m.fill(T.VOID);
     band(m, 1, 2, 52, 'wallpaper', [46, 47]);
@@ -857,7 +891,7 @@ defineMap('bonus_mall_upper', {
       if (!g.flag('bonus.mall.upperSeen')) {
         g.set('bonus.mall.upperSeen');
         yield g.say(null, 'Concourse 2. Skylights. The soft rock is louder up here. Down the hall, a group of elderly people in matching tracksuits are standing in a V formation, stretching, watching you.');
-        yield* chime(g, 'spike', 'They\'re stretching at us. That\'s a threat. I know a threat when I see one. I was in competitive dog shows for six years.');
+        yield* chime(g, 'spike', 'They\'re stretching at us. That\'s a threat. I once watched a Pomeranian stretch like that before a final. I still have the dreams.');
         yield g.objective('Get past the mall-walker gang at the east end of Concourse 2.');
       }
     });
@@ -920,7 +954,7 @@ function* santa(g) {
 }
 
 defineMap('bonus_mall_santa', {
-  name: 'Santa\'s Village (Seasonal Storage)', w: 24, h: 18, music: 'city', ground: T.VOID,
+  name: 'Santa\'s Village (Seasonal Storage)', w: 24, h: 18, music: 'mall', ground: T.VOID,
   build(m) {
     m.fill(T.VOID);
     band(m, 1, 1, 22, 'wallpaper');
@@ -961,7 +995,7 @@ defineMap('bonus_mall_santa', {
     m.check(19, 10, function* (g) {
       const party = g.state.party;
       const notes = { shelly: 'SHELLY — NICE. (Always has been. Has seen four fountains come and go.)', hazel: 'HAZEL — NICE. Steven — also nice.',
-        spike: 'SPIKE — NICE (DISPUTED BY SPIKE).', pip: 'PIP — NAUGHTY → NICE. (See: Mystery Bags. See: growth.)', quack: 'QUACK — NICE. Very brave. Please tell her.' };
+        spike: 'SPIKE — NICE (DISPUTED BY SPIKE).', pip: 'PIP — NAUGHTY → NICE. (See: Mystery Bags. See: growth.)', quack: 'QUACK — NICE. Very brave. Please tell him. He won\'t believe it.' };
       yield g.say(null, ['THE LIST. A spiral notebook. On the cover: "THE LIST (CHECK TWICE)."', ...party.map(p => notes[p] || `${g.name(p).toUpperCase()} — NICE.`),
         'At the bottom of the page: "FRANK — ?" with the question mark circled.']);
     });

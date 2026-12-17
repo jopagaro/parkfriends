@@ -35,7 +35,7 @@ const releaseSlot = () => { try { rmSync(slot, { recursive: true, force: true })
 const PROFILE = `/tmp/pf-headless-${port}`;
 const hardKill = setTimeout(() => { console.error('driver: 45s timeout, killing run'); cleanup(); }, 45000);
 
-const proc = spawn(BIN, [`--remote-debugging-port=${port}`, '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
+const proc = spawn(BIN, [`--remote-debugging-port=${port}`, '--no-first-run', '--mute-audio', '--disable-gpu', '--disable-gpu-compositing', '--autoplay-policy=no-user-gesture-required',
   `--window-size=${W},${H}`, '--hide-scrollbars', `--user-data-dir=${PROFILE}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let ws, id = 0; const pending = new Map();

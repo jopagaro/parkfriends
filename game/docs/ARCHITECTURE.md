@@ -120,6 +120,32 @@ yield* otherScript(g)   // subroutine
 ```
 Flag naming: `<region>.<thing>` e.g. `park.hazelJoined`, `ch2.gnormanBeaten`.
 
+## Engine additions (maintainer; all optional / backwards compatible)
+```js
+// map defs
+defineMap(id, { ..., area: 'lumen_hq',          // rooms sharing an area don't re-show the location banner
+                banner: false, bannerText: '…' }) // suppress / override the top-left "location name" banner (default: def.name)
+m.npc(id, x, y, { ..., hint: false })            // no bouncing ▼ interaction hint over this NPC (also m.check(..., {hint:false}))
+// props (props.js): pp.zb = y-sort bias; pp.cols = [[x,y,w,h],...] extra colliders (read alongside pp.col)
+// m.door(): warp rect now spans anchor-4 .. anchor+8 px (reachable when the prop collider ends at its anchor)
+
+// scripts
+yield g.camera(tileX, tileY, {speed: 90})   // pan the camera (px/s) to centre on a tile; resolves on arrival.
+yield g.cameraFollow({speed: 120})          // pan back to the leader and resume following (auto-released when no script runs)
+const h = g.spawnNpc('mime', 12, 8, {look:{...}, dir:'left', talk: function*(g){...}})  // runtime NPC (not saved; gone on reload)
+g.removeNpc('mime')        // or g.npc('mime').remove()
+yield g.banner('Secret Room')                // show the location banner with custom text
+g.battle(spec, {firstStrike: 'party'|'enemy'})   // forwarded to battle.js
+// g.walk() works on any actor: npcs, foes, the leader, and party FOLLOWERS (who walk back into line afterwards).
+// A rejected/failed yield (e.g. battle.js missing) is thrown INTO the script: try { yield g.x() } catch {} works.
+// A script that g.warp()s keeps the world frozen (busy) until it finishes on the new map.
+```
+Overworld behaviour: followers keep a fixed 16px arc-length spacing (pal 14px); visible foes only see AHEAD of them
+(72px cone), touching a foe from behind = `firstStrike:'party'`, being touched from behind = `'enemy'`; running kicks up
+terrain-coloured dust, hard floors make footsteps; standing NPCs breathe/blink out of sync; `M` opens
+`openWorldMap(game)` (src/game/worldmap.js); spawns that land inside a collider are nudged to the nearest free spot;
+maps over 16M px render ground as 128-tile chunks; props are bucketed for culling (`propsInView(map, cx, cy, W, H, fn)`).
+
 ## World links (named spawn points — every region must provide these)
 | map id | spawn names it must define | links to |
 |---|---|---|

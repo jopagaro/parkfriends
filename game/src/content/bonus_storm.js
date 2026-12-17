@@ -44,6 +44,31 @@ const ogooseIsPal = g => g.state.pal === 'bonus_ogoose';
 const done = g => g.flag('bonus.storm.done');
 // darkness-friendly lamp: a light plus (if it exists) a lamp prop
 function lamp(m, x, y, r = 56, color = '#a8d8ff') { m.light(x, y, r, color); }
+// a prop (first existing of `names`) with examine text on the same tile
+function thing(m, names, x, y, text, o = {}) {
+  if (names) PA(m, names, x, y, o.prop || {});
+  m.check(x, y, typeof text === 'function' ? text : say(o.speaker || null, text), { w: o.w || 1 });
+}
+// decorative props only (no examine)
+function deco(m, list) { for (const [names, x, y, o] of list) PA(m, names, x, y, o || {}); }
+// a north wall drawn as a proper wall face (falls back to the flat brick/root terrain)
+function northWall(m, x, y, w, style = 'brick') { PA(m, ['wallface'], x, y, { w, style, dx: -8 }); }
+// ambient critter NPC: critter art if it exists, else enemy art; talk = line, random line, or script
+function critterNpc(m, id, art, x, y, lines, o = {}) {
+  const spr = CR?.CRITTER_IDS?.includes(art) ? { critter: art } : ENEMY_ART_IDS.includes(art) ? { enemyArt: art } : { critter: art };
+  const talk = typeof lines === 'function' ? lines
+    : function* (g) { yield g.say(o.name || null, Array.isArray(lines) ? g.random(lines) : lines); };
+  return m.npc(id, x, y, { ...spr, dir: o.dir || 'down', wander: o.wander ?? 0, when: o.when, talk });
+}
+// Phelps's postcards, one pinned to a pipe on each drain level
+const POSTCARD = {
+  1: function* (g) {
+    yield g.say(null, 'A postcard, pinned to a pipe: "Dear Council. Found another room under this room. Weather: damp. Wish you were here to measure it. — Phelps"');
+    yield g.say('Shelly', 'Uncle Morris sends these.');
+  },
+  2: say(null, 'A postcard: "Dear Council. Found a cult. They\'re nice. Not taxable. I checked twice. — P."'),
+  3: say(null, 'A postcard: "Dear Council. Please send pencils. Crayon is not admissible. — P." (Someone has been borrowing the crayon. Probably Kyle.)'),
+};
 
 // ============================================================== items, shop
 register(ITEMS, {
@@ -424,8 +449,9 @@ defineMap('bonus_storm_entry', {
     m.bench(2, 7);
     lamp(m, 5, 4, 64, '#ffd890');
     sign(m, 3, 2, '"STORM DRAIN — LEVEL B." Underneath, smaller: "There is no Level A. Level A was a rumor started by Level B to seem humble."');
-    look(m, 7, 7, 'A puddle with a single, perfect reflection of a light that isn\'t there. You decide not to think about it.');
-    PA(m, ['pipes'], 7, 2, { solid: false });
+    thing(m, ['puddle'], 7, 7, 'A puddle with a single, perfect reflection of a light that isn\'t there. You decide not to think about it.', { prop: { size: 1.2 } });
+    thing(m, ['pipes'], 7, 2, POSTCARD[1], { prop: { solid: false } });
+    PA(m, ['ladder'], 5, 2, { solid: false });
     m.npc('storm_gristle', 6, 6, {
       ...RAT, dir: 'left', wander: 1,
       talk: function* (g) {
@@ -512,6 +538,45 @@ defineMap('bonus_storm_entry', {
         ]);
       },
     });
+
+    // ---- dressing: walls, junk, critters, things to poke at
+    northWall(m, 1, 1, 9); northWall(m, 14, 1, 19);
+    northWall(m, 1, 16, 9); northWall(m, 12, 16, 15); northWall(m, 29, 16, 4);
+    // landing
+    thing(m, ['bucket'], 8, 7, 'A bucket catching a drip. It is seven-eighths full. It has been seven-eighths full since 1988. The drip is being very considerate.');
+    thing(m, ['mitten'], 3, 5, 'A single red mitten, drying on a pipe that is not warm. It has been "drying" for eleven winters. It is in no hurry.', { prop: { color: '#d83a50' } });
+    deco(m, [[['trash'], 4, 7, { seed: 3 }], [['pebbles'], 2, 4, { seed: 2 }]]);
+    // corridor: roots coming through the brick
+    PA(m, ['root'], 10, 4, { w: 3, seed: 4, solid: false, dx: -8 });
+    look(m, 12, 4, 'Roots have pushed right through the brickwork here. They are warm, like a hand that has been holding something for a long time. The Heartroot reaches a long way.');
+    look(m, 9, 7, 'Someone has chalked an arrow on the wall pointing back the way you came, labeled "UP (BORING)."');
+    // cistern
+    thing(m, ['desk'], 30, 4, 'Phelps\'s desk. In-tray: four years of forms. Out-tray: one form, labeled "OUT." A mug that says WORLD\'S MOST THOROUGH AUDITOR. He bought it himself. It was itemized.');
+    deco(m, [[['chair'], 29, 5], [['papers'], 27, 4, { seed: 5 }], [['papers'], 26, 8, { seed: 9 }], [['puddle'], 17, 8, { size: 0.9 }], [['puddle'], 26, 11, { size: 1.3 }],
+      [['barrel'], 31, 8], [['crate'], 31, 10, { stack: 2 }], [['crate'], 30, 11], [['leaves'], 16, 11, { seed: 7, color: '#8a6a3a' }]]);
+    thing(m, ['lostpile'], 19, 12, 'A heap of things the rain brought down: an umbrella, one roller skate, eleven tennis balls, an unsent love letter that rhymes "heart" with "start" four times, and a 1991 parking ticket. Phelps has flagged the ticket.');
+    look(m, 31, 1, 'A tally chart on the wall headed "ROOMS ASSESSED." There are eleven marks. Underneath: "ROOMS REMAINING: ?" The question mark has been traced over many, many times.');
+    critterNpc(m, 'storm_frog1', 'frog', 21, 11, [
+      'A frog sits at the edge of the channel. It came down here on purpose. You can tell. It has the posture of a frog who made a choice.',
+      'The frog looks at you. It does not ribbit. Down here, it has decided, ribbiting is for the surface.',
+    ]);
+    critterNpc(m, 'storm_goldfish', 'goldfish', 22, 5, [
+      'A goldfish in the channel. Flushed in 2009. It has grown to roughly the size of a loaf of bread. It looks at you like you owe it an apology. Somebody does.',
+      'The goldfish swims a slow, judgmental lap. It has had seventeen years to think about the toilet. It has conclusions.',
+    ]);
+    critterNpc(m, 'storm_mouse1', 'mouse', 31, 9, 'A mouse is asleep on top of the barrels, curled around a single cheerio like it is a dragon\'s hoard.');
+    // lower hall + alcove
+    thing(m, ['crate'], 23, 17, 'Kyle\'s workstation: a crate, a flashlight, and a timesheet filled out in crayon. Under "Supervisor Signature" he has drawn a very sad Dale.');
+    deco(m, [[['papers'], 24, 18, { seed: 12 }], [['chair'], 22, 18], [['trash'], 15, 20, { seed: 8 }], [['puddle'], 29, 20, { size: 1.1 }],
+      [['pebbles'], 7, 21, { seed: 4 }], [['crate'], 7, 17], [['leaves'], 18, 18, { seed: 3, color: '#7a6a4a' }], [['barrel'], 31, 17]]);
+    PA(m, ['pebbles'], 8, 20, { seed: 9 });
+    critterNpc(m, 'storm_novice', 'pigeon', 4, 20, function* (g) {
+      if (done(g)) { yield g.say('Novice Gil', 'Zzz... (He mumbles in his sleep: "...it woke... and I was on BREAK...")'); return; }
+      yield g.say(null, 'A pigeon, fast asleep, wearing a tiny robe made from a coffee filter. A novice of the Order of the First Honk, on a break. A long break. The robe has a name tag: "GIL. NOVICE. DO NOT WAKE (MEDITATING)."');
+    }, { dir: 'right' });
+    critterNpc(m, 'storm_bat', 'bat', 16, 17, 'A bat, hanging upside-down from the floor, which it has decided is the ceiling. Nobody has corrected it. Nobody wants to be the one.');
+    critterNpc(m, 'storm_snail', 'snail', 30, 21, 'A snail, heading for the Sluice Works. It set out in 2019. By snail standards it is making excellent time and would like you to stop looking at it.', { dir: 'left' });
+    look(m, 13, 21, 'A storm grate in the floor. Through it, far below, you can hear water... and very faintly, something that might be chanting. It might also be pipes. Pipes don\'t usually harmonize.');
 
     // ---- exit to the Sluice Works
     m.warp(21, 23, 2, 1, 'bonus_storm_locks', 'fromEntry');
@@ -676,6 +741,35 @@ defineMap('bonus_storm_locks', {
         ]);
       },
     });
+
+    // ---- dressing
+    northWall(m, 1, 1, 16); northWall(m, 19, 1, 16);
+    thing(m, ['pipes'], 27, 2, POSTCARD[2]);
+    look(m, 9, 1, 'A row of brass hooks. Each has a name tag: HAROLD, MARGE, TEDDY, LOU. Only Harold\'s hook has a coat. It is 1931\'s idea of a raincoat. It is mostly hope.');
+    // NW: Harold's corner
+    thing(m, ['chair'], 2, 9, 'A folding chair labeled HAROLD. On the seat, a cushion embroidered: "EGG FEATHER BREAD MOON." Harold really could not keep a secret.');
+    thing(m, ['cooler'], 9, 4, 'Harold\'s lunch cooler. Inside: a sandwich so old it has become a historical sandwich. A note: "H — remember the order! Love, M." He did not remember the order. He embroidered it on a cushion instead.');
+    deco(m, [[['barrel'], 15, 4], [['crate'], 15, 9, { stack: 2 }], [['puddle'], 8, 8, { size: 1.1 }], [['pebbles'], 3, 4, { seed: 6 }], [['papers'], 10, 9, { seed: 2 }]]);
+    // NE: the control panel
+    thing(m, ['labmachine'], 27, 9, 'A control panel from 1931. Every button says "NO." One small button, in the corner, says "maybe." You leave it alone. Some things are better as a maybe.');
+    deco(m, [[['bucket'], 33, 4], [['papers'], 31, 8, { seed: 4 }], [['barrel'], 20, 9, { color: '#7a8aa0' }], [['puddle'], 21, 5], [['trash'], 32, 10, { seed: 5 }]]);
+    look(m, 34, 8, 'A water-level mark painted on the wall: "FLOOD OF 1974 — HERE." Above it, much higher: "FLOOD OF 1931 — HERE (HAROLD)."');
+    // channels: residents
+    critterNpc(m, 'storm_floatduck', 'duck_swim', 4, 12, 'A duck floating in the channel with its eyes closed. A member of the Order, on a float-retreat. A small sign bobs next to it: "PLEASE DO NOT DISTURB THE FLOAT-RETREAT." You have disturbed the float-retreat.');
+    critterNpc(m, 'storm_koi', 'koi', 17, 15, [
+      'A koi. Very large, very orange, very unbothered. It used to live in the mall fountain. It left. It does not want to talk about the mall.',
+      'The koi turns slowly, presenting its good side. All of its sides are its good side. It knows.',
+    ]);
+    // SW: storage
+    deco(m, [[['crate'], 2, 14], [['crate'], 3, 14, { stack: 2 }], [['puddle'], 7, 16, { size: 1.2 }], [['trash'], 9, 21, { seed: 11 }], [['leaves'], 14, 21, { seed: 2, color: '#6a5a3a' }], [['barrel'], 15, 14]]);
+    critterNpc(m, 'storm_mouse2', 'mouse', 5, 14, 'A mouse, carefully stacking cheerios into a little tower. It has reached eleven. It looks at you as if to say: do not breathe.');
+    look(m, 1, 20, 'Scratched into the brick: "FEATHER IS THE SECOND ONE. NOT THE FIRST. — someone who found out the wet way."');
+    // SE: the billing office
+    thing(m, ['desk'], 25, 21, 'Junior Assessor Bev Jr.\'s billing desk. A stack of invoices, all addressed to "THE WATER." All returned: "NO SUCH RECIPIENT."');
+    deco(m, [[['papers'], 23, 22, { seed: 14 }], [['crate'], 33, 14], [['barrel'], 20, 14], [['puddle'], 31, 16], [['pebbles'], 21, 19, { seed: 8 }]]);
+    critterNpc(m, 'storm_possum', 'possum', 21, 20, 'A possum, playing dead. It has been playing dead for so long it has started taking notes on its own performance. The notes say "more limp."', { dir: 'left' });
+    // bottom landing
+    deco(m, [[['sandbags'], 14, 23, { solid: false }], [['sandbags'], 21, 23, { solid: false }]]);
 
     m.spawns([{ x: 2, y: 4, w: 14, h: 6 }, { x: 19, y: 4, w: 14, h: 6 }], [['bonus_storm_tendril', 3], ['bonus_storm_kite', 2], ['bonus_storm_glowworm', 2]], 4);
     m.spawns([{ x: 2, y: 13, w: 14, h: 8 }, { x: 19, y: 13, w: 14, h: 8 }], [['bonus_storm_capsule', 2], ['bonus_storm_auditor', 2], ['bonus_storm_kite', 2]], 4);

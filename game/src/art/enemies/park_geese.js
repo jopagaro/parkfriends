@@ -53,7 +53,7 @@ const GOOSE_OW_B = [
 ].map(r => '.' + r.slice(0, -1));
 
 // ------------------------------------------------------------ goose (battle)
-// 3/4 view facing the party, wings held out in a threat display.
+// 3/4 view facing the party, long S-neck, wings held out in a threat display.
 const GOOSE_BATTLE = pad([
   '..................AAAAA',
   '...............AAAAAAAAB',
@@ -69,26 +69,28 @@ const GOOSE_BATTLE = pad([
   '....RR###TTT#AAAAAAAABB',
   '.....rr##TT#BAAAAAAABB',
   '......rrrRRRBAAAAAABB',
-  '.........rrrBAAAAABB',
-  '............BAAAAABB',
-  '.............BAAAAABB',
-  '..............BAAAAABB',
-  '.........EEE..BAAAAABB......GGG',
-  '......EEEEEEEEBAAAAAABBFFFFFFFFG',
-  '...EEEEEEEEEEBAAAAAAAABBFFFFFFFFFG',
-  '.EEEEEEEEEEEBAAAAAAAAAABBFFFFFFFFFFG',
-  'EEEEEEEEoEEBAAAAAAAAAAAABBFFoFFFFFFFFG',
-  'EEEEEEoFFFoBAAAAAAAAAAAAABBFFFoFFFFFFFGG',
-  'EEEEoFFFFoFBAAAAAAAAAAAAABBGFFFFoFFFFFFGG',
-  'EEoFFFFoFFFBAAAAAAAAAAAAABBGGFFFFFoFFFFGGG',
-  'EoFFFoFFFoFFBAAAAAAAAAAAABBGGGFFFFFFoFFGGG',
-  'FFFFoFFFoFFFBAAAAAAAAAAAABBGGGGFFoFFFFoGGG',
-  'FFFG.FFFG.FFBAAAAAAAAAAAABBCGGG.GGFFoGG.GG',
-  '.FG...FG...GBBAAAAAAAAAABBBCC.G..GGG..G..G',
-  '.............BBAAAAAAAAABBBCC.......GG.....',
-  '..............BBBAAAAAABBBCCC',
-  '...............CBBBBBBBBBCCC',
-  '................CCCCCCCCCC',
+  '.........rrrAAAAAABB',
+  '............AAAAAABB',
+  '.............AAAAAABB',
+  '..............AAAAAABB',
+  '..............AAAAAABB',
+  '.............AAAAAABB',
+  '.........EEE.AAAAAABB.......GGG',
+  '......EEEEEEEBAAAAAABBFFFFFFFFG',
+  '...EEEEEEEEEEBAAAAAAABBFFFFFFFFFG',
+  '.EEEEEEEEEEEBAAAAAAAAABBFFFFFFFFFFG',
+  'EEEEEEEEEEEBAAAAAAAAAAABBFFFFFFFFFFFG',
+  'ooooooooEEEBAAAAAAAAAAAABBoooooFFFFFFGG',
+  'FFFFFFFFoooBAAAAAAAAAAAABBGGGGGoooooFGG',
+  'FFoFFFoFFFFBAAAAAAAAAAAABBGoGGGoGGGGoooG',
+  'FFoFFFoFFoFFBAAAAAAAAAAABBGoGGGoGGGoGGGG',
+  'FFoGFFoGFoGFBAAAAAAAAAAABBGoGGGoGGGoGGGG',
+  'FG.FG.FG.FG.BAAAAAAAAAAABBCG.GG.GG.GGG.GG',
+  'G..G..G..G..BBAAAAAAAAAABBCC.G..G..GG..G',
+  '.............BBAAAAAAAABBBCC',
+  '..............BBBAAAAABBBCCC',
+  '...............CBBBBBBBBCCC',
+  '................CCCCCCCCC',
   '.................R....R',
   '.................R....R',
   '................RR...RRr',
@@ -101,12 +103,202 @@ const GERALD_C = {
   ...GOOSE_C,
   Y: '#fff09a', y: '#f2d24a', z: '#c89a28',   // gold crown + medal
   S: '#f07a6a', s: '#d84850', q: '#9c2c3c',   // red sash
-  J: '#7a98ee',                               // crown jewel
+  J: '#7a98ee', P: '#ec7aa8',                 // crown jewels
 };
 
-const GERALD_OW_A = GOOSE_OW_A;
-const GERALD_OW_B = GOOSE_OW_B;
-const GERALD_BATTLE = GOOSE_BATTLE;
+// Overworld: big goose facing right, crooked crown, sash with medal.
+const GERALD_OW_A = [
+  '...........Y.Y.Y....',
+  '..........YYyYyYy...',
+  '..........zyJyPyz...',
+  '.........AAAAAAA....',
+  '........AAAAAAAAA...',
+  '........AAAoooAAA...',
+  '........AAAAokAAOOO.',
+  '........AAAAAAAOOOOO',
+  '........BAAAAAARRRr.',
+  '.........BAAAAA.....',
+  '.........AAAAAB.....',
+  '........AAAAAB......',
+  'C......AAAAAAB......',
+  'CB.....AAAAAAAB.....',
+  'BBBAAAAAAAAsSAAB....',
+  'CBEEEEEEAAsSAAAAB...',
+  '.CFFoFFoEsSYyAAAB...',
+  '.CCFFFFoSSAyzAAB....',
+  '..CCFFFSsABBBBBB....',
+  '....CCCqCCBBBBC.....',
+  '.......R....R.......',
+  '......RR...RR.......',
+];
+const GERALD_OW_B = patch(lift(GERALD_OW_A, 2), {
+  21: '.......RR..R........',
+  22: '......RR..RR........',
+});
+
+// Battle: puffed chest, red sash + medal, crooked crown, one wing raised.
+const GERALD_BODY = pad([
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '.....................AAAAAAA',
+  '...................AAAAAAAAAAB',
+  '.................AAAAAAAAAAAAABB',
+  '................AAAAAAAAAAAAAAABB',
+  '...............AAAAAAAAAAAAAAAABB',
+  '..............AAAAAAAAAAAAAAAAABB',
+  '..............AAAAAAAAAAAAAAAAABB',
+  '.............AAoooooooAAAAAAAAABB',
+  '.............AAoBBBBBoAAAAAAAAABB',
+  '.............AAoooooooAAAAAAAAABB',
+  '.......OOOOOOAAokkwwwoAAAAAAAAABB',
+  '....OOOOOOOOOOAAoooooAAAAAAAAAABB',
+  '..OOOOOOOOOOOOOAAAAAAAAAAAAAAAABB',
+  'OOOOOOOOOOOOOOORAAAAAAAAAAAAAABB',
+  '.RRRRRRRRRRRRRRRBAAAAAAAAAAAAABB',
+  '..rrrrrrrrrrrrRRBAAAAAAAAAAAABB',
+  '...........rrrrBAAAAAAAAAAAABB',
+  '...............BAAAAAAAAAAABB',
+  '................AAAAAAAAAAABB',
+  '................AAAAAAAAAAABB',
+  '................AAAAAAAAAAABB',
+  '...............AAAAAAAAAAAABB',
+  '..............AAAAAAAAAAAAABBB',
+  '............AAAAAAAAAAAAAAABBBB',
+  '..........AAAAAAAAAAAAAAAAAABBBBB',
+  '........AAAAAAAAAAAAAAAAAAAAABBBBBB',
+  '.......AAAAAAAAAAAAAAAAAAAAAAABBBBBBB',
+  '......AAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBB',
+  '.....AAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBB',
+  '....AAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBB',
+  '....AAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBB',
+  '...AAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBB',
+  '...AAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBB',
+  '...AAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBB',
+  '...AAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBB',
+  '...AAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBC',
+  '...AAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBC',
+  '...BAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBCC',
+  '...BAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBCC',
+  '....BAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBCC',
+  '....BBAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBCC',
+  '.....BBAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBCCC',
+  '......BBBAAAAAAAAAAAAAAAAAABBBBBBBBBBCCC',
+  '.......CBBBBAAAAAAAAAAAAABBBBBBBBBCCCC',
+  '........CCBBBBBBBBBBBBBBBBBBBBBCCCC',
+  '..........CCCCBBBBBBBBBBBBBCCCCC',
+  '..............CCCCCCCCCCCCCC',
+  '................R.......R',
+  '................R.......R',
+  '...............RR......RRr',
+  '...............RR......RRr',
+  '.............OORRr...OORRRr',
+  '...........OOORRRRr.OOORRRRr',
+  '..........OOOORRRRrOOOORRRRr',
+]);
+
+// Raised far wing behind the body, primaries fanned like a hand mid-speech.
+const GERALD_WING = [
+  '....E...E...........',
+  '...EE..EE...F.......',
+  '...EF..EF..FF...F...',
+  '...EF.EEF.FFG..FF...',
+  '..EEF.EFFoFFG.FFG...',
+  '..EFF.EFGoFGG.FGG.G.',
+  '..EFFoEFGoFGGoFGG.GG',
+  '..EFFoEFGoFGGoFGGoGG',
+  '..EFFoEFGoFGGoFGGoGG',
+  '...EFoEFGoFGGoFGoGG.',
+  '...EFoEFFoFGoFGoGG..',
+  '...EEEEFFFFFFFGGG...',
+  '....EEEEEFFFFFGG....',
+  '....EEEEEEFFFFG.....',
+  '....EEEEEEFFFG......',
+  '....EEEEEEFFFG......',
+  '...EEEEEEFFFG.......',
+  '...EEEEEEFFFG.......',
+  '..EEEEEEFFFG........',
+  '..EEEEEFFFG.........',
+  '.EEEEEEFFFG.........',
+  '.EEEEEFFFG..........',
+  'EEEEEEFFFG..........',
+  'EEEEEFFFG...........',
+  'EEEEEFFFG...........',
+];
+
+// Folded near wing on the flank, stepped tips trailing to the tail.
+const GERALD_FOLD = [
+  '......EEEEEE......',
+  '...EEEEEEEEEEE....',
+  '.EEEEEEEEEEEEEEE..',
+  'EEEEEEEEEEEEEEEEF.',
+  'EEEEEEEEEEEEEEFFFF',
+  'ooooooEEEEEEFFFFFG',
+  'FFFFFFooooooFFFFGG',
+  'FFoFFFFFFFFFooooGG',
+  'FFoFFFoFFFFFFFFGGG',
+  '.FoFFFoFFFoFFFFGGG',
+  '..oGFFoFFFoFFFoGGG',
+  '...GG.oGFFoFFFoGGG',
+  '.......GG.oGFFoGGG',
+  '...........GG.oGGG',
+  '...............GG.',
+];
+
+const GERALD_SASH = [
+  'SSs..............',
+  'SSSs.............',
+  '.SSSs............',
+  '..SSSs...........',
+  '...SSSs..........',
+  '....SSSs.........',
+  '.....SSSs........',
+  '......SSSs.......',
+  '.......sSSs......',
+  '........sSSs.....',
+  '.........sSSs....',
+  '..........sSSs...',
+  '...........sSSq..',
+  '............sSSq.',
+  '.............qsSq',
+];
+
+const GERALD_MEDAL = [
+  '.sSs.',
+  '.qSq.',
+  '.YYy.',
+  'YYwYy',
+  'YwYYz',
+  'YYYyz',
+  '.yzz.',
+];
+
+const GERALD_CROWN = [
+  '..Y.....Y......',
+  '..YY...YY....Y.',
+  '..YYY.YYYy..YY.',
+  '.YYYYYYYYYyYYy.',
+  '.YyJyYyPyYyJyy.',
+  'YYyyyyyyyyyyzz.',
+  'zzzzzzzzzzzz...',
+];
+
+// Drop fully transparent rows from the top so the sprite box is tight.
+const trimTop = rows => { let i = 0; while (i < rows.length - 1 && /^\.*$/.test(rows[i])) i++; return rows.slice(i); };
+
+const GERALD_BATTLE = trimTop(pad(
+  stamp(stamp(stamp(stamp(stamp(stamp(
+    [...Array(61)].map(() => '.'.repeat(56)),
+    GERALD_WING, 36, 6),
+    GERALD_BODY, 0, 0),
+    GERALD_FOLD, 27, 34),
+    GERALD_SASH, 9, 32),
+    GERALD_MEDAL, 15, 39),
+    GERALD_CROWN, 17, 1),
+));
 
 export const PARK_GEESE = {
   goose: {

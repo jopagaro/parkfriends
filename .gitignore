@@ -29,3 +29,8 @@ build/
 
 # CocoaPods
 Pods/
+
+# web rebuild: no screenshot dumps or local build output
+game/**/*.png
+game/**/*.log
+mac/build/

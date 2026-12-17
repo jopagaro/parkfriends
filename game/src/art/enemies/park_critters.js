@@ -15,25 +15,28 @@ const WASP_C = {
 };
 
 const WASP_OW_A = [
-  '..VVV......D',
-  '.VVVVv....D.',
-  '.VVVVv..LYY.',
-  '..VVvDDLoYYY',
-  '.YDYYDDYYooY',
-  'YDYDYDYYYwkY',
-  'yDyDyDDyYooY',
-  'SDyy.D.Y.Y..',
+  '..VVV.......',
+  '.VVVVv......',
+  '.VVVVv..DDD.',
+  '..VVvDDDDDDD',
+  '.LDYD.DYYwoY',
+  'SYDYDyDYYwkY',
+  '.yDyD.DyYooY',
+  '......D.yyyY',
+  '.....D.Y....',
   '............',
 ];
+// Frame B: wings sweep down over the abdomen, body bobs up 1px.
 const WASP_OW_B = [
-  '...........D',
-  '..........D.',
-  '...VVv..LYY.',
-  '.VVVVDDLoYYY',
-  'VVVVvDDYYooY',
-  'YDYDYDYYYwkY',
-  'yDyDyDDyYooY',
-  'SDyy.D.Y.Y..',
+  '............',
+  '............',
+  '........DDD.',
+  '..VVVDDDDDDD',
+  'VVVVvVDYYwoY',
+  'SVVVvyDYYwkY',
+  '.yDyD.DyYooY',
+  '......D.yyyY',
+  '.....D.Y....',
   '............',
   '............',
 ];
@@ -51,26 +54,43 @@ const WASP_BATTLE_HALF = [
   '..VVVvVVYwwkkYY',
   '...VVVvVyYYYYYY',
   '....VVVVVyYoooo',
-  '..VVVVVVVyYowow',
-  '.VVvVVVVDDyoooo',
-  '..VVvVVDDDDDYDD',
-  '...VVVvYDDDDDYD',
-  '....VYoYDDDDDDD',
-  '......YoY...DDD',
-  '...........YYYY',
-  '.........LYYYYY',
-  '........LYYYYYY',
-  '........DDDDDDD',
-  '........DDDDDDD',
-  '........LYYYYYY',
-  '........YYYYYYY',
-  '.........DDDDDD',
-  '.........DDDDDD',
-  '..........YYYYY',
-  '...........YYYY',
+  '..VVVVVVVVyowow',
+  '.VVvVVVVV.yoooo',
+  '..VVvVVV..DDDDD',
+  '...VVVvV.DDYDDD',
+  '....VVV..DDDDDD',
+  '..........DDDDD',
   '............DDD',
-  '.............SS',
+  '...........LYYY',
+  '..........LYYYY',
+  '..........DDDDD',
+  '..........DDDDD',
+  '..........LYYYY',
+  '..........YYYYY',
+  '...........DDDD',
+  '...........DDDD',
+  '............YYY',
+  '............yYY',
+  '.............DD',
   '..............S',
+  '..............S',
+];
+// Asymmetric extras: one fist raised and shaking, a kinked antenna.
+const WASP_FIST_L = [
+  '.LYY.',
+  'LYoYy',
+  'YoYyy',
+  '.yyy.',
+  '..D..',
+  '..DD.',
+  '...DD',
+];
+const WASP_FIST_R = [
+  'DD...',
+  '.DD..',
+  '.LYY.',
+  'LYoYy',
+  '.yyy.',
 ];
 
 // ------------------------------------------------------------ bush
@@ -82,37 +102,28 @@ const BUSH_C = {
 };
 
 const BUSH_OW_A = [
-  '.......L...G..',
-  '......LGG.GG..',
-  'EEEEE.GGgGGgG.',
-  'LGGGGLGgggGgGG',
-  'GGGGGGgdGGLGgg',
-  'GGGGgdGGGGGGgG',
-  'GGGgdDDDDDDDgG',
-  'GGGgDwkDDwkDgg',
-  'gGGgDDDDDDDdgG',
-  'gggGdGGgGGGggg',
-  'gggGGgGgggGgg.',
-  '.gg.ggg.ggg.g.',
+  '........G.....',
+  '.EEEE..LGG.G..',
+  '.GGGg.LGGGgGG.',
+  '.GGGgLGGGGGgG.',
+  'LGGGgGGGgGGggG',
+  '.GGGgdGGGggdg.',
+  'LGgdDDDDDDDdGG',
+  'GGgDDDwwDwwDgg',
+  '.GgDDDwkDwkdg.',
+  'LGGgdGGgdGGGgG',
+  '.gGGgdgGGgdggg',
+  '..gd.dgd.dgd..',
   '....T....T....',
   '...tT...tT....',
 ];
-const BUSH_OW_B = [
-  '.......L...G..',
-  '......LGG.GG..',
-  'EEEEE.GGgGGgG.',
-  'LGGGGLGgggGgGG',
-  'GGGGGGgdGGLGgg',
-  'GGGGgdGGGGGGgG',
-  'GGGgdDDDDDDDgG',
-  'GGGgDwkDDwkDgg',
-  'gGGgDDDDDDDdgG',
-  'gggGdGGgGGGggg',
-  'gggGGgGgggGgg.',
-  '.gg.ggg.ggg.g.',
-  '.....T..T.....',
-  '....tT..tT....',
-];
+// Frame B: one twig leg steps forward, leaves sway.
+const BUSH_OW_B = patch(BUSH_OW_A, {
+  0: '.........G....',
+  1: '.EEEE..LGGG.G.',
+  12: '.....T..T.....',
+  13: '....tT..tT....',
+});
 
 const LEAF_BIG = [
   '....L.G....',
@@ -135,8 +146,8 @@ const LEAF_SM = [
 const BUSH_GAP = [
   '...DDDDDDDDDD...',
   '.DDDDDDDDDDDDDD.',
-  'DDDwwkDDDDwwkDDD',
-  'DDDwwkDDDDwwkDDD',
+  'DDDwwkDDDDDwwkDD',
+  'DDDwkkDDDDDDDDDD',
   '.DDDDDDDDDDDDDD.',
   '...DDDDDDDDDD...',
 ];
@@ -172,7 +183,7 @@ bushB = stamp(bushB, BUSH_GAP, 11, 14);
 bushB = stamp(bushB, LEAF_BIG, 4, 24);
 bushB = stamp(bushB, LEAF_BIG, 14, 25);
 bushB = stamp(bushB, LEAF_BIG, 23, 24);
-bushB = stamp(bushB, BUSH_CUBE, 2, 4);
+bushB = stamp(bushB, BUSH_CUBE, 3, 7);
 bushB = stamp(bushB, BUSH_LEGS, 8, 32);
 const BUSH_BATTLE = rim(bushB.filter(r => /[^.]/.test(r)), { G: 'g', L: 'G', g: 'd' }, 2);
 
@@ -209,35 +220,33 @@ const FRIS_OW_B = [
 ];
 
 const FRIS_BATTLE = pad([
-  '.....................LLLLLLLLLL..........',
-  '.................LLLLLLLLLLLLLLLAA.......',
-  '..............LLLLLLAAAAAAAAAAAAAAA......',
-  '...........LLLLLLAAAAAAAAAAAAAAAAAA......',
-  '..........LLLLAAAAAAAAAAAAAAAooAAqq......',
-  '........LLLLAooAAAAAAAAAAAooooAAAAq......',
-  'MMMM...LLLLAAAooooAAAAAAAAkkwwAAABq......',
-  '......LLLLAAAAwwkkAAAAAAAAwkwwAAABAq.....',
-  '......LLLAAABAwwkwAAAAAAAAAwwAAAABAAqqqq.',
-  '.MMMMMLLLLAABAAAwwAAAAAAAAAAAAAAAABAABBBq.',
-  '.....LLLLAABAAAAAAAAAAAAAAAAAAAABAABBBBq.',
-  '.....LLLLAABAAAAAAAAAAAAAAAAAAABAABBBBqq.',
-  'MMM..RLLAAABBAAAAAAAAAAAAAAAAABAABBBBqqq.',
-  '.....RAAAAAABBAAAAAAAAAAAAABBAABBBBqqqq..',
-  '.....RRAAAAAAAABBBAAAABBBBAABBBBBBqqqqq..',
-  '.MMM.RRRAAAAAAAAAAAAAAAAABBBBBBqqqqqqq...',
-  '......RRRRRAAAABBBBBBBBBBBBBrrqqqqqqq....',
-  '......RRRRooooooooooooooooooooqqqqq......',
-  '.......RRRwwowwowwowwowwowwowwqqqq.......',
-  '........RR#o#####o####o####o#rq..........',
-  '...........RRRRrrrrrrrrrrrrr.............',
-  '..............Rrrrrrrrrr.................',
+  '.....................LLLLLLLLLLLL..........',
+  '.................LLLLLLAAAAAAAAAq..........',
+  '..............LLLLAAAABBBBAAABBooq.........',
+  '............LooAAAABAAAAAAAAAoooAqq........',
+  '..........LLLAoooAAAAAAAAAAoooAAAAqqqq.....',
+  'MMMM....LLLAAAAAoooAAAAAAAAkwwwwAAABAq.....',
+  '.......LLLAAAAwwwwkAAAAAAAAkkwwwAAABAAqqqq.',
+  '......LLLAAAAAwwwkkAAAAAAAAkkwwAAABAABBBqq.',
+  '.MMMM.LLLAAAAAAwwkkAAAAAAAAAAAAABBAABBBqqq.',
+  '.....LLLLAAAAAAAAAAAAAAAAAAAAABBAABBBqqqqq.',
+  '.....RLLAAAABAAAAAAAAAAAAAABBAAABBBqqqqqq..',
+  '.....RAAAAAAAABBBBAAABBBBAAAABBBBqqqqqqqq..',
+  'MMM..RRRAAAAAAAAAAAAAAAABBBBBBrrrqqqqqqq...',
+  '.....RRRRoAAAAAABBBBBBBBBBrrrorrrqqqqqq....',
+  '.....RRRRoooooooooooooooooooooorrqqqq......',
+  '......RRRwwowwowwowwowwowwowwowrrqq........',
+  '......RRR#w##w##w##w##w##w##w##rr..........',
+  '........RRRRRrrrrrrrrrrrrrrrrr.............',
+  '..........RRRrrrrrrrrrrrrr.................',
 ]);
 
 export const PARK_CRITTERS = {
   wasp: {
     colors: WASP_C,
     ow: [WASP_OW_A, WASP_OW_B],
-    battle: rim(mirror(WASP_BATTLE_HALF), { Y: 'y', V: 'v', L: 'Y' }, 2),
+    battle: pad(stamp(stamp(stamp(rim(mirror(WASP_BATTLE_HALF), { Y: 'y', V: 'v', L: 'Y' }, 2),
+      WASP_FIST_L, 3, 12), WASP_FIST_R, 21, 15), ['..DD', '.D..', '.D..', 'D...'], 18, 0)),
   },
   bush: {
     colors: BUSH_C,

@@ -1,5 +1,10 @@
 # Testing without browser tabs
 
+**Machine rules (the user's MacBook overheats):** shot.mjs allows at most 3 headless browsers machine-wide
+(extra runs queue), kills any run after 45s, and is muted (the game is also silent in headless/`?mute`).
+Use ONLY this driver: no private copies, no own CDP scripts, no browser-pane tabs, no extra servers or
+background processes. Batch many steps into one run. Delete big PNG dumps when done.
+
 The browser pane only fits a few tabs, so use the HEADLESS DRIVER from Bash instead (unlimited, parallel, ~3s per run):
 
 ```
