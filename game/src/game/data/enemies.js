@@ -344,11 +344,11 @@ register(ENEMIES, {
   },
   trashley: {
     name: 'Mayor Trashley', the: false, art: 'trashley',
-    lv: 11, hp: 540, pp: 20, off: 28, def: 22, spd: 20, guts: 14, luck: 10,
-    exp: 720, coins: 185,
+    lv: 11, hp: 540, pp: 20, off: 26, def: 19, spd: 20, guts: 14, luck: 10,
+    exp: 1070, coins: 185,
     moves: [
       { w: 3, name: 'Gavel of Office', text: '{user} brought the gavel down on the issue of {target}!', kind: 'damage', power: 1.4, target: 'one' },
-      { w: 2, name: 'Filibuster', text: '{user} began a filibuster. It covered municipal drainage. All of it.', kind: 'status', status: 'dozing', chance: 0.25, target: 'all' },
+      { w: 2, name: 'Filibuster', text: '{user} began a filibuster. It covered municipal drainage. All of it.', kind: 'status', status: 'dozing', chance: 0.2, target: 'all' },
       { w: 2, name: 'Line-Item Veto', text: '{user} vetoed everyone\'s offense, line by line.', kind: 'debuff', stat: 'off', amount: 1, max: 1, target: 'all' },
       { w: 1, name: 'Emergency Session', text: '{user} called an emergency session. A council member scurried in.', kind: 'call', call: 'raccoon' },
       { w: 1, name: 'Snack Recess', text: '{user} called a brief recess for snacks.', kind: 'heal', power: 0.08, target: 'self' },
@@ -361,8 +361,8 @@ register(ENEMIES, {
   },
   bigsal: {
     name: 'Big Sal', the: false, art: 'bigsal',
-    lv: 13, hp: 760, pp: 15, off: 34, def: 25, spd: 23, guts: 15, luck: 10,
-    exp: 1000, coins: 215,
+    lv: 13, hp: 1000, pp: 15, off: 41, def: 25, spd: 23, guts: 15, luck: 10,
+    exp: 1430, coins: 215,
     moves: [
       { w: 3, name: 'Rooftop Swoop', text: '{user} swooped off the ledge at {target}. Forty years of swooping. Still got it.', kind: 'damage', power: 1.4, target: 'one' },
       { w: 2, name: 'General Strike', text: '{user} called a general strike. Everyone wanted to go home.', kind: 'status', status: 'homesick', chance: 0.3, target: 'all' },
@@ -379,7 +379,7 @@ register(ENEMIES, {
   vending: {
     name: 'Possessed Vending Machine', art: 'vending',
     lv: 14, hp: 1018, pp: 20, off: 37, def: 29, spd: 12, guts: 14, luck: 12,
-    exp: 1050, coins: 230,
+    exp: 1620, coins: 230,
     moves: [
       { w: 3, name: 'Notarize', text: '{user} stamped {target}. It is now legally binding.', kind: 'damage', power: 1.3, target: 'one', status: 'embarrassed', chance: 0.3 },
       { w: 2, name: 'Dispense Everything', text: '{user} dispensed eleven cans at once. Everyone got one, fast.', kind: 'damage', power: 0.9, target: 'all' },
@@ -395,7 +395,7 @@ register(ENEMIES, {
   },
   grumble: {
     name: 'Officer Grumble', the: false, art: 'grumble',
-    lv: 15, hp: 1400, pp: 10, off: 50, def: 31, spd: 20, guts: 16, luck: 8,
+    lv: 15, hp: 1400, pp: 10, off: 54, def: 31, spd: 20, guts: 16, luck: 8,
     exp: 1830, coins: 245,
     moves: [
       { w: 3, name: 'Firm Escort', text: '{user} firmly escorted {target} three steps to the left.', kind: 'damage', power: 1.4, target: 'one' },
@@ -731,14 +731,14 @@ register(ENEMIES, {
   },
   excavator: {
     name: 'THE EXCAVATOR', the: false, art: 'excavator',
-    lv: 29, hp: 2272, pp: 0, off: 70, def: 58, spd: 30, guts: 22, luck: 8,
+    lv: 29, hp: 2272, pp: 0, off: 64, def: 58, spd: 30, guts: 22, luck: 8,
     exp: 6100, coins: 455,
     moves: [
       { w: 3, name: 'Bucket Nudge', text: '{user} nudged {target} with a bucket the size of a car!', kind: 'damage', power: 1.5, target: 'one' },
       { w: 3, name: 'Big Scoop', text: '{user} swung its bucket overhead. It rained dirt. Everyone needs a bath now.', kind: 'damage', power: 1, target: 'all' },
       { w: 2, name: 'Hydraulic Whine', text: '{user} let out a long hydraulic whine. Nobody could think.', kind: 'status', status: 'distracted', chance: 0.35, target: 'all' },
       { w: 1, name: 'Victor\'s Blueprint', text: 'Victor unrolled a blueprint. Everyone felt a little less load-bearing.', kind: 'debuff', stat: 'def', amount: 1, target: 'all' },
-      { w: 1, name: 'Reroute Power', text: '{user} rerouted power to the arm. Offense up!', kind: 'buff', stat: 'off', amount: 1, target: 'self' },
+      { w: 1, name: 'Reroute Power', text: '{user} rerouted power to the arm. Offense up!', kind: 'buff', stat: 'off', amount: 1, max: 2, target: 'self' },
     ],
     drops: [{ item: 'feast', chance: 1.0 }, { item: 'superballoon', chance: 0.5 }],
     flavor: 'Forty tons, Lumen yellow. Victor Lumen at the controls, in the nicest shirt anyone has ever worn to a dig.',
@@ -799,7 +799,7 @@ register(ENEMIES, {
   // ───────────────────────────── FINAL ─────────────────────────────
   theow: {
     name: 'The Ow', the: false, art: 'theow',
-    lv: 31, hp: 9999, pp: 0, off: 70, def: 99, spd: 40, guts: 30, luck: 10,
+    lv: 31, hp: 9999, pp: 0, off: 84, def: 99, spd: 40, guts: 30, luck: 10,
     exp: 0, coins: 0,
     fear: 4,
     moves: [
