@@ -38,6 +38,17 @@ defineMap('lumen_lobby', {
         ? 'A framed mission statement. Someone has taped a new one over it: "LUMEN: LISTEN FIRST." It is handwritten. It is in Victor\'s handwriting.'
         : 'A framed mission statement: "LUMEN DEVELOPMENT CORP — Finishing What Nature Started." It has a little ™ after "Nature."');
     });
+    m.check(3, 2, function* (g) {
+      yield g.say(null, ['LUMEN is etched across the lobby glass in tall frosted letters, so it reads properly from the street.', 'From in here it says NEMUL. Every employee has, at some point, said "Nemul" out loud. Nobody admits it.']);
+    }, { w: 2 });
+    m.check(18, 2, function* (g) {
+      yield g.say(null, ['A row of three world clocks, like a real global company. The labels read: HQ. HQ. ALSO HQ.', 'All three show the same time. One of them is two minutes fast, out of ambition.']);
+    }, { w: 2 });
+    m.check(21, 2, function* (g) {
+      yield g.say(null, post8(g.state)
+        ? ['The founder\'s portrait. Someone has hung a new photo next to it: Victor Lumen, kneeling in dirt, laughing, holding a radish up to the camera like a trophy.', 'It is a much better portrait.']
+        : ['A framed portrait: VICTOR LUMEN, FOUNDER. Silver hair, dark suit, standing in front of a fountain with his arms folded.', 'He is looking slightly past the camera, at something behind the photographer that you will never get to see.']);
+    }, { w: 2 });
     plant(m, 1, 4); plant(m, 24, 4);
     plant(m, 9, 3); plant(m, 16, 3);
     worker(m, 'lumen_elevwait', 7, 4, {
@@ -62,7 +73,6 @@ defineMap('lumen_lobby', {
 
     // ---- turnstile line (row 6) with one gap at x=12, guarded by Doug
     m.solid(1, 6, 11, 1); m.solid(13, 6, 12, 1);
-    m.rect(T.CONCRETE, 1, 6, 11, 1); m.rect(T.CONCRETE, 13, 6, 12, 1);
     for (const x of [2, 4, 6, 8, 10, 13, 15, 17, 19, 21, 23]) P(m, 'counter', x, 6, { w: 1, dx: -8, solid: false, top: '#d8dce8', color: '#6a7290' });
     m.check(10, 6, function* (g) {
       yield g.say(null, g.state.flag('lumen.badge')
@@ -135,6 +145,14 @@ defineMap('lumen_lobby', {
     m.check(2, 7, function* (g) {
       yield g.say(null, 'A badge photo booth. Its backdrop is a mottled blue-gray called "Corporate Sky." Nobody has ever looked good in front of it. Nobody.');
     }, { w: 3, h: 2 });
+
+    PA(m, ['table'], 2, 10, { dx: 8, color: '#e8e8f0', mug: false });
+    m.solid(2, 10, 2, 1);
+    m.check(2, 10, function* (g) {
+      yield g.say(null, post8(g.state)
+        ? 'The "LUMEN TOWERS" scale model on its plinth. Someone has put a tiny model tree on the roof. Then a tiny model bird on the tree. It looks much happier.'
+        : ['A scale model of LUMEN TOWERS on a white plinth, lit from below. A plaque: "Photographed in every badge photo for scale."', 'The tiny model lobby has a tiny model receptionist. She looks exhausted. They got that exactly right.']);
+    }, { w: 2 });
 
     // ---- Bellwether Heights rendering on an easel board + a union gnome
     PA(m, ['noticeboard'], 7, 8, {});
@@ -227,16 +245,33 @@ defineMap('lumen_lobby', {
       post8: 'First week! I\'m in Sustainability. I report to an intern. She\'s the best boss I\'ve ever had. I tell her so every day. She says "noted."',
     });
     PA(m, ['bin'], 10, 17, {}); m.solid(10, 17, 1, 1);
-    plant(m, 1, 17);
+    plant(m, 1, 17); plant(m, 11, 17); plant(m, 14, 17);
 
     // ---- the company phone (save) — right side
-    m.phone(21, 14);
-    m.check(22, 14, function* (g) {
+    m.phone(22, 16);
+    m.check(23, 16, function* (g) {
       yield g.say(null, 'A laminated sign: "COMPANY PHONE — Please keep calls under 2 minutes." Below, in pen: "unless it\'s your mom" — then, in different pen: "ESPECIALLY if it\'s your mom."');
     });
     plant(m, 23, 12); plant(m, 24, 17);
-    PA(m, ['bin'], 22, 16, {}); m.solid(22, 16, 1, 1);
-    worker(m, 'lumen_caller', 19, 13, {
+    PA(m, ['bin'], 24, 15, {}); m.solid(24, 15, 1, 1);
+    // visitor-badge kiosk
+    m.solid(22, 13, 1, 1);
+    if (!PA(m, ['vending'], 22, 13, { color: '#5a6a9a' })) m.rect(T.CONCRETE, 22, 13, 1, 1);
+    m.check(22, 13, function* (g) {
+      yield g.say(null, post8(g.state)
+        ? 'The visitor-badge kiosk now prints badges with a little flower in the corner. Under NAME it says "WELCOME." Under COMPANY it says "ALSO WELCOME."'
+        : ['A visitor-badge kiosk. SELF-SERVICE. It asks for your name, your company, and "your why." The keyboard has no question mark key.', 'Someone has printed a badge that just says "BRAD (LOST)."']);
+    });
+    // banner stand
+    PA(m, ['sign'], 17, 12, { color: '#5a6a9a', face: '#f4f0e0' }); m.solid(17, 12, 1, 1);
+    m.check(17, 12, function* (g) {
+      yield g.say(null, post8(g.state)
+        ? 'A banner stand. "LUMEN: Building Tomorrow\'s Yesterday" has been crossed out. Underneath, in marker: "LUMEN: Leaving Some Things Alone."'
+        : ['A banner stand: "LUMEN: Building Tomorrow\'s Yesterday."', 'Marketing has been asked what it means. Marketing has asked for more time.']);
+    });
+    // a row of waiting chairs (Pat has claimed the second one)
+    for (const x of [17, 18, 19, 20]) { PA(m, ['chair'], x, 14, { color: '#6a7a9a' }); m.solid(x, 14, 1, 1); }
+    worker(m, 'lumen_caller', 20, 16, {
       look: LOOK.skyler, name: 'Exec On A Call', wander: 2, dir: 'left',
       lines: [['—no, Craig, I said "circle BACK," not "circle UP." Circling up is a whole different shape.', '—Hold on, there\'s a turtle. —No. A real one. —She\'s nodding at me, Craig.'],
         ['—Craig. Craig. Craig, you\'re on mute. Craig, I can see your mouth moving. Craig. Craaaig.']],
@@ -250,8 +285,8 @@ defineMap('lumen_lobby', {
       yield g.say(null, post8(g.state) ? 'The crate is empty now. Packing straw, and one sunflower seed that got away.'
         : 'A crate stamped DELIVER TO V. LUMEN — IN PERSON — THIS SIDE UP. Something inside rattles softly, like seeds.');
     });
-    m.npc('lumen_pat', 17, 14, {
-      look: LOOK.pat, dir: 'left', talk: function* (g) {
+    m.npc('lumen_pat', 18, 14.25, {
+      look: LOOK.pat, dir: 'down', talk: function* (g) {
         const s = g.state;
         if (post8(s)) return yield g.say('Pat', ['Victor Lumen signed for it. Three weeks. He signed for it with a muddy hand and said "thank you, Pat."',
           'It was seeds. The box was seeds the whole time. I don\'t know how he knew my name.']);

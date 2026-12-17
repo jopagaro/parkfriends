@@ -315,12 +315,13 @@ defineMap('suburb', {
     wall(m, 3, 29, 41, 2, { leaf: 'green' });
 
     // ============================================================ the roadblock (until the Guest Pass)
-    for (let y = 22; y <= 28; y += 7) {} // (kept simple)
-    if (hasProp('fenceV')) m.prop('fenceV', 43, 28, { h: 7, color: '#f6d0a0', when: FENCE_UP });
-    else m.solid(43, 22, 1, 7);
-    put(m, 'barrier', 42, 24, { when: FENCE_UP });
-    put(m, 'barrier', 42, 26, { when: FENCE_UP });
-    put(m, 'cone', 43, 22, { when: FENCE_UP, dx: 6 });
+    // a column of sawhorses with cones in the gaps (collision comes from the props themselves,
+    // so it disappears with them when the Guest Pass is issued)
+    if (hasProp('barrier') && hasProp('cone')) {
+      for (let y = 22; y <= 28; y++) { m.prop('barrier', 43, y, { when: FENCE_UP }); m.prop('cone', 43, y, { when: FENCE_UP, dy: -8 }); }
+    } else if (hasProp('fenceV')) m.prop('fenceV', 43, 28, { h: 7, when: FENCE_UP });
+    mark(43, 22, 1, 7);
+    put(m, 'conestack', 42, 22, { when: FENCE_UP });
     put(m, 'sprinkler', 42, 22, { when: FENCE_UP });
     put(m, 'sprinkler', 42, 28, { when: FENCE_UP });
     m.trigger(44, 22, 1, 7, fenceTrigger, { when: FENCE_UP });
@@ -330,7 +331,7 @@ defineMap('suburb', {
       else yield g.say(null, '"ROAD OPEN. SITUATION CONCLUDED." Somebody has drawn a tiny smiling gnome in the corner. It has excellent teeth.');
     });
     P(m, 'sign', 44, 21, { color: '#e8e0c8', face: '#fff2b0' });
-    put(m, 'streetsign', 44, 28, { text: 'GREEN SHIRE DR' });
+    put(m, 'streetsign', 48, 28, { text: 'GREEN SHIRE DR' });
 
     // ============================================================ the lab plot (top-left)
     m.rect(T.LAWN, 3, 3, 19, 8);

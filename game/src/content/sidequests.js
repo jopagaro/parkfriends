@@ -119,6 +119,7 @@ function spot(m, prefs, o = {}) {
     for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) if (blocked[idx(x + k, y + j)] || !reach[idx(x + k, y + j)]) return false;
     for (let j = 1; j < up; j++) if (taken[idx(x, y - j)]) return false;
     if (spread) for (const [nx, ny] of A.npcTiles) if (Math.abs(nx - x) + Math.abs(ny - y) < spread) return false;
+    if (o.notIn) for (const [rx, ry, rw, rh] of o.notIn) if (x >= rx && x < rx + rw && y >= ry && y < ry + rh) return false;
     return true;
   };
   const list = prefs.map(p => resolvePref(m, p)).filter(Boolean);
@@ -484,7 +485,7 @@ function* pruittTalk(g) {
   }
   if (g.flag('sq.trade.2')) { yield g.say('Mr. Pruitt', 'Commissioner fetched the frisbee once. Once! Then lay down on it. It\'s his now. He\'s a dog with property.'); return; }
   yield g.say('Mr. Pruitt', staged(g.state, {
-    0: ['I grill every day. Burgers, corn, feelings. The HOA says no open flames after 6. I say it\'s 5:59 somewhere.', 'My dog Commissioner hasn\'t played since the sprinklers started. If I had a frisbee... ah, never mind.'],
+    0: ['I grill every day. Burgers, corn, feelings. The HOA says no open flames after 6. My wife Darlene IS the HOA. I say it\'s 5:59 somewhere. She lets it go. That\'s marriage.', 'My dog Commissioner hasn\'t played since the sprinklers started. If I had a frisbee... ah, never mind.'],
     2: ['Gnomes are back on their lawns. They wave now. I wave back. Nobody knows what we\'re waving about.', 'Commissioner still won\'t play. If only I had a frisbee.'],
   }));
 }
@@ -732,7 +733,7 @@ function* marcelTalk(g) {
 }
 
 // ============================================================================ 7. FRANKIE'S HOT DOG ROUTE (city)
-// Deliver 3 orders: Gus (city bus stop), Pam (suburb hedge), Lou (park lost & found).
+// Deliver 3 orders: Gus (city bus stop), Patrice (suburb hedge), Lou (park lost & found).
 // Also: postcard rack (Q5), city salt (Q10), Hal's card signature (Q13), and his shop afterwards.
 function* frankieTalk(g) {
   const s = g.state;
@@ -773,10 +774,10 @@ function* frankieTalk(g) {
         yield g.say('Frankie', 'You lost the orders? ...You ATE the orders? Okay. Okay. Breathe, Frankie. Here. New ones. This is coming out of your heart, not your wallet.');
         g.state.give('sq_hotdog_order', 3 - n);
       }
-      yield g.say('Frankie', `${n} of 3 delivered. Gus at the bus stop here downtown, Pam in the suburb (she\'s hiding in a hedge, don\'t ask), and Lou at the park lost & found.`);
+      yield g.say('Frankie', `${n} of 3 delivered. Gus at the bus stop here downtown, Patrice in the suburb (she\'s hiding in a hedge, don\'t ask), and Lou at the park lost & found.`);
       return;
     }
-    yield g.say('Frankie', ['All three?! Gus? Pam? LOU? Lou never gets anything!', 'You\'re a natural. You\'ve got courier legs. Short ones. But reliable.']);
+    yield g.say('Frankie', ['All three?! Gus? Patrice? LOU? Lou never gets anything!', 'You\'re a natural. You\'ve got courier legs. Short ones. But reliable.']);
     yield g.give('sq_relish_bracelet');
     yield* pay(g, 120);
     g.set('sq.hotdog.done');
@@ -788,12 +789,12 @@ function* frankieTalk(g) {
     'Frankie. Frankie\'s Franks. Since 1994. The cart is older than the corner. Long story.',
     'I got three standing orders and no legs to run \'em. Well, I got legs. They don\'t leave the cart. Legal reasons.',
   ]);
-  const r = yield g.ask('Frankie', 'You deliver three dogs for me? Gus downtown, Pam in the suburb, Lou at the park?', ['Sure', 'Not now']);
+  const r = yield g.ask('Frankie', 'You deliver three dogs for me? Gus downtown, Patrice in the suburb, Lou at the park?', ['Sure', 'Not now']);
   if (r !== 0) { yield g.say('Frankie', 'No problem. The dogs will wait. That\'s the thing about hot dogs. They wait.'); return; }
   const ok = yield g.give('sq_hotdog_order', 3);
   if (!ok) return;
   g.set('sq.hotdog.start');
-  sqToast(g, '"Frankie\'s Route": deliver hot dogs to Gus (downtown), Pam (suburb) and Lou (park).');
+  sqToast(g, '"Frankie\'s Route": deliver hot dogs to Gus (downtown), Patrice (suburb) and Lou (park).');
 }
 function* gusTalk(g) {
   if (yield* deliver(g, 'gus', 'Gus', ['Frankie\'s! Thank you. I\'ve been waiting for the 14 since Tuesday.', 'Not this Tuesday. A Tuesday.'])) return;
@@ -804,8 +805,8 @@ function* gusTalk(g) {
   }));
 }
 function* pamTalk(g) {
-  if (yield* deliver(g, 'pam', 'Pam', ['A hot dog? In THIS economy? In THIS hedge?', 'Thank you. Please don\'t tell the HOA where I am. I\'m the treasurer. They want an audit. I want a hedge.'])) return;
-  yield g.say('Pam', staged(g.state, {
+  if (yield* deliver(g, 'pam', 'Patrice', ['A hot dog? In THIS economy? In THIS hedge?', 'Thank you. Please don\'t tell the HOA where I am. I\'m the treasurer. They want an audit. I want a hedge.'])) return;
+  yield g.say('Patrice', staged(g.state, {
     0: ['Shh. I\'m the HOA treasurer. I\'m hiding.', 'The sprinklers want a quarterly report. The sprinklers can\'t READ. That\'s what scares me.'],
     2: 'The sprinklers calmed down. I\'m still in the hedge. I\'ve gotten comfortable. I have a little shelf now.',
     8: 'I\'m coming out for the parade. Then I\'m going right back in. It\'s a good hedge. It\'s MY hedge.',
@@ -949,8 +950,6 @@ function* momHook(g) {
   const recipeDone = g.flag('sq.mom.start') && !g.flag('sq.mom.done') && momReady(g);
   const gnome = g.flag('sq.gnome.start') && !g.flag('sq.gnome.mom');
   if (recipeIntro || recipeDone || gnome) {
-    g.sfx('phone');
-    yield g.say(null, `${leadName(g)} dialed Mom. She picked up mid-sentence.`);
     if (recipeIntro) {
       yield g.say('Mom', [
         '—and that\'s why you never trust a heron. Oh! Shelly! Perfect timing!',
@@ -980,7 +979,6 @@ function* momHook(g) {
     }
     yield g.say('Mom', 'Anyway, where was I. Oh! Hello!');
   } else if (g.flag('sq.mom.start') && !g.flag('sq.mom.done') && g.chance(0.5)) {
-    yield g.say(null, `${leadName(g)} dialed Mom.`);
     yield g.say('Mom', ['How\'s the soup coming? You still need: ' + momMissing(g).join(', ') + '.', g.random(['Anyway. Hello! Hi!', 'Your Uncle Morris made this soup once with two stones. We don\'t talk about the second stone. Anyway! Hi!'])]);
   }
 }
@@ -1281,7 +1279,7 @@ onMap('suburb', m => {
   if (st) { m.check(st.x, st.y, statueTalk); m.check(st.x - 1, st.y, statueTalk); m.check(st.x + 1, st.y, statueTalk); }
   else addNpc(m, 'sq_clement', [{ frac: [0.5, 0.45] }], { look: { skin: 'd', hair: '#d8d8d0', shirt: '#c8c8c0', pants: '#b8b8b0', hat: 'crown', hatColor: '#c8c8c0' }, talk: statueTalk, face: false });
   // creek stone + community garden lettuce (Mom's recipe)
-  const rk = addProp(m, 'rock', [{ near: ['reeds', 'lilypad', 'rock'], dx: 2, dy: 1 }, { frac: [0.8, 0.5] }], {}, 1);
+  const rk = addProp(m, 'rock', [{ near: ['reeds', 'lilypad', 'rock'], dx: 2, dy: 1 }, { frac: [0.8, 0.5] }], { place: { avoid: WALKWAYS, notIn: [[44, 50, 8, 28]] } }, 1);
   if (rk) m.check(rk.x, rk.y, function* (g) {
     if (g.flag('sq.mom.start') && !g.flag('sq.mom.done') && !g.has('sq_river_stone')) {
       yield g.say(null, 'Among the rocks, one smooth stone. Perfectly soup-shaped. You can tell.'); yield g.give('sq_river_stone');
@@ -1429,5 +1427,5 @@ for (const id of ids()) {
 export const SQ_SCRIPTS = {
   pellTalk, dougTalk, waltTalk, dorisTalk, beverlyTalk, hankTalk, louTalk, pruittTalk, desmondTalk, lorraineTalk, clerkTalk,
   glimmTalk, murlTalk, fernsbyTalk, marcelTalk, frankieTalk, gusTalk, pamTalk, marjorieTalk, statueTalk, momPhone, carlTalk, halTalk,
-  plantCarl, boardTalk,
+  plantCarl, boardTalk, momHook, unionBench,
 };

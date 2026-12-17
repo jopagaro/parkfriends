@@ -149,3 +149,9 @@ west, and the parade route along the bottom.
   underground, Hazel reveals her long-lost FIRST acorn was named Gary, which sets up planting Steven.
   No Gary joke may undercut that scene. (Lumen IT is Glenn, not Gary.)
 - Bench running line: "The bench remembers you."
+
+### Canon: the parade (user direction, 03:24)
+- The finale parade is **Bellwether Pride** (as in the original game's MAP_SPEC: rainbow road, rainbow arch, rainbow flags).
+  Pride marchers and spectators are friendly allies who cheer the party on: never enemies, never the joke.
+- Mature-comedy gag: **The Streakers**, naked parade-crashers (cartoon censor bars, nothing sexual) led by
+  Gordon, Self-Appointed Grand Marshal. They are calmed with towels, not beaten. They are outsiders crashing the parade.

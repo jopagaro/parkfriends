@@ -200,6 +200,103 @@ export function canopy(pc, cx, cy, rx, ry, leaf, seed, o = {}) {
   pc.leafMarks(Math.floor(cx - rx), Math.floor(cy - ry), Math.ceil(cx), Math.ceil(cy), leaf.b, leaf.l, seed * 7 + 2, (o.marks ?? 0.05) * 0.6);
 }
 
+
+// ------------------------------------------------------------------ parade float figures
+// Each paints a big figure standing on the float deck (deck top at y=40, centre x~48,
+// headroom to y=0). f = bob frame (0/1).
+const FLOAT_LABEL = { goose: 'PARADE', raccoon: 'COUNCIL', gnome: 'LOCAL 9', tree: 'GARDEN', pigeon: 'LOCAL 212' };
+const FLOAT_FIG = {
+  goose(pc, f, wh) {
+    pc.pgon([[26, 27], [34, 23], [33, 31]], wh, { sd: [1, 1] }); // tail
+    pc.blob(48, 32, 19, 9, wh, { sd: [2, 2], rim: true });
+    pc.line(38, 31, 50, 35, wh.d); pc.line(50, 35, 58, 31, wh.d); pc.line(40, 29, 48, 33, wh.d);
+    pc.tube(59, 30, 64, 15 + f, 3.6, wh, { sd: [1, 0] });
+    pc.blob(66, 13 + f, 5.5, 4.6, wh, { sd: [1, 1] });
+    pc.pgon([[70, 11 + f], [78, 13 + f], [70, 16 + f]], tone('#f8a838', 0.3, 0.3), { sd: [0, 1] });
+    pc.set(67, 11 + f, INK); pc.set(67, 12 + f, INK); pc.set(66, 11 + f, '#ffffff');
+    pc.set(65, 14 + f, '#f8a0b0');
+    // bow tie + party hat
+    pc.pgon([[57, 22], [61, 24], [57, 27]], tone('#e84a52'), { flat: true }); pc.pgon([[65, 22], [61, 24], [65, 27]], tone('#e84a52'), { flat: true }); pc.rect(60, 23, 2, 2, '#b8303c');
+    pc.pgon([[62, 10 + f], [69, 9 + f], [64, 1 + f]], tone('#4a7ae8', 0.3, 0.3), { sd: [1, 0] });
+    pc.hline(63, 67, 6 + f, '#f2d24a'); pc.set(64, 0 + f, '#f2d24a');
+  },
+  // a raccoon in a tiny mayor sash, brandishing a trash-can lid
+  raccoon(pc, f) {
+    const fur = tone('#9a96a8', 0.3, 0.3), dk = tone('#4a4658', 0.3, 0.25), lid = tone('#c0c4d4', 0.28, 0.4);
+    // striped tail curling up behind
+    const tail = [[34, 37], [30, 34], [27, 30], [26, 25], [28, 21]];
+    tail.forEach(([x, y], i) => pc.blob(x, y, 4, 3.6, i & 1 ? dk : fur, { sd: [1, 1] }));
+    pc.blob(47, 31, 12, 9.5, fur, { sd: [2, 2], rim: true });            // body
+    pc.blob(47, 35, 7, 5, tone('#c8c4d4', 0.25, 0.3), { flat: true });    // belly
+    pc.rect(39, 38, 5, 2, dk.b); pc.rect(51, 38, 5, 2, dk.b);             // feet
+    // sash: red diagonal with gold trim + medal
+    for (let i = 0; i < 16; i++) { const x = 38 + i, y = 23 + Math.round(i * 0.85); pc.set(x, y, '#d83a40'); pc.set(x, y + 1, '#d83a40'); pc.set(x, y + 2, '#f2d24a'); }
+    pc.rect(47, 33, 3, 3, '#f2d24a'); pc.set(48, 34, '#c89a28');
+    // head
+    const hy = 14 + f;
+    pc.pgon([[39, hy - 3], [42, hy - 9], [45, hy - 4]], fur, { sd: [1, 0] }); pc.pgon([[51, hy - 4], [54, hy - 9], [57, hy - 3]], fur, { sd: [1, 0] });
+    pc.set(42, hy - 6, '#f0a0b0'); pc.set(54, hy - 6, '#f0a0b0');
+    pc.blob(48, hy, 10, 7.5, fur, { sd: [1, 2], rim: true });
+    pc.rect(40, hy - 2, 17, 4, dk.b); pc.hline(41, 55, hy - 2, dk.d);     // bandit mask
+    pc.rect(43, hy - 1, 2, 2, '#ffffff'); pc.rect(51, hy - 1, 2, 2, '#ffffff'); pc.set(44, hy, INK); pc.set(52, hy, INK);
+    pc.blob(48, hy + 4, 4.5, 2.6, tone('#e8e4ee', 0.2, 0.3), { flat: true }); pc.rect(47, hy + 3, 3, 1, INK);
+    pc.hline(46, 50, hy + 6, fur.d);
+    // arm raising the lid (bobs), other arm on hip
+    pc.tube(56, 27, 62, 19 - f, 2.2, fur, { sd: [1, 0] });
+    pc.blob(67, 15 - f, 7, 6.5, lid, { sd: [1, 1], rim: true });
+    pc.blob(67, 15 - f, 4, 3.5, lid, { flat: true }); pc.hline(64, 70, 15 - f, lid.d); pc.rect(66, 14 - f, 3, 2, dk.b);
+    pc.tube(38, 27, 35, 33, 2, fur, { sd: [1, 0] });
+  },
+  // a big friendly garden gnome, waving
+  gnome(pc, f) {
+    const red = tone('#e04a50', 0.3, 0.3), blue = tone('#4a64c8', 0.3, 0.3), skin = tone('#f0b88a', 0.25, 0.3), beard = tone('#f6f0e2', 0.2, 0.3);
+    pc.box(38, 37, 8, 3, M.DARK); pc.box(50, 37, 8, 3, M.DARK);                       // boots
+    pc.pgon([[37, 38], [59, 38], [56, 22], [40, 22]], blue, { sd: [2, 0], rim: true });  // tunic
+    pc.rect(39, 31, 18, 2, '#5a3a2a'); pc.rect(46, 31, 4, 2, '#f2d24a');                 // belt
+    pc.tube(40, 25, 34, 34, 2.4, blue, { sd: [1, 0] }); pc.blob(34, 35, 2.6, 2.4, skin, { sd: [1, 1] }); // resting arm
+    // waving arm
+    pc.tube(56, 25, 64, 15 - f * 2, 2.4, blue, { sd: [1, 0] }); pc.blob(65, 13 - f * 2, 3, 3, skin, { sd: [1, 1] });
+    pc.blob(48, 19, 7, 5.5, skin, { sd: [1, 1] });                                      // face
+    pc.pgon([[40, 20], [56, 20], [53, 30], [48, 34], [43, 30]], beard, { sd: [1, 1], rim: true }); // beard
+    pc.line(45, 24, 47, 30, beard.d); pc.line(51, 24, 49, 30, beard.d);
+    pc.blob(48, 20, 2.6, 2.2, tone('#f08a7a', 0.3, 0.3), { sd: [1, 1] });             // nose
+    pc.set(45, 17, INK); pc.set(51, 17, INK); pc.set(45, 16, '#ffffff');
+    // tall floppy hat
+    pc.pgon([[38, 15], [58, 15], [55, 7], [49, 1], [43, 0 + f], [46, 6]], red, { sd: [2, 1], rim: true });
+    pc.hline(38, 57, 15, red.d);
+  },
+  // the Lumen float turned community garden: a young oak in a big planter
+  tree(pc, f) {
+    const box = tone('#b87a48', 0.3, 0.28), soil = '#5a3a2a';
+    pc.box(31, 29, 34, 11, box); pc.hline(32, 63, 30, soil); pc.hline(32, 63, 31, soil);
+    for (let x = 34; x < 64; x += 7) pc.vline(x, 32, 38, box.d);
+    pc.pgon([[46, 30], [50, 30], [49.5, 14], [46.5, 14]], BARK, { sd: [1, 0] });
+    pc.line(48, 20, 42, 15, BARK.b); pc.line(48, 22, 55, 17, BARK.b);
+    canopy(pc, 48, 11, 17, 11, LEAF.green, 21, { sway: f, n: 8 });
+    // flowers along the planter rim + a watering can
+    const fc = ['#f07a9a', '#f2d24a', '#fffbe8', '#a878d8'];
+    for (let x = 33, i = 0; x < 63; x += 4, i++) { if (x > 43 && x < 53) continue; const t = tone(fc[i % 4], 0.25, 0.4); pc.rect(x, 26 + (i & 1), 2, 2, t.b); pc.set(x + 1, 27 + (i & 1), t.d); pc.vline(x, 28 + (i & 1), 29, '#3e8e48'); }
+    const can = tone('#4ab0a0', 0.3, 0.3);
+    pc.box(68, 32, 8, 8, can); pc.line(76, 34, 80, 30, can.b); pc.line(76, 35, 80, 31, can.d); pc.rect(70, 30, 4, 2, can.d);
+  },
+  // a pigeon in a hard hat (local union float)
+  pigeon(pc, f) {
+    const gr = tone('#9a9ab8', 0.3, 0.3), neck = tone('#58a890', 0.3, 0.3), pk = tone('#a878c8', 0.3, 0.3), hat = tone('#f2c43a', 0.28, 0.35);
+    pc.pgon([[24, 30], [34, 26], [36, 34]], tone('#6e6a88', 0.3, 0.25), { sd: [1, 1] });     // tail
+    pc.blob(46, 31, 17, 8.5, gr, { sd: [2, 2], rim: true });                                // body
+    pc.line(36, 30, 48, 34, gr.d); pc.line(40, 27, 50, 31, gr.d);                            // wing bars
+    pc.rect(41, 38, 2, 2, '#f08a3a'); pc.rect(51, 38, 2, 2, '#f08a3a');                      // feet
+    pc.blob(58, 24, 6, 6, neck, { sd: [1, 1] }); pc.blob(57, 27, 5, 3, pk, { flat: true });  // iridescent neck
+    const hy = 15 + f;
+    pc.blob(61, hy, 6, 5, gr, { sd: [1, 1], rim: true });                                   // head
+    pc.pgon([[66, hy], [71, hy + 1], [66, hy + 2]], tone('#4a4658', 0.3, 0.2), { flat: true }); pc.set(66, hy - 1, '#e8e4ee');
+    pc.set(63, hy - 1, '#f08a3a'); pc.set(63, hy, INK); pc.set(64, hy - 1, '#f08a3a');
+    pc.blob(60, hy - 5, 6.5, 3.5, hat, { sd: [1, 1], rim: true }); pc.hline(53, 68, hy - 3, hat.d); pc.rect(59, hy - 8, 2, 2, hat.l);
+    // lunchbox under the wing
+    pc.box(30, 33, 8, 6, tone('#e04a50', 0.3, 0.3)); pc.rect(32, 31, 4, 2, M.DARK.b);
+  },
+};
+
 // ------------------------------------------------------------------ cache
 const cache = new Map();
 export function prop(name, opts = {}) {
@@ -1404,6 +1501,10 @@ const M_MOSS = ['#5a9a48', '#7ab85a', '#3e7a3e'];
       const frames = [], W = 90, H = 66, base = 62;
       const deck = tone(o.color || '#a868d8', 0.3, 0.3), wh = tone('#fbf6ea', 0.18, 0.3);
       const fl = ['#f2d24a', '#f07a9a', '#7ad0f0', '#fffbe8'];
+      // figure: goose | raccoon | gnome | tree | pigeon (unknown -> goose); label auto-fits the deck
+      const fig = FLOAT_FIG[o.figure] ? o.figure : 'goose';
+      let label = String(o.label ?? FLOAT_LABEL[fig]).toUpperCase();
+      while (label.length > 1 && textWidth(label) > 80) label = label.slice(0, -1);
       for (let f = 0; f < 2; f++) {
         const pc = new Pix(W, H);
         // wheels peeking
@@ -1411,23 +1512,11 @@ const M_MOSS = ['#5a9a48', '#7ab85a', '#3e7a3e'];
         // platform + fringe skirt
         pc.box(3, 40, 84, 10, deck);
         for (let x = 3; x < 87; x += 3) { pc.vline(x, 50, 56 - ((x / 3) & 1), deck.d); pc.vline(x + 1, 50, 56 - ((x / 3) & 1), deck.b); pc.vline(x + 2, 50, 55, deck.d); }
-        // goose
-        pc.pgon([[26, 27], [34, 23], [33, 31]], wh, { sd: [1, 1] }); // tail
-        pc.blob(48, 32, 19, 9, wh, { sd: [2, 2], rim: true });
-        pc.line(38, 31, 50, 35, wh.d); pc.line(50, 35, 58, 31, wh.d); pc.line(40, 29, 48, 33, wh.d);
-        pc.tube(59, 30, 64, 15 + f, 3.6, wh, { sd: [1, 0] });
-        pc.blob(66, 13 + f, 5.5, 4.6, wh, { sd: [1, 1] });
-        pc.pgon([[70, 11 + f], [78, 13 + f], [70, 16 + f]], tone('#f8a838', 0.3, 0.3), { sd: [0, 1] });
-        pc.set(67, 11 + f, INK); pc.set(67, 12 + f, INK); pc.set(66, 11 + f, '#ffffff');
-        pc.set(65, 14 + f, '#f8a0b0');
-        // bow tie + party hat
-        pc.pgon([[57, 22], [61, 24], [57, 27]], tone('#e84a52'), { flat: true }); pc.pgon([[65, 22], [61, 24], [65, 27]], tone('#e84a52'), { flat: true }); pc.rect(60, 23, 2, 2, '#b8303c');
-        pc.pgon([[62, 10 + f], [69, 9 + f], [64, 1 + f]], tone('#4a7ae8', 0.3, 0.3), { sd: [1, 0] });
-        pc.hline(63, 67, 6 + f, '#f2d24a'); pc.set(64, 0 + f, '#f2d24a');
+        FLOAT_FIG[fig](pc, f, wh, o);
         // flower trim along the deck edge
         for (let x = 5; x < 86; x += 5) pc.blob(x, 40, 2.2, 2, tone(fl[(x / 5 | 0) % fl.length], 0.25, 0.4), { sd: [1, 1] });
         const c = done(pc, [45, base, 42, 3]);
-        text(c, 'PARADE', 45 - Math.round(textWidth('PARADE') / 2), 42, '#fffbe8');
+        text(c, label, 45 - Math.round(textWidth(label) / 2), 42, '#fffbe8');
         frames.push(c);
       }
       return { frames, fps: 2, ax: 45, ay: base, col: [-42, -18, 84, 19] };
@@ -4021,6 +4110,29 @@ function y_stencil(pc, s, x, y, c) {
     x += 4;
   }
 }
+
+
+Object.assign(BUILD, {
+  // iron rung ladder fixed to a wall, h tiles tall, optional manhole opening at the top
+  // (storm-drain exits). Wall decor: anchor = floor line, col:null, zb:1.
+  ladder_wall(o) {
+    const h = Math.max(1, Math.min(8, Math.round(o.h || 2))), mh = !!o.manhole;
+    const top = mh ? 10 : 2, W = 22, H = top + h * TS + 2, base = H - 2, cx = 11;
+    const pc = new Pix(W, H), iron = tone(o.color || '#7a7890', 0.3, 0.35), rust = '#a8583a';
+    if (mh) { // round opening in the ceiling with daylight inside
+      pc.blob(cx, 5, 10, 4.5, tone('#8a8698', 0.3, 0.3), { sd: [1, 1], rim: true });
+      pc.blob(cx, 5, 7.5, 3, tone('#fff2b0', 0.25, 0.4), { flat: true });
+      pc.hline(cx - 5, cx + 5, 3, '#fffbe8'); pc.hline(cx - 7, cx + 7, 7, '#c8b878');
+    }
+    for (const x of [cx - 6, cx + 4]) { pc.rect(x, top, 2, base - top, iron.b); pc.vline(x, top, base - 1, iron.l); pc.vline(x + 1, top, base - 1, iron.d); }
+    for (let y = top + 3; y < base - 1; y += 4) { pc.hline(cx - 4, cx + 3, y, iron.b); pc.hline(cx - 4, cx + 3, y + 1, iron.dd); }
+    // wall brackets + a few rust spots
+    for (let y = top + 6; y < base - 4; y += 16) { pc.rect(cx - 8, y, 2, 2, iron.d); pc.rect(cx + 6, y, 2, 2, iron.d); }
+    pc.set(cx - 6, top + 9, rust); pc.set(cx + 5, top + 14, rust); pc.set(cx - 2, top + 7, rust);
+    const c = done(pc);
+    return { frames: [c], ax: cx, ay: base, col: null, zb: 1, glow: mh || undefined };
+  },
+});
 
 BUILD.cattail = BUILD.reeds;
 BUILD.streetlight = () => BUILD.lamp({ lit: true });

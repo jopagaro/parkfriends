@@ -528,7 +528,7 @@ defineMap('parade', {
     m.bench(75, 18);
     // --- Uncle Morris
     m.npc('p_morris', 31, 15, {
-      ...(ENEMY_ART_IDS.includes('tortoise') ? { enemyArt: 'tortoise' } : { party: 'shelly' }), dir: 'right',
+      critter: 'tortoise', dir: 'right',
       talk: function* (g) {
         if (!g.flag('parade.morris')) {
           g.set('parade.morris');

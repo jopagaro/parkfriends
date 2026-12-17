@@ -139,7 +139,7 @@ yield g.fade('out'); yield g.say(null, 'Narration on black.')   // dialogue boxe
 yield g.black(true) / g.black(false)         // instant opaque backdrop (same layer as fade; below dialogue)
 yield g.learn('hazel', 'skillId', {announce: true})   // "Hazel learned X!" (default stays silent)
 // content hooks (import { PHONE_HOOKS, BENCH_HOOKS } from '../world/overworld.js'):
-PHONE_HOOKS.push(function* (g) { if (g.flag('x')) yield g.say('Mom', '...') })  // runs before Mom picks up, every phone
+PHONE_HOOKS.push(function* (g) { if (g.flag('x')) yield g.say('Mom', '...') })  // runs at the start of every g.callMom() (all phones)
 BENCH_HOOKS.push(function* (g) { ... })                                         // runs after a bench heal
 g.battle(spec, {firstStrike: 'party'|'enemy'})   // forwarded to battle.js
 // g.walk() works on any actor: npcs, foes, the leader, and party FOLLOWERS (who walk back into line afterwards).

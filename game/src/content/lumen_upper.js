@@ -697,7 +697,8 @@ defineMap('lumen_exec', {
     }, { w: 3, h: 2 });
     // espresso cart
     m.solid(23, 8, 1, 1);
-    if (!PA(m, ['cart', 'counter'], 23, 8, { w: 1, dx: 0, color: '#5a3020' })) m.rect(T.CONCRETE, 23, 8, 1, 1);
+    if (!PA(m, ['counter'], 23, 8, { w: 1, dx: -8, top: '#c8a060', color: '#5a3020' })) m.rect(T.CONCRETE, 23, 8, 1, 1);
+    P(m, 'register', 23, 8, { solid: false, color: '#8a7050' });
     m.check(23, 8, function* (g) {
       yield g.say(null, ['An espresso cart, brass and walnut. It makes one kind of coffee: "Founder\'s Reserve." The beans come from a single farm, on a single slope, picked by a single man named Teo.',
         'A handwritten note from Teo is taped to the grinder: "Mr. Lumen, please visit sometime. The slope is very beautiful. It is not finished either."']);
@@ -825,7 +826,7 @@ function* victorScene(g) {
     yield g.say('Victor', '...You\'re very good at that. I pay consultants to make silences like that go away. They never manage it.');
   }
   // the model
-  yield g.walk('lumen_victor', [[21, 4], [21, 7], [20, 7]]);
+  yield g.walk('lumen_victor', [[22, 4], [22, 7], [20, 7]]);
   yield g.face('lumen_victor', 'down');
   yield g.face('player', 'right');
   yield g.say('Victor', ['Look. Look at it. This is it. The finished park.',
@@ -886,7 +887,7 @@ function* victorScene(g) {
     'Nobody\'s ever been down there. I\'ve only seen the core samples. They glow. Did you know they glow?',
     'I have to see it. Myself. Before tomorrow. Thirty years, and I\'ve never actually looked at the thing I was fighting.']);
   yield g.say('Victor', 'Tomorrow I finish it. One way or the other.');
-  yield g.walk('lumen_victor', [[21, 7], [21, 4], [22, 4], [22, 3]]);
+  yield g.walk('lumen_victor', [[22, 7], [22, 4], [22.5, 3]]);
   yield g.face('lumen_victor', 'down');
   yield g.say('Victor', ['Margaret will validate your parking.', '...You don\'t have a car. Margaret will validate you anyway. She\'s very good at it.']);
   yield g.face('lumen_victor', 'up');

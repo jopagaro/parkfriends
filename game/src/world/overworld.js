@@ -107,6 +107,16 @@ function* runHooks(g, hooks, what) {
     try { yield* h(g); } catch (e) { console.error(what + ' hook failed', e); }
   }
 }
+// same, driven from async code (callMom is async): steps each generator, awaiting what it yields
+async function runHooksAsync(hooks, what) {
+  for (const h of hooks) {
+    try {
+      const gen = h(api);
+      let v;
+      while (true) { const r = gen.next(v); if (r.done) break; v = await r.value; }
+    } catch (e) { console.error(what + ' hook failed', e); }
+  }
+}
 
 // ---------------------------------------------------------------- scene
 export class Overworld {
@@ -370,6 +380,7 @@ export class Overworld {
   }
 
   async callMom() {
+    await runHooksAsync(PHONE_HOOKS, 'phone');   // every phone (kind:'phone' NPCs and custom ones that call g.callMom())
     sfx.phone?.();
     const st = game.state;
     const lines = [
@@ -658,7 +669,7 @@ export class Overworld {
     if (n.face !== false && n.sprite?.kind === 'dirs') n.dir = opp;
     else if (n.sprite?.kind === 'critter') n.dir = l.x < n.x ? 'left' : 'right';
     n.walkTo = null;
-    if (n.kind === 'phone') return runScript(function* (g) { yield* runHooks(g, PHONE_HOOKS, 'phone'); yield g.callMom(); });
+    if (n.kind === 'phone') return runScript(function* (g) { yield g.callMom(); });   // PHONE_HOOKS run inside callMom()
     if (n.kind === 'present') return runScript(presentScript(n));
     if (n.talk) return runScript(n.talk);
     if (n.text) return runScript(function* (g) { yield g.say(n.name || null, n.text); });

@@ -787,7 +787,7 @@ defineMap('under_lostfound', {
     // the regulars gather in little crowds
     critter(m, 'mouse_lf', 33, 22, 'mouse', 'Archivist Mouse', ['Every lost thing gets a card. Every card gets a drawer. Every drawer gets a mouse. I\'m the drawer mouse.']);
     critter(m, 'bat_lf', 26, 25, 'bat', 'Bat', ['Squeak. (I sleep in the umbrella heap. Upside down, in an open umbrella. It\'s the most natural thing in the world.)'], { wander: 0 });
-    wallDecor(m, 22, 0.16, ['shroom', 'lost', 'crystal', 'item', 'root', 'item', 'pebble', 'puddle']);
+    wallDecor(m, 22, 0.22, ['shroom', 'lost', 'crystal', 'item', 'root', 'item', 'pebble', 'puddle']);
 
     m.onEnter(function* (g) {
       if (!g.flag('lf.intro')) {
@@ -841,7 +841,7 @@ defineMap('under_pond', {
     m.path(T.CAVE, [[64, 30], [71, 30]], 3);
     m.ellipse(T.WATER, 36, 22, 17, 19);
     m.ellipse(T.DEEP, 36, 22, 14, 16);
-    m.ellipse(T.SAND, 38, 21, 1.8, 1.4); m.set(38, 19, T.SAND); m.set(38, 23, T.SAND); m.set(40, 21, T.DEEP); m.set(36, 21, T.DEEP);   // a tiny island
+    m.ellipse(T.SAND, 38, 21, 2.2, 1.6); m.set(T.DEEP, 36, 20); m.set(T.DEEP, 40, 20); m.set(T.DEEP, 36, 22); m.set(T.DEEP, 40, 22);   // a tiny round island
     // west & east shores keep a little sand
     m.ellipse(T.SAND, 17, 22, 2, 3); m.ellipse(T.SAND, 54, 22, 2, 3);
     // buried 1893 fountain plaza (east)

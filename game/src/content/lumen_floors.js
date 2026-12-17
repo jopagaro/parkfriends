@@ -350,7 +350,7 @@ defineMap('lumen_breakroom', {
           g.flag('ch5.done') ? 'A pigeon has been leaving me pamphlets. Strong arguments. Great penmanship, for a bird.' : 'Would you like to hear our company song? It\'s two chords. I\'m still looking for the third.']);
       },
     });
-    plant(m, 9, 11); plant(m, 20, 11);
+    plant(m, 9, 11); // (20,11) is the Town Hall doorway: keep it clear
 
     // ---- HR (bottom right)
     partition(m, 21, 15, 2, 1); partition(m, 24, 15, 3, 1); partition(m, 21, 16, 1, 5);
