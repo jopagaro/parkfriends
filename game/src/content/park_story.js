@@ -213,13 +213,13 @@ function* featherScene(g) {
   yield g.say(null, 'Caught in the reeds: a long white feather with a blue tip.');
   yield g.say('Shelly', "...That's Quack's.");
   yield g.say('Hazel', ["(sniff) Motor oil. And lavender hand cream. Definitely the pump kind.", "Who wears lavender hand cream to a POND?"]);
-  yield g.say('Shelly', ["The Duck Lady.", "Professor Plumb. She comes every morning. She feeds Quack peas. She says ducks shouldn't have bread.", "Quack disagrees."]);
+  yield g.say('Shelly', ["The Duck Man.", "Professor Plumb. He comes every morning. He feeds Quack peas. He says ducks shouldn't have bread.", "Quack disagrees."]);
   yield g.wait(0.6);
-  yield g.say('Shelly', "...She hasn't come in nine days.");
+  yield g.say('Shelly', "...He hasn't come in nine days.");
   yield g.say('Hazel', 'NINE DAYS?! And you\'re only noticing NOW?');
   yield g.say('Shelly', ['I noticed on the first day.', 'I am only now saying it.']);
   yield g.give('feather');
-  yield g.say('Hazel', ["Okay. Okay okay okay. Where does the Duck Lady live?"]);
+  yield g.say('Hazel', ["Okay. Okay okay okay. Where does the Duck Man live?"]);
   yield g.say('Shelly', ["North. Green Shire. The house with the purple roof.", "It makes noises."]);
   yield g.say('Hazel', ["Then that's where we're going. Steven — buckle up."]);
   yield g.say(null, 'Hazel put Steven in her cheek for safekeeping. It is not clear how she is still talking.');

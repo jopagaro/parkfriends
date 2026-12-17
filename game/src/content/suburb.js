@@ -126,7 +126,7 @@ function* darleneTalk(g) {
       [4, ["I hear there was a goose. With a crown. In a PUBLIC park.", "Who approved the crown? Who approved the SASH? ...Nobody? Nobody approved anything?", "...Must be nice."]],
       [5, ["Raccoons have a municipal government now. I read it in the paper. They have a tax code.", "I sent them a letter of congratulations and a copy of our bylaws. They sent back a copy of THEIR bylaws. Theirs are better. I'm not well."]],
       [6, ["Did you know you can get a permit for anything if you have three stamps? I didn't. I've been doing this for thirty-one years with zero stamps.", "I've ordered a stamp. It says APPROVED. I'm going to stamp everything. I'm going to stamp the gnomes."]],
-      [7, ["The duck lady's duck is back? Penelope must be beside herself.", "I'm sending a card. The HOA has a card for every occasion. This is the first time we've used 'Congratulations On The Duck.'"]],
+      [7, ["The duck man's duck is back? Percival must be beside himself.", "I'm sending a card. The HOA has a card for every occasion. This is the first time we've used 'Congratulations On The Duck.'"]],
       [8, ["Victor Lumen used to come to our meetings. In the nineties. He always brought a site plan. Every meeting. Even the holiday party.", "He wanted to make the hedges 'more intentional.' I said, 'Victor, they're hedges.' He looked at me like I'd said something sad."]],
       [9, ["Bellwether Day's this week. I've asked the gnomes to march in the parade. They've asked for a float. I said yes before I could stop myself.", "This job used to be about lawns. I think it was always about people. Don't tell the Board."]],
     ]);
@@ -147,7 +147,7 @@ function* darleneTalk(g) {
     g.set('suburb.guestPass');
     g.refresh();
     yield g.say(null, 'Darlene moved the temporary fence about eleven inches. That was enough.');
-    yield g.say('Darlene', "The purple house is at the far west end of the Drive. Penelope Plumb. Lovely woman. Hasn't come out in nine days. Hasn't paid her dues in nine YEARS, but that's a separate binder.");
+    yield g.say('Darlene', "The purple house is at the far west end of the Drive. Percival Plumb. Lovely man. Hasn't come out in nine days. Hasn't paid his dues in nine YEARS, but that's a separate binder.");
     yield* aside(g, 'hazel', 'Purple house. PURPLE HOUSE, Shelly. That is a lavender-adjacent color. I am vibrating.');
     yield g.objective('Head west on Green Shire Drive to the purple house at the far end.');
     return;
@@ -214,7 +214,7 @@ function* picketScene(g) {
     yield g.say('Gnorbert', ['Dental. Recognition as garden staff, not decor. The right to face a direction of our choosing.', "And number four, which is not negotiable: nobody touches the purple house."]);
   }
   yield* aside(g, 'pip', "Dental's a good ask. I'd strike for dental. My teeth never stop growing. Nobody talks about it. I'm talking about it.");
-  yield g.say('Hazel', "But we NEED to get into the purple house! Professor Plumb is in there! Probably! She smells like she's in there!");
+  yield g.say('Hazel', "But we NEED to get into the purple house! Professor Plumb is in there! Probably! He smells like he's in there!");
   yield g.say('Gnorbert', ["Then you'll want to talk to the Shop Steward. Gnorman. He's at the Local.", "Community garden. Side gate's just east of here, through the hedge. The shed. Knock twice. Then once. Then say 'solidarity.'"]);
   yield g.say('Gnorbert', "Don't say 'gnome-ownership.' He'll talk for an hour. He'll talk for an hour anyway, but don't make it two.");
   g.set('suburb.knowKnock');
@@ -282,10 +282,10 @@ function* gateTrigger(g) {
     yield g.say('Pip', "They rescued me. I'm a witness. I've got a whole story. It's got a handshake in it.");
     yield g.say('Spike', 'Everyone has a story this week. Yours can be second.');
   }
-  yield g.say('Spike', ["The Professor hasn't come out in nine days. Except last night. She went out with a bag of peas and came back running. She does not run. I live on Hedgerow Court. My human thinks I'm napping. I am, in a sense, always napping.", "I've been keeping the gnomes on the right side of the fence. And the truck."]);
+  yield g.say('Spike', ["The Professor hasn't come out in nine days. Except last night. He went out with a bag of peas and came back running. He does not run. I live on Hedgerow Court. My human thinks I'm napping. I am, in a sense, always napping.", "I've been keeping the gnomes on the right side of the fence. And the truck."]);
   yield g.say('Shelly', 'Truck.');
   yield g.say('Spike', ["White pickup. Comes at night. Idles. Leaves. I bristle at it.", "It's all I can do. I weigh about as much as a sandwich. But I bristle with conviction."]);
-  yield g.say('Spike', "Go on in. Mind the cables. She'll pretend she isn't happy to see you. Let her. It's how she shows it.");
+  yield g.say('Spike', "Go on in. Mind the cables. He'll pretend he isn't happy to see you. Let him. It's how he shows it.");
   g.set('suburb.spikePassword');
   g.npc('spike_gate').hide();
   yield g.objective("Go inside Professor Plumb's purple house.");
@@ -407,7 +407,7 @@ defineMap('suburb', {
     mark(18, 5, 3, 4);
     lockedDoor(m, shed, 19, 8, function* (g) {
       yield g.say(null, ['The shed is padlocked. A label: "DUCK FEED. ALSO SOME REGULAR FEED. MOSTLY DUCK."', 'Through a crack: forty sacks of duck feed, stacked with love.']);
-      yield* aside(g, 'quack', "...She bought all of this. For me. I only eat about a cup a day. ...Penelope.");
+      yield* aside(g, 'quack', "...He bought all of this. For me. I only eat about a cup a day. ...Percival.");
     });
     picket(m, 3, 21, 20, [7, 8], { color: '#e8dcf0' });
     picketV(m, 22, 3, 20, { color: '#e8dcf0' }); mark(3, 20, 19, 1); mark(22, 3, 1, 18);
@@ -429,8 +429,8 @@ defineMap('suburb', {
     npc(m, 'filbert', 5, 7, { critter: 'squirrel', wander: 2, talk: function* (g) {
       yield* staged(g, 'Filbert', [
         [0, "Squirrel business. Move along."],
-        [1, ["Hazel? HAZEL! It's me, your cousin Filbert! From the cousin side!", "I've been guarding the lavender lady's yard. Unofficially. I have buried eleven acorns here as a security measure."]],
-        [3, "The lavender lady gave me a peanut through the window. A whole peanut. Hazel, I've never been so seen."],
+        [1, ["Hazel? HAZEL! It's me, your cousin Filbert! From the cousin side!", "I've been guarding the lavender man's yard. Unofficially. I have buried eleven acorns here as a security measure."]],
+        [3, "The lavender man gave me a peanut through the window. A whole peanut. Hazel, I've never been so seen."],
         [7, "The duck's back! The duck's back! I told everyone. I told a bird. The bird didn't care. I told it twice."],
       ]);
       yield* aside(g, 'hazel', "Filbert, you buried them in GRAVEL. You'll never find those. ...I love you. You're an idiot. Both.");
@@ -454,8 +454,8 @@ defineMap('suburb', {
     pk('pk_cap', 7, 21, 'Gnorbert', 'LOCAL 9', g => ["Gnorbert, picket captain. You want through, you see Gnorman.", "Community garden shed. Twice, once, 'solidarity.' I'd walk you there, but I'm in the middle of standing here."]);
     pk('pk_2', 8, 21, 'Gnomeo', 'DENTAL', g => g.random(["DENTAL NOW. We have a lot of teeth. Look. ...Okay, they're painted on. They still count.", "I've been holding this sign for nine days. My arm's fine. It's ceramic. Everything about me is fine. Dental, though."]));
     pk('pk_3', 5, 21, 'Gnorma', 'NOT DECOR', g => g.random(["GNOMES ARE NOT DECOR. We are garden staff. I have tended that azalea since 1994. Has the azalea ever thanked me? No. Because it is an azalea.", "My sign says NOT DECOR. I made it pretty, though. Can't help it. Training."]), s => S(s) < 3);
-    pk('pk_4', 11, 21, 'Gnicholas', 'FACE FORWARD', g => g.flag('ch2.gnormanBeaten') ? ["Strike's settled, but we're still guarding the lady. Gnorman says. Card's good. Go on through.", "I finally got to choose a direction. I'm facing where the truck used to park. It's a very empty spot. I'm watching it anyway."] : g.random(["THE RIGHT TO FACE A DIRECTION OF OUR CHOOSING. I've faced the street for thirty years. I'd like to see the back of a house. Just once.", "You know what we want? We want to be asked. That's all. Just asked."]), s => S(s) < 3);
-    pk('pk_cap_aside', 5, 22, 'Gnorbert', 'LOCAL 9', g => ["Line's parted for you, turtle. We'll stand here and guard the gap. Guarding a gap is still standing. We're very good at standing.", "Go on. She's in there. We can hear her humming. It's the same note as the ground."], s => S(s) === 2 && s.flag('suburb.picketParted'));
+    pk('pk_4', 11, 21, 'Gnicholas', 'FACE FORWARD', g => g.flag('ch2.gnormanBeaten') ? ["Strike's settled, but we're still guarding the man. Gnorman says. Card's good. Go on through.", "I finally got to choose a direction. I'm facing where the truck used to park. It's a very empty spot. I'm watching it anyway."] : g.random(["THE RIGHT TO FACE A DIRECTION OF OUR CHOOSING. I've faced the street for thirty years. I'd like to see the back of a house. Just once.", "You know what we want? We want to be asked. That's all. Just asked."]), s => S(s) < 3);
+    pk('pk_cap_aside', 5, 22, 'Gnorbert', 'LOCAL 9', g => ["Line's parted for you, turtle. We'll stand here and guard the gap. Guarding a gap is still standing. We're very good at standing.", "Go on. He's in there. We can hear him humming. It's the same note as the ground."], s => S(s) === 2 && s.flag('suburb.picketParted'));
     pk('pk_2_aside', 13, 22, 'Gnomeo', 'DENTAL', g => "Welcome to the Local, turtle! Your first meeting is Thursday. There are snacks. The snacks are painted on.", s => S(s) === 2 && s.flag('suburb.picketParted'));
     for (const [x, y] of [[6, 21], [9, 21], [12, 21]]) put(m, 'sign', x, y, { color: '#c8a070', face: '#fff2b0', when: s => S(s) < 3 });
     check(m, 12, 21, function* (g) { yield g.say(null, g.random(['A picket sign: "GNOME LOCAL 9 ON STRIKE. HONK IF YOU SUPPORT GNOMES." Somewhere far away, a goose honks. Unrelated. Probably.', 'A picket sign: "WE ARE NOT DECOR." Below it, in smaller paint: "(but thank you for the compliments)"'])); }, { when: s => S(s) < 3 });
@@ -544,7 +544,7 @@ defineMap('suburb', {
       yield g.say('Don', g.flag('ch2.done') ? "Ron and I made peace. We're getting matching mailboxes. Then we're going to argue about whose mailbox is better. That's how friendship works out here." : ["Ron thinks the fence is his. The fence is mine. The fence thinks nothing. It's a fence.", "We've been standing here since Tuesday. Neither of us wants to be the first to go inside. That would be conceding the fence."]);
     } });
     put(m, 'fenceV', 83, 19, { h: 4 }); mark(83, 16, 1, 4);
-    npc(m, 'penelope_cat', 92, 21, { look: LOOK.penelope, dir: 'down', talk: function* (g) {
+    npc(m, 'albright', 92, 21, { look: LOOK.albright, dir: 'down', talk: function* (g) {
       if (g.flag('suburb.buttonsReward')) {
         yield* staged(g, 'Mrs. Albright', [
           [1, "Mr. Buttons is home. He walked past me, ate dinner, and went to sleep on my coat. No hello. That's how I know he missed me."],
@@ -553,7 +553,7 @@ defineMap('suburb', {
         return;
       }
       if (g.flag('suburb.foundButtons')) {
-        yield g.emote('penelope_cat', '!');
+        yield g.emote('albright', '!');
         yield g.say('Mrs. Albright', ["He's at the FELDMANS'? In a LAUNDRY BASKET? For nine DAYS?", "...Of course he is. It's warm. They're quiet. They do a puzzle that never ends. It's his dream life. I can't compete with that.", "Thank you. Really. Take this. I made it for him, but he won't wear jewelry. He says it's 'a lot.'"]);
         yield g.give('friendship_bracelet');
         g.set('suburb.buttonsReward');
@@ -673,7 +673,7 @@ defineMap('suburb', {
     npc(m, 'ines', 29, 39, { look: LOOK.ines, dir: 'left', wander: 1, talk: function* (g) {
       yield* staged(g, 'Ines', [
         [1, ["The soil's been humming for nine days. Put your ear to it -- go on.", "...It sounds like it's holding its breath. My tomatoes have never been better. I feel terrible about that.", "The gnomes rent the shed. Cash. Bottle caps. They're good tenants. They swept the roots."]],
-        [3, "The humming's quieter since you went in Penelope's house. Did you do something? You look like you did something. Turtles always look like that."],
+        [3, "The humming's quieter since you went in Percival's house. Did you do something? You look like you did something. Turtles always look like that."],
         [5, "A raccoon came to the garden and filed a form. For one tomato. Very polite. I gave him two. He filed a thank-you form."],
         [7, "The soil sounds different now. Like someone's told it help is coming. I talk back to it. Don't tell Darlene. It's in the bylaws somewhere."],
         [9, "We're planting an acorn row along the fence. For luck. Squirrel-approved. Your friend told me which acorns. She named all of them."],
@@ -810,7 +810,7 @@ defineMap('suburb', {
         [1, ["Mail! Mail for everyone! Except the gnomes. Picket signs are not considered mail. I checked the regulations. I checked them twice. Gnorbert wanted to mail one to the HOA.", "The sprinklers have been ticketing my bag. My BAG. It's federal. You can't ticket federal."]],
         [3, ["The gnomes got a letter today! From a dentist! First letter they ever got! They all held it at once. It took nine of them. Nobody wanted to let go."]],
         [5, "Letter today for 'RACCOON MUNICIPAL GOVERNMENT, c/o STORM DRAIN 4, DOWNTOWN.' I don't go downtown. I stood at the edge of my route and threw it. Gently. With respect."],
-        [7, "Package for Penelope Plumb. It's from a duck sanctuary. It's 40 pounds. It's quacking. I think it's a thank-you."],
+        [7, "Package for Percival Plumb. It's from a duck sanctuary. It's 40 pounds. It's quacking. I think it's a thank-you."],
         [9, "Parade mail! Parade mail! Everyone's getting a little card that says 'COME TO THE PARADE.' Even the gnomes. Especially the gnomes. I hand-delivered theirs. On my knees. Respect."],
       ]);
     } });
@@ -949,7 +949,7 @@ defineMap('suburb', {
     npc(m, 'icecream', 84, 51, { look: { skin: 'b', hairStyle: 'curly', hair: '#5a3a2a', shirt: '#fffbe8', apron: '#f07a9a', hat: 'visor', hatColor: '#f07a9a' }, dir: 'down', talk: function* (g) {
       yield* staged(g, 'Dolores', [
         [1, ["Ice cream! ...I'm out of ice cream. The sprinklers ticketed my freezer for 'excessive chill.' It's been unplugged since Tuesday.", "I'm still playing the song, though. You can't stop the song. The song is the job."]],
-        [3, "Freezer's back on! Flavor of the week: Lavender. A nice lady in a lab coat asked for it. Through the mail slot. I don't know who else is going to buy it. I made forty gallons."],
+        [3, "Freezer's back on! Flavor of the week: Lavender. A nice man in a lab coat asked for it. Through the mail slot. I don't know who else is going to buy it. I made forty gallons."],
         [9, "Parade flavor: Gnome Mint. It's mint. It's green. The gnomes said it 'captures the spirit.' I'm donating a scoop to every gnome. They can't eat it. They like to hold it."],
       ]);
     } });

@@ -905,6 +905,9 @@ export const NAMED_LOOKS = {
   // Mayor Johnson: silver pompadour, navy suit, red mayoral sash
   mayor_johnson: { skin: 'a', hair: '#dcdce8', hairStyle: 'pompadour', shirt: '#26306a', pants: '#26306a', coat: true, collar: true,
     shoes: '#1a1420', accent: '#d83848', accentStyle: 'sash' },
+  // Professor Percival Plumb: old man, bald with a white fringe, big white mustache, round glasses, lab coat, lavender tie, cane
+  plumb: { skin: 'a', hair: '#eeecf4', hairStyle: 'bald', beard: 'stache', glasses: true, old: true,
+    shirt: '#f6f6fa', coat: true, pants: '#7a5aa8', accent: '#b48ad8', accentStyle: 'tie', shoes: '#4a3a5a' },
 };
 export function humanSprite(look) {
   if (typeof look === 'string') look = NAMED_LOOKS[look] || {};

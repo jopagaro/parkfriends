@@ -720,12 +720,12 @@ defineMap('under_lostfound', {
       talk: function* (g) {
         yield g.say('Mr. Buttons', [
           'Well, hello there, little travelers. I\'m Mr. Buttons. Bear. Est. 1979. Corduroy, mostly.',
-          'I belonged to a little girl named Penelope. Glasses, pigtails, and a pocket full of breadcrumbs. She fed the ducks every single morning.',
-          'One day she set me down by the pond to point at a duck, and then it rained, and then I was down a storm drain, and then it was forty-some years.',
+          'I belonged to a little boy named Percival. Glasses, a cowlick, and a pocket full of breadcrumbs. He fed the ducks every single morning.',
+          'One day he set me down by the pond to point at a duck, and then it rained, and then I was down a storm drain, and then it was forty-some years.',
         ]);
         yield g.say(Q, 'Breadcrumbs... every morning... by the pond...');
-        yield g.say(Q, '...Penelope. The Duck Lady. Professor Plumb. She fed me every morning. Nine years.');
-        yield g.say('Mr. Buttons', 'She became a professor? Oh, I always knew. She used to try to teach me fractions.');
+        yield g.say(Q, '...Percival. The Duck Man. Professor Plumb. He fed me every morning. Nine years.');
+        yield g.say('Mr. Buttons', 'He became a professor? Oh, I always knew. He used to try to teach me fractions.');
         const i = yield g.ask('Take Mr. Buttons home to Professor Plumb?', ['We\'ll take you home', 'Not yet']);
         if (i === 0) {
           yield g.say('Mr. Buttons', 'Oh, that would be just super. I\'ll ride in the bag. I\'m used to tight spaces. I was in a drain.');

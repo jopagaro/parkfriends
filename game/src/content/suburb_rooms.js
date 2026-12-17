@@ -35,7 +35,7 @@ function* labCutscene(g) {
   yield g.wait(0.4);
   yield g.say('???', "If you're from the HOA, the gnomes aren't mine. If you're from Lumen, I have a hedgehog.");
   yield g.walk('player', [[11, 7]]);
-  yield g.say('Spike', "She has a hedgehog. Hello.");
+  yield g.say('Spike', "He has a hedgehog. Hello.");
   yield g.face('plumb', 'down');
   yield g.emote('plumb', '!');
   yield g.say('Professor Plumb', "...Oh. Oh! The turtle from the pond! Shelly. I call you Shelly. In my head. I hope that's-- it IS? Good heavens. I've been calling a turtle by her correct name for six years and I didn't know.");
@@ -82,7 +82,7 @@ function* labCutscene(g) {
     yield g.say('Professor Plumb', '...What handshake? And -- forgive me -- who is the hamster?');
     yield g.say('Pip', "Pip. Witness. Big hair, sunglasses, big hands. I'll draw you a diagram later. I'm great at diagrams. They're mostly arrows.");
   }
-  yield g.say('Professor Plumb', "I came home and built this instead of telling anyone. Who would believe a woman who talks to ducks? ...Don't answer that. The squirrel is making a face.");
+  yield g.say('Professor Plumb', "I came home and built this instead of telling anyone. Who would believe a man who talks to ducks? ...Don't answer that. The squirrel is making a face.");
   yield g.say('Professor Plumb', "Take the Rootphone. Hold it near anything old and big and rooted, and listen. I'm slow now, Shelly. ...Yes. I heard it. I said it to a turtle. But you have a shell, and this needs a shell.");
   const ok = yield g.give('rootphone');
   g.set('ch2.rootphone');
@@ -181,11 +181,11 @@ defineMap('suburb_lab', {
     P(m, 'bookshelf', 14, 2, { seed: 4 });
     for (const x of [16, 18]) P(m, 'labmachine', x, 2, { seed: x + 3 });
     P(m, 'plant', 20, 2, { kind: 'lavender', color: '#b48ad8' });
-    // the Rootphone bench, and the hole she dug through her own floor
+    // the Rootphone bench, and the hole he dug through his own floor
     P(m, 'table', 14, 5, { color: '#8a8aa8' });
     m.rect(T.SOIL, 15, 6, 3, 2);
     P(m, 'manhole', 16, 7, { solid: false });
-    // her desk, the cot, the fridge, the hand cream, the backup rootphone
+    // his desk, the cot, the fridge, the hand cream, the backup rootphone
     P(m, 'desk', 4, 6); P(m, 'chair', 4, 7);
     P(m, 'bed', 19, 7, { color: '#7a6a9a' });
     P(m, 'fridge', 2, 10);
@@ -195,9 +195,9 @@ defineMap('suburb_lab', {
     P(m, 'plant', 20, 12);
     P(m, 'watercooler', 7, 12);
     P(m, 'printer', 7, 5);
-    m.check(7, 5, function* (g) { yield g.say(null, 'A printer, connected to the Rootphone, printing readouts. Page after page: "ow." "ow." "ow." She has been three-hole-punching them. There are four binders.'); });
+    m.check(7, 5, function* (g) { yield g.say(null, 'A printer, connected to the Rootphone, printing readouts. Page after page: "ow." "ow." "ow." He has been three-hole-punching them. There are four binders.'); });
     m.npc('labmouse', 18, 9, { critter: 'mouse', wander: 2, talk: function* (g) {
-      yield g.say('Lab Mouse', st(g) >= 9 ? "The ground says \"hm\" now. I've moved my bed closer to the hole. It's like a heater, but for feelings." : "I'm not an experiment. I just live here. I pay rent in crumbs. She has never once collected.");
+      yield g.say('Lab Mouse', st(g) >= 9 ? "The ground says \"hm\" now. I've moved my bed closer to the hole. It's like a heater, but for feelings." : "I'm not an experiment. I just live here. I pay rent in crumbs. He has never once collected.");
     } });
     m.npc('protoduck', 6, 9, { critter: 'rubberduck', dir: 'right', talk: function* (g) {
       yield g.say(null, 'A rubber duck with a label: QUACK (PROTOTYPE). You press it. It squeaks. It sounds a lot like "good morning."');
@@ -209,7 +209,7 @@ defineMap('suburb_lab', {
     m.npc('plumb', 11, 5, { look: LOOK.plumb, dir: 'up', talk: plumbTalk });
     m.npc('spike', 9, 11, { party: 'spike', dir: 'up',
       when: s => s.flag('suburb.spikePassword') && !s.flag('ch2.spikeJoined'),
-      talk: function* (g) { yield g.say('Spike', "I'm not here. I'm security. Security is a state of mind. Go talk to her."); } });
+      talk: function* (g) { yield g.say('Spike', "I'm not here. I'm security. Security is a state of mind. Go talk to him."); } });
 
     // ---- examine everything
     const machines = [
@@ -231,7 +231,7 @@ defineMap('suburb_lab', {
       yield g.say(SH, 'That is a good one.');
     });
     m.check(12, 2, function* (g) {
-      yield g.say(null, 'A whiteboard. DIRT + LISTENING = ? Below it, in different ink: "ask the turtle." Below that: "the turtle can\'t talk, Penelope." Below that: "TRY."');
+      yield g.say(null, 'A whiteboard. DIRT + LISTENING = ? Below it, in different ink: "ask the turtle." Below that: "the turtle can\'t talk, Percival." Below that: "TRY."');
     });
     m.check(13, 5, function* (g) {
       if (!g.flag('ch2.rootphone')) yield g.say(null, 'A brass handset wired to a car battery, a hearing aid and a garden trowel. A label: ROOTPHONE (DO NOT ANSWER).');
@@ -248,11 +248,11 @@ defineMap('suburb_lab', {
       }
     }, { w: 3, h: 2 });
     m.check(4, 6, function* (g) {
-      yield g.say(null, 'Her computer. 214 unread emails. 211 are from the Green Shire HOA. Subject lines: "Re: Gnomes." "Re: Re: Gnomes." "URGENT: Lavender Odor Complaint (Doug)."');
+      yield g.say(null, 'His computer. 214 unread emails. 211 are from the Green Shire HOA. Subject lines: "Re: Gnomes." "Re: Re: Gnomes." "URGENT: Lavender Odor Complaint (Doug)."');
     });
     m.check(19, 6, function* (g) {
       yield g.say(null, 'A camp cot with a lavender blanket. A label on the frame reads: COT. Another, smaller: "(so I can find it)." A third, in shakier handwriting: "found it."');
-      if (st(g) >= 3) yield g.say(null, 'There is a Professor-shaped dent in it now. She found it.');
+      if (st(g) >= 3) yield g.say(null, 'There is a Professor-shaped dent in it now. He found it.');
     }, { h: 2 });
     m.check(2, 10, cycle('suburb.labFridge', [
       'A mini fridge. One yogurt, labeled DO NOT EAT (EXPERIMENT). The same yogurt is also labeled DO NOT EAT (YOGURT).',
@@ -265,7 +265,7 @@ defineMap('suburb_lab', {
     m.check(19, 11, function* (g) { yield g.say(null, 'A bin of empty hand cream tubes, each one rolled up from the bottom with surgical precision.'); });
     m.check(3, 12, function* (g) { yield g.say(null, 'THE BACKUP ROOTPHONE. It is a toaster with a funnel taped to it. It has never worked either, but in a different way.'); });
     m.check(7, 12, function* (g) { yield g.say(null, 'A water cooler full of iced tea. A sign: PLEASE DO NOT TELL THE HOA THIS IS A TEA COOLER. Taped beneath it, already: a citation from the HOA.'); });
-    m.check(20, 2, function* (g) { yield g.say(null, 'A pot of lavender. She grows her own now, "to cut out the middleman." The middleman is the hand cream company. They sent a card. It says WE MISS YOU.'); });
+    m.check(20, 2, function* (g) { yield g.say(null, 'A pot of lavender. He grows his own now, "to cut out the middleman." The middleman is the hand cream company. They sent a card. It says WE MISS YOU.'); });
     m.check(20, 12, function* (g) { yield g.say(null, 'A fern. A label: "FERN (CONTROL GROUP)." It looks very calm. It has never been asked anything.'); });
   },
 });
@@ -769,7 +769,7 @@ function* noraTalk(g) {
     }
     yield g.say('Nora', "The truck hasn't come back since Tuesday. That's suspicious. Or it got where it was going. That's also suspicious. Everything is suspicious. That's the job.");
   } else if (s === 3) {
-    yield g.say('Nora', "So the professor saw it too? I'm adding her to the string. I'm running out of string. I'm using Dad's shoelaces now. That might be the sock thing. Everything's connected.");
+    yield g.say('Nora', "So the professor saw it too? I'm adding him to the string. I'm running out of string. I'm using Dad's shoelaces now. That might be the sock thing. Everything's connected.");
   } else if (s === 4) {
     yield g.say('Nora', "A goose crowned himself king. I put him under SUSPECTS. Then under VICTIMS. Then I made a new column. It just says GOOSE.");
   } else if (s === 6) {
@@ -901,9 +901,9 @@ function* gnormanTalk(g) {
       "Sit down. I'll tell you why we're really out there.",
       "Nine days ago the ground started humming. Every gnome on every lawn felt it come up through the base. And every one of us had the same thought, all at once: protect.",
       "Protect what, though? We're gnomes. We've never protected anything. We stand there. We watch.",
-      "So we watched. And the lady in the purple house went inside and didn't come out. And a white pickup, LUMEN on the door, came and parked outside her house at night. Twice. Engine running.",
+      "So we watched. And the man in the purple house went inside and didn't come out. And a white pickup, LUMEN on the door, came and parked outside his house at night. Twice. Engine running.",
       "So we did the only kind of protecting we'd ever seen people do. We made signs. We stood in a line.",
-      "We're not picketing her. We're picketing FOR her. Nobody gets in. Not Lumen. Not the HOA.",
+      "We're not picketing him. We're picketing FOR him. Nobody gets in. Not Lumen. Not the HOA.",
     ]);
     yield g.say(SH, 'That is a good reason to stand somewhere.');
     yield* aside(g, 'pip', "(quietly) A truck at night with the engine running. A handshake at night over chip crates. Nobody does anything nice at night with the engine running.");

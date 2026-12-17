@@ -57,7 +57,7 @@ export const LOOK = {
   victor: { skin: 'a', hair: '#e8e8e8', hairStyle: 'short', shirt: '#2a2a3a', pants: '#2a2a3a', coat: true, accent: '#c8a040', accentStyle: 'tie' },
   victorGarden: { skin: 'a', hair: '#e8e8e8', hairStyle: 'short', shirt: '#6a9a5a', pants: '#7a6a4a', hat: 'cap', hatColor: '#4a7a3a', accent: '#f2d24a', accentStyle: 'vest' },
   dale: { skin: 'a', hair: '#9a8a7a', hairStyle: 'bald', shirt: '#f2d24a', pants: '#3a3a48', accent: '#e84a8a', accentStyle: 'badge' },
-  plumb: { skin: 'a', hair: '#c8b8e0', hairStyle: 'bun', shirt: '#f6f6fa', coat: true, pants: '#7a5aa8', accent: '#b48ad8', accentStyle: 'tie', shoes: '#4a3a5a' },
+  plumb: 'plumb',   // NAMED_LOOKS.plumb (art/characters.js): old man, white mustache
   bev: { hat: 'ranger', hatColor: '#6a8a4a', shirt: '#8aa060', hairStyle: 'bun', hair: '#8a5a3a' },
   grumble: { skin: 'a', hair: '#3a2a1a', hairStyle: 'short', shirt: '#f28a3a', pants: '#d8c8a0', accent: '#4ac87a', accentStyle: 'vest' },
   rex: { skin: 'c', hair: '#3a2418', hairStyle: 'short', shirt: '#4a6ab0', pants: '#3a3a48', shoes: '#5a3a22', hat: 'cap', hatColor: '#f4f4f0' },

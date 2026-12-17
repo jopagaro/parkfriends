@@ -121,7 +121,7 @@ acting mayor and gives the parade speech. Meatloaf is adopted by Ranger Bev.
 
 - **Weeks ago:** the Bellwether Heights deal is struck. Korvac Krisps free samples start
   appearing at every town event and by every park bench.
-- **Nine days ago:** the hum starts (Lumen's survey work). Plumb shuts herself in her lab
+- **Nine days ago:** the hum starts (Lumen's survey work). Plumb shuts himself in his lab
   and stops coming to the pond. "Nine days" is the fixed refrain for the hum's age.
 - **Tuesday night:** the survey drill goes down forty feet and chips the Heartroot. Plumb,
   out for the first time in nine days with a bag of peas to apologize to Quack, sees
@@ -155,7 +155,7 @@ Something is wrong with the park, specifically.
 At the fountain, **Hazel** is running an emergency briefing for nobody. The pigeons stole
 Steven and "posted up by the trash cans like they pay rent." Shelly gets Steven back from
 the Pigeon Crew. Hazel joins. Hazel's sharp nose catches something on a feather by the
-reeds: engine oil and **lavender hand cream** — the Duck Lady, Professor Plumb, who has fed
+reeds: engine oil and **lavender hand cream** — the Duck Man, Professor Plumb, who has fed
 Quack every morning for years and hasn't come in nine days.
 Before they leave the park, word reaches them (Bev, or Hazel's squirrel network): Chief
 Thorne caught a hamster in his office Tuesday night and carried it home to Green Shire in
@@ -173,7 +173,7 @@ Then on through the suburb to the gnome strike and the lab at the far end.
 Behind the picket line, **Spike** guards the lab gate ("Password?" "...Please?" "Correct.").
 Boss: **Gnorman, Shop Steward of Gnome Local 9**. Inside, Professor Plumb has built the
 **Rootphone**, a device that translates soil vibration. The park has been saying one word
-for nine days, very politely: *"ow."* She saw Quack Tuesday night flying south, chased by
+for nine days, very politely: *"ow."* He saw Quack Tuesday night flying south, chased by
 a pickup truck with LUMEN DEVELOPMENT on the door. Spike, "bored of security," joins.
 
 ### Chapter 3 — Long Live The Goose (Bellwether Park)
@@ -258,7 +258,7 @@ west, and the parade route along the bottom.
 
 ## Canon decisions (binding for all writers)
 - **Quack is she/her.** Gentle, few words, white duck with blue wingtips.
-- **Professor Penelope Plumb** (lavender hand cream, Secret Lab House).
+- **Professor Percival Plumb** is an old man, he/him (lavender hand cream, Secret Lab House).
 - **Gary** is a deliberate running gag: a different, never-seen "Gary" is mentioned in each region
   (garage-sale box, jackhammer, the mall planner, a downtown NPC…), max one per region. The payoff:
   underground, Hazel reveals her long-lost FIRST acorn was named Gary, which sets up planting Steven.

@@ -112,7 +112,7 @@ export const LOOK = {
   bix: { kid: true, skin: 'c', hair: '#2a1a1a', shirt: '#f2d24a', pants: '#4a6ac8', hat: 'cap', hatColor: '#e84a52' },
   abernathy: { skin: 'a', hair: '#e8e8e8', hairStyle: 'bald', shirt: '#8a9a6a', pants: '#6a5a4a', accent: '#6a5a3a', accentStyle: 'vest', hat: 'ranger', hatColor: '#c8b888' },
   rhonda: { skin: 'd', hair: '#2a1a1a', hairStyle: 'bun', shirt: '#6a8ac8', pants: '#3a4a7a', hat: 'cap', hatColor: '#2a3a6a', accent: '#e84a52', accentStyle: 'badge' },
-  plumb: { skin: 'a', hair: '#c8b8e0', hairStyle: 'bun', shirt: '#f6f6fa', coat: true, pants: '#7a5aa8', accent: '#b48ad8', accentStyle: 'tie', shoes: '#4a3a5a' },
+  plumb: 'plumb',   // NAMED_LOOKS.plumb (art/characters.js): old man, white mustache
   gloria: { skin: 'c', hair: '#e8e0e8', hairStyle: 'bun', shirt: '#2a8a6a', pants: '#3a3a4a', accent: '#f2d24a', accentStyle: 'badge' },
   intern: { skin: 'b', hair: '#6a4a2a', shirt: '#ffffff', pants: '#3a3a4a', accent: '#3a6ad8', accentStyle: 'tie', hat: 'hardhat', hatColor: '#f2d24a' },
   marjorie: { skin: 'b', hair: '#b0a0c0', hairStyle: 'bun', shirt: '#a8c8e8', pants: '#4a4a6a', accent: '#ffffff', accentStyle: 'badge' },
@@ -122,7 +122,7 @@ export const LOOK = {
   nguyen: { skin: 'b', hair: '#1a1a1a', shirt: '#4a6aa8', pants: '#e0e0e8', accent: '#e84a52', accentStyle: 'tie' },
   ines: { skin: 'c', hair: '#3a2a1a', hairStyle: 'bun', shirt: '#5aa85a', pants: '#6a5a3a', hat: 'ranger', hatColor: '#e8d8a0' },
   jogger: { skin: 'd', hair: '#1a1a1a', hairStyle: 'wild', shirt: '#f07a2a', pants: '#2a2a3a', shoes: '#f6f6f6' },
-  penelope: { skin: 'a', hair: '#7a4a8a', hairStyle: 'long', shirt: '#e8a8c8', pants: '#5a5a8a' },
+  albright: { skin: 'a', hair: '#7a4a8a', hairStyle: 'long', shirt: '#e8a8c8', pants: '#5a5a8a' },
   gil: { skin: 'a', hair: '#7a7a7a', hairStyle: 'wild', shirt: '#a8d8f0', coat: true, pants: '#a8d8f0', shoes: '#6a4a3a' },
   tyler: { skin: 'b', hair: '#2a2a2a', hairStyle: 'long', shirt: '#3a3a3a', pants: '#2a2a4a', hat: 'beanie', hatColor: '#4a4a6a' },
   pam: { skin: 'a', hair: '#c86a3a', hairStyle: 'wild', shirt: '#e87ab8', pants: '#4a8ac8' },

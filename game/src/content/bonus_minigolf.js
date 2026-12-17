@@ -247,8 +247,8 @@ extendMap('suburb', m => {
   const [x, y] = spot;
   GOLF_AT = spot;
   // the gate: two flag posts, a taped chain-link panel, string lights sagging between
-  PA(m, ['flagpole'], x - 2, y, { colors: ['#e84a52', '#f2d24a', '#4ac87a'] });
-  PA(m, ['flagpole'], x + 2, y, { colors: ['#4a7ae8', '#f2d24a', '#e84a52'] });
+  PA(m, ['flagpole'], x - 2, y, { colors: ['#e84a52', '#f6f0e2', '#e84a52'] });
+  PA(m, ['flagpole'], x + 2, y, { colors: ['#4a7ae8', '#f6f0e2', '#4a7ae8'] });
   m.prop('chainfence', x - 1, y, { w: 3, dx: -8, tape: true });
   PA(m, ['stringlights'], x - 1, y - 1, { w: 3, dx: -8, solid: false, colors: ['#e84a52', '#f2d24a', '#4ac87a', '#4a7ae8'] });
   P(m, 'sign', x + 3, y + 1, { color: '#3a8a5a' });
@@ -545,8 +545,8 @@ defineMap('bonus_minigolf_front', {
     m.start(29, 41, 'up');
 
     // ------------------------------------------------ the gate arch + lot
-    PA(m, ['flagpole'], 26, 42, { colors: ['#e84a52', '#f2d24a', '#4ac87a'] });
-    PA(m, ['flagpole'], 33, 42, { colors: ['#4a7ae8', '#f2d24a', '#e84a52'] });
+    PA(m, ['flagpole'], 26, 42, { colors: ['#e84a52', '#f6f0e2', '#e84a52'] });
+    PA(m, ['flagpole'], 33, 42, { colors: ['#4a7ae8', '#f6f0e2', '#4a7ae8'] });
     PA(m, ['stringlights'], 27, 41, { w: 6, dx: -8, solid: false, colors: ['#e84a52', '#f2d24a', '#4ac87a', '#4a7ae8'] });
     P(m, 'lamp', 21, 35); P(m, 'lamp', 38, 35); P(m, 'lamp', 21, 42); P(m, 'lamp', 38, 42);
     P(m, 'car', 24, 38, { color: '#7a9ac8' });

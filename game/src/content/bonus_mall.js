@@ -1251,7 +1251,7 @@ defineMap('bonus_mall_upper', {
     (m.npc('bonus_mall_phil', 24, 5, { look: { skin: 'a', hair: '#6a5040', shirt: '#c83a3a', pants: '#2a2a3a', accent: '#f6f0e2', accentStyle: 'badge' }, dir: 'down', talk: rot('Orville (RadioShed)', 'phil', [
       'Welcome to RadioShed. Today is our last day. It has been our last day for eleven years. Corporate forgot to close us. I didn\'t remind them.',
       'Can I interest you in a cord? We have every cord. We have cords for things that don\'t exist anymore. We have a cord for a thing that never existed. Nobody knows what it\'s for.',
-      'I sold Professor Plumb a box of resistors last week. Said she was building a phone for talking to dirt. I said "Cool." She said "It\'s not cool, it\'s urgent." I liked her.',
+      'I sold Professor Plumb a box of resistors last week. Said he was building a phone for talking to dirt. I said "Cool." He said "It\'s not cool, it\'s urgent." I liked him.',
       'See the bowl of batteries? "PROBABLY FINE." That\'s our whole quality policy now. Take one. Take two. They\'re probably fine.',
       g => done(g.state) ? 'Santa bought batteries. Double A. Forty-eight of them. He didn\'t say what for. He didn\'t have to. It\'s Santa.' : 'If you\'re going to see Santa, he likes when you ask him about his year. Nobody asks Santa about his year.',
     ]) })).y -= 4;

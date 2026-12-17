@@ -375,11 +375,11 @@ defineMap('parade', {
           yield g.wait(0.6);
           yield g.say('Professor Plumb', '...');
           yield g.say('Professor Plumb', '...Mr. Buttons?');
-          yield g.say('Mr. Buttons', 'Hello, Penelope. You got tall. And smart. I always knew you\'d get smart. You tried to teach me fractions.');
+          yield g.say('Mr. Buttons', 'Hello, Percival. You got tall. And smart. I always knew you\'d get smart. You tried to teach me fractions.');
           yield g.say('Professor Plumb', 'I dropped you by the pond. In 1979. I came back every day for a month. I came back every day after that, too. I told myself it was for the ducks.');
           yield g.say('Professor Plumb', 'It was a little bit for the ducks.');
           g.take('under_buttons');
-          yield g.say(null, 'Professor Penelope Plumb, PhD, hugs a corduroy bear in the middle of the Bellwether Day parade, and does not care at all who sees.');
+          yield g.say(null, 'Professor Percival Plumb, PhD, hugs a corduroy bear in the middle of the Bellwether Day parade, and does not care at all who sees.');
           yield g.say('Professor Plumb', 'Thank you. Thank you. I built a machine that lets the ground talk, and I never once thought to ask it where he went.');
           yield g.say('Professor Plumb', 'Here. I packed a picnic for the ducks this morning, out of habit. Forty years of habit. Please take it. Quack, you count.');
           yield g.give('feast');
@@ -696,7 +696,7 @@ const CREDIT_CARDS = [
   ['PIP — a hamster. Business owner. Every bad idea definitely worked. (Most of them.)', 'QUACK — a white duck with blue wingtips. Saw it happen. Was brave anyway. Said good morning.'],
   g => ['And introducing STEVEN, as himself.', '(Now a sapling. Doing great. Tickles.)', g.flag('lf.gary') ? 'With GARY, the first Gary, who was found.' : 'With GARY, the first Gary. Still out there. Hopefully on top of a pile.'],
   ['FEATURING', 'Grand Goose Gerald (Sovereign of the Fountain, Emeritus) — Big Sal and Rooftop Flock Local 212 — Gnorman and Gnome Local 9 (now with dental).'],
-  ['Mayor Trashley and the Raccoon Municipal Government — Acting Mayor Ashby (seven across: TURTLE) — Officer Grumble (day off; three arrests anyway) — Dale (Fully Aligned, briefly; Community Joy, again).', 'Professor Penelope Plumb and Mr. Buttons — Victor Lumen, landscape architect, again — Ranger Bev, who wrote it all down, and Meatloaf (basset hound, adopted, off the chips).'],
+  ['Mayor Trashley and the Raccoon Municipal Government — Acting Mayor Ashby (seven across: TURTLE) — Officer Grumble (day off; three arrests anyway) — Dale (Fully Aligned, briefly; Community Joy, again).', 'Professor Percival Plumb and Mr. Buttons — Victor Lumen, landscape architect, again — Ranger Bev, who wrote it all down, and Meatloaf (basset hound, adopted, off the chips).'],
   ['COMMUNITY SERVICE', 'Foreman Rex and the Bellwether Garden Club. Three hundred hours. He has asked for three hundred more.'],
   ['IN CUSTODY', 'Mayor Johnson (ribbon-cutting suspended) — Chief Ranger Thorne (finally looked at the park; liked the pond) — Korvac Krisps (recalled, every bag).'],
   ['THE LOST & FOUND', 'Mitts, Lefty and Righty, Skye, Disco, Gloria, Car Keys, Shades, Homework, and 4,118,203 others. Still waiting. Less lonely.'],
