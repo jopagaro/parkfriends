@@ -176,7 +176,7 @@ const PELL = {
   6: ["Lumen. Victor Lumen? Skinny kid with a tape measure, about thirty years back. Landscape fella.",
     "He designed this bench. Measured my knees for it. Fits perfect.", "...Never told him. You'd think in thirty years I'd have told him."],
   7: "The ground's gone quiet. My friend won't eat. He just stands on my shoe. That's a pigeon asking for a hug, if you ever wondered.",
-  8: ["Parade's starting. I'll get there. Somebody has to keep the bench warm first.",
+  8: ["Missed most of the parade. Somebody had to keep the bench warm. Heard it was good.",
     "The bench remembers you, you know. It remembers everybody. It just doesn't say."],
 };
 const PELL_DOUG = {   // after "Bread": he knows it's Doug
@@ -188,7 +188,7 @@ const PELL_DOUG = {   // after "Bread": he knows it's Doug
   5: "They finally served me at City Hall. Doug didn't believe it. He looked at me like I was bread that talked.",
   6: ["Victor Lumen designed this bench, you know. Measured my knees. Thirty years ago.", "Doug says I should tell him. Doug says \"coo.\" But I know what he means."],
   7: "Ground's quiet. Doug's standing on my shoe. I'm letting him. We're both a little scared, and the shoe's big enough.",
-  8: "Doug's marching with the union today. I'm saving his spot on the bench. He'll want to tell me all about it. He'll say \"coo.\" I'll get it.",
+  8: "Doug marched with the union yesterday. He's been telling me all about it all morning. He keeps saying \"coo.\" I get it.",
 };
 const DOUG = {   // fallback pigeon (only when the side quest isn't loaded)
   0: ["Coo.", "(A gray pigeon with one white toe. He looks at Mr. Pell's bread, then at you, then at the bread. He's had thirty years to get this right.)"],
@@ -252,13 +252,13 @@ const PILAR = {
   4: "Noodle chased a pigeon in a tiny hard hat. The pigeon filed a grievance. With his union rep. We have a hearing Thursday. Noodle's representing himself.",
   5: "Noodle dug a hole by the oak this morning. Then he lay down in it and just... listened. For an hour. Dogs know things. I wish he'd tell me what.",
   7: "Noodle won't leave the oak. He lies there with his ear on the roots, like he's waiting by the phone.",
-  8: "Noodle's in the parade! In the goose sash! Gerald said he could keep it. Gerald has a lot of sashes now. He's a sash guy.",
+  8: "Noodle was in the parade! In the goose sash! Gerald said he could keep it. Gerald has a lot of sashes now. He's a sash guy.",
 };
 const NOODLE = {
   0: "Arf! (Noodle drops a stick at your feet. It's a very good stick. He's sure you'll agree.)",
   2: "Arf! (Noodle is wearing a tiny sash that says HOUND OF THE REALM. He has never been prouder of anything.)",
   5: "(Noodle is lying very still with his ear to the grass. His tail wags once, slowly, like he heard something nice and something sad.)",
-  8: "ARF! (Noodle has the goose sash on AND a parade ribbon. He's spinning. He's been spinning for some time.)",
+  8: "ARF! (Noodle still has the goose sash on AND yesterday's parade ribbon. He's spinning. He's been spinning since yesterday.)",
 };
 
 // ---- the playground
@@ -272,7 +272,7 @@ const TUCKER = {
   },
   5: "Mom says tomorrow there's a parade AND a ground-breaking. I asked what they're breaking. She said \"the ground.\" I asked why. She didn't say anything. I'm gonna ask again.",
   7: "The swings don't squeak today. Everything's quiet. I don't like quiet. Quiet is for libraries and sleeping and when you're in trouble.",
-  8: "PARADE! I'm on a float! It's a cardboard turtle! It's YOU! I made your eyes too big. You look surprised. You kind of look like that now though.",
+  8: "Did you SEE my float?! The cardboard turtle! It was YOU! I made your eyes too big. You looked surprised. You kind of look like that now though.",
 };
 const BRI = {
   0: ["DON'T touch the slide. The slide is LAVA.", "...Only the slide. The rest of the playground is fine. Only the slide is lava. I checked."],
@@ -281,7 +281,7 @@ const BRI = {
   3: "I went down the slide. On purpose. It's not lava anymore. ...The swings are lava now. Things change.",
   5: "Everything's lava today. Not for fun. The ground feels weird. But if everything's lava, then nothing's weird. It's just lava. That's my rule.",
   7: "The ground's so quiet. Even the lava's quiet. That's not how lava works. I'm worried about the lava.",
-  8: "Nothing is lava today. It's parade day. Parade day is a lava holiday.",
+  8: "Yesterday was a lava holiday because of the parade. Today the lava is back. It missed us.",
 };
 const NUGGET = {
   0: ["I'm Nugget. I'm four. This is Rock.", "(Nugget holds up a rock.)", "Rock is also four."],
@@ -301,7 +301,7 @@ const KENZIE = {
   5: "Everyone's posting about the parade tomorrow. And the groundbreaking. Nobody's posting about the ground. Like, what does the ground think? ...I'm posting that.",
   6: "I applied for a Lumen internship. The form asked my \"synergy level.\" I put \"medium.\" They called me in. I said no. I just wanted to know what medium synergy gets you.",
   7: "My phone died. I don't know what to do with my hands. Is this what the park looks like? It's... kind of nice? I don't like that it's nice.",
-  8: "I'm not posting the parade. I'm just watching it. With my eyes. In real time. No filter. ...Honestly? The resolution on this is unbelievable.",
+  8: "I didn't post the parade. I just watched it. With my eyes. In real time. No filter. ...Honestly? The resolution was unbelievable.",
 };
 const LORNA = {
   0: "Tucker, OFF the... fine. Stay on it. Hi. I'm a parent. Of one of them. I don't know which one anymore. They all yell \"Mom.\"",
@@ -310,7 +310,7 @@ const LORNA = {
   3: "Tucker wants to run away to the city and live in a school like that hamster. I said we'll talk about it at dinner. We will not talk about it at dinner.",
   5: "They're breaking ground tomorrow. On a PARK. I wrote a strongly worded email. Deleted it. Wrote another. I'm on draft eleven. It's very strong now. It's mostly capitals.",
   7: "It's so quiet the kids are whispering. I've waited six years for them to whisper. I hate it. Somebody yell.",
-  8: "They're all at the parade. I'm here. Alone. On a swing. Don't tell anyone. This is MY parade.",
+  8: "Everybody's sleeping in after the parade. I'm here. Alone. On a swing. Don't tell anyone. This is MY parade.",
 };
 
 // ---- Gaston the mime (Marcel's cousin; Marcel works downtown). Narration only. The box grows each chapter.
@@ -345,7 +345,7 @@ const CLIFFORD = {
   5: "Log entry: no birds this morning. They all flew south-west at dawn. Toward the construction site. Like a crowd going to look at something. Or a vigil.",
   6: "Log entry: a crow brought me a business card. VICTOR LUMEN, LUMEN DEVELOPMENT CORP. I don't know where it got it. Crows have their sources. I have decided not to ask.",
   7: ["Log entry: (blank).", "No birds. No hum. I wrote \"blank\" so the page wouldn't feel lonely."],
-  8: ["Log entry, parade day: Every bird. All of them. Ducks, geese, pigeons, one owl in a little hat. Flying over the parade route in formation.",
+  8: ["Log entry, day after the parade: Yesterday, every bird. All of them. Ducks, geese, pigeons, one owl in a little hat. Flying over the parade route in formation.",
     "I don't know which one to write down first. I'm writing down \"everyone.\""],
 };
 
@@ -359,7 +359,7 @@ const STANLEY = {
   5: "Tomorrow's the parade! Biggest day of the year for balloons. Also a groundbreaking. Biggest day of the year for... holes, I guess. I don't like a hole. You can't sell a hole.",
   6: "Lumen wants five hundred balloons for the groundbreaking. Silver. With the logo. I said I only do red. They offered double. I said I only do red. I don't know where this spine came from.",
   7: "I let one go this morning. Just to see. It went up. Up's still there. Good. Down's been weird.",
-  8: "PARADE DAY! Sold four hundred balloons! I'm keeping one. I'm gonna hold it. I never get to hold one. ...Oh, it pulls! It's nice! It wants to go somewhere!",
+  8: "Sold four hundred balloons at the parade! I kept one. I'm holding it. I never get to hold one. ...Oh, it pulls! It's nice! It wants to go somewhere!",
 };
 // ---- Peggy's snack cart
 const PEGGY = {
@@ -371,7 +371,7 @@ const PEGGY = {
   5: "Parade tomorrow! And they're digging up the park the same day? No. You don't dig up a park. Who digs up a park? ...Hot dog? On the house. I'm upset.",
   6: "A man from Lumen tried to buy my cart. Said it would \"fit the new aesthetic.\" I said the new aesthetic can buy a pretzel like everybody else.",
   7: "My cart used to hum along with the ground. Now it's just me humming. I don't know the words. I don't think there were words.",
-  8: "PARADE DAY! I'm sold out of everything except this one cookie, and the cookie's for you. ...It's in the shop. It's free in spirit. It's two coins in practice.",
+  8: "Sold out of everything at the parade except this one cookie, and the cookie's for you. ...It's in the shop. It's free in spirit. It's two coins in practice.",
 };
 // ---- Agnes, chess against a pigeon
 const AGNES = {
@@ -383,7 +383,7 @@ const AGNES = {
   4: "He joined the union. Fifteen-minute break every ninety minutes now. He uses it to plan my next move. Before I've made it.",
   5: "We're not playing today. He just stares at the ground. Pigeons feel the ground through their feet, you know. I asked what it's saying. He moved a pawn. One square. Very carefully.",
   7: "He resigned this morning. Knocked over his own king. He's never resigned. ...I don't think it was about the game.",
-  8: "Parade day. We're playing anyway. He's letting me win. I can tell. I'm letting him let me. That's what friends do.",
+  8: "Day after the parade. We're playing anyway. He's letting me win. I can tell. I'm letting him let me. That's what friends do.",
 };
 // ---- Hazel's Aunt Rosemary (squirrel) by the Old Oak
 const ROSEMARY = {
@@ -455,7 +455,7 @@ const SAFFRON = {
   3: "I've been listening to the ground all week. It says the same thing over and over. I thought it was \"om.\" ...It's not \"om.\"",
   5: "Three hours of Tree Pose. In solidarity with the trees. They're scared. They can't run. So I'm not running either. That's the pose.",
   7: "Total silence today. No hum. Savasana is supposed to feel like this. It doesn't. It feels like a waiting room.",
-  8: "Today's class: lie on the grass and feel it hum. That's it. That's the whole class. Forty coins.",
+  8: "Today's class: lie on the grass and feel it NOT hum. That's it. That's the whole class. Forty coins.",
 };
 const ROWAN = {
   0: ["(He's playing the same three chords. They sound like a park.)",
@@ -502,7 +502,7 @@ const MILDRED = {
   5: conv(['Mildred', "Norm says he'll go to the parade tomorrow. He's said that every year for fifty-one years. He's never been."], ['Norm', "I'm pacing myself."]),
   7: conv(['Norm', "Mildred's quiet today. ...That's how I know something's really wrong."], ['Mildred', "I'm listening, Norm. To the ground."],
     ['Norm', '...Is it saying anything about me?'], ['Mildred', 'For once, no.']),
-  8: conv(['Mildred', "We're going to the parade. Norm's first one. He's wearing his good shoes."], ['Norm', 'These are my only shoes, Mildred.'], ['Mildred', "Then they're your good shoes."]),
+  8: conv(['Mildred', "Norm went to his first parade yesterday. He wore his good shoes."], ['Norm', 'Those are my only shoes, Mildred.'], ['Mildred', "Then they were your good shoes."]),
 };
 const NORM = {
   0: conv(['Norm', "Mildred talks a lot. I don't mind. It's like having the radio on."], ['Mildred', 'A good station?'], ['Norm', 'Mostly news about me.']),
@@ -511,7 +511,7 @@ const NORM = {
   3: conv(['Norm', "Gate's open, so Mildred's been going downtown. Every day. She comes back with stories."], ['Mildred', "He listens to every one."], ['Norm', 'I have no choice. We share a bench.']),
   5: conv(['Norm', "They want to dig up the park the same day as the parade. Fifty years on this bench, and now they want the dirt under it."], ['Mildred', "We'll sit on something else."], ['Norm', "We'll sit on THEM, Mildred."]),
   7: conv(['Norm', "Ground's gone quiet. Mildred's gone quiet. I've never heard so much quiet."], ['Mildred', "Hold my hand, Norm."], ['Norm', "...I've been holding it, Mildred. Since the hum stopped."]),
-  8: conv(['Norm', 'First parade. Fifty-one years.'], ['Mildred', 'He admits fifty-one!'], ['Norm', "It's a special day, Mildred. I'll give you the one."]),
+  8: conv(['Norm', 'First parade. Fifty-one years.'], ['Mildred', 'He admits fifty-one!'], ['Norm', "It was a special day, Mildred. I'll give you the one."]),
 };
 // ---- Anika & Felix, geology students, about each other
 const ANIKA = {
@@ -542,7 +542,7 @@ const CORALIE = {
   3: "Pepper wants our next picnic on the roof of the bus station. With the pigeons. I said \"we'll see.\" She said \"we'll see\" means no. She's six. She's not wrong. I need a new phrase.",
   5: "Last picnic before the big dig, they say. I don't believe it. I packed an extra sandwich, out of spite.",
   7: "Even the ants are quiet today. They came, they sat with us, and they didn't take anything. That's somehow worse.",
-  8: "Parade picnic! Pepper made the sandwiches. They are mostly jam. Some of them are entirely jam. That's a jam sandwich without the sandwich. It's fine.",
+  8: "Leftover parade picnic! Pepper made the sandwiches. They are mostly jam. Some of them are entirely jam. That's a jam sandwich without the sandwich. It's fine.",
 };
 const PEPPER = {
   0: "I'm going to eat this whole sandwich in one bite. Watch. ...(It's not going well. She's fully committed, though. You have to respect it.)",
@@ -553,7 +553,7 @@ const PEPPER = {
     yield g.say('Pepper', "If they dig up the park, where do the ants go? Mom says \"somewhere nice.\" She said that about the hamster that escaped from the school, too. I think she just says it.");
     if (g.inParty('pip')) yield g.say('Pip', "(quietly) It IS somewhere nice, kid. It's got vents.");
   },
-  8: "I made a parade sandwich! It's so big it needs its own float! I'm going to eat it in one bite. After the parade. I need to be in a good place.",
+  8: "I made a parade sandwich! It was so big it needed its own float! I'm going to eat it in one bite. Today. I'm in a good place now.",
 };
 const WREN = {
   0: ["My kite's stuck in that tree. This is my backup kite. I have five. They all end up in a tree.",
@@ -579,7 +579,7 @@ const AMOS = {
   2: "I can speak goose now. Mostly I just say \"HONK\" in different voices. It's going great. One of them bowed at me.",
   3: "The goose note says \"sorry about the plate.\" I think. It might say \"I am the plate.\" Goose is hard.",
   5: "Admiral's been training all night. He's in the zone. He's eaten six practice frisbees. He's so ready.",
-  8: "Tess is crying. Admiral is eating the frisbee. I'm screaming. Best parade ever.",
+  8: "Tess is still crying about it. Admiral is still eating the frisbee. I'm still screaming. Best parade ever.",
 };
 const ADMIRAL = {
   0: "Woof! (Admiral is holding most of a frisbee. He is proud of the part he didn't eat.)",
@@ -610,14 +610,14 @@ const IKE = {
   2: "The geese took the field. AND the duck. They said it's a \"royal duck\" now. It's a RUBBER duck. It's not even a real duck. Don't tell them.",
   3: "We got the field back! And the duck! The duck has a little crown on now. It squeaks in a royal way.",
   5: "Last game before the parade. Score's a hundred and four to... also a hundred and four. Nobody's keeping track. The duck is keeping track. The duck knows.",
-  8: "We retired the duck. It's riding in the parade on Tucker's cardboard turtle, squeaking at every corner. It gave us everything. Now it gets to just be a duck.",
+  8: "We retired the duck. It rode in the parade on Tucker's cardboard turtle, squeaking at every corner. It gave us everything. Now it gets to just be a duck.",
 };
 const JUNO = {
   0: "I'm goalie. I've let in forty goals. The duck is very slippery. It squeaks right before it goes in, like it's sorry.",
   1: "Forty-one goals let in. My coach says I'm \"consistent.\" I don't have a coach. I say it to myself in the mirror. It helps.",
   3: "I saved one! ONE! The duck squeaked at me. I think it was proud. I think it was proud of ME.",
   5: "Last game before the parade. A hundred and four goals let in, but I TOUCHED three of them. Touching is the first step to saving. I read that somewhere. I wrote it somewhere.",
-  8: "I'm goalie for the parade! There's no goal. I'm just standing here. Defending the parade. Nothing gets past me. Nothing's trying.",
+  8: "I was goalie for the parade! There was no goal. I just stood there. Defending the parade. Nothing got past me. Nothing tried. I'm still standing here. Out of habit.",
 };
 const RUDY = {
   0: "Score is forty to zero. Nobody knows who's winning. We stopped having teams in the first half.",
@@ -634,7 +634,7 @@ const KWAME = {
   3: "Gate's open! I ran downtown. Got lapped by a raccoon carrying a whole pizza. I've never been so motivated in my life.",
   5: "They're closing my route tomorrow for the parade AND a groundbreaking. One of those I'm fine with.",
   7: "GPS says the park stopped moving. Stopped breathing. I keep shaking the watch. Come on. Come on, park.",
-  8: "I'm running the parade with the Couch to Parade club! We're mostly couch. Today we're a little bit parade.",
+  8: "I ran the parade with the Couch to Parade club! We're mostly couch. Yesterday we were a little bit parade.",
 };
 const LIONEL = {
   0: ["I'm on vacation! I came to see the famous Bellwether fountain. ...That's the fountain? Oh. It's very. It's a fountain.",
@@ -643,7 +643,7 @@ const LIONEL = {
   2: "I've been trapped in this park since Saturday. The geese won't let anyone out. Honestly? Best vacation I've ever had. I've been knighted twice.",
   3: "Gate's open. I could go home. ...I extended my trip. I'm a regular now. The bench remembers me.",
   5: "I followed the statue's finger. Walked and walked. Ended up at the Old Oak. Stood there an hour. The ground hummed at me. I've never been hummed at. I'm moving here.",
-  8: "I MOVED HERE! I have a library card and a favorite bench! I'm IN the parade! As a tourist! It's my float! It's just me, taking pictures of everyone else's floats!",
+  8: "I MOVED HERE! I have a library card and a favorite bench! I was IN the parade! As a tourist! It was my float! It was just me, taking pictures of everyone else's floats!",
 };
 const GWEN = {
   0: "Duchess has a show next week. Best In Show. She's never won. She came second to a hedgehog three years running. Some dramatic little man called Spike.",
@@ -658,7 +658,7 @@ const GWEN = {
   2: "The geese tried to knight Duchess. She declined. She's already a duchess. It would've been a lateral move.",
   3: "Duchess got a ticket downtown for \"excessive poise.\" She's framing it.",
   5: "Duchess won't eat. She keeps lying down with her nose to the ground. Champion dogs don't lie on the ground. Something's wrong, and she's the only one being honest about it.",
-  8: "Duchess is in the parade. Best In Parade. They don't give a ribbon for that. I made her one. She's wearing it like she earned it. She earned it.",
+  8: "Duchess was in the parade. Best In Parade. They don't give a ribbon for that. I made her one. She's still wearing it like she earned it. She earned it.",
 };
 const DUCHESS = {
   0: "(Duchess regards you with the cool disinterest of a professionally groomed dog. Then she licks your shell once. Approval.)",
@@ -672,7 +672,7 @@ const HOTDOG = {
   3: "(The gate's open. The hot dog is so happy it does a little dance. Its bun comes loose. It fixes the bun with enormous dignity.)",
   5: "(The hot dog is rehearsing its parade wave. Elbow, elbow, wrist, wrist. It stops and looks at you, silently asking whether the wave says \"hot dog\" or \"dignified sausage.\" You nod. It nods. Both. Both was the goal.)",
   7: "(The hot dog is sitting on the grass with its bun in its hands. Even hot dogs need a minute.)",
-  8: "(The hot dog is in full parade mode: tiny flag, extra mustard, a sash borrowed from a goose. It high-fives you. Its hand is a bun.)",
+  8: "(The hot dog is still in full parade mode from yesterday: tiny flag, extra mustard, a sash borrowed from a goose. It high-fives you. Its hand is a bun.)",
 };
 // ---- Ignatius: the other original. Has been coming to this pond as long as Shelly's been in it.
 const IGNATIUS = {
@@ -773,7 +773,7 @@ const TEDDY = {
   2: '(The teddy bear has been issued a tiny royal sash: WARDEN OF THE SOUTH LAWN. It has not left its post once. The geese respect that in a bear.)',
   5: '(The teddy bear has tipped forward, face to the grass. Someone propped it back up. It has tipped forward again. It\'s listening.)',
   7: '(The teddy bear is still at its post. It looks exhausted. It\'s been a very long shift for something made of fluff.)',
-  8: ['(The tag has a new line, in crayon: THANK YOU FOR WATCHING THE PARK. YOU CAN COME HOME NOW. — TUCKER)', '(The bear hasn\'t moved. It wants to see the parade first.)'],
+  8: ['(The tag has a new line, in crayon: THANK YOU FOR WATCHING THE PARK. YOU CAN COME HOME NOW. — TUCKER)', '(The bear hasn\'t moved. It watched the whole parade from here. It seems satisfied.)'],
 };
 // ---- an earthworm by the flamingo, west of the Old Oak
 const EARTHWORM = {
@@ -972,7 +972,7 @@ function critters(K) {
   c('pf_duck_east', 24, 23, 'duck_swim', { 0: "(A mallard drifts by. It looks at you like it wants to say something, then looks at the empty spot by the reeds, and doesn't.)", 2: '(The duck is wearing a tiny paper hat. The geese have made it a "Royal Paddler." It seems tired.)', 8: '(The duck quacks twice. In duck, that\'s "good morning." It\'s 2 PM. Nobody cares. Good morning.)' }, { water: true, dir: 'left' });
   c('pf_duck_west', 7, 24, 'duck_swim', { 0: '(A duck is asleep on the water with its head tucked under its wing. It drifts. It trusts the pond completely.)', 7: '(The duck is awake, looking down into the water, very still.)' }, { water: true, dir: 'right' });
   c('pf_duck_creek', 57, 8, 'duck_swim', { 0: '(A duck, paddling upstream on the creek for no reason at all. Just to see if it can. It can, barely.)' }, { water: true, dir: 'left' });
-  c('pf_duck_mom', 23, 28, 'duck', { 0: "(A mother duck, leading her ducklings in a perfect line. She counts them. She counts them again. She counts YOU, just in case.)", 8: '(The mother duck has taken her ducklings to see the parade. They are marching in a perfect line. They are the best float.)' }, { dir: 'left' });
+  c('pf_duck_mom', 23, 28, 'duck', { 0: "(A mother duck, leading her ducklings in a perfect line. She counts them. She counts them again. She counts YOU, just in case.)", 8: '(The mother duck is walking her ducklings in a perfect line, the way they marched in the parade yesterday. They were the best float. They know it.)' }, { dir: 'left' });
   for (const [i, x] of [[1, 24], [2, 25], [3, 26]]) c('pf_duckling' + i, x, 28, 'duckling', { 0: ['(A duckling. It peeps.)', "(It has decided you're part of the line now. You are a turtle. It does not care.)"] }, { dir: 'left', solid: false });
   c('pf_turtle', 10, 20, 'turtle_small', { 0: '(A small turtle, sunning herself at the water\'s edge. A distant cousin. You nod. She nods. Turtles don\'t need more than that.)', 8: '(The small turtle nods at you. Then she nods again. Two nods. From a turtle, that\'s a parade.)' }, { water: true, dir: 'right' });
   c('pf_lilyfrog', 21, 11, 'frog', '(A frog on a lily pad, much too far out to talk to. It ribbits once, slowly, like it\'s closing a meeting.)', { water: true, solid: false, talk: undefined });  // decorative: too far out to talk to
@@ -1252,18 +1252,18 @@ function examinables(K) {
     0: ['THE OLD OAK. Older than the park. Older than the city. Older than this sign, which is also pretty old.', 'Please do not carve initials. The oak remembers.'],
     2: "THE OLD OAK. A royal notice: ROYAL FOREST. Underneath, in tiny squirrel handwriting: \"it was ALREADY a forest. — R.\"",
     5: 'THE OLD OAK. Someone has tied a ribbon around the signpost. A tag on the ribbon says: WE\'RE LISTENING.',
-    8: ['THE OLD OAK. Older than the park. Older than the city.', 'A new line at the bottom, in careful handwriting: "and Steven (sprout). Est. today."'],
+    8: ['THE OLD OAK. Older than the park. Older than the city.', 'A new line at the bottom, in careful handwriting: "and Steven (sprout). Est. this week."'],
   });
   ex(54, 16, {
     0: ['BELLWETHER PARK RANGER STATION. Ranger on duty: BEV.', 'Ranger off duty: also BEV. There is only Bev. Bev is always here.'],
     2: "RANGER STATION. A royal notice: THE RANGER IS HEREBY APPOINTED KEEPER OF THE ROYAL NOTICEBOARD. Bev has written \"no\" on it. Then \"fine.\" Then \"no.\"",
-    8: "RANGER STATION. A hand-painted addition: TODAY'S RANGER: BEV. TODAY'S MOOD: PROUD.",
+    8: "RANGER STATION. A hand-painted addition: ACTING CHIEF: BEV. TODAY'S MOOD: PROUD (STILL).",
   });
   ex(81, 27, {
     0: ['PLAYGROUND RULES: 1. Take turns. 2. No pushing. 3. Have fun or else. — Mgmt.', 'Someone has added, in crayon: "4. the slide is lava."'],
     2: ['PLAYGROUND RULES: 1. Take turns. 2. No pushing. 3. Have fun or else. 4. the slide is lava.', 'In bigger crayon, underlined three times: "5. NO GEESE."'],
     3: 'PLAYGROUND RULES: ...rule 4 has been crossed out. Underneath: "4. the SWINGS are lava. (updated)"',
-    8: 'PLAYGROUND RULES: A new rule, in very careful crayon: "6. it is parade day. all rules are on holiday except rule 3."',
+    8: 'PLAYGROUND RULES: A new rule, in very careful crayon: "6. yesterday was parade day. all rules were on holiday except rule 3. rule 3 had a nice time."',
   });
   ex(45, 45, {
     0: 'PICNIC AREA. Please clean up after yourselves. The ants are volunteers.',
@@ -1277,7 +1277,7 @@ function examinables(K) {
     2: ['SOUTH GATE. A royal decree is nailed over the Lumen notice:', 'WHILE THE GROUND IS UPSET, NOBODY LEAVES. — G.G.G., SOVEREIGN OF THE FOUNTAIN.'],
     3: ['SOUTH GATE → DOWNTOWN BELLWETHER. Open.', 'The decree and the Lumen notice are gone. Someone has left a small note: "sorry about the honking." It is signed with a footprint.'],
     5: 'SOUTH GATE → DOWNTOWN. A new flyer: LUMEN BELLWETHER HEIGHTS — GROUNDBREAKING TOMORROW, DURING THE PARADE! Somebody has drawn a frowning face on the shovel.',
-    8: 'SOUTH GATE → PARADE ROUTE. Everyone welcome. Even geese. ESPECIALLY geese. (The "especially" was added by a goose.)',
+    8: 'SOUTH GATE. Under it, a leftover banner from yesterday: PARADE ROUTE. Everyone welcome. Even geese. ESPECIALLY geese. (The "especially" was added by a goose.)',
   });
   ex(43, 4, {
     0: 'NORTH EXIT → GREEN SHIRE. Please respect our neighbors\' lawns. Our neighbors\' lawns will respect you, within reason.',
@@ -1310,7 +1310,7 @@ function examinables(K) {
   ex(43, 13, {
     0: "A park trash can. Inside: one of Ranger Bev's notices about geese wearing clothing. Someone threw it away. Someone else took it out, smoothed it flat, and threw it away again.",
     2: 'A trash can. Inside: a royal decree, crumpled. Under it, an apology to the royal decree. Also crumpled.',
-    8: 'A trash can. Empty. Someone has put a little sign on it: "ON BREAK (PARADE)."',
+    8: 'A trash can. Empty. Someone has put a little sign on it: "ON BREAK (RECOVERING FROM PARADE)."',
   });
   ex(37, 33, {
     0: "A trash can. Something inside is rustling. It's a sparrow. It isn't looking for food. It's just in there, having a quiet morning.",
@@ -1348,7 +1348,7 @@ function examinables(K) {
   });
   at(K.birdhouse, {
     0: 'A birdhouse on a post. A sign over the hole: VACANCY. Somebody inside has crossed it out and written NO.',
-    8: 'A birdhouse. The sign now says: FULL. PARADE IN PROGRESS. A very small bird is peeking out to see the parade.',
+    8: 'A birdhouse. The sign now says: FULL. SLEEPING IN AFTER THE PARADE. A very small bird is peeking out anyway, in case there is another one.',
   });
   at(K.kitetree, {
     0: "A tree with a kite stuck in it. It's Wren's. The tree has been collecting them. It holds this one very gently.",
@@ -1358,7 +1358,7 @@ function examinables(K) {
   at(K.mitten, {
     0: "A single red mitten in the grass, palm up. It's been here since winter. It isn't lost. It's waiting. There's a difference, and the mitten knows it.",
     7: 'The red mitten. You have the strangest feeling that, somewhere deep down, a lot of other lost things are waiting too.',
-    8: 'The red mitten. Somebody has propped it up so it waves at the parade.',
+    8: 'The red mitten. Somebody propped it up so it could wave at the parade. It is still waving. Nobody has told it.',
   });
   at(K.rock, {
     0: 'This is Rock. He is four. You get the strong feeling you should not pick him up.',

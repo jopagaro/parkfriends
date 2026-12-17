@@ -399,7 +399,7 @@ function* brendaTalk(g) {
     return yield g.say('Brenda', 'Hi there! Do you have an appointment? ...You\'re a turtle. Sorry. That came out wrong. Do you have an appointment, turtle?');
   }
   // ---- onboarding
-  yield g.say('Brenda', ['Good morning and welcome to Lumen Development! Brenda speaking. In person.',
+  yield g.say('Brenda', ['Good afternoon and welcome to Lumen Development! Brenda speaking. In person.',
     'Oh! You must be the 9:30 onboarding cohort! You\'re so... varied. HR said this cohort was "cross-functional." I didn\'t know they meant species.']);
   const a = yield g.ask('Brenda', 'You ARE the new hires, right?', ['Yes.', 'We are animals.', 'I\'m here for the thing.']);
   if (a === 0) yield g.say('Shelly', 'Yes.');

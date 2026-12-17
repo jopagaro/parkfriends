@@ -313,7 +313,7 @@ defineMap('lumen_office', {
       if (!s.flag('ch7.started') || s.flag('lumen.orientation') || !s.flag('lumen.badge')) return;
       yield g.wait(0.3);
       yield g.emote('lumen_todd', '!');
-      yield g.say('Todd', ['There they are! The 9:30 cohort! At... 11:40. Love it. Love the flexibility.',
+      yield g.say('Todd', ['There they are! The 9:30 cohort! At... 4:40. Love it. Love the flexibility.',
         'Todd. Middle Manager. Officially "Associate Director of Forward Motion." I\'ll be your onboarding buddy, your mentor, and, if needed, your friend.']);
       yield g.say('Todd', ['Quick orientation. Lumen has four values. Lean In. Lean Out. Leverage. And Lumen.',
         'People ask, "Todd, isn\'t the fourth value just the name of the company?" And I say: yes. That\'s how much we value it.']);
@@ -381,6 +381,8 @@ function* kendallTalk(g) {
     s.set('lumen.labAccess');
     if (!s.flag('lumen.printerFixed')) {
       s.set('lumen.printerFixed');
+      const ow = g.game?.overworld;   // the haunted printer foe only checks its `when` on map load
+      if (ow) for (const f of ow.foes) if (f.enc === 'lumen_paperjam') f.gone = true;
       yield g.say('Kendall', 'Also I fixed the printer while I was talking. It was haunted. I un-haunted it. Tray 2 just needed to be heard.');
     }
     yield g.say('Kendall', 'Go. If anybody stops you, say you\'re "circling back." Nobody will ask from where.');
@@ -768,7 +770,7 @@ function* allHands(g) {
   yield g.walk('player', [[21, 9], [21, 7]]);
   yield g.face('player', 'up');
   yield g.say(null, 'The lights dim. A screen glows. Someone in the back coughs in a way that sounds like a question.');
-  yield g.say('Dale', ['Good morning. I am Dale. Vice President of Compliance. Please silence your phones. Please silence your thoughts.',
+  yield g.say('Dale', ['Good afternoon. I am Dale. Vice President of Compliance. Please silence your phones. Please silence your thoughts.',
     'Agenda. Item one: the groundbreaking for Bellwether Heights is tomorrow at 9 a.m., to coincide with the Bellwether Day Parade.',
     'There will be a marching band. The marching band has signed a waiver.']);
   yield g.say('Dale', ['Item two: Phase 2. "Root Remediation." Our survey drill has located a legacy root obstruction beneath the site.',

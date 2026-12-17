@@ -535,7 +535,7 @@ const DMITRI_LINES = {
   8: [
     ["Bev says I'm a FULL Junior Ranger now. I asked her what I was before.", "She said, 'A kid in the station.' I was always in the station, though. I think this is better."],
     ["Bev gave me a real badge. Metal. With a pin on the back.", "I glued it to a jar lid. So it'd feel official."],
-    ["I'm marching in the parade. Ranger section. It's me and Bev.", "I made us sashes. Hers says RANGER. Mine says BOSS OF RANGER."],
+    ["I marched in the parade! Ranger section. It was me and Bev and Meatloaf.", "I made us sashes. Hers said RANGER. Mine said BOSS OF RANGER. Meatloaf's said DOG. He liked it."],
   ],
 };
 
@@ -607,7 +607,7 @@ const RADIO = {
   5: "The radio: '...Lumen groundbreaking ceremony tomorrow, nine a.m. Light refreshments. Heavy machinery.'",
   6: "Somebody at Lumen Corp has patched their lobby music into the ranger channel. It's been the same four bars of smooth jazz for an hour. Bev hasn't turned it off. She says she's 'building a case.'",
   7: "The radio picks up nothing but a low hum. Then, very faintly, underneath it: '...ow.'",
-  8: "The radio: '...parade route is clear. Gerald is leading the waterfowl section. He has asked to be announced as Gerald.' Then, softly, from somewhere: '...thanks.'",
+  8: "The radio, still on from yesterday: '...and leading the waterfowl section, a goose who asked to be announced as Gerald.' Then, softly, from somewhere: '...thanks.'",
 };
 
 defineMap('park_ranger', {
@@ -777,7 +777,7 @@ defineMap('park_ranger', {
       0: ["A crate labeled CONFISCATED. Inside: three scarves, a beret, a bow tie, and a monocle. All goose-sized.", "The monocle is the one that bothers Bev. A scarf, fine. Geese get cold. A monocle is a choice."],
       2: ["The CONFISCATED crate is empty. A royal decree is taped inside: 'ALL GARMENTS RETURNED TO THEIR RIGHTFUL GEESE. — THE CROWN.'", "Somewhere out there, a goose is wearing a monocle with total impunity."],
       3: "The CONFISCATED crate is full again: the scarves, the beret, the monocle, and a sash with SOVEREIGN crossed out. Gerald dropped them off himself. He kept the good sash.",
-      8: "The crate has been relabeled BORROWED. Bev is lending the scarves back out for the parade, 'one day only,' with a sign-out clipboard. The monocle is signed out to GERALD.",
+      8: "The crate is labeled BORROWED. Bev lent the scarves back out for the parade, 'one day only,' with a sign-out clipboard. Everything came back except the monocle. The clipboard says: GERALD. (OVERDUE.)",
     }));
 
     // ---- people
@@ -1266,7 +1266,7 @@ defineMap('park_toolshed', {
     m.solid(7, 5, 2, 1);
     m.check(7, 5, look({
       0: "A riding mower named NEW RELIABLE. It has started twice. Both times it drove itself into the pond. It's sitting on a towel.",
-      8: "NEW RELIABLE has a parade ribbon taped to it. It's going to be in the parade. Hector will be pushing it.",
+      8: "NEW RELIABLE has a parade ribbon taped to it. It was in the parade. Hector pushed it the whole route. He says it handled beautifully.",
     }), { w: 2 });
     decal(m, 'barrow', 1, 6, { dx: 8 });
     m.solid(1, 6, 2, 1);

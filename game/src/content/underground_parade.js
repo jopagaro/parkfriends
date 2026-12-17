@@ -649,6 +649,10 @@ defineMap('parade', {
 
     // ---------------------------------------------------------------- The Synergy Signal (set piece, until parade.synergy.cleared)
     synergyBuild(m);
+    m.trigger(6, 1, 1, 18, function* (g) {
+      yield g.say(null, 'Up top. Bellwether Day. The parade should have started an hour ago.');
+      yield* synergyArrive(g);
+    }, { once: 'parade.arrived', when: s => !cleared(s) });
 
     m.onEnter(function* (g) {
       if (!g.flag('epilogue.started')) {
@@ -656,8 +660,9 @@ defineMap('parade', {
         yield g.wait(0.3);
         yield g.chapter('Epilogue', 'Bellwether Day');
         g.state.chapter = 9;
+        // pacing: heartHeals() runs straight into this map, so hand control back first; the arrival beat waits a few steps east
+        if (!cleared(g.state)) { yield* synergyAmbience(g); yield g.objective('Bellwether Day. Head east along the parade route.'); return; }
         yield g.say(null, 'Up top. Bellwether Day. The parade should have started an hour ago.');
-        if (!cleared(g.state)) { yield* synergyAmbience(g); yield* synergyArrive(g); return; }
         yield g.say(null, 'The Bellwether Day Parade goes on. Lumen\'s groundbreaking ceremony does not. Somebody has taped a note over the ceremony sign: "RESCHEDULED: NEVER. COME TO THE PARADE INSTEAD."');
         yield g.say(H, 'Everybody came. EVERYBODY came. Look at all of them!');
         yield g.say(K, 'Even the vending machine. Somebody unplugged it and carried it here. That\'s commitment.');
@@ -747,6 +752,7 @@ function* credits(g) {
   yield g.say(S, '...Good morning, Quack.');
   yield g.wait(0.8);
   yield g.say(null, 'THE END');
+  yield g.objective('Bellwether Park is listened to. Go say good morning to everyone.');
   yield g.warp('park', 'newgame');   // the save lands on Shelly's log, not the exitless parade route
   g.set('epilogue.done');
   if (g.end) yield g.end();

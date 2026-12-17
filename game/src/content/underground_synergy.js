@@ -107,6 +107,10 @@ export function synergyBuild(m) {
   P(m, ['lumen_banner', 'flagpole'], 84, 4, { text: 'JOHNSON', colors: LUMEN, when: corrupt });
   P(m, ['flagpole'], 84, 4, { colors: ['#3a6ad8', '#f2c230', '#3a6ad8'], when: cleared });
   m.check(85, 5, function* (g) {
+    if (corrupt(g.state) && g.flag('boss.johnson')) {
+      yield g.say(null, 'The Mayor\'s catering tray. Mostly crumbs now. Two tiny quiches are holding on. The party finishes them. (HP and PP restored.)');
+      g.heal && g.heal(); return;
+    }
     if (corrupt(g.state)) { yield g.say(null, 'The reviewing stand, draped in Lumen gray. A brass plaque: "FUTURE SITE OF JOHNSON PLAZA." A bowl of Korvac Krisps sits on the rail. Untouched. The Mayor gets catered.'); return; }
     yield g.say(null, 'The reviewing stand. The brass plaque has been unscrewed. Somebody has taped up a paper one: "SITE OF A NICE VIEW OF THE PARADE. THAT\'S IT. THAT\'S THE PLAZA."');
   }, { w: 3 });
@@ -232,6 +236,10 @@ export function* johnsonScene(g) {
   yield g.say(null, 'For the first time all morning, Mayor Johnson can hear his town. "ALIGNMENT." "CIRCLE BACK." "ALIGNMENT."');
   yield g.say(MJ, '...It sounds a lot worse without the earplugs.');
   yield g.say(K, 'It always did, pal.');
+  yield g.say(null, 'Behind the rail of the reviewing stand: a catering tray. Finger sandwiches, fruit, tiny quiches, a pitcher of lemonade. Untouched. The Mayor gets catered.');
+  yield g.say(I, 'He did say he gets catered. ...Team. We\'ve been catered.');
+  g.heal && g.heal();
+  yield g.say(null, 'The party eats the Mayor\'s lunch. (HP and PP restored.)');
   yield g.objective('The ramp is clear. Get up on the signal float and switch off the Synergy Signal.');
 }
 
@@ -305,7 +313,7 @@ export function* arrestScene(g) {
   yield g.say(GR, 'Mayor Johnson. You\'re under arrest. Fraud, conspiracy, and putting something in the chips.');
   yield g.say(MJ, 'Can I at least cut a ribbon on the way out? There\'s one right there. It\'s a very good ribbon.');
   yield g.say(GR, 'No.');
-  yield g.say(null, 'Ranger Bev has Chief Ranger Thorne by the elbow. He has grass on his knees. She found him at dawn, sitting by the pond, watching the ducks.');
+  yield g.say(null, 'Ranger Bev has Chief Ranger Thorne by the elbow. He has grass on his knees. She found him an hour ago, sitting by the pond, watching the ducks.');
   yield g.say(TH, 'There\'s a pond. Did you know there\'s a pond? Eleven years I\'ve run this park. Nobody told me about the pond.');
   yield g.say(GR, 'Chief Ranger Thorne. Same charges. Plus the hamster thing.');
   yield g.say('Ranger Bev', 'I\'ll take the hat, Chief. ...And I\'m taking Meatloaf. He\'s been eating Korvac Krisps out of your recycling. He agrees with everything. It\'s not healthy for a basset hound.');

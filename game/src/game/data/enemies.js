@@ -891,7 +891,7 @@ register(ENEMIES, {
   // Parade: Mayor Johnson at the reviewing stand, right before Dale, Fully Aligned
   mayor_johnson: {
     name: 'Mayor Johnson', the: false, art: 'mayor_johnson',
-    lv: 30, hp: 2300, pp: 0, off: 56, def: 50, spd: 34, guts: 20, luck: 12,
+    lv: 30, hp: 2900, pp: 0, off: 66, def: 50, spd: 34, guts: 20, luck: 12,
     exp: 5600, coins: 500,
     moves: [
       { w: 3, name: 'Ribbon Cutting', text: '{user} cut a ribbon with giant ceremonial scissors. Confetti went everywhere. It got into everything.', kind: 'damage', power: 0.9, target: 'all' },
@@ -951,9 +951,10 @@ register(ENEMIES, {
     lv: 17, hp: 1560, pp: 20, off: 56, def: 34, spd: 23, guts: 16, luck: 10,
     exp: 1000, coins: 270,
     moves: [
-      { w: 3, name: 'Flavor Profile', text: '{user} read {target}\'s flavor profile aloud. Notes of panic. A long, nervous finish.', kind: 'damage', power: 1.35, target: 'one' },
+      { w: 3, name: 'Flavor Profile', text: '{user} read {target}\'s flavor profile aloud. Notes of panic. A long, nervous finish.', kind: 'damage', power: 1.25, target: 'one' },
       { w: 2, name: 'Taste Test', text: '{user} held out a little spoon of orange powder. {target} tasted it before deciding to.', kind: 'status', status: 'agreeable', chance: 0.6, target: 'one' },
-      { w: 2, name: 'Palate Alignment', text: '{user} wafted a beaker under everyone\'s noses. "There. Now we all like the same things."', kind: 'debuff', stat: 'off', amount: 1, max: 1, target: 'all' },
+      // SPD, not OFF: an OFF cut against his DEF 34 roughly halved the party's damage and dragged the fight to 15+ rounds
+      { w: 2, name: 'Palate Alignment', text: '{user} wafted a beaker under everyone\'s noses. Everyone slowed down to savor it. "There. Now we all like the same things."', kind: 'debuff', stat: 'spd', amount: 1, max: 1, target: 'all' },
       { w: 1, name: 'Season To Taste', text: '{user} seasoned himself to taste. A pinch of confidence. Then a much bigger pinch.', kind: 'buff', stat: 'off', amount: 1, max: 2, target: 'self' },
       { w: 1, name: 'Sample Mist', text: '{user} misted the room with ZESTY (K). Everyone tasted it with their eyes.', kind: 'damage', power: 0.85, target: 'all', status: 'agreeable', chance: 0.12 },
       // at half HP he goes for the drawer: telegraphed one turn ahead, at most twice (PP)

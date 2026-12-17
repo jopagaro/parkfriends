@@ -1834,6 +1834,7 @@ const KRISP_SPOTS = [   // [map, frac x, frac y]
 ];
 const KRISP_TIERS = [[4, 'sundae', 2], [8, 'sq_ranger_whistle', 1]];
 const krispTotal = () => KRISP_SPOTS.filter(([id]) => MAPS[id]).length;
+const krispRecalled = s => !!s.flag('ch8.done');   // Thorne arrested, Korvac recalls every bag (same switch as park_common's DEAL_ON)
 const krispHanded = s => Math.max(0, Math.min(KRISP_SPOTS.length, Number(s.flag('sq.krisp.handed')) || 0));
 function* krispPickup(g, i) {
   yield g.say(null, g.random([
@@ -1851,6 +1852,22 @@ function* krispPickup(g, i) {
 // Runs before Ranger Bev's own chat at the ranger station. Returns true if it took the conversation.
 function* bevKrisps(g) {
   const carried = g.count('sq_krisps_bag'), handed = krispHanded(g.state), total = krispTotal();
+  if (krispRecalled(g.state)) {   // after the arrests: no new errand; anyone mid-errand gets closure and the whistle
+    if (g.flag('sq.krisp.done') || (!g.flag('sq.krisp.start') && !carried)) return false;
+    if (carried) g.take('sq_krisps_bag', carried);
+    g.set('sq.krisp.handed', total);
+    yield g.say('Ranger Bev', [
+      `${carried ? 'Oh, more bags. Thank you. ' : ''}Korvac recalled them. Every bag, every vending machine, every "free sample" table in town. A truck came. The driver looked very tired.`,
+      'I\'m keeping the scrapbook anyway. Officer Grumble asked for a copy. He said it was "the best-organized evidence he\'s seen in thirty years." I\'m having that framed.',
+    ]);
+    if (!g.flag('sq.krisp.r4')) { g.set('sq.krisp.r4'); yield* reward(g, 'sundae', 2, 60); }
+    g.set('sq.krisp.r8');
+    yield g.say('Ranger Bev', 'And this. My ranger whistle. You blow it when something\'s wrong. I don\'t think I\'ll need it for a while. Take it. Keep it handy anyway.');
+    yield g.give('sq_ranger_whistle', 1);
+    g.set('sq.krisp.done');
+    sqToast(g, '"Free Samples" complete!');
+    return true;
+  }
   if (!g.flag('sq.krisp.start')) {
     if (prog(g.state) < 1 && !carried) return false;
     yield g.say('Ranger Bev', [
@@ -1935,7 +1952,7 @@ function* boardTalk(g, region) {
     add(!g.flag('sq.cap.met'), '"BOTTLE CAPS WANTED. See Cap\'n Murl by the water. Not a real captain."');
     add((g.flag('sq.snail.won') || 0) < 3, '"CHALLENGER WANTED: fastest snail in Bellwether seeks opponent. Must be slow. -M.Q."');
     add(g.has('sq_ficus'), '"The Old Oak gets the best sun in the park." (Somebody drew a little plant smiling.)');
-    add(prog(s) >= 1 && !g.flag('sq.krisp.start'), '"FREE KORVAC KRISPS! Take one! Take two! Just Go Along With It!" Underneath, in ranger green: "PLEASE DON\'T. -B."');
+    add(prog(s) >= 1 && !krispRecalled(s) && !g.flag('sq.krisp.start'), '"FREE KORVAC KRISPS! Take one! Take two! Just Go Along With It!" Underneath, in ranger green: "PLEASE DON\'T. -B."');
     add(!g.flag('sq.balloon.start'), '"LOST: red balloon. Has a face. The face is worried. Please tell Tilly if seen. -Tilly (age 7)"');
     add(!g.flag('sq.fortune.start'), '"PSYCHIC READINGS by Madame Esmeralda. First one free. All of them free. She just wants to be right."');
   } else if (region === 'suburb') {
@@ -2287,7 +2304,7 @@ KRISP_SPOTS.forEach(([id, fx, fy], i) => { if (MAPS[id]) extendMap(id, m => {
   const k = KRISP_SPOTS.slice(0, i).filter(x => x[0] === id).length;
   addNpc(m, 'sq_krisp_' + i, [{ near: ['bench', 'bin'], dx: 1, dy: 0, nth: 2 + k * 3 }, { frac: [fx, fy] }], {
     ...(hasProp('korvac_bag') ? { prop: 'korvac_bag' } : { canvas: krispBag() }), name: 'Krisps Bag', solid: false,
-    when: s => !s.flag('sq.krisp.' + i), talk: function* (g) { yield* krispPickup(g, i); }, place: { up: 1, r: 8, avoid: [T.ROAD, T.CROSSWALK] },
+    when: s => !s.flag('sq.krisp.' + i) && !krispRecalled(s), talk: function* (g) { yield* krispPickup(g, i); }, place: { up: 1, r: 8, avoid: [T.ROAD, T.CROSSWALK] },
   });
 }); });
 for (const [mapId, npcId] of [['park_ranger', 'bev'], ['park', 'bev_gate']]) if (MAPS[mapId]) extendMap(mapId, m => {
@@ -2450,7 +2467,7 @@ export const SQ_LOG = [
   { id: 'lost', title: 'Will the Parents of Duncan Fenwick...', region: 'bonus', started: s => !!s.flag('sq.lost.start'), done: s => !!s.flag('sq.lost.done'),
     hint: s => s.has('sq_spare_key') ? 'Bring the spare key to Duncan at the Galleria information desk.' : 'Find Duncan\'s parents in the suburb. They\'re waiting for someone.' },
   { id: 'krisps', title: 'Free Samples', region: 'park', started: s => !!s.flag('sq.krisp.start'), done: s => !!s.flag('sq.krisp.done'),
-    hint: s => `Bring empty Korvac Krisps bags (park, downtown) to Ranger Bev at the station: ${krispHanded(s)}/${krispTotal()} handed in.` },
+    hint: s => krispRecalled(s) ? 'Korvac recalled every bag. Ranger Bev still has something for you at the station.' : `Bring empty Korvac Krisps bags (park, downtown) to Ranger Bev at the station: ${krispHanded(s)}/${krispTotal()} handed in.` },
   { id: 'fortune', title: 'Madame Esmeralda Is Never Wrong', region: 'park', started: s => !!s.flag('sq.fortune.start'), done: s => !!s.flag('sq.fortune.done'),
     hint: s => { const p = prog(s), i = PREDICTIONS.findIndex((x, k) => !s.flag('sq.fortune.p' + (k + 1)));
       if (i < 0) return 'All three came true. Find Madame Esmeralda at the parade for her secret.';

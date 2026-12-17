@@ -58,7 +58,7 @@ const MOM_STAGE = {
     "Synergy. Your Uncle Morris had a synergy once. We had it looked at."],
   7: ["Under the park? Wear a sweater. It's always cold under things.",
     "Whatever's down there, sweetheart... sometimes a thing just needs somebody to sit with it. You're good at sitting. I taught you."],
-  8: ["You sound different. Older. ...Not older older. Wiser. Go to your parade, honey. I'll be watching on the news. I don't have a television. I'll be watching anyway.",
+  8: ["You sound different. Older. ...Not older older. Wiser. I saw your parade on the news, honey. I don't have a television. I saw it anyway.",
     "I wrote 'Shelly saved the park' in my book. In pen. I never use pen."],
 };
 export function* momCall(g) {

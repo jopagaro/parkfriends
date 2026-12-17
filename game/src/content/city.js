@@ -174,8 +174,11 @@ defineMap('city', {
     P(m, 'sign', 2, 14, {}); m.check(2, 14, sign('← LUMEN SITE 1 (CONSTRUCTION). "Pardon our dust. Actually, all dust is now ours."'));
     // parade route south edge (epilogue)
     const pw = m.warp(44, 70, 12, 1, 'parade', 'start');
-    pw.when = s => s.flag('ch8.done');
-    pw.blocked = function* (g) { yield g.say(null, 'Barricades. The parade staging area. "BELLWETHER DAY — NOT TODAY. SOON. WE\'LL TELL YOU."'); };
+    pw.when = s => s.flag('ch8.done') && !s.flag('epilogue.done');   // post-game: the parade map has no exits, so the route closes
+    pw.blocked = function* (g) {
+      if (g.flag('epilogue.done')) yield g.say(null, 'Barricades again. Street sweepers. A lot of confetti. A sign: "BELLWETHER DAY — SEE YOU NEXT YEAR."');
+      else yield g.say(null, 'Barricades. The parade staging area. "BELLWETHER DAY — NOT TODAY. SOON. WE\'LL TELL YOU."');
+    };
 
     // ===================== NORTH ROW (bases y13)
     // gate square
@@ -416,7 +419,9 @@ defineMap('city', {
     m.npc('queue1', 26, 15, { look: LOOK.commuter2, dir: 'right', talk: lines('Person In Line', {
       3: ["I'm in line. The line is outside because the barista said, quote, 'I need a minute.' That was forty minutes ago.", "Don't cut. I will know. I'll feel it."],
       5: ['The line goes inside now. Progress. Somebody up front finally picked the lonely muffin. The whole line clapped. I\'ve never been part of anything like it.'],
-      8: ['Parade day latte. It\'s just a regular latte but the foam is a turtle. A slow one. It took eleven minutes to pour.'],
+      8: g => g.flag('epilogue.done')
+        ? ['Day-after-parade latte. Same as a regular latte, but the barista is very tired and the foam is just a circle. A sad circle. I\'m drinking it anyway.']
+        : ['Parade day latte. It\'s just a regular latte but the foam is a turtle. A slow one. It took eleven minutes to pour.'],
     }) });
     m.npc('queue2', 25, 15, { look: LOOK.commuter3, dir: 'right', talk: lines('Person Also In Line', {
       3: ["She's in front of me. I've been staring at the back of her head for forty minutes. I know it better than my own.", "She has a cowlick. It's on the left. I'll never tell her."],

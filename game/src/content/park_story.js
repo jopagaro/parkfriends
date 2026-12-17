@@ -73,7 +73,7 @@ const NOTICES = {
   5: ['"STILL MISSING: One (1) duck. White, blue wingtips. Last seen flying south. — Bev" (The letters get bigger every day.)', '"LUMEN DEVELOPMENT CORP cordially invites you to the Groundbreaking of BELLWETHER HEIGHTS, tomorrow, during the Parade." (Someone has drawn a mustache on the architect\'s rendering. The rendering has no trees.)'],
   6: ['"FOUND: ONE DUCK!!! ALIVE!!! — Bev" (She used the sheet of big letters she\'s been saving.)', '"NOTICE: If you see a man in a nice suit measuring the Old Oak with a tape measure, please stand next to him and sigh. — Bev"'],
   7: ['"NOTICE: The ground has stopped humming. Please do not panic. — Bev" (Underneath, smaller: "I am panicking a little.")'],
-  8: ['"NOTICE: Have a nice parade. This is not a rule. — Bev"', '"NOTICE: Geese are not permitted to wear clothing. (Except Gerald. Just Gerald. I gave up. — Bev)"', '"FOUND: Everyone. — Bev"', '"PARK OPEN. NO REVIEW PENDING. — Acting Chief Bev" (She wrote "Acting Chief" very small and "Bev" very big.)'],
+  8: ['"NOTICE: Thank you for a nice parade. This is not a rule. — Bev"', '"NOTICE: Geese are not permitted to wear clothing. (Except Gerald. Just Gerald. I gave up. — Bev)"', '"FOUND: Everyone. — Bev"', '"PARK OPEN. NO REVIEW PENDING. — Acting Chief Bev" (She wrote "Acting Chief" very small and "Bev" very big.)'],
 };
 function* noticeboard(g) {
   const list = pick(g.state, NOTICES) || NOTICES[0];
@@ -394,7 +394,7 @@ function* geraldAfter(g) {
     6: ["The duck lives? HONK. ...I mean. Good. That is good. Tell her the Crown says hello. The former Crown."],
     5: ["A man in a suit asked me to 'step aside for the groundbreaking.' I am a goose. I do not step aside. I step ON."],
     7: ["My feet say the ground has gone quiet. A goose does not like quiet. Quiet is when things are about to happen."],
-    8: ["I will march in the parade. At the front. In the sash. It has been arranged. (It has not been arranged.)"],
+    8: ["I marched in the parade yesterday. At the front. In the sash. It had been arranged. (It had not been arranged. Nobody stopped me.)"],
   }) || ['HONK.']);
 }
 
@@ -426,7 +426,7 @@ function* picnicDad(g) {
     5: ["The construction downtown is so loud my potato salad has ripples in it. Like in that dinosaur movie."],
     6: ["Lumen sent us a flyer: 'Picnic in the Future!' The future has no grass. They drew it with no grass. Where do you SIT?"],
     7: ["Quiet day. Too quiet. I checked the binder. There's no tab for this."],
-    8: ["We're making the parade sandwiches. Four hundred of them. I've never been happier. I've also never been this tired."],
+    8: ["We made the parade sandwiches. Four hundred of them. I have never been happier. I have also never been this tired. We are eating the leftovers. There are three hundred leftovers."],
   }));
 }
 function* picnicMom(g) {
@@ -436,7 +436,7 @@ function* picnicMom(g) {
     2: ["Raymond, give them the baguette. ...He won't give them the baguette."],
     3: ["That was a very good baguette. We're getting over it as a family."],
     6: ["Milo's been drawing the duck you found. In every drawing she's wearing a cape. I didn't tell him that's not real. Is it real?"],
-    8: ["Raymond made a binder for the parade. There's a tab for 'joy.' It's empty. He says you fill it in on the day."],
+    8: ["Raymond made a binder for the parade. There's a tab for 'joy.' He filled it in yesterday. It's eleven pages. Mostly exclamation points."],
   }));
 }
 function* picnicKid(g) {
@@ -446,7 +446,7 @@ function* picnicKid(g) {
     2: ["A goose knighted me. I'm Sir Milo now. Dad says it doesn't count. The goose says it does."],
     3: ["Sir Milo, Knight of the Fountain, at your service. (Gerald signed my certificate with his foot.)"],
     6: ["You found the duck?! I KNEW it. I drew her with a cape. Did she have a cape?"],
-    8: ["Sir Milo is marching in the parade. I'm bringing my sword. It's a breadstick."],
+    8: ["Sir Milo marched in the parade! I brought my sword. It was a breadstick. I ate it at the end. A knight has to eat."],
   }));
 }
 
@@ -509,7 +509,7 @@ export function build(m) {
     4: ["Big Sal's heard about you. Says if you come up to the roof, come up polite. Big Sal don't SAY stuff like that. I been around Big Sal eleven years."],
     6: ["Heard you found your duck. ...Good. Everybody oughta have somebody sayin' good morning to 'em."],
     7: ["The boys are all sittin' real still today. Even me. Somethin's listenin' under the ground and it don't feel right to make noise."],
-    8: ["Parade's comin'. The Crew's gonna fly over in formation. We been practicin'. We're bad at it. It's gonna be beautiful."],
+    8: ["We flew over the parade in formation. We were bad at it. It was beautiful. One of the boys cried. It was me. I'm the boys."],
   }) });
   // ---- pond: reeds (feather), Quack's spot, Shelly's mailbox
   m.check(30, 11, reedsCheck, { w: 3, h: 3 });
