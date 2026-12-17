@@ -361,12 +361,12 @@ register(ENEMIES, {
   },
   bigsal: {
     name: 'Big Sal', the: false, art: 'bigsal',
-    lv: 13, hp: 1000, pp: 15, off: 41, def: 25, spd: 23, guts: 15, luck: 10,
+    lv: 13, hp: 1000, pp: 15, off: 43, def: 25, spd: 23, guts: 15, luck: 10,
     exp: 1430, coins: 215,
     moves: [
       { w: 3, name: 'Rooftop Swoop', text: '{user} swooped off the ledge at {target}. Forty years of swooping. Still got it.', kind: 'damage', power: 1.4, target: 'one' },
       { w: 2, name: 'General Strike', text: '{user} called a general strike. Everyone wanted to go home.', kind: 'status', status: 'homesick', chance: 0.3, target: 'all' },
-      { w: 2, name: 'Grievance Procedure', text: '{user} explained the grievance procedure. Everyone slowed down.', kind: 'debuff', stat: 'spd', amount: 1, target: 'all' },
+      { w: 2, name: 'Grievance Procedure', text: '{user} explained the grievance procedure. Everyone slowed down.', kind: 'debuff', stat: 'spd', amount: 1, max: 1, target: 'all' },
       { w: 1, name: 'Call the Membership', text: '{user} called the membership. A member flapped in.', kind: 'call', call: 'unionpigeon' },
       { w: 1, name: 'Thermos Coffee', text: '{user} sipped coffee from a thermos older than you.', kind: 'heal', power: 0.1, target: 'self' },
     ],
