@@ -20,12 +20,11 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Two jobs, not one: in a single job deploy-pages can look for the artifact before GitHub has
+# registered it ("No artifacts named github-pages"), and re-running then finds two.
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -42,5 +41,12 @@ jobs:
         with:
           path: _site
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
