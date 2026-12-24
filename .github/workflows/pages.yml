@@ -2,14 +2,11 @@ name: Publish Park Friends
 
 # Puts the web game (game/) on GitHub Pages so friends can play it from a link:
 # https://jopagaro.github.io/parkfriends/
-# Runs on every push to map-rebuild that changes the game. To redeploy without a change,
-# open the latest run in the Actions tab and choose "Re-run all jobs".
+# Publishes only when asked, never on push, so work in progress doesn't reach friends.
+# To publish what is on GitHub's map-rebuild branch now (push your work first):
+#   gh workflow run pages.yml -R jopagaro/parkfriends --ref map-rebuild
 on:
-  push:
-    branches: [map-rebuild]
-    paths:
-      - 'game/**'
-      - '.github/workflows/pages.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
