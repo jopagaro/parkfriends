@@ -174,7 +174,11 @@ class Host {
     }
   }
   top() { return this.panels[this.panels.length - 1]; }
-  draw(g) { const top = this.top(); for (const p of this.panels) p.draw(g, p === top); }
+  draw(g) {
+    const top = this.top();
+    const from = screen.uiW < screen.W ? Math.max(0, this.panels.findIndex(p => p.fullPage)) : 0;   // see PauseScene.draw
+    for (let i = from; i < this.panels.length; i++) this.panels[i].draw(g, this.panels[i] === top);
+  }
   get busy() { return this.panels.some(p => p.waiting); }
 }
 function done(p, v) { p.waiting = false; const r = p._res; p._res = null; r?.(v); }
@@ -205,12 +209,12 @@ class MessagePanel {
     this.text = text; this.o = o; this.shown = 0; this.age = 0; this.cps = textSpeed(game); this.blip = 0;
   }
   layout() {
-    const W = screen.W, H = screen.H;
+    const W = screen.uiW, H = screen.H;
     const w = Math.min(this.o.w || W - 16, W - 16);
     const lines = [];
     for (const para of String(this.text).split('\n')) lines.push(...wrapText(para, w - 24));
     const h = lines.length * LINE_H + 14;
-    const x = this.o.x ?? Math.floor((W - w) / 2);
+    const x = this.o.x ?? screen.uiX + Math.floor((W - w) / 2);
     const y = typeof this.o.y === 'function' ? this.o.y(h) : (this.o.y ?? H - h - 8);
     return { x, y, w, h, lines };
   }
@@ -247,14 +251,14 @@ class AskPanel {
     this.text = text; this.options = options; this.i = o.start || 0; this.o = o;
   }
   layout() {
-    const W = screen.W, H = screen.H;
+    const X = screen.uiX, W = screen.uiW, H = screen.H;
     const optW = this.options.reduce((a, s) => a + textWidth(s) + 22, 0);
     const w = clamp(Math.max(optW + 20, Math.min(textWidth(this.text) + 26, 260)), 100, W - 16);
     const lines = wrapText(this.text, w - 24);
     const h = lines.length * LINE_H + LINE_H + 20;
-    const x = Math.floor(this.o.cx != null ? this.o.cx - w / 2 : (W - w) / 2);
+    const x = Math.floor(this.o.cx != null ? this.o.cx - w / 2 : X + (W - w) / 2);
     const y = this.o.y != null ? (typeof this.o.y === 'function' ? this.o.y(h) : this.o.y) : Math.floor((H - h) / 2);
-    return { x: clamp(x, 8, W - w - 8), y: clamp(y, 4, H - h - 4), w, h, lines };
+    return { x: clamp(x, X + 8, X + W - w - 8), y: clamp(y, 4, H - h - 4), w, h, lines };
   }
   update() {
     const n = this.options.length, prev = this.i;
@@ -829,10 +833,10 @@ class FilePanel {
     if (!this.usable(this.i)) { const k = [0, 1, 2].find(j => this.usable(j)); if (k != null) this.i = k; }
   }
   rect() {
-    const w = Math.min(screen.W - 16, 300), rowH = 28, h = rowH * 3 + 12;
+    const w = Math.min(screen.uiW - 16, 300), rowH = 28, h = rowH * 3 + 12;
     const R = this.title.logoRect();
     const y = clamp(R.bottom + 6, 14, screen.H - h - 6);
-    return { x: Math.floor((screen.W - w) / 2), y, w, h, rowH };
+    return { x: screen.uiX + Math.floor((screen.uiW - w) / 2), y, w, h, rowH };
   }
   usable(k) { return this.mode === 'new' || !!this.sums[k]; }
   update() {
@@ -924,6 +928,8 @@ class PauseScene {
   update(dt) { this.host.update(dt); }
   draw(g) {
     const L = this.L(), f = F(), st = this.state;
+    // a full-page panel narrowed for the touch buttons no longer hides the windows behind it: leave them out
+    if (screen.uiW < screen.W && this.host.panels.some(p => p.fullPage)) { this.host.draw(g); return; }
     // money + objective along the top
     const coins = `${st.coins}¢`;
     const mw = Math.max(textWidth(coins), 30) + 22;
@@ -989,7 +995,7 @@ class PauseScene {
     const st = this.state, host = this.host;
     if (!st.bag.length) { await this.msg('The bag is empty. Not even a crumb.'); return; }
     const menu = new Menu([], { window: false }); // window + "Goods n/24" tab drawn in `under`
-    const listW = () => clamp(Math.floor(screen.W * 0.46), 136, 190);
+    const listW = () => clamp(Math.floor(screen.uiW * 0.46), 136, 190);
     const syncItems = () => {
       menu.items = st.bag.map(b => {
         const it = ITEMS[b.id];
@@ -1000,7 +1006,7 @@ class PauseScene {
     const panel = new MenuPanel(menu, {
       place: m => {
         const L = this.L();
-        m.x = 8; m.y = L.top + 10; m.w = listW();
+        m.x = screen.uiX + 8; m.y = L.top + 10; m.w = listW();
         m.maxRows = Math.max(2, Math.floor((L.bottom - m.y - 12) / m.rowH));
         m.scroll = clamp(m.scroll, 0, Math.max(0, m.rows - m.maxRows));
       },
@@ -1013,7 +1019,7 @@ class PauseScene {
         const b = st.bag[m.i]; if (!b) return;
         const it = ITEMS[b.id];
         const L = this.L(), { h } = m.size();
-        const x = m.x + m.w + 4, w = screen.W - 8 - x;
+        const x = m.x + m.w + 4, w = screen.uiX + screen.uiW - 8 - x;
         if (w < 60) return;
         const f = F();
         const lines = wrapText(itemInfo(it) || '...', w - 20);
@@ -1090,7 +1096,7 @@ class PauseScene {
     const member = () => st.members[st.party[mi]];
     let preview = null; // {slot, id|null}
     const slotMenu = new Menu([{ label: '' }, { label: '' }], { window: false }); // window drawn in `under` (with name tab)
-    const leftW = () => clamp(Math.floor(screen.W * 0.55), 170, 250);
+    const leftW = () => clamp(Math.floor(screen.uiW * 0.55), 170, 250);
     const sync = () => {
       const m = member();
       slotMenu.items = [
@@ -1100,7 +1106,7 @@ class PauseScene {
     };
     const drawStats = (g) => {
       const m = member(), L = this.L(), f = F();
-      const x = 8 + leftW() + 4, w = screen.W - 8 - x;
+      const x = screen.uiX + 8 + leftW() + 4, w = screen.uiX + screen.uiW - 8 - x;
       if (w < 70) return;
       const h = STATS.length * LINE_H + 14, top = L.top + 4;
       drawWindow(g, x, top, w, h);
@@ -1130,7 +1136,7 @@ class PauseScene {
       }
     };
     const slotPanel = new MenuPanel(slotMenu, {
-      place: m => { const L = this.L(); m.x = 8; m.y = L.top + 10; m.w = leftW(); },
+      place: m => { const L = this.L(); m.x = screen.uiX + 8; m.y = L.top + 10; m.w = leftW(); },
       onKey: () => {
         if (st.party.length > 1 && (repeat('left') || repeat('right'))) {
           mi = (mi + (btn('left') ? st.party.length - 1 : 1)) % st.party.length; sfx.cursor(); sync(); return true;
@@ -1161,7 +1167,7 @@ class PauseScene {
       const cp = new MenuPanel(cm, {
         place: mm => {
           const L = this.L(), sh = slotMenu.size().h;
-          mm.x = 8; mm.y = L.top + 10 + sh + 4; mm.w = leftW();
+          mm.x = screen.uiX + 8; mm.y = L.top + 10 + sh + 4; mm.w = leftW();
           mm.maxRows = Math.max(2, Math.floor((L.bottom - mm.y - 12) / mm.rowH));
         },
         under: (g) => drawStats(g),
@@ -1210,7 +1216,7 @@ class PauseScene {
 
 // ------------------------------------------------------------------ Status panel
 class StatusPanel {
-  constructor(scene) { this.scene = scene; this.mi = 0; this.si = 0; this.hideBoxes = true; }
+  constructor(scene) { this.scene = scene; this.mi = 0; this.si = 0; this.hideBoxes = true; this.fullPage = true; }
   get st() { return this.scene.state; }
   update() {
     const n = this.st.party.length;
@@ -1231,7 +1237,7 @@ class StatusPanel {
     const st = this.st, f = F();
     const m = st.members[st.party[this.mi]];
     const def = MEMBERS[m.id] || {};
-    const x = 8, y = 8, w = screen.W - 16, h = screen.H - 16;
+    const x = screen.uiX + 8, y = 8, w = screen.uiW - 16, h = screen.H - 16;
     drawWindow(g, x, y, w, h);
     // header
     const img = frameOf(m.id, 'down', Math.floor(performance.now() / 2200) % 7 === 0 ? 'blink' : 'idle');
@@ -1301,13 +1307,13 @@ class StatusPanel {
 // ------------------------------------------------------------------ Friend Book
 class FriendsPanel {
   constructor(scene) {
-    this.scene = scene; this.hideBoxes = true;
+    this.scene = scene; this.hideBoxes = true; this.fullPage = true;
     this.ids = Object.keys(PALS);
     this.i = 0; this.scroll = 0; this.flash = null; this.flashT = 0; this.t = 0;
   }
   get st() { return this.scene.state; }
   rect() {
-    const x = 8, y = 8, w = screen.W - 16, h = screen.H - 16;
+    const x = screen.uiX + 8, y = 8, w = screen.uiW - 16, h = screen.H - 16;
     const lw = clamp(Math.floor(w * 0.4), 112, 150);
     const rows = Math.max(3, Math.floor((h - 32) / LINE_H));
     return { x, y, w, h, lw, rows };
@@ -1438,7 +1444,7 @@ function drawCheck(g, x, y, col) {
 }
 class ErrandsPanel {
   constructor(scene) {
-    this.scene = scene; this.hideBoxes = true; this.i = 0; this.scroll = 0;
+    this.scene = scene; this.hideBoxes = true; this.fullPage = true; this.i = 0; this.scroll = 0;
     // started & open first (SQ_LOG order), then done; never-started ones stay hidden (spoilers)
     const st = scene.state, open = [], done = [];
     for (const q of errandLog() || []) {
@@ -1450,7 +1456,7 @@ class ErrandsPanel {
   }
   get st() { return this.scene.state; }
   rect() {
-    const x = 8, y = 8, w = screen.W - 16, h = screen.H - 16;
+    const x = screen.uiX + 8, y = 8, w = screen.uiW - 16, h = screen.H - 16;
     const lw = clamp(Math.floor(w * 0.42), 118, 170);
     const rows = Math.max(3, Math.floor((h - 32) / LINE_H));
     return { x, y, w, h, lw, rows };
@@ -1532,8 +1538,8 @@ class SettingsPanel {
   }
   draw(g, active) {
     const s = this.s, f = F();
-    const w = Math.min(240, screen.W - 16), rowH = 15, h = rowH * 4 + 40;
-    const x = Math.floor((screen.W - w) / 2), y = Math.max(this.scene.L().top + 4, Math.floor((screen.H - h) / 2));
+    const w = Math.min(240, screen.uiW - 16), rowH = 15, h = rowH * 4 + 40;
+    const x = screen.uiX + Math.floor((screen.uiW - w) / 2), y = Math.max(this.scene.L().top + 4, Math.floor((screen.H - h) / 2));
     drawWindow(g, x, y, w, h, { title: 'Settings' });
     const vx = x + 92, vw = w - 92 - 14;
     const rows = [
@@ -1589,7 +1595,7 @@ class ShopScene {
     this.talkText = ''; this.talkShown = 0; this.blip = 0;
     this.boxSel = null; this.boxMark = null;
     this.cmd = new Menu(['Buy', 'Sell', 'Leave']);
-    this.cmdPanel = new MenuPanel(this.cmd, { closeOnMenu: true, place: m => { m.x = 8; m.y = this.L().top; } });
+    this.cmdPanel = new MenuPanel(this.cmd, { closeOnMenu: true, place: m => { m.x = screen.uiX + 8; m.y = this.L().top; } });
     this.run().catch(e => console.error(e)).finally(() => this.close());
   }
   L() {
@@ -1705,18 +1711,18 @@ class ShopScene {
   }
 
   listPanel(menu, infoFor) {
-    const listW = () => clamp(Math.floor(screen.W * 0.5), 150, 210);
+    const listW = () => clamp(Math.floor(screen.uiW * 0.5), 150, 210);
     return new MenuPanel(menu, {
       place: m => {
         const L = this.L();
-        m.x = 8; m.y = L.top; m.w = listW();
+        m.x = screen.uiX + 8; m.y = L.top; m.w = listW();
         m.maxRows = Math.max(2, Math.floor((L.bottom - L.top - 12) / m.rowH));
         m.scroll = clamp(m.scroll, 0, Math.max(0, m.rows - m.maxRows));
       },
       over: (g, active, m) => {
         const info = infoFor(m.i); if (!info) return;
         const L = this.L(), f = F();
-        const x = m.x + m.w + 4, w = screen.W - 8 - x;
+        const x = m.x + m.w + 4, w = screen.uiX + screen.uiW - 8 - x;
         if (w < 60) return;
         const lines = [];
         for (const [t, col, low] of info.lines) for (const l of wrapText(t, w - 20)) lines.push([l, col || f.text, low]);

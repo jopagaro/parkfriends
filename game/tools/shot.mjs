@@ -4,7 +4,7 @@
 // usage: node tools/shot.mjs '<url path+query>' out.png [steps...]
 //   steps:  wait:<ms>            hold:<KeyCode>:<ms>    tap:<KeyCode>     (e.g. tap:KeyZ, hold:ArrowRight:800)
 //           js:<expression>      (result printed)       shot:<file.png>  (extra screenshot mid-run)
-//           size:<w>x<h>         (viewport, default 960x540 → 3x scale)
+//           size:<w>x<h>[@dpr]   (viewport, default 960x540 → 3x scale; an iPhone sideways is size:750x382@3)
 // example: node tools/shot.mjs '/index.html?map=park&spawn=newgame&ch=1' /tmp/a.png wait:1500 hold:ArrowRight:600 tap:KeyZ wait:800
 // Console errors from the page are printed to stderr. Exit code 0 always (read the output).
 import { spawn } from 'node:child_process';
@@ -15,8 +15,8 @@ const BIN = `${homedir()}/Library/Caches/ms-playwright/chromium_headless_shell-1
 const [, , urlArg = '/index.html', out = '/tmp/shot.png', ...steps] = process.argv;
 const url = urlArg.startsWith('http') ? urlArg : `http://localhost:8766${urlArg.startsWith('/') ? '' : '/'}${urlArg}`;
 const port = 9300 + Math.floor(Math.random() * 600);
-let W = 960, H = 540;
-for (const s of steps) if (s.startsWith('size:')) [W, H] = s.slice(5).split('x').map(Number);
+let W = 960, H = 540, DPR = 1;
+for (const s of steps) if (s.startsWith('size:')) [W, H, DPR = 1] = s.slice(5).split(/[x@]/).map(Number);
 
 // ---- global concurrency cap: at most MAX headless browsers on this machine at once (they heat the Mac).
 const MAX = 3, SLOTS = '/tmp/pf-shot-slots';
@@ -65,7 +65,7 @@ async function main() {
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   const S = (m, p) => send(m, p, sessionId);
   await S('Runtime.enable'); await S('Page.enable');
-  await S('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+  await S('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: DPR, mobile: false });
   await S('Page.navigate', { url });
   // auto-ready: wait (max 20s) until the game has booted into a real scene (or a non-game page has loaded)
   const ready = await S('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `new Promise(r => { let n = 0; const t = setInterval(() => {

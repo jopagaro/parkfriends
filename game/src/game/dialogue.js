@@ -25,6 +25,7 @@ export class DialogueScene {
     this.age = 0;
   }
   layout() {
+    this.forW = screen.W; this.forH = screen.H;
     const w = Math.min(screen.W - 16, 360);
     this.w = w; this.h = LINE_H * LINES + 14;
     this.x = Math.floor((screen.W - w) / 2);
@@ -41,6 +42,19 @@ export class DialogueScene {
       this.pages.push(...pg);
     }
     if (!this.pages.length) this.pages.push(['']);
+  }
+  // The screen changed size with the box open (a phone was turned): re-centre it and re-wrap the text,
+  // staying on the same page. Without this the box kept its old position and could run off the edge.
+  relayout() {
+    const full = this.shown >= this.pageLen;
+    this.layout();
+    this.pi = Math.min(this.pi, this.pages.length - 1);
+    this.shown = full ? this.pageLen : Math.min(this.shown, this.pageLen);
+  }
+  placeMenu() {
+    const { w, h } = this.menu.size();
+    this.menu.x = Math.min(this.x + this.w - w - 4, screen.uiX + screen.uiW - 8 - w);   // clear of the touch buttons
+    this.menu.y = this.y - h - 2;
   }
   get page() { return this.pages[this.pi]; }
   get pageLen() { return this.page.reduce((a, l) => a + l.length, 0); }
@@ -71,9 +85,7 @@ export class DialogueScene {
     if (this.isLast() && this.opts.choices) {
       const items = this.opts.choices;
       this.menu = new Menu(items, { cancel: this.opts.cancelIndex !== undefined });
-      const { w, h } = this.menu.size();
-      this.menu.x = this.x + this.w - w - 4;
-      this.menu.y = this.y - h - 2;
+      this.placeMenu();
       return;
     }
     if (pressed('a') || pressed('b')) {
@@ -92,6 +104,7 @@ export class DialogueScene {
     this.opts.onDone?.(result);
   }
   draw(g) {
+    if (this.forW !== screen.W || this.forH !== screen.H) this.relayout();
     const f = F();
     drawWindow(g, this.x, this.y, this.w, this.h, { title: this.speaker || undefined });
     let n = Math.floor(this.shown);
@@ -106,7 +119,7 @@ export class DialogueScene {
       const bob = Math.floor(this.age * 4) % 2;
       drawText(g, '▼', this.x + this.w - 14, this.y + this.h - 12 + bob, f.hi);
     }
-    if (this.menu) this.menu.draw(g);
+    if (this.menu) { this.placeMenu(); this.menu.draw(g); }
   }
 }
 

@@ -23,7 +23,8 @@ Steps (run in order, then a final screenshot is saved to out.png — view it wit
   `game.overworld.leader.x`, `game.state`, `game.top().name`, `game.top().pages` (dialogue text), `game.overworld.map.id`.
   Teleport: `js:(game.overworld.leader.x=20*16+8, game.overworld.leader.y=30*16+14)`
 - `shot:<file.png>` — extra screenshot mid-run
-- `size:<w>x<h>` — viewport (default 960x540 = 320x180-ish internal at 3x)
+- `size:<w>x<h>[@dpr]` — viewport (default 960x540 = 320x180-ish internal at 3x). A sideways iPhone is `size:750x369@3`;
+  add `touch=1` to the URL for the on-screen buttons (`tap:` / `hold:` are keyboard input, which hides them again)
 Page console errors/warnings/exceptions are printed to stderr — always check them.
 
 Examples:

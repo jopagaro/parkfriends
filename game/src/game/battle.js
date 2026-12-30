@@ -2014,18 +2014,18 @@ class BattleScene {
         drawText(g, '▼', Math.round(r.x + r.w / 2 - 2), Math.round(r.y - 11 + Math.sin(this.t * 8) * 2), '#f2d24a', { outline: '#2b1d3a' });
       }
     }
-    if (this.auto && !this.over) drawText(g, 'AUTO  (X to stop)', W - 8, screen.H - 64, '#fffdf4', { outline: '#2b1d3a', align: 'right' });
+    if (this.auto && !this.over) drawText(g, 'AUTO  (X to stop)', screen.uiX + screen.uiW - 8, screen.H - 64, '#fffdf4', { outline: '#2b1d3a', align: 'right' });
   }
 
   drawHelp(g, text, m) {
     if (!text) return;
-    const W = screen.W;
+    const X = screen.uiX, W = screen.uiW;   // between the touch buttons
     const { h } = m.size();
     const lines = wrapText(text, W - 16 - 18).slice(0, 2);
     // sits just above the party cards (clear of a raised card), not under the list over the enemies
     const y = Math.max(m.y + h + 2, screen.H - 64 - (lines.length * LINE_H + 12) - 2);
-    drawWindow(g, 8, y, W - 16, lines.length * LINE_H + 12);
-    lines.forEach((l, i) => drawText(g, l, 17, y + 6 + i * LINE_H, F().text));
+    drawWindow(g, X + 8, y, W - 16, lines.length * LINE_H + 12);
+    lines.forEach((l, i) => drawText(g, l, X + 17, y + 6 + i * LINE_H, F().text));
   }
 
   drawBanner(g) {

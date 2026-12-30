@@ -4,6 +4,9 @@
 
 export const screen = {
   W: 400, H: 225, scale: 3,
+  // The part of the width that full-page menus may use. All of it, except on a phone held sideways, where
+  // touch.js keeps them out from under the d-pad and A / B (setUiInsets). Full width: uiX = 0, uiW = W.
+  uiX: 0, uiW: 400,
   canvas: null, ctx: null,   // visible canvas
   fb: null, g: null,         // low-res framebuffer
 };
@@ -45,7 +48,17 @@ function resize() {
   screen.canvas.style.left = Math.floor((window.innerWidth - cw / dpr) / 2) + 'px';
   screen.canvas.style.top = Math.floor((window.innerHeight - ch / dpr) / 2) + 'px';
   screen.ctx.imageSmoothingEnabled = false;
+  setUiInsets(0, 0);
   for (const fn of resizeListeners) fn();
+}
+
+// left / right: internal pixels covered at each edge. Menus are designed for 320 px, so never go below that:
+// on squarer screens (iPad) they reach a little under the see-through buttons instead.
+export function setUiInsets(left, right) {
+  const short = Math.max(0, Math.min(320, screen.W) - (screen.W - left - right));
+  const l = Math.max(0, Math.round(left - short * (left / (left + right || 1))));
+  const r = Math.max(0, Math.round(right - short * (right / (left + right || 1))));
+  screen.uiX = l; screen.uiW = screen.W - l - r;
 }
 
 const resizeListeners = [];

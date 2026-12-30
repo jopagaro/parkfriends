@@ -306,8 +306,9 @@ class WorldMapScene {
   layout() {
     const W = screen.W, H = screen.H;
     let MH = H - 28, MW = Math.round(MH * 0.72);
-    MW = Math.min(MW, W - 16 - 12 - 4 - 140);
-    return { W, H, MW, MH, mx: 14, my: 14, lx: 8 + MW + 12 + 4, lw: W - 8 - (8 + MW + 12 + 4) };
+    const X = screen.uiX, uw = screen.uiW;   // between the touch buttons
+    MW = Math.min(MW, uw - 16 - 12 - 4 - 140);
+    return { W, H, MW, MH, mx: X + 14, my: 14, lx: X + 8 + MW + 12 + 4, lw: uw - 8 - (8 + MW + 12 + 4) };
   }
   // pixel position of the party on the map
   herePos(L) {
@@ -344,7 +345,7 @@ class WorldMapScene {
     g.fillStyle = '#34603f';
     for (let y = 0; y < L.H; y += 4) for (let x = (y >> 2) % 2 ? 0 : 2; x < L.W; x += 4) g.fillRect(x, y, 1, 1);
     // the map, on paper, in a window
-    drawWindow(g, 8, 8, L.MW + 12, L.MH + 12, { fill: PAPER });
+    drawWindow(g, L.mx - 6, 8, L.MW + 12, L.MH + 12, { fill: PAPER });
     g.drawImage(this.cache.img, L.mx, L.my);
     // underground: dotted glowing roots beneath the park
     if (unlock.under) {

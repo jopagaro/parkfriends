@@ -10,12 +10,21 @@
 //   d-pad -> up/down/left/right (8-way; drag past the rim = run),  A -> a (Z),  B -> b (X),  MENU -> menu (C).
 // The world map is reachable from MENU > Map.
 //
+// Placement: upright, the buttons sit in the empty space below the picture. Sideways they lie on top of the
+// picture, so place() lifts them into the band between the windows along the top (coins, battle messages)
+// and those along the bottom (text boxes, party cards), and tells screen.js how much of each edge they
+// cover (screen.uiX / uiW), so full-page menus fit in between.
+//
 // Public API:  pollTouch(out)  (input.js only)   touchActive() -> bool (overlay currently shown)
 
 import { noteDevice, onDeviceChange } from './gamepad.js';
+import { screen, onResize, setUiInsets } from './screen.js';
 
 const DEAD = 0.22;                 // d-pad centre deadzone (fraction of its radius)
 const RUN_ON = 1.08, RUN_OFF = 0.96;
+// Internal pixels at the bottom of the picture that stay clear: the text box with its name tab
+// (dialogue.js) is the tallest thing there, then the battle cards and the HP/PP boxes.
+const BOTTOM_UI = 62;
 
 const down = {};                   // logical button -> number of pointers holding it
 let latch = {};                    // pressed since the last poll (so a sub-frame tap still registers once)
@@ -53,6 +62,12 @@ const CSS = `
 #pf-touch .btn.b { right: calc(28px + var(--s) * 1.05 + env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
 #pf-touch .btn.menu { --s: auto; width: auto; height: auto; border-radius: 14px; padding: 7px 12px; font-size: 12px; letter-spacing: 1px;
   right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); }
+/* sideways, on top of the picture: a column at each edge, --lift above the bottom (see place()) */
+#pf-touch.side { --b: clamp(54px, 15.5vmin, 78px); }
+#pf-touch.side .dpad { left: calc(12px + env(safe-area-inset-left, 0px)); bottom: var(--lift); }
+#pf-touch.side .btn.b { right: calc(14px + var(--b) * 0.5 + env(safe-area-inset-right, 0px)); bottom: var(--lift); }
+#pf-touch.side .btn.a { right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(var(--lift) + var(--b) * 0.95); }
+#pf-touch.side .btn.menu { right: calc(14px + env(safe-area-inset-right, 0px)); top: auto; bottom: calc(var(--lift) + var(--b) * 1.95 + 8px); }
 `;
 
 function build() {
@@ -81,6 +96,27 @@ function build() {
   root.addEventListener('pointercancel', onUp);
   root.addEventListener('contextmenu', e => e.preventDefault());
   document.body.appendChild(root);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(place).observe(root);   // see place()
+}
+
+// Upright or sideways layout, from where the picture actually is. Runs when the picture changes (onResize) and
+// when the page's own layout does (ResizeObserver): iOS sends 'resize' first and lays out the page after it, so
+// measuring on 'resize' alone would use the layout from before the phone was turned.
+function place() {
+  if (!shown || !screen.canvas) { setUiInsets(0, 0); return; }   // no canvas yet: resize() calls again
+  root.classList.remove('side');
+  const pic = screen.canvas.getBoundingClientRect(), k = pic.width / screen.W;   // k = CSS px per internal px
+  if (!(k > 0) || dpadEl.getBoundingClientRect().top >= pic.bottom) { setUiInsets(0, 0); return; }
+  root.classList.add('side');
+  root.style.setProperty('--lift', '0px');
+  const page = root.getBoundingClientRect();
+  const over = page.bottom - btnEls.menu.getBoundingClientRect().top;             // height of the right-hand column
+  const lift = Math.min(page.bottom - pic.bottom + BOTTOM_UI * k, page.height - over - 4);
+  root.style.setProperty('--lift', Math.max(4, Math.round(lift)) + 'px');
+  // Menus keep an 8 px margin of their own; 3 of those are enough next to a button.
+  const left = (dpadEl.getBoundingClientRect().right - pic.left) / k - 5;
+  const right = (pic.right - btnEls.b.getBoundingClientRect().left) / k - 5;
+  setUiInsets(Math.max(0, left), Math.max(0, right));
 }
 
 function press(b) { down[b] = (down[b] || 0) + 1; latch[b] = true; }
@@ -138,9 +174,11 @@ function show(on) {
   shown = on;
   if (!on) releaseAll();
   root.classList.toggle('on', on);
+  place();
 }
 
 if (capable) {
+  onResize(place);
   // the first real touch anywhere reveals the controls; keyboard / pad use hides them again
   window.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch') return;
